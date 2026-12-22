@@ -22,7 +22,7 @@ export default function AstryxWorkspacePage() {
   const [exportOpen, setExportOpen] = useState(false);
 
   return (
-    <Theme theme={horizonTheme} mode="dark">
+    <Theme theme={horizonTheme} mode="light">
       <div className="astryx-workspace">
         <Toolbar
           label="Map workspace"

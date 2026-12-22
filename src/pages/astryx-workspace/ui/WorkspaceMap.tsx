@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "@/src/shared/lib/maplibre/maplibre-worker";
 import { SAMPLE_ZONE_GEOJSON } from "../model/workspace-data";
 
-const MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
 export function WorkspaceMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,7 +37,7 @@ export function WorkspaceMap() {
         type: "fill",
         source: "sample-zones",
         paint: {
-          "fill-color": "#00DCA7",
+          "fill-color": "#216BA5",
           "fill-opacity": 0.28,
         },
       });
@@ -46,7 +46,7 @@ export function WorkspaceMap() {
         type: "line",
         source: "sample-zones",
         paint: {
-          "line-color": "#CAD470",
+          "line-color": "#216BA5",
           "line-width": 2,
         },
       });
