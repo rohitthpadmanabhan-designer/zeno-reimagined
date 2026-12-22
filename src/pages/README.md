@@ -7,5 +7,6 @@ slice's `ui/` segment with a default export, re-exported through `index.ts`;
 | Slice               | Owns                                             |
 | ------------------- | ------------------------------------------------ |
 | `alert-subscribers` | The superuser Active Subscriptions route (table) |
+| `astryx-workspace`  | Astryx spike of the map workspace at `/astryx`   |
 
 Only this page lives here today. The other route files move in PZB-1712.
