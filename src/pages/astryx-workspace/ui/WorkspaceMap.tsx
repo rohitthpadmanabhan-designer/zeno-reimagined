@@ -37,7 +37,7 @@ export function WorkspaceMap() {
         type: "fill",
         source: "sample-zones",
         paint: {
-          "fill-color": "#216BA5",
+          "fill-color": "#00DCA7",
           "fill-opacity": 0.28,
         },
       });
@@ -46,8 +46,8 @@ export function WorkspaceMap() {
         type: "line",
         source: "sample-zones",
         paint: {
-          "line-color": "#216BA5",
-          "line-width": 2,
+          "line-color": "#CAD470",
+          "line-width": 2.5,
         },
       });
     });
