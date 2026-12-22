@@ -1,0 +1,81 @@
+import { defineTheme } from "@astryxdesign/core/theme";
+import { neutralTheme } from "@astryxdesign/theme-neutral";
+
+/**
+ * Horizon theme for the Astryx spike.
+ *
+ * Colors and type follow the Horizon Design System boards in Paper:
+ * primary 500 #0041B1 for the main action, neutral semantic roles for chrome,
+ * and IBM Plex Sans / IBM Plex Mono on the Chakra size scale.
+ */
+export const horizonTheme = defineTheme({
+  name: "horizon",
+  extends: neutralTheme,
+  typography: {
+    body: {
+      family: "IBM Plex Sans",
+      fallbacks: "sans-serif",
+      weight: "normal",
+    },
+    heading: {
+      family: "IBM Plex Sans",
+      fallbacks: "sans-serif",
+      weight: "semibold",
+    },
+    code: { family: "IBM Plex Mono", fallbacks: "monospace" },
+  },
+  tokens: {
+    "--font-size-xs": "12px",
+    "--font-size-sm": "14px",
+    "--font-size-base": "16px",
+    "--font-size-lg": "18px",
+    "--font-size-xl": "20px",
+    "--font-size-2xl": "24px",
+    "--font-size-3xl": "30px",
+    "--font-size-4xl": "36px",
+    "--font-size-5xl": "48px",
+    "--text-body-size": "16px",
+    "--text-body-leading": "24px",
+    "--text-code-size": "14px",
+    "--text-code-leading": "22px",
+    "--color-accent": ["#0041B1", "#0A3785"],
+    "--color-accent-muted": ["#D7DFF2", "#0E1E3C"],
+    "--color-on-accent": ["#FFFFFF", "#FFFFFF"],
+    "--color-text-accent": ["#0049AA", "#7898D7"],
+    "--color-icon-accent": ["#0041B1", "#7898D7"],
+    "--color-background-body": ["#F4F5F7", "#02070B"],
+    "--color-background-surface": ["#FFFFFF", "#13171A"],
+    "--color-background-card": ["#FFFFFF", "#13171A"],
+    "--color-background-popover": ["#FFFFFF", "#212629"],
+    "--color-background-muted": ["#E1E2E6", "#13171A"],
+    "--color-background-inverted": ["#09090B", "#FFFFFF"],
+    "--color-text-primary": ["#212629", "#FFFFFF"],
+    "--color-text-secondary": ["#394048", "#B2B7BD"],
+    "--color-text-disabled": ["#B2B7BD", "#656E7B"],
+    "--color-icon-primary": ["#212629", "#FFFFFF"],
+    "--color-icon-secondary": ["#656E7B", "#B2B7BD"],
+    "--color-icon-disabled": ["#B2B7BD", "#656E7B"],
+    "--color-border": ["#E1E2E6", "#212629"],
+    "--color-border-emphasized": ["#B2B7BD", "#394048"],
+    "--color-border-control": ["#E1E2E6", "#282D33"],
+    "--color-info": ["#0A3785", "#7898D7"],
+    "--color-info-muted": ["#EFF6FF", "#0E1E3C"],
+    "--color-on-info": ["#FFFFFF", "#FFFFFF"],
+    "--color-text-info": ["#0A3785", "#7898D7"],
+    "--color-error": ["#FF452C", "#FF452C"],
+    "--color-error-muted": ["#FEF2F2", "#3F1210"],
+    "--color-on-error": ["#FFFFFF", "#FFFFFF"],
+    "--color-text-error": ["#FF452C", "#FF8A7A"],
+    "--color-warning": ["#FF9916", "#FF9916"],
+    "--color-warning-muted": ["#FFF7ED", "#3D2208"],
+    "--color-on-warning": ["#212629", "#212629"],
+    "--color-text-warning": ["#EA580C", "#FFB86A"],
+    "--color-success": ["#00A651", "#00A651"],
+    "--color-success-muted": ["#F0FDF4", "#0C2A18"],
+    "--color-on-success": ["#FFFFFF", "#FFFFFF"],
+    "--color-text-success": ["#16A34A", "#4ADE80"],
+    "--radius-element": "4px",
+    "--radius-container": "8px",
+    "--radius-full": "999px",
+  },
+});

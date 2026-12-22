@@ -44,6 +44,15 @@ function RouteError() {
 
 export const routes: RouteObject[] = [
   {
+    // Standalone Astryx spike. Kept outside the Chakra providers so the
+    // current product shell stays unchanged.
+    path: "astryx",
+    lazy: async () => ({
+      Component: (await import("@/src/pages/astryx-workspace")).default,
+    }),
+    HydrateFallback: () => null,
+  },
+  {
     element: <Root />,
     // Blank while the first page's chunk loads.
     HydrateFallback: () => null,
