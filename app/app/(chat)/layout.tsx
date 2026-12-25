@@ -1,12 +1,5 @@
-import {
-  Box,
-  Grid,
-  Drawer,
-  Portal,
-  IconButton,
-  useBreakpointValue,
-} from "@chakra-ui/react";
 import { useEffect, useState } from "react";
+import { ListIcon } from "@phosphor-icons/react";
 
 import ChatPanel from "@/app/ChatPanel";
 import UploadAreaDialog from "@/app/components/UploadAreaDialog";
@@ -20,7 +13,6 @@ import PageHeader from "@/app/components/PageHeader";
 import SystemBanner from "@/app/components/SystemBanner";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
 import DraggableBottomSheet from "@/src/shared/ui/BottomSheet";
-import { ListIcon } from "@phosphor-icons/react";
 import useSidebarStore from "@/app/store/sidebarStore";
 import useAgentProfileStore from "@/app/store/agentProfileStore";
 import useViewContextStore from "@/app/store/viewContextStore";
@@ -30,6 +22,9 @@ import { ViewAnalysisTrigger } from "@/src/features/analysis";
 import { CreateDashboardTrigger } from "@/src/features/dashboards";
 import { ProfileAskTrigger } from "@/src/features/front-door";
 import { OnboardingTour } from "@/src/features/onboarding";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Sheet, SheetPopup, SheetTrigger } from "@/src/shared/ui/coss/sheet";
+import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
 import { useFirstVisitOrder } from "./useFirstVisitOrder";
 
 export default function DashboardLayout({
@@ -40,7 +35,8 @@ export default function DashboardLayout({
   const isReady = useAuthGuard();
   const [sheetHeight, setSheetHeight] = useState(400);
   const { toggleSidebar } = useSidebarStore();
-  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isMobile = !isDesktop;
   const [mobileHeight, setMobileHeight] = useState("0");
   const { holdWhatsNew, profileAskWaits } = useFirstVisitOrder();
 
@@ -59,119 +55,67 @@ export default function DashboardLayout({
   }, []);
 
   const DesktopLayout = (
-    <Box
-      position="relative"
-      w="100vw"
-      h="100%"
-      overflow="hidden"
-      display={{ base: "none", md: "block" }}
-    >
+    <div className="relative hidden h-full w-screen overflow-hidden md:block">
       {/* Desktop only: classic has no catalogue, and on mobile the composer
           opens the dataset picker dialog instead. */}
       <Map legendHeaderAction={<LegendDatasetsButton />} />
-      <Box
-        position="absolute"
-        top={0}
-        bottom={0}
-        left={0}
-        zIndex={CATALOG_COLUMN_Z_INDEX}
-        pointerEvents="none"
-        display={{ base: "none", md: "block" }}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 hidden md:block"
+        style={{ zIndex: CATALOG_COLUMN_Z_INDEX }}
       >
         <CatalogPanel />
         <AreasPanel />
         <InsightsPanel />
-      </Box>
-      <Box
-        position="absolute"
-        top={0}
-        bottom={0}
-        left={0}
-        zIndex={1100}
-        display="flex"
-        flexDir="column"
-        pointerEvents="none"
-      >
-        <Box
-          pointerEvents="none"
-          minH={0}
-          display="flex"
-          flexDir="column"
-          h="100%"
-        >
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-[1100] flex flex-col">
+        <div className="pointer-events-none flex h-full min-h-0 flex-col">
           <ChatPanel />
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 
   const MobileLayout = (
-    <Box
-      position="relative"
-      w="100vw"
-      h={{ base: mobileHeight, md: 0 }}
-      overflow="hidden"
-      gridRow={{ base: 1, md: "none" }}
-      display={{ base: "block", md: "none" }}
+    <div
+      className="relative row-1 block w-screen overflow-hidden md:row-auto md:hidden md:h-0"
+      style={{ height: isMobile ? mobileHeight : undefined }}
     >
-      <Box
-        w="100%"
-        h={`calc(100% - ${sheetHeight}px + 12px)`}
-        transition="height 0.05s linear"
+      <div
+        className="w-full transition-[height] duration-50 ease-linear"
+        style={{ height: `calc(100% - ${sheetHeight}px + 12px)` }}
       >
-        <Drawer.Root placement="start">
-          <Drawer.Trigger asChild>
-            <IconButton
-              variant="plain"
-              bg="bg"
-              position="absolute"
-              top={3}
-              left={3}
-              rounded="sm"
-              overflow="hidden"
-              zIndex={100}
-              onClick={toggleSidebar}
-            >
-              <ListIcon />
-            </IconButton>
-          </Drawer.Trigger>
-          <Portal>
-            <Drawer.Backdrop backdropFilter="blur(2px)" />
-            <Drawer.Positioner>
-              <Drawer.Content>
-                <Sidebar />
-              </Drawer.Content>
-            </Drawer.Positioner>
-          </Portal>
-        </Drawer.Root>
-        <Box
-          position="absolute"
-          top={3}
-          left={"3.75rem"}
-          maxW="calc(100% - 4.5rem)"
-          rounded="sm"
-          overflow="hidden"
-          zIndex={100}
-        >
+        <Sheet>
+          <SheetTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-3 left-3 z-[100] overflow-hidden rounded-sm bg-background"
+                onClick={toggleSidebar}
+              />
+            }
+          >
+            <ListIcon />
+          </SheetTrigger>
+          <SheetPopup side="left" showCloseButton={false} className="p-0">
+            <Sidebar />
+          </SheetPopup>
+        </Sheet>
+        <div className="absolute top-3 left-[3.75rem] z-[100] max-w-[calc(100%-4.5rem)] overflow-hidden rounded-sm">
           <PageHeader holdWhatsNew={holdWhatsNew} />
-        </Box>
+        </div>
         <Map />
-      </Box>
+      </div>
       <DraggableBottomSheet onHeightChange={setSheetHeight}>
         <ChatPanel />
       </DraggableBottomSheet>
-    </Box>
+    </div>
   );
 
   if (!isReady) return null;
 
   return (
-    <Grid
-      maxH="min(100dvh, 100vh)"
-      h="min(100dvh, 100vh)"
-      templateRows={{ base: "1fr", md: "min-content minmax(0px, 1fr)" }}
-      bg="bg"
-    >
+    <div className="grid h-[min(100dvh,100vh)] max-h-[min(100dvh,100vh)] grid-rows-[1fr] bg-background md:grid-rows-[min-content_minmax(0px,1fr)]">
       <UploadAreaDialog />
       <AnalysisCtaTrigger />
       <ViewAnalysisTrigger />
@@ -179,15 +123,12 @@ export default function DashboardLayout({
       {!profileAskWaits && <ProfileAskTrigger />}
 
       {!isMobile && (
-        <Box>
+        <div>
           <PageHeader holdWhatsNew={holdWhatsNew} />
           {/* Rebrand announcement sits full-width directly below the header and
-              supersedes the preview DisclaimerPanel while it is showing.
-              Desktop-only by design: it lives in the desktop header cell and
-              replaces the desktop-only DisclaimerPanel, leaving the mobile
-              bottom-sheet layout untouched. */}
+              supersedes the preview DisclaimerPanel while it is showing. */}
           <SystemBanner dismissible />
-        </Box>
+        </div>
       )}
       {isMobile ? MobileLayout : DesktopLayout}
       {/* The guided tour is desktop-only: its steps target the side-by-side
@@ -195,6 +136,6 @@ export default function DashboardLayout({
       {!isMobile && <OnboardingTour />}
 
       {children}
-    </Grid>
+    </div>
   );
 }

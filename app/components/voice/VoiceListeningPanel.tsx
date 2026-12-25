@@ -1,5 +1,6 @@
-import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import { StopIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import VoiceLanguageMenu from "./VoiceLanguageMenu";
 
 function formatTimer(seconds: number): string {
@@ -33,84 +34,57 @@ export default function VoiceListeningPanel({
   const hasTranscript = committed.length > 0 || interim.length > 0;
 
   return (
-    <Flex
-      flexDir="column"
-      animation={reducedMotion ? undefined : "fadeSlideIn 0.22s ease both"}
+    <div
+      className={cn(
+        "flex flex-col",
+        !reducedMotion && "animate-[fadeSlideIn_0.22s_ease_both]"
+      )}
     >
       {/* Visual: red dot + "Listening" + timer */}
-      <Flex align="center" gap="2" minH="34px" mb="2.5">
-        <Flex flex="1" align="center" gap="2">
-          <Box
-            w="9px"
-            h="9px"
-            borderRadius="full"
-            bg="red.500"
-            animation={reducedMotion ? undefined : "vpDotBlink 1s infinite"}
+      <div className="mb-2.5 flex min-h-[34px] items-center gap-2">
+        <div className="flex flex-1 items-center gap-2">
+          <div
+            className={cn(
+              "size-[9px] rounded-full bg-red-500",
+              !reducedMotion && "animate-[vpDotBlink_1s_infinite]"
+            )}
           />
-          <Text fontSize="xs" color="fg.muted">
-            Listening
-          </Text>
-        </Flex>
-        <Text
-          fontFamily="mono"
-          fontSize="xs"
-          color="gray.500"
-          css={{ fontVariantNumeric: "tabular-nums" }}
-        >
+          <span className="text-xs text-muted-foreground">Listening</span>
+        </div>
+        <span className="font-mono text-xs text-gray-500 tabular-nums">
           {formatTimer(seconds)}
-        </Text>
-      </Flex>
+        </span>
+      </div>
 
       {/* Transcript */}
-      <Box minH="42px" fontSize="sm" lineHeight="1.5" color="fg">
+      <div className="min-h-[42px] text-sm leading-normal text-foreground">
         {hasTranscript ? (
           <>
-            <Text as="span">{committed}</Text>
-            <Text as="span" color="gray.400">
+            <span>{committed}</span>
+            <span className="text-gray-400">
               {interim ? `${committed ? " " : ""}${interim}` : ""}
-            </Text>
+            </span>
           </>
         ) : (
-          <Text as="span" color="gray.400">
-            Listening…
-          </Text>
+          <span className="text-gray-400">Listening…</span>
         )}
-      </Box>
+      </div>
 
       {/* Footer: language override + stop */}
-      <Flex justify="space-between" align="center" mt="3">
+      <div className="mt-3 flex items-center justify-between">
         <VoiceLanguageMenu value={lang} onChange={onLangChange} />
         <Button
           type="button"
           onClick={onStop}
           aria-label="Stop and use transcript"
-          borderRadius="full"
-          bg="red.500"
-          color="white"
-          _hover={{ bg: "red.600" }}
-          pl="2"
-          pr="3"
-          py="1.5"
-          h="auto"
-          gap="2"
-          fontSize="xs"
-          fontWeight="semibold"
+          className="h-auto gap-2 rounded-full bg-red-500 py-1.5 pr-3 pl-2 text-xs font-semibold text-white hover:bg-red-600"
         >
-          <Box
-            as="span"
-            w="22px"
-            h="22px"
-            borderRadius="full"
-            bg="whiteAlpha.300"
-            display="inline-flex"
-            alignItems="center"
-            justifyContent="center"
-          >
+          <span className="inline-flex size-[22px] items-center justify-center rounded-full bg-white/30">
             <StopIcon size={11} weight="fill" />
-          </Box>
+          </span>
           Stop &amp; use
         </Button>
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

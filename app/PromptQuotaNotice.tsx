@@ -1,4 +1,3 @@
-import { Box, BoxProps, Text, Link as ChLink } from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
 
 import ChatStatusInfo from "@/src/shared/ui/ChatStatusInfo";
@@ -6,29 +5,28 @@ import { usePromptQuota } from "./hooks/usePromptQuota";
 
 /**
  * The "you've hit today's prompt limit" banner shown above the chat input.
- * Self-guarding: renders nothing until the quota is exhausted. Wrapper padding
- * differs between panels, so any BoxProps passed are spread onto the wrapper.
+ * Self-guarding: renders nothing until the quota is exhausted.
  */
-function PromptQuotaNotice(props: BoxProps) {
+function PromptQuotaNotice({ className }: { className?: string }) {
   const { promptsExhausted, totalPrompts } = usePromptQuota();
   if (!promptsExhausted) return null;
 
   return (
-    <Box {...props}>
+    <div className={className}>
       <ChatStatusInfo type="error">
-        <Text>
+        <p>
           <strong>
             You&apos;ve reached today&apos;s limit of {totalPrompts} prompts.
           </strong>
           <br />
           Wait until tomorrow for new prompts, or{" "}
-          <ChLink as={Link} href="/app/classic">
+          <Link href="/app/classic" className="text-primary underline">
             continue without AI
-          </ChLink>
+          </Link>
           .
-        </Text>
+        </p>
       </ChatStatusInfo>
-    </Box>
+    </div>
   );
 }
 

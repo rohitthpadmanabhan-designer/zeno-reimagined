@@ -1,14 +1,3 @@
-import {
-  Box,
-  useClipboard,
-  Flex,
-  IconButton,
-  Textarea,
-  Button,
-  HStack,
-  Popover,
-  Portal,
-} from "@chakra-ui/react";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import { ChatMessage } from "@/src/entities/chat";
 import WidgetMessage from "./WidgetMessage";
@@ -23,13 +12,13 @@ import {
   InfoIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import LclLogo from "@/src/shared/ui/LclLogo";
 import ContextTag from "@/src/shared/ui/ContextTag";
 import { useEffect, useState, useCallback, useMemo, ReactNode } from "react";
 import remarkBreaks from "remark-breaks";
 import { useTranslation } from "@/src/shared/lib/i18n";
-import { WarningIcon } from "@phosphor-icons/react";
 import useChatStore from "../store/chatStore";
 import { toaster } from "@/src/shared/ui/toaster";
 import { apiFetch } from "@/src/shared/api/api-client";
@@ -50,6 +39,15 @@ import {
   resolveCitedArticle,
 } from "@/app/lib/blog-citations";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
+import { useCopyToClipboard } from "@/src/shared/lib/hooks/use-copy-to-clipboard";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { Textarea } from "@/src/shared/ui/coss/textarea";
+import { cn } from "@/src/shared/lib/cn";
 
 function nodeToText(children: ReactNode): string {
   if (typeof children === "string" || typeof children === "number") {
@@ -63,10 +61,9 @@ function nodeToText(children: ReactNode): string {
 
 interface MessageBubbleProps {
   message: ChatMessage;
-  isConsecutive?: boolean; // Whether this message is consecutive to the previous one of the same type
+  isConsecutive?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
-  /** Attached to the bubble's root so ChatMessages can track its position. */
   bubbleRef?: React.Ref<HTMLDivElement>;
 }
 
@@ -79,15 +76,13 @@ function MessageBubble({
 }: MessageBubbleProps) {
   const { t } = useTranslation();
   const [formattedTimestamp, setFormattedTimestamp] = useState("");
-  const clipboard = useClipboard({ value: message.message });
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
   const [isRating, setIsRating] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackText, setFeedbackText] = useState("");
   const { currentThreadId, citedArticlesBySlug } = useChatStore();
 
   useEffect(() => {
-    // This has to be done by a useEffect, otherwise there will be a hydration
-    // mismatch because the timestamp is different on the server and client
     const date = new Date(message.timestamp);
     const time = date.toLocaleString([], {
       hour: "2-digit",
@@ -115,7 +110,6 @@ function MessageBubble({
           });
           return;
         }
-        // Only attempt rating for assistant messages with a traceId
         if (!message.traceId) return;
         const res = await apiFetch(`/api/threads/${threadId}/rating`, {
           method: "POST",
@@ -191,7 +185,7 @@ function MessageBubble({
   const markdownComponents = useMemo<Components>(
     () => ({
       a: ({ node, href, children, ...rest }) => {
-        void node; // not forwarded to the DOM element
+        void node;
         const label = nodeToText(children);
         if (href && isBlogCitation(href, label)) {
           return (
@@ -234,67 +228,52 @@ function MessageBubble({
 
   if (isSystem) {
     return (
-      <Box
-        mb={4}
-        css={{
-          "& p": { fontSize: "12px", lineHeight: "1.5" },
-          "& p:first-of-type > strong": {
-            display: "block",
-            fontSize: "16px",
-            fontWeight: "500",
-            color: "fg.link",
-            lineHeight: "1.5",
-            marginBottom: "8px",
-          },
-          "& > p:not(:last-of-type)": { marginBottom: "8px" },
-          "& a": {
-            textDecoration: "underline",
-            color: "fg.link",
-          },
-        }}
-      >
+      <div className="mb-4 [&>p:not(:last-of-type)]:mb-2 [&_a]:text-[var(--zeno-fg-link)] [&_a]:underline [&_p]:text-xs [&_p]:leading-normal [&_p:first-of-type>strong]:mb-2 [&_p:first-of-type>strong]:block [&_p:first-of-type>strong]:text-base [&_p:first-of-type>strong]:leading-normal [&_p:first-of-type>strong]:font-medium [&_p:first-of-type>strong]:text-[var(--zeno-fg-link)]">
         <Markdown remarkPlugins={[remarkBreaks]}>{t("chat.welcome")}</Markdown>
-      </Box>
+      </div>
     );
   }
 
   if (isAreaCard && message.aoiSelection) {
     return (
-      <Box my={2} width="100%">
+      <div className="my-2 w-full">
         <AreaCard aoiSelection={message.aoiSelection} />
-      </Box>
+      </div>
     );
   }
 
   if (message.type === "dashboard-card" && message.dashboardId) {
     return (
-      <Box my={2} width="100%">
+      <div className="my-2 w-full">
         <DashboardChatCard
           dashboardId={message.dashboardId}
           dashboardName={message.dashboardName}
         />
-      </Box>
+      </div>
     );
   }
 
   if (message.type === "nudge" && message.nudge) {
     return (
-      <Box my={2}>
+      <div className="my-2">
         <ChatNudge nudge={message.nudge} />
-      </Box>
+      </div>
     );
   }
 
   if (message.type === "analyse-nudge" && message.analyseSuggestion) {
-    // An accepted nudge is a past choice — leave a larger gap below it so a new
-    // nudge block (for another area) reads as separate from it.
     return (
-      <Box mt={2} mb={message.analyseSuggestion.accepted ? 6 : 2}>
+      <div
+        className={cn(
+          "mt-2",
+          message.analyseSuggestion.accepted ? "mb-6" : "mb-2"
+        )}
+      >
         <AnalyseNudge
           messageId={message.id}
           suggestion={message.analyseSuggestion}
         />
-      </Box>
+      </div>
     );
   }
 
@@ -303,16 +282,18 @@ function MessageBubble({
     message.viewAnalysisSuggestion
   ) {
     return (
-      <Box
-        mt={2}
-        mb={message.viewAnalysisSuggestion.accepted ? 6 : 2}
+      <div
+        className={cn(
+          "mt-2",
+          message.viewAnalysisSuggestion.accepted ? "mb-6" : "mb-2"
+        )}
         {...tourAnchor(TOUR_ANCHORS.viewAnalysisNudge)}
       >
         <ViewAnalysisNudge
           messageId={message.id}
           suggestion={message.viewAnalysisSuggestion}
         />
-      </Box>
+      </div>
     );
   }
 
@@ -321,94 +302,76 @@ function MessageBubble({
     message.createDashboardSuggestion
   ) {
     return (
-      <Box mt={2} mb={2}>
+      <div className="my-2">
         <CreateDashboardNudge suggestion={message.createDashboardSuggestion} />
-      </Box>
+      </div>
     );
   }
 
-  // Front door: the in-chat profile card and the later banner leading to it
-  // (client-only, never replayed).
   if (message.type === "profile-prompt") {
     return (
-      <Box my={2}>
+      <div className="my-2">
         <ProfilePromptMessage messageId={message.id} />
-      </Box>
+      </div>
     );
   }
 
   if (message.type === "profile-nudge") {
     return (
-      <Box my={2}>
+      <div className="my-2">
         <ProfileNudgeMessage messageId={message.id} />
-      </Box>
+      </div>
     );
   }
 
-  // For widget messages, render them in a full-width container
   if (isWidget && message.widgets) {
     return message.widgets.map((widget, idx) => (
-      <Box
-        my={4}
+      <div
+        className="my-4 scroll-mt-8"
         key={`${widget.title} ${message.id}`}
         id={`widget-${message.id}-${idx}`}
-        scrollMarginTop="32px"
       >
         <WidgetMessage widget={widget} />
-      </Box>
+      </div>
     ));
   }
 
+  const markdownHeadingProse =
+    "[&>p:not(:last-of-type)]:mb-2 [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:border-b [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:border-muted [&>h1,&>h2,&>h3,&>h4,&>h5,&>h6]:pb-2";
+
   return (
-    <Box
+    <div
       ref={bubbleRef}
-      display="flex"
-      justifyContent={isUser ? "flex-end" : "flex-start"}
-      mb={isConsecutive || message.suppressFooter ? 1 : 4}
-      // Driven by the isFirst prop rather than a :first-child selector so the
-      // PinnedPrompt overlay (rendered as the list's first child) can't
-      // disturb the spacing.
-      mt={isFirst ? { base: 3, md: 6 } : undefined}
+      className={cn(
+        "flex",
+        isUser ? "justify-end" : "justify-start",
+        isConsecutive || message.suppressFooter ? "mb-1" : "mb-4",
+        isFirst && "mt-3 md:mt-6"
+      )}
     >
-      <Box
-        display="flex"
-        flexDir="column"
-        alignItems={isUser ? "flex-end" : "flex-start"}
-        w={isUser ? "fit-content" : "100%"}
-        maxW={isUser ? "80%" : "none"}
-        bg={
+      <div
+        className={cn(
+          "flex flex-col rounded-lg",
+          isUser
+            ? "w-fit max-w-[80%] items-end rounded-br-sm"
+            : "w-full items-start rounded-bl-sm",
           isError
-            ? "red.50"
+            ? "border border-red-200 bg-red-50 text-red-800"
             : isStopped
-              ? "gray.50"
+              ? "border border-gray-200 bg-gray-50 text-muted-foreground"
               : isWarning
-                ? "white"
+                ? "border border-gray-200 bg-white text-xs text-muted-foreground italic"
                 : isUser
-                  ? "primary.100"
-                  : "transparent"
-        }
-        color={isError ? "red.800" : isStopped || isWarning ? "fg.muted" : "fg"}
-        fontSize={isWarning ? "xs" : undefined}
-        fontStyle={isWarning ? "italic" : undefined}
-        px={isUser || isError || isWarning || isStopped ? 4 : 0}
-        py={isUser || isError || isWarning || isStopped ? 3 : 0}
-        borderRadius="lg"
-        borderBottomRightRadius={isUser ? "sm" : "lg"}
-        borderBottomLeftRadius={isUser ? "lg" : "sm"}
-        border={isError || isWarning || isStopped ? "1px solid" : "none"}
-        borderColor={
-          isError
-            ? "red.200"
-            : isWarning || isStopped
-              ? "gray.200"
-              : "transparent"
-        }
+                  ? "bg-[var(--zeno-primary-100)] text-foreground"
+                  : "border-transparent bg-transparent text-foreground",
+          (isUser || isError || isWarning || isStopped) && "px-4 py-3"
+        )}
       >
         {hasContext && context && (
-          <Flex gap="2" wrap="wrap" mb="1">
-            <Flex gap="1" fontSize="xs" color="fg.muted">
+          <div className="mb-1 flex flex-wrap gap-2">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <ArrowBendDownRightIcon /> Context:
-            </Flex>
+            </div>
             {context.datasets?.map((name) => (
               <ContextTag
                 key={`ds-${name}`}
@@ -429,54 +392,33 @@ function MessageBubble({
                 content={`${context.daterange.start_date} — ${context.daterange.end_date}`}
               />
             )}
-          </Flex>
+          </div>
         )}
         {isError ? (
-          <Flex alignItems="center" gap="2">
-            <WarningIcon weight="fill" color="red" />
-            <Box
-              css={{
-                "& > p:not(:last-of-type)": { mb: 2 },
-                "& > h1, & > h2, & > h3, & > h4, & > h5, & > h6": {
-                  borderBottom: "1px solid",
-                  borderColor: "bg.muted",
-                  pb: 2,
-                },
-              }}
-            >
+          <div className="flex items-center gap-2">
+            <WarningIcon weight="fill" color="red" className="shrink-0" />
+            <div className={markdownHeadingProse}>
               <Markdown remarkPlugins={[remarkBreaks]}>
                 {message.message}
               </Markdown>
-            </Box>
-          </Flex>
+            </div>
+          </div>
         ) : isWarning ? (
-          <Flex alignItems="center" gap="2">
-            <WarningIcon />
-            <Box>{message.message}</Box>
-          </Flex>
+          <div className="flex items-center gap-2">
+            <WarningIcon className="shrink-0" />
+            <div>{message.message}</div>
+          </div>
         ) : isStopped ? (
-          <Flex alignItems="center" gap="2">
-            <InfoIcon weight="regular" />
-            <Box>{message.message}</Box>
-          </Flex>
+          <div className="flex items-center gap-2">
+            <InfoIcon weight="regular" className="shrink-0" />
+            <div>{message.message}</div>
+          </div>
         ) : (
-          <Box
-            css={{
-              "& > p:not(:last-of-type)": { mb: 2 },
-              "& > h1, & > h2, & > h3, & > h4, & > h5, & > h6": {
-                borderBottom: "1px solid",
-                borderColor: "bg.muted",
-                pb: 2,
-              },
-              "& a:not([data-citation])": {
-                textDecoration: "underline",
-                color: "primary.solid",
-                transition: "all 0.24s ease",
-              },
-              "& a:not([data-citation]):hover": {
-                opacity: 0.64,
-              },
-            }}
+          <div
+            className={cn(
+              markdownHeadingProse,
+              "[&_a:not([data-citation])]:text-primary [&_a:not([data-citation])]:underline [&_a:not([data-citation])]:transition-all [&_a:not([data-citation])]:duration-200 [&_a:not([data-citation]):hover]:opacity-65"
+            )}
           >
             <CopySelectionTooltip enabled={!isUser}>
               <Markdown
@@ -486,10 +428,10 @@ function MessageBubble({
                 {message.message}
               </Markdown>
             </CopySelectionTooltip>
-          </Box>
+          </div>
         )}
         {analysisWidgets.length > 0 && (
-          <Flex direction="column" gap="2" mt="2" w="100%">
+          <div className="mt-2 flex w-full flex-col gap-2">
             {analysisWidgets.map((widget, idx) => (
               <AnalysisCard
                 key={`${message.id}-analysis-${idx}`}
@@ -497,124 +439,100 @@ function MessageBubble({
                 timestamp={message.timestamp}
               />
             ))}
-          </Flex>
+          </div>
         )}
         {citedArticleRefs.length > 0 && (
           <BlogCitationsList refs={citedArticleRefs} />
         )}
         {showFooter && (
-          <Flex
-            alignItems="center"
-            w="full"
-            justifyContent="space-between"
-            gap="2"
-            transition="all 0.32s ease-in-out"
-            opacity={0.5}
-            _hover={{ opacity: 1 }}
-          >
-            <Flex
-              fontSize="xs"
-              color="fg.muted"
-              gap="2"
-              textAlign={isUser ? "right" : "left"}
+          <div className="flex w-full items-center justify-between gap-2 opacity-50 transition-all duration-300 ease-in-out hover:opacity-100">
+            <div
+              className={cn(
+                "flex gap-2 text-xs text-muted-foreground",
+                isUser ? "text-right" : "text-left"
+              )}
             >
               <LclLogo width={11} avatarOnly />
               {formattedTimestamp}
-            </Flex>
-            <Flex>
+            </div>
+            <div className="flex">
               <Tooltip
                 content={
-                  clipboard.copied
-                    ? "Response copied to clipboard"
-                    : "Copy response"
+                  isCopied ? "Response copied to clipboard" : "Copy response"
                 }
               >
-                <IconButton
+                <Button
                   variant="ghost"
-                  size="xs"
-                  onClick={() => {
-                    clipboard.copy();
-                  }}
+                  size="icon-xs"
+                  onClick={() => copyToClipboard(message.message)}
                 >
-                  {clipboard.copied ? <CheckIcon /> : <CopyIcon />}
-                </IconButton>
+                  {isCopied ? <CheckIcon /> : <CopyIcon />}
+                </Button>
               </Tooltip>
               <Tooltip content="Good response">
-                <IconButton
+                <Button
                   variant="ghost"
-                  size="xs"
-                  onClick={() => {
-                    rateMessage(1);
-                  }}
+                  size="icon-xs"
+                  onClick={() => rateMessage(1)}
                   disabled={isRating || !message.traceId}
                 >
                   <ThumbsUpIcon />
-                </IconButton>
+                </Button>
               </Tooltip>
-              <Popover.Root
-                open={feedbackOpen}
-                onOpenChange={(e) => setFeedbackOpen(e.open)}
-                positioning={{ placement: "bottom-end" }}
-              >
+              <Popover open={feedbackOpen} onOpenChange={setFeedbackOpen}>
                 <Tooltip content="Bad response">
-                  <Box display="inline-block">
-                    <Popover.Trigger asChild>
-                      <IconButton
-                        variant="ghost"
-                        size="xs"
-                        disabled={isRating || !message.traceId}
-                        onClick={async () => {
-                          await rateMessage(-1);
-                          setFeedbackOpen(true);
-                        }}
-                      >
-                        <ThumbsDownIcon />
-                      </IconButton>
-                    </Popover.Trigger>
-                  </Box>
-                </Tooltip>
-                <Portal>
-                  <Popover.Positioner>
-                    <Popover.Content>
-                      <Popover.Body>
-                        <Textarea
-                          value={feedbackText}
-                          onChange={(e) => setFeedbackText(e.target.value)}
-                          placeholder="Tell us what went wrong (optional)"
-                          size="sm"
-                          rows={3}
+                  <div className="inline-block">
+                    <PopoverTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          disabled={isRating || !message.traceId}
+                          onClick={async () => {
+                            await rateMessage(-1);
+                            setFeedbackOpen(true);
+                          }}
                         />
-                        <HStack justify="flex-end" mt="2" gap="2">
-                          <Button
-                            variant="ghost"
-                            size="xs"
-                            onClick={() => {
-                              setFeedbackOpen(false);
-                              setFeedbackText("");
-                            }}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            size="xs"
-                            disabled={isRating}
-                            colorPalette="primary"
-                            onClick={submitFeedback}
-                          >
-                            Send feedback
-                          </Button>
-                        </HStack>
-                      </Popover.Body>
-                      <Popover.CloseTrigger />
-                    </Popover.Content>
-                  </Popover.Positioner>
-                </Portal>
-              </Popover.Root>
-            </Flex>
-          </Flex>
+                      }
+                    >
+                      <ThumbsDownIcon />
+                    </PopoverTrigger>
+                  </div>
+                </Tooltip>
+                <PopoverPopup side="bottom" align="end" className="w-64 p-3">
+                  <Textarea
+                    value={feedbackText}
+                    onChange={(e) => setFeedbackText(e.target.value)}
+                    placeholder="Tell us what went wrong (optional)"
+                    rows={3}
+                    className="text-sm"
+                  />
+                  <div className="mt-2 flex justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        setFeedbackOpen(false);
+                        setFeedbackText("");
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      size="xs"
+                      disabled={isRating}
+                      onClick={submitFeedback}
+                    >
+                      Send feedback
+                    </Button>
+                  </div>
+                </PopoverPopup>
+              </Popover>
+            </div>
+          </div>
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 

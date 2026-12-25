@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef } from "react";
-import { Box, BoxProps } from "@chakra-ui/react";
 import useChatStore from "@/app/store/chatStore";
 import useViewContextStore from "@/app/store/viewContextStore";
 import { usePinnedPrompt } from "@/app/hooks/usePinnedPrompt";
@@ -11,12 +10,12 @@ import SamplePrompts from "./SamplePrompts";
 
 interface ChatMessagesProps {
   /**
-   * Top padding of the message list. Lives here (inside the scroll container)
-   * rather than as `pt` on the scroller itself because scroll-container
-   * padding is added to `position: sticky` offsets, which would push the
-   * PinnedPrompt overlay down by the padding amount.
+   * Top padding of the message list (in Tailwind spacing units, e.g. 3 or 4).
+   * Lives here (inside the scroll container) rather than as `pt` on the
+   * scroller itself because scroll-container padding is added to
+   * `position: sticky` offsets.
    */
-  pt?: BoxProps["pt"];
+  pt?: number;
 }
 
 function ChatMessages({ pt }: ChatMessagesProps) {
@@ -45,8 +44,6 @@ function ChatMessages({ pt }: ChatMessagesProps) {
   };
 
   // Track whether the user has manually scrolled away from the bottom.
-  // Subtract spacer height so the spacer doesn't inflate the distance-to-bottom
-  // and falsely mark the user as having scrolled away.
   useEffect(() => {
     const parent = containerRef.current?.parentElement;
     if (!parent) return;
@@ -66,8 +63,6 @@ function ChatMessages({ pt }: ChatMessagesProps) {
   useEffect(() => {
     const lastMessage = messages[messages.length - 1];
     if (lastMessage?.type === "user" && lastUserMessageRef.current) {
-      // Lock the viewport at the user message. ResizeObserver is suppressed
-      // (shouldAutoScroll=false) so the spacer addition doesn't scroll us away.
       shouldAutoScroll.current = false;
       const parent = containerRef.current?.parentElement;
       if (parent) {
@@ -76,15 +71,12 @@ function ChatMessages({ pt }: ChatMessagesProps) {
         parent.scrollTop += msgRect.top - parentRect.top - 16;
       }
     } else {
-      // AI has started or loading ended — re-enable auto-scroll.
-      // Don't call scrollToBottom here; the ResizeObserver will trigger it
-      // once AI content actually overflows the viewport.
       shouldAutoScroll.current = true;
     }
   }, [messages, isLoading]);
 
   // Scroll on content resize — but only once AI content has grown past the
-  // visible fold. This lets messages fill the blank space before scrolling.
+  // visible fold.
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -98,6 +90,7 @@ function ChatMessages({ pt }: ChatMessagesProps) {
         scrollToBottom();
       }
     });
+
     observer.observe(containerRef.current);
 
     return () => observer.disconnect();
@@ -107,18 +100,18 @@ function ChatMessages({ pt }: ChatMessagesProps) {
   const lastUserMessageIndex = messages.findLastIndex(
     (msg) => msg.type === "user"
   );
-  // "Last" for MessageBubble's footer: a trailing transient message (the
-  // profile card) mustn't take it from the answer above, whose copy/rating
-  // footer depends on being last. Without one this is the last index.
   const lastIndex = messages.findLastIndex((msg) => !msg.transient);
 
   return (
-    <Box ref={containerRef} fontSize="sm" pt={pt}>
+    <div
+      ref={containerRef}
+      className="text-sm"
+      style={{ paddingTop: pt ? `${pt * 4}px` : undefined }}
+    >
       {pinnedMessage && (
         <PinnedPrompt message={pinnedMessage} onJump={jumpToPinnedPrompt} />
       )}
       {messages.map((message, index) => {
-        // Check if this message is consecutive to the previous one of the same type
         const previousMessage = index > 0 ? messages[index - 1] : null;
         const isConsecutive = previousMessage?.type === message.type;
         const isFirst = index === 0;
@@ -128,7 +121,7 @@ function ChatMessages({ pt }: ChatMessagesProps) {
         const isSeededGreeting = isFirst && message.type === "system";
         return (
           <Fragment key={message.id}>
-            {isLastUserMessage && <Box ref={lastUserMessageRef} />}
+            {isLastUserMessage && <div ref={lastUserMessageRef} />}
             {isSeededGreeting && onDashboard ? (
               <DashboardChatNudges showChips={messages.length < 2} />
             ) : (
@@ -146,11 +139,9 @@ function ChatMessages({ pt }: ChatMessagesProps) {
             )}
             {message.type === "user" && (
               <>
-                {/* Show reasoning for current loading query (last user message) */}
                 {index === lastUserMessageIndex && isLoading && (
                   <Reasoning toolSteps={currentToolSteps} isLoading={true} />
                 )}
-                {/* Show reasoning for completed queries (user messages with toolSteps) */}
                 {message.toolSteps && message.toolSteps.length > 0 && (
                   <Reasoning
                     toolSteps={message.toolSteps}
@@ -161,14 +152,12 @@ function ChatMessages({ pt }: ChatMessagesProps) {
               </>
             )}
 
-            {/* Prompt options for first message, removed when sent. On the
-                dashboard surface DashboardChatNudges renders its own chips. */}
             {messages.length < 2 && !onDashboard && <SamplePrompts />}
           </Fragment>
         );
       })}
-      {isLoading && <Box ref={spacerRef} height="100vh" />}
-    </Box>
+      {isLoading && <div ref={spacerRef} className="h-screen" />}
+    </div>
   );
 }
 

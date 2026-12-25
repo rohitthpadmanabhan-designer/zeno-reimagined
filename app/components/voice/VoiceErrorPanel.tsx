@@ -1,4 +1,3 @@
-import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import {
   ArrowClockwiseIcon,
   MicrophoneIcon,
@@ -7,15 +6,15 @@ import {
   WaveformIcon,
 } from "@phosphor-icons/react";
 import type { VoiceErrorType } from "@/app/hooks/useSpeechInput";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 
 interface ErrorSpec {
   title: string;
   body: string;
   Icon: typeof MicrophoneSlashIcon;
   RetryIcon: typeof ArrowClockwiseIcon;
-  /** Semantic background/foreground tokens for the icon badge. */
-  tintBg: string;
-  tintFg: string;
+  tintClassName: string;
 }
 
 const ERROR_SPECS: Record<VoiceErrorType, ErrorSpec> = {
@@ -24,32 +23,28 @@ const ERROR_SPECS: Record<VoiceErrorType, ErrorSpec> = {
     body: "Zeno can't hear you. Allow microphone access in your browser's site settings to use voice input.",
     Icon: MicrophoneSlashIcon,
     RetryIcon: ArrowClockwiseIcon,
-    tintBg: "bg.error",
-    tintFg: "fg.error",
+    tintClassName: "bg-red-50 text-red-600",
   },
   "no-speech": {
     title: "No speech detected",
     body: "I didn't catch anything. Check that your microphone is working and try again.",
     Icon: WaveformIcon,
     RetryIcon: MicrophoneIcon,
-    tintBg: "bg.warning",
-    tintFg: "fg.warning",
+    tintClassName: "bg-amber-50 text-amber-600",
   },
   "no-mic": {
     title: "No microphone found",
     body: "Connect a microphone to use voice input, or type your question instead.",
     Icon: PlugsIcon,
     RetryIcon: ArrowClockwiseIcon,
-    tintBg: "bg.error",
-    tintFg: "fg.error",
+    tintClassName: "bg-red-50 text-red-600",
   },
   other: {
     title: "Voice input unavailable",
     body: "Something went wrong with voice input. Try again, or type your question instead.",
     Icon: MicrophoneSlashIcon,
     RetryIcon: ArrowClockwiseIcon,
-    tintBg: "bg.error",
-    tintFg: "fg.error",
+    tintClassName: "bg-red-50 text-red-600",
   },
 };
 
@@ -72,39 +67,27 @@ export default function VoiceErrorPanel({
   const { Icon, RetryIcon } = spec;
 
   return (
-    <Flex
-      gap="3"
-      animation={reducedMotion ? undefined : "fadeSlideIn 0.22s ease both"}
+    <div
+      className={cn(
+        "flex gap-3",
+        !reducedMotion && "animate-[fadeSlideIn_0.22s_ease_both]"
+      )}
     >
-      <Box
-        as="span"
-        flex="none"
-        w="34px"
-        h="34px"
-        borderRadius="full"
-        bg={spec.tintBg}
-        color={spec.tintFg}
-        display="inline-flex"
-        alignItems="center"
-        justifyContent="center"
+      <span
+        className={cn(
+          "inline-flex size-[34px] flex-none items-center justify-center rounded-full",
+          spec.tintClassName
+        )}
       >
         <Icon size={18} />
-      </Box>
-      <Box flex="1">
-        <Text fontSize="sm" fontWeight="semibold" color="fg">
-          {spec.title}
-        </Text>
-        <Text fontSize="xs" lineHeight="1.5" color="fg.muted" mt="1">
+      </span>
+      <div className="flex-1">
+        <p className="text-sm font-semibold text-foreground">{spec.title}</p>
+        <p className="mt-1 text-xs leading-normal text-muted-foreground">
           {spec.body}
-        </Text>
-        <Flex gap="2" mt="3">
-          <Button
-            type="button"
-            onClick={onRetry}
-            size="xs"
-            colorPalette="primary"
-            gap="1.5"
-          >
+        </p>
+        <div className="mt-3 flex gap-2">
+          <Button type="button" onClick={onRetry} size="xs" className="gap-1.5">
             <RetryIcon size={14} />
             Try again
           </Button>
@@ -113,13 +96,12 @@ export default function VoiceErrorPanel({
             onClick={onDismiss}
             size="xs"
             variant="outline"
-            borderColor="#E0E2E5"
-            color="fg.muted"
+            className="border-[#E0E2E5] text-muted-foreground"
           >
             Type instead
           </Button>
-        </Flex>
-      </Box>
-    </Flex>
+        </div>
+      </div>
+    </div>
   );
 }

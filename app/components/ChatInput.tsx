@@ -1,14 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  Button,
-  Flex,
-  Textarea,
-  useBreakpointValue,
-  useDisclosure,
-  Dialog,
-  Text,
-  Portal,
-} from "@chakra-ui/react";
+import { createPortal } from "react-dom";
 import {
   ArrowBendRightUpIcon,
   ChartLineIcon,
@@ -41,6 +32,11 @@ import {
   isAppRoute,
   isDashboardDetailRoute,
 } from "../utils/threadNavigation";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Dialog, DialogPopup } from "@/src/shared/ui/coss/dialog";
+import { Textarea } from "@/src/shared/ui/coss/textarea";
+import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
+import { cn } from "@/src/shared/lib/cn";
 
 export default function ChatInput({
   isChatDisabled,
@@ -54,7 +50,6 @@ export default function ChatInput({
   onAfterSend?: () => void;
 }) {
   const [inputValue, setInputValue] = useState("");
-  // Another feature (the onboarding tour) can hand us a ready-made question.
   useDraftPrompt(setInputValue);
   const [contextModalOpen, setContextModalOpen] = useState(false);
   const [selectedContextType, setSelectedContextType] =
@@ -63,15 +58,10 @@ export default function ChatInput({
   const router = useRouter();
   const pathname = usePathname();
 
-  // Hooks for responsive modal behavior
-  const isMobile = useBreakpointValue({ base: true, md: false });
-  const {
-    open: inputModalOpen,
-    onOpen: onInputModalOpen,
-    onClose: onInputModalClose,
-  } = useDisclosure();
-
-  const [focusEl, setFocusEl] = useState<HTMLTextAreaElement | null>(null);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isMobile = !isDesktop;
+  const [inputModalOpen, setInputModalOpen] = useState(false);
+  const focusElRef = useRef<HTMLTextAreaElement>(null);
 
   const {
     sendMessage,
@@ -96,13 +86,6 @@ export default function ChatInput({
   const excludedLayerIds = useChatStore((s) => s.excludedContextLayerIds);
   const excludedSet = new Set(excludedLayerIds);
 
-  // Voice dictation, gated behind the `ff=voice` hidden-feature flag while it's
-  // still being rolled out. `speech` is null when the browser lacks the Web
-  // Speech API, in which case the mic control is not rendered. The committed
-  // transcript is appended to whatever is already typed, so we snapshot that
-  // text when a session starts. The Web Speech API can't detect the spoken
-  // language, so it follows the resolved UI locale, with an in-listening
-  // override menu.
   const voiceInputEnabled = useFeatureFlag("voice");
   const { t } = useTranslation();
   const locale = useLocale();
@@ -119,8 +102,6 @@ export default function ChatInput({
       setInputValue(dictationBaseRef.current + transcript),
   });
 
-  // Pills reflect layers/dates active in chat context. Dismissing a pill
-  // removes it from context only; the map layer stays visible.
   const datasetPillLayers = layers.filter(
     (l) =>
       typeof l.datasetId === "number" &&
@@ -152,8 +133,6 @@ export default function ChatInput({
     toggleAreasPanel();
   };
 
-  // Insights is a desktop-only exploration panel (no mobile context-modal
-  // equivalent), so its toggle button is hidden on mobile.
   const openInsightsPanel = () => toggleInsightsPanel();
 
   const handleContextModalOpenChange = (e: { open: boolean }) => {
@@ -168,9 +147,8 @@ export default function ChatInput({
     setInputValue("");
     onAfterSend?.();
 
-    // Close the modal on mobile after sending a message
     if (isMobile) {
-      onInputModalClose();
+      setInputModalOpen(false);
     }
 
     const result = await sendMessage(message);
@@ -185,23 +163,16 @@ export default function ChatInput({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Submit on Enter (without Shift) or Command+Enter
     if (
       (e.key === "Enter" && !e.shiftKey && !e.metaKey) ||
       (e.key === "Enter" && e.metaKey)
     ) {
-      e.preventDefault(); // Prevents newline
+      e.preventDefault();
       submitPrompt();
     }
-    // If Shift+Enter, do nothing: allow newline
   };
 
   const disabled = isLoading || isChatDisabled;
-  // The abortController is the authoritative signal that a cancellable chat
-  // request is in flight: sendMessage sets it before fetching and nulls it in
-  // its finally, and nothing else touches it. We deliberately do NOT gate on
-  // isLoading, which is an overloaded flag also set during thread loading (not
-  // cancellable) and whose meaning could drift in the future.
   const canCancelRequest = abortController !== null;
   const hasNudge = messages.at(-1)?.type === "nudge";
   const hasConversation = messages.some(
@@ -221,29 +192,18 @@ export default function ChatInput({
   const hasPills =
     datasetPillLayers.length > 0 || areaPillLayers.length > 0 || !!dateRange;
 
-  // The core UI of the chat input is defined here so it can be reused
-  // for both the desktop view and within the mobile modal.
   const chatInputUI = (
-    <Flex
-      flexDir="column"
-      position="relative"
-      m={0}
-      p={4}
-      bg={bordered ? "#F4F5F6" : "gray.100"}
-      borderWidth={bordered ? "1px" : 0}
-      borderColor={bordered ? "#E0E2E5" : undefined}
-      borderRadius={bordered ? "sm" : undefined}
-      className="group"
-      {...tourAnchor(TOUR_ANCHORS.chatInput)}
-      transition="all 0.32s ease-in-out"
-      _focusWithin={
+    <div
+      className={cn(
+        "group relative m-0 flex flex-col p-4 transition-all duration-300 ease-in-out",
         bordered
-          ? { borderColor: "primary.focusRing", outline: "none" }
-          : undefined
-      }
+          ? "rounded-sm border border-[#E0E2E5] bg-[#F4F5F6] focus-within:border-ring focus-within:outline-none"
+          : "border-0 bg-gray-100"
+      )}
+      {...tourAnchor(TOUR_ANCHORS.chatInput)}
     >
       {hasPills && (
-        <Flex gap={1} wrap="wrap" mb={1}>
+        <div className="mb-1 flex flex-wrap gap-1">
           {datasetPillLayers.map((l) => (
             <ContextTag
               key={l.id}
@@ -273,7 +233,7 @@ export default function ChatInput({
               closeable
             />
           )}
-        </Flex>
+        </div>
       )}
       {voiceInputEnabled && speech && speech.phase === "listening" ? (
         <VoiceListeningPanel
@@ -298,28 +258,22 @@ export default function ChatInput({
       ) : (
         <>
           <Textarea
-            ref={setFocusEl}
+            ref={focusElRef}
             aria-label={t("chat.input.label")}
             placeholder={message}
-            // 16px on mobile — iOS Safari auto-zooms focused inputs below 16px.
-            fontSize={{ base: "md", md: "sm" }}
-            minH="20px"
-            autoresize
-            maxH="10lh"
-            border="none"
-            p={0}
+            className={cn(
+              "max-h-[10lh] min-h-[20px] w-full resize-none border-none bg-transparent p-0 text-base shadow-none [field-sizing:content] focus-visible:ring-0 focus-visible:outline-none disabled:opacity-100 md:text-sm",
+              disabled
+                ? "placeholder:text-gray-400"
+                : "placeholder:text-gray-600"
+            )}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={disabled}
-            _disabled={{ opacity: 1 }}
-            _focus={{ outline: "none", boxShadow: "none" }}
-            _placeholder={{ color: disabled ? "gray.400" : "gray.600" }}
           />
-          <Flex justifyContent="space-between" alignItems="center" w="full">
-            <Flex gap="2">
-              {/* The pickers these open (catalog / areas panels) only exist in
-                  the map layout — hide them on other surfaces (dashboards). */}
+          <div className="flex w-full items-center justify-between">
+            <div className="flex gap-2">
               {isAppRoute(pathname) && (
                 <>
                   <ContextButton
@@ -337,9 +291,6 @@ export default function ChatInput({
                   />
                 </>
               )}
-              {/* The Analyses pane is mounted on the map and on a dashboard's
-                  detail page, so its opener shows on both (unlike the map-only
-                  pickers above). */}
               {(isAppRoute(pathname) || isDashboardDetailRoute(pathname)) &&
                 !isMobile && (
                   <PanelToggleButton
@@ -350,18 +301,14 @@ export default function ChatInput({
                     active={insightsPanelOpen}
                   />
                 )}
-            </Flex>
-            <Flex gap="2" ml="auto" alignItems="center">
+            </div>
+            <div className="ml-auto flex items-center gap-2">
               {voiceInputEnabled && speech && (
                 <Button
-                  p="0"
-                  borderRadius="full"
+                  className="size-7 rounded-full border-[#E0E2E5] bg-white p-0 text-gray-700"
                   variant="outline"
-                  bg="white"
-                  borderColor="#E0E2E5"
-                  color="gray.700"
                   type="button"
-                  size="xs"
+                  size="icon-xs"
                   aria-label={t("chat.input.startVoice")}
                   title={t("chat.input.startVoice")}
                   onClick={speech.start}
@@ -372,12 +319,9 @@ export default function ChatInput({
               )}
               {canCancelRequest ? (
                 <Button
-                  p="0"
-                  borderRadius="full"
-                  variant="solid"
-                  colorPalette="primary"
+                  className="size-7 rounded-full p-0"
                   type="button"
-                  size="xs"
+                  size="icon-xs"
                   aria-label={t("chat.input.cancel")}
                   onClick={cancelRequest}
                   title={t("chat.input.cancel")}
@@ -386,15 +330,9 @@ export default function ChatInput({
                 </Button>
               ) : (
                 <Button
-                  p="0"
-                  borderRadius="full"
-                  variant="solid"
-                  colorPalette="primary"
-                  _disabled={{
-                    opacity: 0.36,
-                  }}
+                  className="size-7 rounded-full p-0 disabled:opacity-35"
                   type="button"
-                  size="xs"
+                  size="icon-xs"
                   aria-label={t("chat.input.send")}
                   onClick={submitPrompt}
                   disabled={isButtonDisabled}
@@ -402,24 +340,25 @@ export default function ChatInput({
                   <ArrowBendRightUpIcon weight="bold" />
                 </Button>
               )}
-            </Flex>
-          </Flex>
+            </div>
+          </div>
         </>
       )}
-    </Flex>
+    </div>
   );
 
-  const contextMenu = selectedContextType && (
-    <Portal>
-      <ContextMenu
-        contextType={selectedContextType}
-        open={contextModalOpen}
-        onOpenChange={handleContextModalOpenChange}
-      />
-    </Portal>
-  );
+  const contextMenu =
+    selectedContextType && typeof document !== "undefined"
+      ? createPortal(
+          <ContextMenu
+            contextType={selectedContextType}
+            open={contextModalOpen}
+            onOpenChange={handleContextModalOpenChange}
+          />,
+          document.body
+        )
+      : null;
 
-  // For desktop, return the UI directly.
   if (!isMobile) {
     return (
       <>
@@ -429,44 +368,23 @@ export default function ChatInput({
     );
   }
 
-  // For mobile, return a trigger and a modal containing the UI.
   return (
     <>
       {/* Mobile Trigger Bar */}
-      <Flex
-        onClick={onInputModalOpen}
-        flexDir="column"
-        align="flex-start"
-        justifyContent="space-between"
-        m={0}
-        p={3}
-        bg="gray.100"
-        maxH="7rem"
-        overflowY="auto"
-        borderTopWidth="1px"
-        borderColor="gray.300"
-        cursor="pointer"
-        position="relative"
-        borderRadius="lg"
-        borderWidth="1px"
-        className="group"
-        transition="all 0.32s ease-in-out"
-        _active={{
-          borderColor: "primary.focusRing",
-        }}
-        _focusWithin={{
-          borderColor: "primary.focusRing",
-        }}
+      <div
+        onClick={() => setInputModalOpen(true)}
+        className="group relative m-0 flex max-h-28 cursor-pointer flex-col items-start justify-between overflow-y-auto rounded-lg border border-t border-gray-300 bg-gray-100 p-3 transition-all duration-300 ease-in-out focus-within:border-ring active:border-ring"
       >
-        <Text
-          fontSize="sm"
-          color={inputValue ? "fg" : "fg.subtle"}
-          wordBreak="break-word"
+        <p
+          className={cn(
+            "text-sm break-words",
+            inputValue ? "text-foreground" : "text-muted-foreground"
+          )}
         >
           {inputValue || message}
-        </Text>
-        <Flex justifyContent="space-between" alignItems="center" w="full">
-          <Flex gap="2">
+        </p>
+        <div className="flex w-full items-center justify-between">
+          <div className="flex gap-2">
             <ContextButton
               contextType="layer"
               onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
@@ -493,19 +411,14 @@ export default function ChatInput({
                   : areasPanelOpen
               }
             />
-          </Flex>
+          </div>
           {canCancelRequest ? (
             <Button
-              p={0}
-              flexShrink={0}
-              colorPalette="primary"
+              className="ml-auto size-7 shrink-0 rounded-full p-0"
               title={t("chat.input.cancel")}
               aria-label={t("chat.input.cancel")}
-              ml="auto"
-              borderRadius="full"
-              variant="solid"
               type="button"
-              size="xs"
+              size="icon-xs"
               onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
                 e.stopPropagation();
                 cancelRequest();
@@ -515,18 +428,12 @@ export default function ChatInput({
             </Button>
           ) : (
             <Button
-              p={0}
-              flexShrink={0}
-              colorPalette="primary"
+              className="ml-auto size-7 shrink-0 rounded-full p-0 disabled:cursor-not-allowed disabled:opacity-35"
               title={t("chat.input.send")}
               aria-label={t("chat.input.send")}
               aria-hidden
-              ml="auto"
-              borderRadius="full"
-              variant="solid"
-              _disabled={{ opacity: 0.36, cursor: "not-allowed" }}
               type="button"
-              size="xs"
+              size="icon-xs"
               onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
                 e.stopPropagation();
                 submitPrompt();
@@ -536,33 +443,19 @@ export default function ChatInput({
               <ArrowBendRightUpIcon weight="bold" />
             </Button>
           )}
-        </Flex>
-      </Flex>
+        </div>
+      </div>
       {contextMenu}
       {/* Input Modal appears on tap when on mobile device */}
-      <Dialog.Root
-        open={inputModalOpen}
-        onOpenChange={onInputModalClose}
-        initialFocusEl={focusEl ? () => focusEl : undefined}
-        placement="center"
-        motionPreset="slide-in-bottom"
-        scrollBehavior="inside"
-      >
-        <Portal>
-          <Dialog.Backdrop bg="blackAlpha.400" backdropFilter="blur(2px)" />
-          <Dialog.Positioner>
-            <Dialog.Content
-              bg="transparent"
-              boxShadow="none"
-              position="fixed"
-              w="full"
-              maxW="calc(100vw - 1rem)"
-            >
-              {chatInputUI}
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
+      <Dialog open={inputModalOpen} onOpenChange={setInputModalOpen}>
+        <DialogPopup
+          initialFocus={focusElRef}
+          showCloseButton={false}
+          className="w-full max-w-[calc(100vw-1rem)] border-0 bg-transparent p-0 shadow-none"
+        >
+          {chatInputUI}
+        </DialogPopup>
+      </Dialog>
     </>
   );
 }

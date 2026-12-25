@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Box, Button, Flex, Input, Text } from "@chakra-ui/react";
 import {
   CaretDownIcon,
   CheckIcon,
@@ -11,6 +10,9 @@ import {
   VOICE_LANGUAGE_FAMILIES,
   type VoiceLanguageFamily,
 } from "@/app/utils/speechLang";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import { cn } from "@/src/shared/lib/cn";
 
 const TOTAL_COUNT = VOICE_LANGUAGE_FAMILIES.reduce(
   (n, f) => n + (f.variants ? f.variants.length : 1),
@@ -33,27 +35,14 @@ function familyMatches(f: VoiceLanguageFamily, q: string): boolean {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <Text
-      fontFamily="mono"
-      fontSize="9.5px"
-      letterSpacing="0.5px"
-      textTransform="uppercase"
-      color="gray.500"
-      px="2.5"
-      pt="1.5"
-      pb="1"
-    >
+    <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] tracking-[0.5px] text-gray-500 uppercase">
       {children}
-    </Text>
+    </p>
   );
 }
 
 function LanguageIcon({ children }: { children: React.ReactNode }) {
-  return (
-    <Box as="span" display="inline-flex" color="gray.500">
-      {children}
-    </Box>
-  );
+  return <span className="inline-flex text-gray-500">{children}</span>;
 }
 
 /**
@@ -86,61 +75,49 @@ export default function ShortlistLanguagePicker({
     if (f.variants) {
       const anyActive = f.variants.some((v) => v.code === value);
       return (
-        <Flex key={f.base} flexDir="column" gap="1.5" px="2.5" py="1.5">
+        <div key={f.base} className="flex flex-col gap-1.5 px-2.5 py-1.5">
           <Button
             type="button"
-            variant="plain"
-            h="auto"
-            p="0"
-            justifyContent="space-between"
-            gap="2"
+            variant="ghost"
+            className="h-auto justify-between gap-2 p-0"
             onClick={() => onChange(f.variants![0].code)}
           >
-            <Text as="span" fontSize="12.5px" color="fg" whiteSpace="nowrap">
+            <span className="text-[12.5px] whitespace-nowrap text-foreground">
               {f.base}
-            </Text>
-            <Flex align="center" gap="1.5">
-              <Text
-                as="span"
-                fontSize="11.5px"
-                color="gray.500"
-                whiteSpace="nowrap"
-              >
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="text-[11.5px] whitespace-nowrap text-gray-500">
                 {f.native}
-              </Text>
+              </span>
               {anyActive && (
-                <Box as="span" color="primary.solid" display="inline-flex">
+                <span className="inline-flex text-primary">
                   <CheckIcon size={13} weight="bold" />
-                </Box>
+                </span>
               )}
-            </Flex>
+            </span>
           </Button>
-          <Flex wrap="wrap" gap="1.5">
+          <div className="flex flex-wrap gap-1.5">
             {f.variants.map((v) => {
               const on = v.code === value;
               return (
                 <Button
                   key={v.code}
                   type="button"
-                  variant="plain"
-                  h="auto"
-                  px="2"
-                  py="0.5"
-                  borderRadius="full"
-                  borderWidth="1px"
-                  borderColor={on ? "primary.solid" : "border.emphasized"}
-                  bg={on ? "primary.solid" : "white"}
-                  color={on ? "white" : "fg.muted"}
-                  fontSize="11px"
-                  fontWeight="normal"
+                  variant="ghost"
+                  className={cn(
+                    "h-auto rounded-full border px-2 py-0.5 text-[11px] font-normal",
+                    on
+                      ? "border-primary bg-primary text-white hover:bg-primary/90"
+                      : "border-border bg-white text-muted-foreground"
+                  )}
                   onClick={() => onChange(v.code)}
                 >
                   {v.tag}
                 </Button>
               );
             })}
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       );
     }
 
@@ -149,54 +126,35 @@ export default function ShortlistLanguagePicker({
       <Button
         key={f.base}
         type="button"
-        variant="plain"
-        w="full"
-        h="auto"
-        justifyContent="space-between"
-        gap="2"
-        px="2.5"
-        py="1.5"
-        borderRadius="md"
-        bg={on ? "primary.25" : "transparent"}
-        _hover={{ bg: "gray.100" }}
+        variant="ghost"
+        className={cn(
+          "h-auto w-full justify-between gap-2 rounded-md px-2.5 py-1.5 hover:bg-gray-100",
+          on ? "bg-[var(--zeno-primary-50)]" : "bg-transparent"
+        )}
         onClick={() => onChange(f.code as string)}
       >
-        <Text as="span" fontSize="12.5px" color="fg" whiteSpace="nowrap">
+        <span className="text-[12.5px] whitespace-nowrap text-foreground">
           {f.base}
-        </Text>
-        <Flex align="center" gap="1.5">
-          <Text
-            as="span"
-            fontSize="11.5px"
-            color="gray.500"
-            whiteSpace="nowrap"
-          >
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="text-[11.5px] whitespace-nowrap text-gray-500">
             {f.native}
-          </Text>
+          </span>
           {on && (
-            <Box as="span" color="primary.solid" display="inline-flex">
+            <span className="inline-flex text-primary">
               <CheckIcon size={13} weight="bold" />
-            </Box>
+            </span>
           )}
-        </Flex>
+        </span>
       </Button>
     );
   };
 
   return (
-    <Box w="262px" maxW="100%">
+    <div className="w-[262px] max-w-full">
       {/* Search */}
-      <Box p="1.5" borderBottomWidth="1px" borderColor="gray.100">
-        <Flex
-          align="center"
-          gap="1.5"
-          px="2"
-          py="1.5"
-          bg="gray.50"
-          borderWidth="1px"
-          borderColor="gray.100"
-          borderRadius="md"
-        >
+      <div className="border-b border-gray-100 p-1.5">
+        <div className="flex items-center gap-1.5 rounded-md border border-gray-100 bg-gray-50 px-2 py-1.5">
           <LanguageIcon>
             <MagnifyingGlassIcon size={13} />
           </LanguageIcon>
@@ -206,65 +164,40 @@ export default function ShortlistLanguagePicker({
             placeholder={`Search ${TOTAL_COUNT} languages`}
             aria-label="Search languages"
             autoFocus
-            flex="1"
-            minW="0"
-            border="none"
-            bg="transparent"
-            h="auto"
-            p="0"
-            fontSize="12.5px"
-            _focus={{ outline: "none", boxShadow: "none" }}
-            _focusVisible={{ outline: "none", boxShadow: "none" }}
+            className="h-auto min-w-0 flex-1 border-none bg-transparent p-0 text-[12.5px] shadow-none focus-visible:ring-0 focus-visible:outline-none"
           />
           {hasQuery && (
             <Button
               type="button"
-              variant="plain"
-              p="0"
-              h="auto"
-              minW="0"
-              color="gray.500"
+              variant="ghost"
+              className="h-auto min-w-0 p-0 text-gray-500"
               aria-label="Clear search"
               onClick={() => setQuery("")}
             >
               <XCircleIcon size={14} />
             </Button>
           )}
-        </Flex>
-      </Box>
+        </div>
+      </div>
 
       {/* List */}
-      <Box maxH="280px" overflowY="auto" p="1">
+      <div className="max-h-[280px] overflow-y-auto p-1">
         {showCommon ? (
           <>
             <SectionLabel>Common</SectionLabel>
             {COMMON_FAMILIES.map(renderFamily)}
             <Button
               type="button"
-              variant="plain"
-              w="full"
-              h="auto"
-              justifyContent="space-between"
-              gap="2"
-              mt="0.5"
-              px="2.5"
-              py="1.5"
-              borderTopWidth="1px"
-              borderColor="gray.100"
-              borderRadius="0"
+              variant="ghost"
+              className="mt-0.5 h-auto w-full justify-between gap-2 rounded-none border-t border-gray-100 px-2.5 py-1.5"
               onClick={() => setExpanded(true)}
             >
-              <Text
-                as="span"
-                fontSize="12px"
-                fontWeight="medium"
-                color="primary.solid"
-              >
+              <span className="text-xs font-medium text-primary">
                 Show all {TOTAL_COUNT} languages
-              </Text>
-              <Box as="span" color="primary.solid" display="inline-flex">
+              </span>
+              <span className="inline-flex text-primary">
                 <CaretDownIcon size={12} />
-              </Box>
+              </span>
             </Button>
           </>
         ) : filtered.length > 0 ? (
@@ -277,16 +210,16 @@ export default function ShortlistLanguagePicker({
             {filtered.map(renderFamily)}
           </>
         ) : (
-          <Flex flexDir="column" align="center" py="5" px="3">
-            <Box as="span" color="gray.400">
+          <div className="flex flex-col items-center px-3 py-5">
+            <span className="text-gray-400">
               <TranslateIcon size={18} />
-            </Box>
-            <Text fontSize="12px" color="fg.muted" mt="1.5" textAlign="center">
+            </span>
+            <p className="mt-1.5 text-center text-xs text-muted-foreground">
               No languages match “{query}”
-            </Text>
-          </Flex>
+            </p>
+          </div>
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

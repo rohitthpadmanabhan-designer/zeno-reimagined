@@ -1,15 +1,4 @@
 import { StackPlusIcon } from "@phosphor-icons/react";
-import {
-  Box,
-  Grid,
-  Text,
-  Link as ChLink,
-  Dialog,
-  Portal,
-  Button,
-  Badge,
-  Flex,
-} from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
 
 import PageHeader from "@/app/components/PageHeader";
@@ -21,6 +10,15 @@ import { LayerMenu } from "@/app/components/ContextMenu";
 import { Legend } from "@/app/components/legend/Legend";
 import { useLegendHook } from "@/app/components/legend/useLegendHook";
 import useMapStore from "@/app/store/mapStore";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogFooter,
+  DialogPanel,
+  DialogPopup,
+  DialogTrigger,
+} from "@/src/shared/ui/coss/dialog";
 
 export default function ClassicLayout() {
   const isReady = useAuthGuard();
@@ -29,45 +27,25 @@ export default function ClassicLayout() {
   if (!isReady) return null;
 
   return (
-    <Grid
-      maxH="100vh"
-      h="100vh"
-      templateRows="min-content minmax(0px, 1fr)"
-      bg="bg"
-    >
+    <div className="grid h-screen max-h-screen grid-rows-[min-content_minmax(0px,1fr)] bg-background">
       <PageHeader />
-      <Box h="calc(100vh - 3rem)" overflow="hidden" position="relative">
-        <Flex
-          position="absolute"
-          zIndex={100}
-          top={{
-            base: 4,
-            lgDown: 16,
-          }}
-          w="100%"
-          left={{
-            lgDown: 4,
-          }}
-          justifyContent={{
-            lgDown: "flex-start",
-            base: "center",
-          }}
-        >
+      <div className="relative h-[calc(100vh-3rem)] overflow-hidden">
+        <div className="absolute top-16 left-4 z-[100] flex w-full justify-start lg:top-4 lg:left-0 lg:justify-center">
           <LayerDialog />
-        </Flex>
+        </div>
         <ChatStatusInfo className="absolute top-4 left-4 z-100 m-0 rounded-md p-2">
-          <Text>
+          <p>
             AI features are unavailable.{" "}
-            <ChLink as={Link} href="/app">
+            <Link href="/app" className="text-primary underline">
               Go back to AI conversations
-            </ChLink>
+            </Link>
             .
-          </Text>
+          </p>
         </ChatStatusInfo>
         <Legend layers={layers} onLayerAction={handleLayerAction} />
         <Map disableMapAreaControls />
-      </Box>
-    </Grid>
+      </div>
+    </div>
   );
 }
 
@@ -80,65 +58,43 @@ function LayerDialog() {
   const selectedItems = datasetLayers.length;
 
   return (
-    <Dialog.Root
-      placement="bottom"
-      motionPreset="slide-in-bottom"
-      size="lg"
-      scrollBehavior="inside"
-    >
-      <Dialog.Trigger asChild>
-        <Button
-          size="sm"
-          variant="subtle"
-          aria-label="Open data layer dialog"
-          bg="bg"
-          _hover={{ bg: "bg.emphasized" }}
-        >
-          <StackPlusIcon /> Add data layer
-        </Button>
-      </Dialog.Trigger>
-      <Portal>
-        <Dialog.Positioner>
-          <Dialog.Content maxH="75vh" minH="30rem">
-            <Dialog.Body
-              p={0}
-              h="full"
-              display="flex"
-              overflow="visible"
-              minH={0}
-            >
-              <LayerMenu />
-            </Dialog.Body>
-            <Dialog.Footer
-              justifyContent="space-between"
-              borderTop="1px solid"
-              borderColor="border"
-              py={2}
-              px={3}
-            >
-              <Badge size="sm" borderRadius="full">
-                {selectedItems ? selectedItems : "No items"} selected{" "}
-              </Badge>
-              <Button
-                size="xs"
-                variant="ghost"
-                borderRadius="full"
-                colorPalette="primary"
-                ml="auto"
-                disabled={!selectedItems}
-                onClick={() => {
-                  // Remove every dataset layer, including context sub-layers.
-                  layers
-                    .filter((l) => typeof l.datasetId === "number")
-                    .forEach((l) => removeLayer(l.id));
-                }}
-              >
-                Clear all
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-label="Open data layer dialog"
+            className="bg-background hover:bg-muted"
+          />
+        }
+      >
+        <StackPlusIcon /> Add data layer
+      </DialogTrigger>
+      <DialogPopup className="max-h-[75vh] min-h-[30rem] max-w-2xl">
+        <DialogPanel className="flex min-h-0 flex-1 overflow-visible p-0">
+          <LayerMenu />
+        </DialogPanel>
+        <DialogFooter className="flex items-center justify-between border-t border-border px-3 py-2">
+          <Badge className="rounded-full">
+            {selectedItems ? selectedItems : "No items"} selected{" "}
+          </Badge>
+          <Button
+            size="xs"
+            variant="ghost"
+            className="ml-auto rounded-full text-primary"
+            disabled={!selectedItems}
+            onClick={() => {
+              // Remove every dataset layer, including context sub-layers.
+              layers
+                .filter((l) => typeof l.datasetId === "number")
+                .forEach((l) => removeLayer(l.id));
+            }}
+          >
+            Clear all
+          </Button>
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
   );
 }

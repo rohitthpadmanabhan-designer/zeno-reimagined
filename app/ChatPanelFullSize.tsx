@@ -1,5 +1,3 @@
-import { Flex, Box } from "@chakra-ui/react";
-
 import ChatInput from "./components/ChatInput";
 import ChatMessages from "./components/ChatMessages";
 import ChatPanelHeader from "./ChatPanelHeader";
@@ -7,11 +5,12 @@ import ChatHistoryView from "./ChatHistoryView";
 import AvailablePromptsCard from "./components/AvailablePromptsCard";
 import ChatPanelDisclaimer from "./ChatPanelDisclaimer";
 import PromptQuotaNotice from "./PromptQuotaNotice";
-import { chatPanelCardStyle } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
+import { chatPanelCardClassName } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
 import { FULLSIZE_CHAT_PANEL_WIDTH_PX } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { usePromptQuota } from "./hooks/usePromptQuota";
 import useSidebarStore from "./store/sidebarStore";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
+import { cn } from "@/src/shared/lib/cn";
 
 interface ChatPanelFullSizeProps {
   onToggleSize: () => void;
@@ -22,52 +21,44 @@ function ChatPanelFullSize({ onToggleSize }: ChatPanelFullSizeProps) {
   const chatHistoryOpen = useSidebarStore((s) => s.chatHistoryOpen);
 
   return (
-    <Flex
+    <div
       {...tourAnchor(TOUR_ANCHORS.chatPanel)}
-      flexDir="column"
-      flex="1 1 auto"
-      flexShrink={0}
-      minH={0}
-      h="100%"
-      w={{ base: "full", md: `${FULLSIZE_CHAT_PANEL_WIDTH_PX}px` }}
-      minW={{ base: undefined, md: `${FULLSIZE_CHAT_PANEL_WIDTH_PX}px` }}
-      maxW={{ base: "full", md: `${FULLSIZE_CHAT_PANEL_WIDTH_PX}px` }}
-      {...chatPanelCardStyle}
-      pointerEvents="auto"
+      className={cn(
+        "pointer-events-auto flex h-full min-h-0 w-full flex-1 shrink-0 flex-col md:w-(--full-chat-w) md:min-w-(--full-chat-w) md:max-w-(--full-chat-w)",
+        chatPanelCardClassName
+      )}
+      style={
+        {
+          "--full-chat-w": `${FULLSIZE_CHAT_PANEL_WIDTH_PX}px`,
+        } as React.CSSProperties
+      }
     >
       <ChatPanelHeader isFullSize={true} onToggleSize={onToggleSize} />
 
       {chatHistoryOpen ? (
         <>
-          {/* History view: past conversations in place of the messages, the
-              prompt allowance in place of the input. */}
-          <Box flex="1" overflowY="auto" minH={0}>
+          <div className="min-h-0 flex-1 overflow-y-auto">
             <ChatHistoryView />
-          </Box>
-          <Box flexShrink={0} px={3} pb={3}>
+          </div>
+          <div className="shrink-0 px-3 pb-3">
             <AvailablePromptsCard />
-          </Box>
+          </div>
         </>
       ) : (
         <>
-          {/* Scrollable message area. Top padding is passed to ChatMessages
-              instead of set on this scroller — see ChatMessagesProps.pt. */}
-          <Box flex="1" overflowY="auto" px={3} pb={0} minH={0}>
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-0">
             <ChatMessages pt={3} />
-          </Box>
+          </div>
 
-          {/* Input area — rounded bordered box. pb matches ChatPanelCompact so
-              the input box bottom lines up across compact/full-size. */}
-          <Flex flexDir="column" flexShrink={0} px={3} pb={1}>
-            <PromptQuotaNotice pb={2} />
+          <div className="flex shrink-0 flex-col px-3 pb-1">
+            <PromptQuotaNotice className="pb-2" />
             <ChatInput isChatDisabled={promptsExhausted} bordered />
-          </Flex>
+          </div>
 
-          {/* Disclaimer — compact single-line at bottom */}
           <ChatPanelDisclaimer variant="inline" />
         </>
       )}
-    </Flex>
+    </div>
   );
 }
 

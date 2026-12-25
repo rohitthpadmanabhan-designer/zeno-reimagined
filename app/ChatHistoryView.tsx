@@ -1,5 +1,3 @@
-import { Box, Text } from "@chakra-ui/react";
-
 import ConversationHistoryList from "./components/ConversationHistoryList";
 import useSidebarStore from "./store/sidebarStore";
 
@@ -11,12 +9,12 @@ function ChatHistoryView() {
   const setChatHistoryOpen = useSidebarStore((s) => s.setChatHistoryOpen);
 
   return (
-    <Box data-testid="chat-history-view">
-      <Text fontSize="sm" fontWeight="medium" color="fg" px="4" pt="3" pb="2">
+    <div data-testid="chat-history-view">
+      <p className="px-4 pt-3 pb-2 text-sm font-medium text-foreground">
         Conversation history
-      </Text>
+      </p>
       <ConversationHistoryList onThreadOpen={() => setChatHistoryOpen(false)} />
-    </Box>
+    </div>
   );
 }
 

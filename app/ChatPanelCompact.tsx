@@ -1,5 +1,5 @@
-import { Flex, Box } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 import ChatInput from "./components/ChatInput";
 import ChatMessages from "./components/ChatMessages";
@@ -8,7 +8,7 @@ import ChatHistoryView from "./ChatHistoryView";
 import AvailablePromptsCard from "./components/AvailablePromptsCard";
 import ChatPanelDisclaimer from "./ChatPanelDisclaimer";
 import PromptQuotaNotice from "./PromptQuotaNotice";
-import { chatPanelCardStyle } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
+import { chatPanelCardClassName } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
 import {
   COMPACT_CHAT_PANEL_WIDTH_PX,
   getCompactChatLeftPx,
@@ -17,23 +17,13 @@ import { usePromptQuota } from "./hooks/usePromptQuota";
 import useSidebarStore from "./store/sidebarStore";
 import { isAppRoute, isDashboardDetailRoute } from "./utils/threadNavigation";
 import { usePathname } from "@/src/shared/lib/router";
-import { useState, useEffect, useRef, useCallback } from "react";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
-
-// Intentionally narrower than the full-size panel (see FULLSIZE_CHAT_PANEL_WIDTH_PX).
+import { cn } from "@/src/shared/lib/cn";
 
 // Cap the scrollable message list at ~50vh per design (~440px on a 900px-tall
-// viewport). The compact panel is bottom-anchored and grows upward, so when the
-// preview DisclaimerPanel banner is showing (a separate top-left map overlay at
-// the same left edge) we shrink the cap further so the panel never grows up far
-// enough to overlap it.
+// viewport).
 const MESSAGES_MAX_VH = 0.5;
 const DISCLAIMER_CLEARANCE = 12; // px of breathing room below the disclaimer
-
-const cardStyle = {
-  w: { base: "full", md: `${COMPACT_CHAT_PANEL_WIDTH_PX}px` } as const,
-  ...chatPanelCardStyle,
-};
 
 interface ChatPanelCompactProps {
   onToggleSize: () => void;
@@ -50,10 +40,6 @@ function ChatPanelCompact({ onToggleSize }: ChatPanelCompactProps) {
     chatHistoryOpen,
   } = useSidebarStore();
   const pathname = usePathname();
-  // On the map, any of the three column panels shifts the compact chat aside.
-  // On a dashboard's detail page only the Analyses (insights) pane renders, so
-  // the data catalog / areas open state (which can persist from the map) must
-  // not push the panel sideways there. On any other surface nothing shifts it.
   const chatLeftPx = getCompactChatLeftPx(
     isAppRoute(pathname)
       ? dataCatalogOpen || areasPanelOpen || insightsPanelOpen
@@ -67,19 +53,12 @@ function ChatPanelCompact({ onToggleSize }: ChatPanelCompactProps) {
     `${MESSAGES_MAX_VH * 100}vh`
   );
 
-  // The disclaimer lives in a sibling map overlay, not in this panel's flex
-  // flow, so layout can't keep them apart. Shrink the message list so the whole
-  // (bottom-anchored) panel — including the header that sits above the list —
-  // stays DISCLAIMER_CLEARANCE px below the disclaimer's bottom edge, capped at
-  // the design 50vh.
   const recomputeMaxH = useCallback(() => {
     const messages = messagesRef.current;
     const topCard = topCardRef.current;
     if (!messages || !topCard) return;
     const cap = window.innerHeight * MESSAGES_MAX_VH;
     const messagesRect = messages.getBoundingClientRect();
-    // Header + card border above the list. Constant regardless of list height,
-    // so panel top = messagesRect.bottom − listHeight − headerOffset.
     const headerOffset = messagesRect.top - topCard.getBoundingClientRect().top;
     const disclaimer = document.getElementById("gnw-disclaimer-panel");
     const disclaimerVisible = !!disclaimer && disclaimer.offsetParent !== null;
@@ -93,8 +72,6 @@ function ChatPanelCompact({ onToggleSize }: ChatPanelCompactProps) {
   useEffect(() => {
     recomputeMaxH();
     const raf = requestAnimationFrame(recomputeMaxH);
-    // Input card height changes (e.g. the quota notice) shift the message
-    // list's bottom edge, so re-measure when it resizes.
     const observer = new ResizeObserver(recomputeMaxH);
     if (inputCardRef.current) observer.observe(inputCardRef.current);
     window.addEventListener("resize", recomputeMaxH);
@@ -110,33 +87,25 @@ function ChatPanelCompact({ onToggleSize }: ChatPanelCompactProps) {
   }, [recomputeMaxH, isCollapsed, chatHistoryOpen]);
 
   return (
-    <Flex
-      flexDir="column"
-      justifyContent="flex-end"
-      h="100%"
-      pt={2}
-      pb={1}
-      pl={{ base: 0, md: `${chatLeftPx}px` }}
-      transition="padding-left 0.2s ease-in-out"
-      pointerEvents="none"
+    <div
+      className="pointer-events-none flex h-full flex-col justify-end pt-2 pb-1 pl-0 transition-[padding-left] duration-200 ease-in-out md:pl-(--chat-left)"
+      style={{ "--chat-left": `${chatLeftPx}px` } as React.CSSProperties}
     >
-      <Flex
-        flexDir="column"
-        gap="0.5"
-        w={{ base: "full", md: `${COMPACT_CHAT_PANEL_WIDTH_PX}px` }}
-        minH={0}
-        pointerEvents="auto"
+      <div
+        className="pointer-events-auto flex min-h-0 w-full flex-col gap-0.5 md:w-(--chat-width)"
+        style={
+          {
+            "--chat-width": `${COMPACT_CHAT_PANEL_WIDTH_PX}px`,
+          } as React.CSSProperties
+        }
         {...tourAnchor(TOUR_ANCHORS.chatPanel)}
       >
-        {/* Top card: header + content. Base (bottom sheet): shrinkable so the
-            message list scrolls within the sheet instead of clipping past its
-            top edge. Desktop keeps the fixed 50vh-capped height. */}
-        <Flex
+        <div
           ref={topCardRef}
-          flexDir="column"
-          flex={{ base: "0 1 auto", md: "0 0 auto" }}
-          minH={0}
-          {...cardStyle}
+          className={cn(
+            "flex min-h-0 w-full flex-[0_1_auto] flex-col md:w-(--chat-width) md:flex-[0_0_auto]",
+            chatPanelCardClassName
+          )}
         >
           <ChatPanelHeader isFullSize={false} onToggleSize={onToggleSize} />
           {/* Animated collapse/expand of message content */}
@@ -155,60 +124,53 @@ function ChatPanelCompact({ onToggleSize }: ChatPanelCompactProps) {
                   minHeight: 0,
                 }}
               >
-                {/* Top padding is passed to ChatMessages instead of set on
-                    this scroller — see ChatMessagesProps.pt. */}
-                <Box
+                <div
                   ref={messagesRef}
-                  overflowY="auto"
-                  // The history list carries its own inset.
-                  px={chatHistoryOpen ? 0 : 4}
-                  pb={4}
-                  minH={0}
-                  maxH={{ base: "none", md: messagesMaxH }}
+                  className={cn(
+                    "min-h-0 overflow-y-auto pb-4 md:max-h-(--messages-max-h)",
+                    chatHistoryOpen ? "px-0" : "px-4"
+                  )}
+                  style={
+                    { "--messages-max-h": messagesMaxH } as React.CSSProperties
+                  }
                 >
                   {chatHistoryOpen ? (
                     <ChatHistoryView />
                   ) : (
                     <ChatMessages pt={4} />
                   )}
-                </Box>
-                {/* History view: the prompt allowance takes the input's
-                    place, inside this card (the input card is hidden). */}
+                </div>
                 {chatHistoryOpen && (
-                  <Box px={4} pb={4} flexShrink={0}>
+                  <div className="shrink-0 px-4 pb-4">
                     <AvailablePromptsCard />
-                  </Box>
+                  </div>
                 )}
               </motion.div>
             )}
           </AnimatePresence>
-        </Flex>
+        </div>
 
-        {/* Bottom card: input — always visible in the chat view, never
-            squeezed by the list. The history view swaps it for the prompt
-            allowance card above. */}
         {!chatHistoryOpen && (
-          <Flex
+          <div
             ref={inputCardRef}
-            flexDir="column"
-            flexShrink={0}
-            {...cardStyle}
-            boxShadow="none"
-            overflow="hidden"
+            className={cn(
+              "flex w-full shrink-0 flex-col shadow-none md:w-(--chat-width)",
+              chatPanelCardClassName
+            )}
           >
-            <PromptQuotaNotice px={3} pt={3} />
+            <PromptQuotaNotice className="px-3 pt-3" />
             <ChatInput
               isChatDisabled={promptsExhausted}
               onAfterSend={
                 isCollapsed ? () => setChatCollapsed(false) : undefined
               }
             />
-          </Flex>
+          </div>
         )}
-      </Flex>
+      </div>
       {/* Frosted-glass disclaimer — sits just below the input card */}
       {!chatHistoryOpen && <ChatPanelDisclaimer variant="frosted" />}
-    </Flex>
+    </div>
   );
 }
 

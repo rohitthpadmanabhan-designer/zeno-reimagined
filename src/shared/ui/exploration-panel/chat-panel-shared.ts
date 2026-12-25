@@ -19,6 +19,10 @@ export const chatPanelCardStyle = {
   overflow: "hidden",
 } as const;
 
+/** Tailwind equivalent of `chatPanelCardStyle`. */
+export const chatPanelCardClassName =
+  "bg-background rounded-none md:rounded-sm border-0 md:border border-border overflow-hidden";
+
 /**
  * Shared layout chrome for the catalog column (`CatalogPanel` + `AreasPanel`).
  * Width is fixed so toggling datasets ↔ areas cannot resize the column.

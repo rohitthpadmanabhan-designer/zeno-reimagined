@@ -70,6 +70,10 @@
 - `app/components/{CookiePreferencesDrawer,ThreadShareDialog,WhatsNewModal,MapAreaControls,Map}.tsx`
 - `app/components/{ConversationAreaActionsMenu,UserAoiActionsMenu,ThreadActionsMenu,ThreadRenameDialog,ThreadDeleteDialog}.tsx`
 - `app/components/{AreaActionBar,AreaCard,AreaLists,AreaSearchResults,BoundariesList,AreasPanel,CatalogPanel,DatasetRow,DatasetInfoModal}.tsx`
+- `app/components/{ChatInput,ChatMessages,MessageBubble,InsightWorkspace,InsightProvenanceDrawer}.tsx`
+- `app/components/voice/{VoiceListeningPanel,VoiceErrorPanel,VoiceLanguageMenu,ShortlistLanguagePicker}.tsx`
+- `app/{sidebar,ChatPanel,ChatPanelHeader,ChatHistoryView,ChatPanelDisclaimer,PromptQuotaNotice,ChatPanelCompact,ChatPanelFullSize}.tsx`
+- `app/app/(chat)/layout.tsx`, `app/app/classic/layout.tsx`
 - `app/components/map/{ScaleBar,BasemapSelector,AoiActionsMenu,ImageryZoomHint}.tsx`
 - `app/components/legend/{LegendCategorical,LegendDivergent,LegendSequential,LegendSymbolList,ImageryInfoDialog,LegendInfoButton,LayerEntry,ImageryLegendEntry,Legend,useLegendHook}.tsx`
 - `src/features/front-door/ui/CompleteProfileMenuItem.tsx`
@@ -79,7 +83,7 @@
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~345 files remaining)
+- `@chakra-ui/react`: `^3.31.0` (~328 files remaining)
 - `@chakra-ui/charts`: `^3.22.0`
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
@@ -94,16 +98,19 @@
   - Targeted tests PASS: `FluxTooltip.test.tsx`, `TopicPills.test.ts`, `EntityCard.test.tsx`, `prerender.test.tsx`, `PromptQuotaMeter.test.tsx`, `DisclaimerPanel.test.tsx`, `BackToMapLink.test.tsx`, `PageHeader.test.tsx`, `MenuSideBar.test.tsx`, `ConversationAreaActionsMenu.test.tsx`, `AoiActionsMenu.test.tsx`, `ImageryZoomHint.test.tsx`, `Legend.i18n.test.tsx`
 - Checkpoint 2 (`421f8b4` — Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal):
   - `pnpm typecheck` PASS, `WhatsNewModal.test.tsx` PASS (21/21 tests)
-- Checkpoint 3 (Legend + Areas & Data Catalog Panels):
+- Checkpoint 3 (`cf01e9f` — Legend + Areas & Data Catalog Panels):
   - `pnpm typecheck` PASS
   - `app/components/legend/__tests__/` PASS (11/11 files, 75/75 tests)
   - `AreaLists`, `AreaSearchResults`, `CatalogPanel.search`, `CatalogPanel.supporting-layers`, `AreaActionBar`, `DatasetInfoModal`, `BoundariesList` PASS (7/7 files, 79/79 tests)
+- Checkpoint 4 (Chat Shell, Layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace, ProvenanceDrawer):
+  - `pnpm typecheck` PASS
+  - `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (2/2 files, 12/12 tests)
 
 ---
 
 ## Blockers
 
-- None currently.
+- None currently. (Note: `ChatPanelHeader.test.tsx` and `InsightCaption.test.tsx` tooltip hover tests need Base UI `Tooltip` test event investigation in happy-dom.)
 
 ---
 
@@ -112,11 +119,12 @@
 - `c867179` — Baseline (`develop`)
 - `a0c3b12` — Checkpoint 1: Foundation, Coss UI primitives, shared UI, shell navigation, map/legend primitives & utility routes
 - `421f8b4` — Checkpoint 2: Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
-- Checkpoint 3 — Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
+- `cf01e9f` — Checkpoint 3: Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
+- Checkpoint 4 — Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate `app/app/(chat)/layout.tsx` and `app/app/classic/layout.tsx`.
-2. Migrate chat/composer & insight components (`ChatPanel*`, `ChatInput`, `ChatMessages`, `MessageBubble`, `WidgetMessage`, `InsightWorkspace`, `InsightProvenanceDrawer`, `DatasetCardWidget`, `TableWidget`, `ChartWidget`, `AnalysisParameters`, `voice/*`).
+1. Migrate widget components: `WidgetMessage.tsx`, `TableWidget.tsx`, `ChartWidget.tsx`, `AnalysisParameters.tsx`.
+2. Migrate `src/features/*` and remaining `app/` pages.

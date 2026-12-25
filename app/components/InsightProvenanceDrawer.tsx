@@ -1,19 +1,4 @@
 import {
-  Box,
-  Drawer,
-  Flex,
-  Heading,
-  Image,
-  Text,
-  useClipboard,
-  Code,
-  Separator,
-  Portal,
-  Link,
-  IconButton,
-  Button,
-} from "@chakra-ui/react";
-import {
   DownloadSimpleIcon as DownloadSimple,
   CopyIcon as Copy,
   CheckIcon as Check,
@@ -33,6 +18,17 @@ import {
   provenanceFilename,
 } from "@/app/utils/provenanceRecord";
 import JSZip from "jszip";
+import { useCopyToClipboard } from "@/src/shared/lib/hooks/use-copy-to-clipboard";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Separator } from "@/src/shared/ui/coss/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+} from "@/src/shared/ui/coss/sheet";
 
 interface InsightProvenanceDrawerProps {
   isOpen: boolean;
@@ -48,7 +44,6 @@ function safeBase64Decode(str: string): string {
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     return new TextDecoder().decode(bytes);
   } catch {
-    // Return original string if decoding fails
     return str;
   }
 }
@@ -64,11 +59,9 @@ async function fetchAndConvertToCsv(
   }
   const json = await res.json();
 
-  // Access nested result structure
   const result = json.data?.result;
   if (!result) throw new Error("Invalid data format");
 
-  // Convert column-oriented to CSV
   const columns = Object.keys(result);
   if (columns.length === 0) throw new Error("No data found");
 
@@ -122,12 +115,17 @@ function extractDataUrls(code: string): string[] {
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const { t } = useTranslation();
-  const { copy, copied } = useClipboard({ value });
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
   return (
     <Tooltip content={t("analysis.provenance.copy")}>
-      <IconButton size="xs" variant="outline" onClick={copy} aria-label={label}>
-        {copied ? <Check /> : <Copy />}
-      </IconButton>
+      <Button
+        size="icon-xs"
+        variant="outline"
+        onClick={() => copyToClipboard(value)}
+        aria-label={label}
+      >
+        {isCopied ? <Check /> : <Copy />}
+      </Button>
     </Tooltip>
   );
 }
@@ -143,12 +141,10 @@ function CodeBlockViewer({ code, step }: { code: string; step?: number }) {
     setDownloading(true);
     try {
       if (dataUrls.length === 1) {
-        // Single file download
         const { csv, filename } = await fetchAndConvertToCsv(dataUrls[0]);
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         triggerDownload(blob, filename);
       } else {
-        // Multiple files - ZIP
         const zip = new JSZip();
         const results = await Promise.all(
           dataUrls.map((url) => fetchAndConvertToCsv(url))
@@ -170,50 +166,37 @@ function CodeBlockViewer({ code, step }: { code: string; step?: number }) {
   };
 
   return (
-    <Box
-      border="1px solid"
-      borderColor="neutral.300"
-      rounded="md"
-      overflow="hidden"
-    >
-      <Flex
-        justify="space-between"
-        align="center"
-        bg="neutral.50"
-        px={3}
-        py={2}
-        borderBottomWidth="1px"
-        borderColor="neutral.300"
-      >
-        <Flex gap={2} align="center">
-          <Image src="/python-logo.svg" alt="Python" w="14px" h="14px" />
-          <Text fontSize="xs" color="neutral.600">
+    <div className="overflow-hidden rounded-md border border-[var(--zeno-neutral-300)]">
+      <div className="flex items-center justify-between border-b border-[var(--zeno-neutral-300)] bg-[var(--zeno-neutral-50)] px-3 py-2">
+        <div className="flex items-center gap-2">
+          <img src="/python-logo.svg" alt="Python" className="h-3.5 w-3.5" />
+          <span className="text-xs text-[var(--zeno-neutral-600)]">
             {t("analysis.provenance.code")}
             {step !== undefined && (
-              <Text as="span" color="neutral.500" fontFamily="mono" ml={1}>
+              <span className="ml-1 font-mono text-[var(--zeno-neutral-500)]">
                 · {t("analysis.provenance.step", { step })}
-              </Text>
+              </span>
             )}
-          </Text>
-        </Flex>
-        <Flex gap={2}>
+          </span>
+        </div>
+        <div className="flex gap-2">
           {dataUrls.length > 0 && (
             <Tooltip content={t("analysis.provenance.downloadSources")}>
-              <IconButton
-                size="xs"
+              <Button
+                size="icon-xs"
                 variant="outline"
                 onClick={handleDownload}
                 disabled={downloading}
                 aria-label={t("analysis.provenance.downloadSources")}
               >
                 <DownloadSimple />
-              </IconButton>
+              </Button>
             </Tooltip>
           )}
           <CopyButton value={code} label={t("analysis.provenance.copyCode")} />
-        </Flex>
-      </Flex>
-      <Box m={0} p={0} bg="white" overflowX="auto">
+        </div>
+      </div>
+      <div className="m-0 overflow-x-auto bg-white p-0">
         <SyntaxHighlighter
           language="python"
           style={vs}
@@ -228,8 +211,8 @@ function CodeBlockViewer({ code, step }: { code: string; step?: number }) {
         >
           {code}
         </SyntaxHighlighter>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -258,251 +241,166 @@ export default function InsightProvenanceDrawer({
   };
 
   return (
-    <Drawer.Root
-      open={isOpen}
-      onOpenChange={(e) => !e.open && onClose()}
-      size="md"
-      placement="end"
-    >
-      <Portal>
-        <Drawer.Backdrop zIndex={1000} top={{ md: 10 }} />
-        <Drawer.Positioner zIndex={1200} top={{ md: 10 }}>
-          <Drawer.Content bg="neutral.200" maxH="calc(100vh - 40px)">
-            <Drawer.Header
-              display="flex"
-              justifyContent="space-between"
-              alignItems="flex-start"
-              pt={5}
-              pb={3}
-            >
-              <Box maxW="calc(100% - 160px)">
-                <Heading size="sm" m={0}>
-                  {title || t("analysis.provenance.title")}
-                </Heading>
-                <Text
-                  fontSize="10px"
-                  fontFamily="mono"
-                  letterSpacing="0.03em"
-                  color="neutral.500"
-                  mt={1}
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetPopup
+        side="right"
+        showCloseButton={false}
+        className="max-h-[calc(100vh-40px)] max-w-md bg-[var(--zeno-neutral-200)] sm:max-w-md md:top-10"
+      >
+        <SheetHeader className="flex flex-row items-start justify-between pt-5 pb-3">
+          <div className="max-w-[calc(100%-160px)]">
+            <SheetTitle className="m-0 text-sm font-semibold">
+              {title || t("analysis.provenance.title")}
+            </SheetTitle>
+            <p className="mt-1 font-mono text-[10px] tracking-[0.03em] text-[var(--zeno-neutral-500)]">
+              {t("analysis.provenance.eyebrow")}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {parts.length > 0 && (
+              <Tooltip content={t("analysis.provenance.saveRecord.tooltip")}>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="h-6 rounded-sm border-[var(--zeno-neutral-300)] bg-white text-[var(--zeno-neutral-600)]"
+                  onClick={handleDownloadRecord}
                 >
-                  {t("analysis.provenance.eyebrow")}
-                </Text>
-              </Box>
-              <Flex gap={2}>
-                {parts.length > 0 && (
-                  <Tooltip
-                    content={t("analysis.provenance.saveRecord.tooltip")}
-                  >
-                    <Button
-                      size="xs"
-                      variant="outline"
-                      color="neutral.600"
-                      borderColor="neutral.300"
-                      bg="white"
-                      h={6}
-                      rounded="sm"
-                      onClick={handleDownloadRecord}
-                    >
-                      <DownloadSimple />
-                      {t("analysis.provenance.saveRecord")}
-                    </Button>
-                  </Tooltip>
-                )}
-                {/* position=static overrides the drawer recipe's absolute
-                    top-right placement so Close sits inline next to Save */}
-                <Drawer.CloseTrigger asChild position="static">
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    color="neutral.600"
-                    borderColor="neutral.300"
-                    bg="white"
-                    h={6}
-                    rounded="sm"
-                  >
-                    <X />
-                    {t("analysis.provenance.close")}
-                  </Button>
-                </Drawer.CloseTrigger>
-              </Flex>
-            </Drawer.Header>
-            <Drawer.Body bg="neutral.200" pt={0}>
-              {parts.length === 0 ? (
-                <Text fontSize="sm" color="neutral.600">
-                  {t("analysis.provenance.empty")}
-                </Text>
-              ) : (
-                <Flex direction="column" gap={6}>
-                  {parts.map((part, i) => {
-                    const content = safeBase64Decode(part.content);
+                  <DownloadSimple />
+                  {t("analysis.provenance.saveRecord")}
+                </Button>
+              </Tooltip>
+            )}
+            <SheetClose
+              render={
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="h-6 rounded-sm border-[var(--zeno-neutral-300)] bg-white text-[var(--zeno-neutral-600)]"
+                />
+              }
+            >
+              <X />
+              {t("analysis.provenance.close")}
+            </SheetClose>
+          </div>
+        </SheetHeader>
+        <SheetPanel className="bg-[var(--zeno-neutral-200)] pt-0">
+          {parts.length === 0 ? (
+            <p className="text-sm text-[var(--zeno-neutral-600)]">
+              {t("analysis.provenance.empty")}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-6">
+              {parts.map((part, i) => {
+                const content = safeBase64Decode(part.content);
 
-                    return (
-                      <Box key={i}>
-                        <Flex direction="column" gap={3}>
-                          {part.type === "text_output" && (
-                            <Box>
-                              <Box
-                                fontSize="sm"
-                                css={{
-                                  "& p": { mb: 2 },
-                                  "& ul, & ol": { pl: 4, mb: 2 },
-                                }}
-                              >
-                                <Markdown
-                                  remarkPlugins={[remarkBreaks]}
-                                  components={{
-                                    h1: ({ ...props }) => (
-                                      <>
-                                        <Separator
-                                          my={4}
-                                          borderColor="neutral.300"
-                                        />
-                                        <Heading
-                                          as="h1"
-                                          size="sm"
-                                          mb={2}
-                                          {...props}
-                                        />
-                                      </>
-                                    ),
-                                    h2: ({ ...props }) => (
-                                      <>
-                                        <Separator
-                                          my={4}
-                                          borderColor="neutral.300"
-                                        />
-                                        <Heading
-                                          as="h2"
-                                          size="xs"
-                                          mb={2}
-                                          {...props}
-                                        />
-                                      </>
-                                    ),
-                                    h3: ({ ...props }) => (
-                                      <>
-                                        <Separator
-                                          my={4}
-                                          borderColor="neutral.300"
-                                        />
-                                        <Heading
-                                          as="h3"
-                                          size="xs"
-                                          mb={2}
-                                          {...props}
-                                        />
-                                      </>
-                                    ),
-                                  }}
-                                >
-                                  {content}
-                                </Markdown>
-                              </Box>
-                            </Box>
-                          )}
-                          {part.type === "code_block" && (
-                            <CodeBlockViewer code={content} step={i + 1} />
-                          )}
-                          {part.type === "execution_output" && (
-                            <Box
-                              border="1px solid"
-                              borderColor="neutral.300"
-                              rounded="md"
-                              overflow="hidden"
+                return (
+                  <div key={i}>
+                    <div className="flex flex-col gap-3">
+                      {part.type === "text_output" && (
+                        <div>
+                          <div className="text-sm [&_ol]:mb-2 [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:mb-2 [&_ul]:pl-4">
+                            <Markdown
+                              remarkPlugins={[remarkBreaks]}
+                              components={{
+                                h1: ({ ...props }) => (
+                                  <>
+                                    <Separator className="my-4 bg-[var(--zeno-neutral-300)]" />
+                                    <h1
+                                      className="mb-2 text-sm font-semibold"
+                                      {...props}
+                                    />
+                                  </>
+                                ),
+                                h2: ({ ...props }) => (
+                                  <>
+                                    <Separator className="my-4 bg-[var(--zeno-neutral-300)]" />
+                                    <h2
+                                      className="mb-2 text-xs font-semibold"
+                                      {...props}
+                                    />
+                                  </>
+                                ),
+                                h3: ({ ...props }) => (
+                                  <>
+                                    <Separator className="my-4 bg-[var(--zeno-neutral-300)]" />
+                                    <h3
+                                      className="mb-2 text-xs font-semibold"
+                                      {...props}
+                                    />
+                                  </>
+                                ),
+                              }}
                             >
-                              <Flex
-                                justify="space-between"
-                                align="center"
-                                bg="neutral.50"
-                                px={3}
-                                py={2}
-                                borderBottomWidth="1px"
-                                borderColor="neutral.300"
-                              >
-                                <Flex gap={2} align="center">
-                                  <Terminal size={14} />
-                                  <Text fontSize="xs" color="neutral.600">
-                                    {t("analysis.provenance.output")}
-                                    <Text
-                                      as="span"
-                                      color="neutral.500"
-                                      fontFamily="mono"
-                                      ml={1}
-                                    >
-                                      ·{" "}
-                                      {t("analysis.provenance.step", {
-                                        step: i + 1,
-                                      })}
-                                    </Text>
-                                  </Text>
-                                </Flex>
-                                <Flex gap={2}>
-                                  <CopyButton
-                                    value={content}
-                                    label={t("analysis.provenance.copyOutput")}
-                                  />
-                                </Flex>
-                              </Flex>
-                              <Box
-                                as="pre"
-                                m={0}
-                                p={3}
-                                bg="white"
-                                overflowX="auto"
-                              >
-                                <Code
-                                  whiteSpace="pre"
-                                  bg="transparent"
-                                  display="block"
-                                >
-                                  {content}
-                                </Code>
-                              </Box>
-                            </Box>
-                          )}
-                        </Flex>
-                      </Box>
-                    );
-                  })}
-                  {generation?.source_urls &&
-                    generation.source_urls.length > 0 && (
-                      <Box>
-                        <Heading size="xs" mb={2}>
-                          {t("analysis.provenance.sources")}
-                        </Heading>
-                        <Flex direction="column" gap={1} as="ol" pl={0} m={0}>
-                          {generation.source_urls.map((url, idx) => (
-                            <Flex as="li" key={idx} gap={2} align="baseline">
-                              <Text
-                                fontSize="xs"
-                                fontFamily="mono"
-                                color="neutral.500"
-                                flexShrink={0}
-                              >
-                                {idx + 1}.
-                              </Text>
-                              <Link
-                                fontSize="xs"
-                                color="blue.600"
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                wordBreak="break-all"
-                              >
-                                {url}
-                              </Link>
-                            </Flex>
-                          ))}
-                        </Flex>
-                      </Box>
-                    )}
-                </Flex>
+                              {content}
+                            </Markdown>
+                          </div>
+                        </div>
+                      )}
+                      {part.type === "code_block" && (
+                        <CodeBlockViewer code={content} step={i + 1} />
+                      )}
+                      {part.type === "execution_output" && (
+                        <div className="overflow-hidden rounded-md border border-[var(--zeno-neutral-300)]">
+                          <div className="flex items-center justify-between border-b border-[var(--zeno-neutral-300)] bg-[var(--zeno-neutral-50)] px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <Terminal size={14} />
+                              <span className="text-xs text-[var(--zeno-neutral-600)]">
+                                {t("analysis.provenance.output")}
+                                <span className="ml-1 font-mono text-[var(--zeno-neutral-500)]">
+                                  ·{" "}
+                                  {t("analysis.provenance.step", {
+                                    step: i + 1,
+                                  })}
+                                </span>
+                              </span>
+                            </div>
+                            <div className="flex gap-2">
+                              <CopyButton
+                                value={content}
+                                label={t("analysis.provenance.copyOutput")}
+                              />
+                            </div>
+                          </div>
+                          <pre className="m-0 overflow-x-auto bg-white p-3">
+                            <code className="block bg-transparent font-mono text-xs whitespace-pre">
+                              {content}
+                            </code>
+                          </pre>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {generation?.source_urls && generation.source_urls.length > 0 && (
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold">
+                    {t("analysis.provenance.sources")}
+                  </h3>
+                  <ol className="m-0 flex flex-col gap-1 pl-0">
+                    {generation.source_urls.map((url, idx) => (
+                      <li key={idx} className="flex items-baseline gap-2">
+                        <span className="shrink-0 font-mono text-xs text-[var(--zeno-neutral-500)]">
+                          {idx + 1}.
+                        </span>
+                        <a
+                          className="text-xs break-all text-blue-600 underline"
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {url}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               )}
-            </Drawer.Body>
-          </Drawer.Content>
-        </Drawer.Positioner>
-      </Portal>
-    </Drawer.Root>
+            </div>
+          )}
+        </SheetPanel>
+      </SheetPopup>
+    </Sheet>
   );
 }

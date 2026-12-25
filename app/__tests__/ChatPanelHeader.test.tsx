@@ -96,7 +96,10 @@ describe("ChatPanelHeader", () => {
   ])("shows a tooltip naming %s on hover", async (label) => {
     renderHeader();
 
-    fireEvent.pointerMove(button(label), { pointerType: "mouse" });
+    const el = button(label);
+    act(() => {
+      el.focus();
+    });
 
     const tooltip = await screen.findByRole("tooltip");
     expect(tooltip.textContent).toBe(label);

@@ -1,4 +1,3 @@
-import { Flex, IconButton, Text } from "@chakra-ui/react";
 import {
   CaretDownIcon,
   CaretUpIcon,
@@ -9,6 +8,8 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { Tooltip } from "@/src/shared/ui/tooltip";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import { useStartNewConversation } from "./hooks/useStartNewConversation";
 import useSidebarStore from "./store/sidebarStore";
 
@@ -37,17 +38,20 @@ function PanelIconButton({
       positioning={{ placement: "top" }}
       showArrow
     >
-      <IconButton
-        size="2xs"
+      <Button
+        size="icon-xs"
         variant="ghost"
-        color={active ? "primary.fg" : "neutral.600"}
-        bg={active ? "neutral.300" : undefined}
+        className={cn(
+          active
+            ? "bg-[var(--zeno-neutral-300)] text-primary"
+            : "text-[var(--zeno-neutral-600)]"
+        )}
         aria-label={label}
         aria-pressed={active}
         onClick={onClick}
       >
         {children}
-      </IconButton>
+      </Button>
     </Tooltip>
   );
 }
@@ -71,32 +75,19 @@ function ChatPanelHeader({
   const isCollapsed = !isFullSize && isChatCollapsed;
 
   return (
-    <Flex
-      h="40px"
-      px="3"
-      py="1"
-      bg="neutral.200"
-      alignItems="center"
-      gap="2"
-      hideBelow="md"
-      flexShrink={0}
-      cursor={isCollapsed ? "pointer" : undefined}
+    <div
+      className={cn(
+        "hidden h-10 shrink-0 items-center gap-2 bg-[var(--zeno-neutral-200)] px-3 py-1 md:flex",
+        isCollapsed && "cursor-pointer"
+      )}
       onClick={isCollapsed ? () => setChatCollapsed(false) : undefined}
       data-testid="chat-panel-header"
     >
-      <SparkleIcon size={16} color="var(--chakra-colors-neutral-500)" />
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="16px"
-        fontWeight="normal"
-        letterSpacing="0.3px"
-        textTransform="uppercase"
-        color="neutral.500"
-      >
+      <SparkleIcon size={16} color="var(--zeno-neutral-500)" />
+      <span className="font-mono text-[10px] leading-4 font-normal tracking-[0.3px] text-[var(--zeno-neutral-500)] uppercase">
         {t("chat.header.title")}
-      </Text>
-      <Flex ml="auto" gap={1} alignItems="center">
+      </span>
+      <div className="ml-auto flex items-center gap-1">
         <PanelIconButton
           label={t("chat.header.newConversation")}
           onClick={() => {
@@ -131,8 +122,8 @@ function ChatPanelHeader({
             <CaretUpIcon size={16} />
           )}
         </PanelIconButton>
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }
 

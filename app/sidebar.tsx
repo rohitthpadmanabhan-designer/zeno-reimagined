@@ -1,16 +1,4 @@
 import { useEffect } from "react";
-import {
-  Button,
-  Flex,
-  IconButton,
-  Stack,
-  Link as ChLink,
-  Status,
-  Heading,
-  Box,
-  Badge,
-  Progress,
-} from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
 
 import { Tooltip } from "@/src/shared/ui/tooltip";
@@ -27,6 +15,10 @@ import { useLogout } from "./hooks/useLogout";
 import { useStartNewConversation } from "./hooks/useStartNewConversation";
 import ConversationHistoryList from "./components/ConversationHistoryList";
 import LclLogo from "@/src/shared/ui/LclLogo";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Progress, ProgressLabel } from "@/src/shared/ui/coss/progress";
+import { cn } from "@/src/shared/lib/cn";
 
 export function Sidebar() {
   const { sideBarVisible, toggleSidebar, apiStatus, fetchApiStatus } =
@@ -41,69 +33,36 @@ export function Sidebar() {
   const startNewConversation = useStartNewConversation();
 
   return (
-    <Flex
-      flexDir="column"
-      bg="bg.subtle"
-      w={{ base: "full", md: !sideBarVisible ? "0px" : "428px" }}
-      h="100%"
-      gridArea="sidebar"
-      overflow="hidden"
-      transition="width 0.3s"
+    <div
+      className={cn(
+        "relative z-[1100] flex h-full w-full flex-col overflow-hidden bg-muted/40 transition-[width] duration-300 [grid-area:sidebar]",
+        sideBarVisible ? "md:w-[428px]" : "md:w-0"
+      )}
       tabIndex={!sideBarVisible ? -1 : undefined}
       aria-hidden={!sideBarVisible}
       inert={!sideBarVisible}
-      zIndex={1100}
-      position="relative"
     >
-      <Flex
-        alignItems="center"
-        justifyContent="space-between"
-        p={3}
-        bg="primary.solid"
-        color="fg.inverted"
-        hideFrom="md"
-      >
-        <Flex gap="2" alignItems="center">
-          <ChLink
-            as={Link}
+      <div className="flex items-center justify-between bg-primary p-3 text-primary-foreground md:hidden">
+        <div className="flex items-center gap-2">
+          <Link
             href="/"
-            display="flex"
-            transition="opacity 0.24s ease"
-            _hover={{ opacity: 0.8 }}
+            className="flex items-center gap-2 transition-opacity duration-200 hover:opacity-80"
           >
             <LclLogo width={16} avatarOnly fill="white" />
-            <Heading as="h1" size="sm" color="fg.inverted">
+            <h1 className="text-sm font-semibold text-primary-foreground">
               Global Nature Watch
-            </Heading>
-          </ChLink>
-          <Badge
-            colorPalette="primary"
-            bg="primary.800"
-            letterSpacing="wider"
-            variant="solid"
-            size="xs"
-          >
+            </h1>
+          </Link>
+          <Badge className="bg-[var(--zeno-primary-800)] px-1.5 py-0 text-[10px] tracking-wider text-white">
             PREVIEW
           </Badge>
-        </Flex>
-      </Flex>
-      <Flex
-        px="3"
-        py={2}
-        pt={{ base: 3, md: 2 }}
-        h={{ base: "auto", md: 14 }}
-        justify="space-between"
-        alignItems="center"
-        position="sticky"
-        top="0"
-        bg="bg.subtle"
-        boxShadow="xs"
-      >
+        </div>
+      </div>
+      <div className="sticky top-0 flex h-auto items-center justify-between bg-muted/40 px-3 py-2 pt-3 shadow-xs md:h-14 md:pt-2">
         <Button
           variant="outline"
-          colorPalette="primary"
           size="sm"
-          w={{ base: "full", md: "auto" }}
+          className="w-full md:w-auto"
           aria-label="New conversation"
           onClick={() => {
             startNewConversation();
@@ -118,63 +77,40 @@ export function Sidebar() {
           positioning={{ placement: "right" }}
           showArrow
         >
-          <IconButton
+          <Button
             variant="ghost"
-            size="sm"
+            size="icon-sm"
             onClick={toggleSidebar}
-            hideBelow="md"
+            className="hidden md:inline-flex"
           >
             <SidebarSimpleIcon />
-          </IconButton>
+          </Button>
         </Tooltip>
-      </Flex>
-      <Stack
-        flex="1"
-        py="2"
-        overflow="auto"
-        css={{
-          '& > [role="separator"]:first-of-type': {
-            display: "none",
-          },
-        }}
-      >
+      </div>
+      <div className="flex flex-1 flex-col overflow-auto py-2 [&>[role=separator]:first-of-type]:hidden">
         <ConversationHistoryList onThreadOpen={toggleSidebar} />
-        <Status.Root
-          colorPalette={apiStatus === "OK" ? "green" : "red"}
-          m="3"
-          mt="auto"
-          size="sm"
-          px="2"
-          py="1"
-          rounded="sm"
-          bg="whiteAlpha.600"
-          borderColor="bg"
-          borderWidth="1px"
-        >
-          <Status.Indicator />
-          API Status: {apiStatus}
-        </Status.Root>
-        <Box m={3} display="flex" flexDir="column" gap={2} hideFrom="md">
-          <Box bg="white" rounded="md" fontSize="sm" px={4} py={5}>
+        <div className="m-3 mt-auto flex items-center gap-2 rounded-sm border border-background bg-white/60 px-2 py-1 text-xs">
+          <span
+            className={cn(
+              "size-2 rounded-full",
+              apiStatus === "OK" ? "bg-green-600" : "bg-red-600"
+            )}
+          />
+          <span>API Status: {apiStatus}</span>
+        </div>
+        <div className="m-3 flex flex-col gap-2 md:hidden">
+          <div className="rounded-md bg-white px-4 py-5 text-sm">
             Available Prompts
-            <Progress.Root
-              size="xs"
-              min={0}
-              max={100}
+            <Progress
               value={(usedPrompts / totalPrompts) * 100}
-              minW="6rem"
-              rounded="full"
-              colorPalette="primary"
+              className="mt-1 min-w-24"
             >
-              <Progress.Label mb="0.5" fontSize="xs" fontWeight="normal">
+              <ProgressLabel className="mb-0.5 text-xs font-normal">
                 {usedPrompts}/{totalPrompts} Prompts
-              </Progress.Label>
-              <Progress.Track bg="neutral.200" maxH="4px">
-                <Progress.Range bg="primary.solid" />
-              </Progress.Track>
-            </Progress.Root>
-          </Box>
-          <Button variant="ghost" size="sm" justifyContent="flex-start">
+              </ProgressLabel>
+            </Progress>
+          </div>
+          <Button variant="ghost" size="sm" className="justify-start">
             <LifebuoyIcon />
             Help
           </Button>
@@ -184,15 +120,15 @@ export function Sidebar() {
             size="sm"
             loading={isLoggingOut}
             disabled={isLoggingOut}
-            justifyContent="flex-start"
+            className="justify-start"
             title="Log Out"
           >
             <UserIcon />
             {userEmail || "User name"}
             <SignOutIcon />
           </Button>
-        </Box>
-      </Stack>
-    </Flex>
+        </div>
+      </div>
+    </div>
   );
 }

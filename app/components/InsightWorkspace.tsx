@@ -1,15 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-  Box,
-  Flex,
-  Text,
-  Heading,
-  IconButton,
-  Skeleton,
-  SkeletonText,
-  Progress,
-} from "@chakra-ui/react";
-import {
   CaretDownIcon,
   CaretUpIcon,
   ArrowArcLeftIcon,
@@ -21,10 +11,7 @@ import useInsightStore from "@/app/store/insightStore";
 import { insightTitle, orderInsightsForPager } from "@/src/entities/insight";
 import useChatStore from "@/app/store/chatStore";
 import WidgetMessage from "./WidgetMessage";
-import {
-  ChartCardSkeleton,
-  skeletonToneCss,
-} from "@/src/shared/ui/ChartCardSkeleton";
+import { ChartCardSkeleton } from "@/src/shared/ui/ChartCardSkeleton";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import AnalysisParametersToggle, {
   AnalysisInputsChips,
@@ -42,58 +29,44 @@ import InsightChartPills, { hasChartPills } from "./InsightChartPills";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { FluxChartInfo } from "@/src/shared/ui/FluxChartInfo";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Progress } from "@/src/shared/ui/coss/progress";
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
+import { cn } from "@/src/shared/lib/cn";
 
 /**
  * Placeholder shown while the very first analysis is generating (no chart in
- * the store yet). Mirrors the real card's layout — indeterminate top bar,
- * title, summary lines, toolbar, chart body and nav — so the panel doesn't
- * jump when the chart replaces it.
+ * the store yet).
  */
 function WorkspaceSkeleton() {
   return (
-    <Box
-      // The onboarding tour spotlights the chart's place while it loads.
+    <div
       {...tourAnchor(TOUR_ANCHORS.insightWorkspace)}
-      flex="0 1 auto"
-      minH="0"
-      overflowY="auto"
-      w="100%"
-      bg="bg.panel"
-      border="1px solid"
-      borderColor="#DDE2F5"
-      rounded="4px"
-      pointerEvents="all"
-      display="flex"
-      flexDirection="column"
-      overflow="hidden"
-      css={skeletonToneCss}
+      className="pointer-events-all flex min-h-0 w-full flex-[0_1_auto] flex-col overflow-hidden rounded-[4px] border border-[#DDE2F5] bg-card"
     >
       {/* Indeterminate loading bar pinned to the top edge */}
-      <Progress.Root value={null} size="xs" colorPalette="primary">
-        <Progress.Track bg="transparent" h="3px">
-          <Progress.Range />
-        </Progress.Track>
-      </Progress.Root>
+      <Progress value={null} className="h-[3px] rounded-none bg-transparent" />
 
       {/* Title placeholder */}
-      <Box px={4} pt={4} pb={2}>
-        <Skeleton h="16px" w="55%" rounded="sm" />
-      </Box>
+      <div className="px-4 pt-4 pb-2">
+        <Skeleton className="h-4 w-[55%] rounded-sm" />
+      </div>
 
       {/* Summary lines placeholder */}
-      <Box px={4} pb={3}>
-        <SkeletonText noOfLines={2} gap="3" />
-      </Box>
+      <div className="flex flex-col gap-3 px-4 pb-3">
+        <Skeleton className="h-3 w-full rounded-sm" />
+        <Skeleton className="h-3 w-4/5 rounded-sm" />
+      </div>
 
       {/* Toolbar + chart body placeholder, shared with the dashboard grid */}
       <ChartCardSkeleton />
 
       {/* Nav footer placeholder */}
-      <Flex px={4} py={2} justify="space-between" align="center">
-        <Skeleton boxSize="32px" rounded="md" />
-        <Skeleton boxSize="32px" rounded="md" />
-      </Flex>
-    </Box>
+      <div className="flex items-center justify-between px-4 py-2">
+        <Skeleton className="size-8 rounded-md" />
+        <Skeleton className="size-8 rounded-md" />
+      </div>
+    </div>
   );
 }
 
@@ -101,13 +74,6 @@ export default function InsightWorkspace() {
   const { t } = useTranslation();
   const allInsights = useInsightStore((state) => state.insights);
   const netFluxDetail = useNetFluxDetailSelection();
-  // Two passes to get the pager list. First: the three LGMS time-series
-  // roll-ups are one analysis shown three ways, so they collapse to a single
-  // entry whose DETAIL pill switches between them — otherwise the pager and
-  // the pill would be two ways to do the same thing. Every other insight
-  // passes through untouched. Then: newest analysis first, but the charts
-  // within one analysis left in the order the backend sent them, since they
-  // are all the same age and `position` is the intended reading order.
   const insights = useMemo(
     () =>
       orderInsightsForPager(
@@ -115,15 +81,10 @@ export default function InsightWorkspace() {
       ),
     [allInsights, netFluxDetail]
   );
-  // Drive the loading affordances off the insight-specific flag, not the
-  // request-wide isLoading: the skeleton/spinner should appear only while an
-  // insight is actually being generated, not for every prompt.
   const isGeneratingInsight = useChatStore(
     (state) => state.isGeneratingInsight
   );
   const [currentIndex, setCurrentIndex] = useState(0);
-  // In the store, not local state, so a chat request can tell the agent
-  // which chart is on screen (view_context.focused_insight).
   const isCollapsed = useInsightStore((state) => state.isWorkspaceCollapsed);
   const setWorkspaceCollapsed = useInsightStore(
     (state) => state.setWorkspaceCollapsed
@@ -137,8 +98,6 @@ export default function InsightWorkspace() {
     setCurrentIndex(0);
   }, [insights.length]);
 
-  // Only this component knows the pager order, so it publishes the chart on
-  // show. Unmounting shows nothing and resets the card, as local state did.
   const focusedWidgetId = insights[currentIndex]?.id ?? null;
   useEffect(() => {
     setFocusedWidgetId(focusedWidgetId);
@@ -152,31 +111,19 @@ export default function InsightWorkspace() {
   );
 
   const total = insights.length;
-  // First analysis still generating: no chart to show yet, so present a
-  // skeleton card instead of an empty gap. Once a chart lands (total > 0),
-  // the normal card renders and the header "INSIGHTS LOADING" indicator
-  // covers any subsequent regeneration. Gated on isGeneratingInsight so the
-  // skeleton appears only once the agent commits to generate_insights — not
-  // immediately on every prompt.
   if (total === 0) {
     if (!isGeneratingInsight) return null;
     return <WorkspaceSkeleton />;
   }
 
-  // `insights` is already in pager order, so index 0 is the lead entry.
   const widget = insights[currentIndex];
   const title = insightTitle(widget);
   const isNetFlux = isNetFluxWidget(widget);
   const isFluxTree = isFluxTreeWidget(widget);
   const inputs = widget.analysisInputs;
-  // currentIndex 0 = newest (shown as "1 of N"). The Left/Prev arrow
-  // disables at 1/N; Right/Next advances through the stack to older entries.
   const canGoPrev = currentIndex > 0;
   const canGoNext = currentIndex < total - 1;
 
-  // Arrow keys page through insights while focus is anywhere in the card,
-  // mirroring the prev/next buttons. Charts/menus don't consume arrows, so
-  // this doesn't conflict with inner widgets.
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (total <= 1) return;
     if (e.key === "ArrowLeft" && canGoPrev) {
@@ -189,109 +136,49 @@ export default function InsightWorkspace() {
   };
 
   return (
-    /* Card is the scroll container: grows to content, scrolls when flex-shrunk */
-    <Box
+    <div
       {...tourAnchor(TOUR_ANCHORS.insightWorkspace)}
-      flex="0 1 auto"
-      minH="0"
-      overflowY="auto"
-      /* The flux tree carries three columns — labels, plot, values — and needs
-         more room than the 420px overlay column gives (`Map.tsx`), which
-         otherwise leaves its label column too narrow to read. It is the only
-         insight that asks for this, so the card widens just for it and every
-         other insight keeps the column width.
-
-         Growing leftward, not rightward: the overlay column is right-anchored,
-         so `alignSelf` pins this to its right edge and the extra width extends
-         back over the map. Below `md` the column already spans the viewport. */
-      w={{
-        base: "100%",
-        md: isFluxTree ? `${FLUX_TREE_CARD_WIDTH}px` : "100%",
-      }}
-      maxW={{ base: "100%", md: "calc(100vw - 2rem)" }}
-      alignSelf={{ base: "stretch", md: "flex-end" }}
-      transition="width 150ms ease-out"
-      bg="primary.25"
-      border="1px solid"
-      borderColor="#DDE2F5"
-      rounded="4px"
-      pointerEvents="all"
-      display="flex"
-      flexDirection="column"
+      className={cn(
+        "pointer-events-all flex min-h-0 w-full max-w-full flex-[0_1_auto] flex-col self-stretch overflow-y-auto rounded-[4px] border border-[#DDE2F5] bg-[var(--zeno-primary-50)] transition-[width] duration-150 ease-out md:max-w-[calc(100vw-2rem)] md:self-end",
+        isFluxTree ? "md:w-(--flux-tree-w)" : "md:w-full"
+      )}
+      style={
+        isFluxTree
+          ? ({
+              "--flux-tree-w": `${FLUX_TREE_CARD_WIDTH}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
       onKeyDown={handleKeyDown}
     >
       {/* Header — sticky so it never scrolls away */}
-      <Flex
-        position="sticky"
-        top={0}
-        zIndex={1}
-        bg="primary.25"
-        h="28px"
-        px="16px"
-        py="6px"
-        gap="8px"
-        justify="space-between"
-        align="center"
-        borderBottom="1px solid"
-        borderColor="#DDE2F5"
-      >
-        <Flex
-          align="center"
-          gap="8px"
-          h="16px"
-          flexWrap="nowrap"
-          overflow="hidden"
-        >
+      <div className="sticky top-0 z-[1] flex h-7 items-center justify-between gap-2 border-b border-[#DDE2F5] bg-[var(--zeno-primary-50)] px-4 py-1.5">
+        <div className="flex h-4 flex-nowrap items-center gap-2 overflow-hidden">
           <ChartLineIcon size={12} color="#0049AA" weight="thin" />
-          <Text
-            fontSize="10px"
-            fontFamily="mono"
-            fontWeight="normal"
-            lineHeight="16px"
-            letterSpacing="0.03em"
-            color="fg.muted"
-            whiteSpace="nowrap"
-          >
+          <span className="font-mono text-[10px] leading-4 font-normal tracking-[0.03em] whitespace-nowrap text-muted-foreground">
             {t("analysis.card.label")}
-          </Text>
-        </Flex>
-        <Flex align="center" gap="8px" flexShrink={0}>
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           {isGeneratingInsight && (
-            <Flex align="center" gap="4px">
-              <Box
-                animation="spin 1s infinite"
-                animationTimingFunction="steps(8, end)"
-              >
-                <SpinnerGapIcon
-                  size={12}
-                  color="var(--chakra-colors-fg-muted)"
-                />
-              </Box>
-              <Text
-                fontSize="10px"
-                fontFamily="mono"
-                lineHeight="16px"
-                letterSpacing="0.03em"
-                color="fg.muted"
-                whiteSpace="nowrap"
-              >
+            <div className="flex items-center gap-1">
+              <div className="animate-[spin_1s_steps(8,end)_infinite]">
+                <SpinnerGapIcon size={12} className="text-muted-foreground" />
+              </div>
+              <span className="font-mono text-[10px] leading-4 tracking-[0.03em] whitespace-nowrap text-muted-foreground">
                 {t("analysis.workspace.loading")}
-              </Text>
-            </Flex>
+              </span>
+            </div>
           )}
-          <IconButton
-            size="2xs"
+          <Button
+            size="icon-xs"
             variant="ghost"
-            h="16px"
-            minW="16px"
-            w="16px"
-            color="#656E7B"
+            className="h-4 w-4 min-w-4 shrink-0 p-0 text-[#656E7B]"
             aria-label={
               isCollapsed
                 ? t("analysis.workspace.expand")
                 : t("analysis.workspace.collapse")
             }
-            flexShrink={0}
             onClick={() => setWorkspaceCollapsed(!isCollapsed)}
           >
             {isCollapsed ? (
@@ -299,131 +186,98 @@ export default function InsightWorkspace() {
             ) : (
               <CaretUpIcon size={12} weight="bold" />
             )}
-          </IconButton>
-        </Flex>
-      </Flex>
+          </Button>
+        </div>
+      </div>
 
       {!isCollapsed && (
         <>
-          {/* Keyed on the active insight so switching re-runs the entry
-              animation; the media query keeps it off under reduced motion. */}
-          <Box
+          <div
             key={widget.id ?? currentIndex}
-            css={{
-              "@media (prefers-reduced-motion: no-preference)": {
-                animationName: "fadeSlideIn",
-                animationDuration: "240ms",
-                animationTimingFunction: "ease-out",
-              },
-            }}
+            className="motion-safe:animate-[fadeSlideIn_240ms_ease-out]"
           >
             {/* Title row */}
-            <Flex px={4} py={1} justify="space-between" align="flex-start">
-              <Flex align="center" gap="6px" flex={1} minW={0} mr={2}>
-                <Heading
-                  size="sm"
-                  fontWeight="semibold"
-                  color="primary.fg"
-                  minW={0}
-                  truncate
+            <div className="flex items-start justify-between px-4 py-1">
+              <div className="mr-2 flex min-w-0 flex-1 items-center gap-1.5">
+                <h3
+                  className="mb-0 min-w-0 truncate text-sm font-semibold text-primary"
                   title={title}
-                  mb={0}
                 >
                   {title}
-                </Heading>
+                </h3>
                 {isNetFlux && <FluxChartInfo chart="overTime" />}
                 {isFluxTree && <FluxChartInfo chart="average" />}
-              </Flex>
+              </div>
               {inputs && (
                 <AnalysisParametersToggle
                   expanded={paramsExpanded}
                   onToggle={() => setParamsExpanded((v) => !v)}
                 />
               )}
-            </Flex>
+            </div>
 
-            {/* What was analyzed: the recorded inputs, or a note */}
             {inputs && paramsExpanded && (
-              <Box px={4} py={2}>
+              <div className="px-4 py-2">
                 <AnalysisInputsChips inputs={inputs} />
-              </Box>
+              </div>
             )}
 
-            {/* Per-widget-type controls, rendered on the shell above the card
-                (the design calls this frame the "widget toolbar"). */}
             {hasChartPills(widget) && (
-              <Box px={2} pb={2}>
+              <div className="px-2 pb-2">
                 <InsightChartPills widget={widget} showDivider />
-              </Box>
+              </div>
             )}
 
-            {/* Inner chart card */}
-            <Box px={2} pt={0} pb={2}>
+            <div className="px-2 pt-0 pb-2">
               <WidgetMessage widget={widget} inWorkspace />
-            </Box>
-          </Box>
+            </div>
+          </div>
 
-          {/* Navigation footer — sticky so it never scrolls away */}
           {total > 1 && (
-            <Flex
-              position="sticky"
-              bottom={0}
-              zIndex={1}
-              bg="primary.25"
-              px={4}
-              py={2}
-              borderTop="1px solid"
-              borderColor="#DDE2F5"
-              justify="space-between"
-              align="center"
-            >
+            <div className="sticky bottom-0 z-[1] flex items-center justify-between border-t border-[#DDE2F5] bg-[var(--zeno-primary-50)] px-4 py-2">
               <Tooltip
                 content={`${t("analysis.workspace.previous")} (←)`}
                 openDelay={400}
               >
-                <IconButton
-                  size="xs"
+                <Button
+                  size="icon-xs"
                   variant="ghost"
-                  border="1px solid"
-                  borderColor="border.emphasized"
+                  className="border border-border"
                   aria-label={t("analysis.workspace.previous")}
                   disabled={!canGoPrev}
                   onClick={() => setCurrentIndex((i) => i - 1)}
                 >
                   <ArrowArcLeftIcon size={14} />
-                </IconButton>
+                </Button>
               </Tooltip>
-              <Text
-                fontSize="xs"
-                color="neutral.500"
+              <span
+                className="text-xs text-[var(--zeno-neutral-500)] tabular-nums"
                 aria-live="polite"
-                css={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {t("analysis.workspace.counter", {
                   index: currentIndex + 1,
                   total,
                 })}
-              </Text>
+              </span>
               <Tooltip
                 content={`${t("analysis.workspace.next")} (→)`}
                 openDelay={400}
               >
-                <IconButton
-                  size="xs"
+                <Button
+                  size="icon-xs"
                   variant="ghost"
-                  border="1px solid"
-                  borderColor="border.emphasized"
+                  className="border border-border"
                   aria-label={t("analysis.workspace.next")}
                   disabled={!canGoNext}
                   onClick={() => setCurrentIndex((i) => i + 1)}
                 >
                   <ArrowArcRightIcon size={14} />
-                </IconButton>
+                </Button>
               </Tooltip>
-            </Flex>
+            </div>
           )}
         </>
       )}
-    </Box>
+    </div>
   );
 }

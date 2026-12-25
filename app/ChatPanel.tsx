@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { useBreakpointValue } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import ChatPanelCompact from "./ChatPanelCompact";
 import ChatPanelFullSize from "./ChatPanelFullSize";
 import useSidebarStore from "./store/sidebarStore";
+import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
 
 function ChatPanel() {
   // The store is the single source of truth for panel size. Layout consumers
@@ -18,7 +18,8 @@ function ChatPanel() {
   // The header that toggles the history view and collapse is desktop-only, so
   // a view left open on desktop would strand the mobile bottom sheet (no input,
   // no way back) after a resize or rotation. Return to the chat on mobile.
-  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isMobile = !isDesktop;
   useEffect(() => {
     if (isMobile) {
       useSidebarStore.setState({
