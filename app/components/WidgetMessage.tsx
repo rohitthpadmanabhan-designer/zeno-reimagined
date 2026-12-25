@@ -1,17 +1,5 @@
 import { useRef, useState, useMemo } from "react";
 import {
-  Box,
-  Heading,
-  Flex,
-  Button,
-  Menu,
-  Dialog,
-  Portal,
-  CloseButton,
-  Text,
-  useDisclosure,
-} from "@chakra-ui/react";
-import {
   MicroscopeIcon as Microscope,
   ArrowsOutIcon,
   ArrowSquareOutIcon,
@@ -78,6 +66,21 @@ import {
   useNetFluxView,
   type NetFluxVariant,
 } from "@/src/features/net-flux";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { cn } from "@/src/shared/lib/cn";
 
 interface WidgetMessageProps {
   widget: InsightWidget;
@@ -86,8 +89,7 @@ interface WidgetMessageProps {
   fullWidth?: boolean;
   /**
    * The dashboard export, a read-only document: no card edge, every table
-   * row, and none of the card's controls (Chart/Table, Fit y-axis,
-   * Full-screen, Show working, Download, Continue in).
+   * row, and none of the card's controls.
    */
   print?: boolean;
 }
@@ -166,22 +168,13 @@ export default function WidgetMessage({
   const [fitYAxis, setFitYAxis] = useState(false);
   const [exportingImage, setExportingImage] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
-  const { open, onOpen, onClose } = useDisclosure();
-  const {
-    open: expanded,
-    onOpen: onExpand,
-    onClose: onCollapse,
-  } = useDisclosure();
-  // Shared with the shell toolbar, which renders the DETAIL/MEASURE pills
-  // outside this card (see InsightChartPills). Hooks must run unconditionally,
-  // so these sit above the dataset-card early return.
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const netFluxView = useNetFluxView(netFluxViewKey(widget));
   const isNetFlux = isNetFluxWidget(widget);
   const netFluxVariant = isNetFlux
     ? deriveNetFluxVariant(widget, netFluxView.measure)
     : null;
-  // Memoize the spread operation to preserve object identity, so formatChartData's
-  // stable-data assumption holds and recharts doesn't re-render on every parent render.
   const displayWidget: InsightWidget = useMemo(
     () =>
       netFluxVariant
@@ -197,10 +190,6 @@ export default function WidgetMessage({
   if (widget.type === "imagery-card") {
     return <ImageryCard imagery={widget.data as ImageryCardData} />;
   }
-
-  const handleOpen = () => {
-    onOpen();
-  };
 
   const handleDownloadImage = async () => {
     if (!chartRef.current || exportingImage) return;
@@ -221,10 +210,6 @@ export default function WidgetMessage({
   };
 
   const handleDownloadCsv = () => {
-    // The chart's own data is scaled to Mt for display; the download must
-    // always report the backend's raw Mg values, so net-flux widgets read
-    // their own unscaled rows. Any other chart's rows go as the backend sent
-    // them, not with the names `displayWidget` shows.
     const data = isNetFlux
       ? netFluxCsvRows(widget, netFluxView.measure)
       : widget.data;
@@ -269,12 +254,8 @@ export default function WidgetMessage({
     "hierarchical-bar",
   ];
   const isChartType = chartTypes.includes(widget.type);
-  // This chart renders its own tree + plot + legend composition rather than
-  // going through ChartWidget, whose axis block assumes vertical bars.
   const isFluxTree = isFluxTreeWidget(widget);
   const isCurated = isCuratedWidget(widget);
-  // Per-chart-type table display config. Other curated charts only name their
-  // columns; an AI-assisted one keeps TableWidget's fully generic default.
   const tableProps = netFluxVariant
     ? netFluxTableProps(netFluxVariant, widget.xAxis, netFluxView.measure)
     : isFluxTree
@@ -286,75 +267,54 @@ export default function WidgetMessage({
     Array.isArray(displayWidget.data) && displayWidget.data.length > 0;
   const showDisclaimer = (isChartType || widget.type === "table") && hasData;
   const supportsAxisFit = AXIS_FIT_TYPES.has(widget.type);
+
   return (
-    <Box
-      rounded="md"
-      border={print ? "none" : "1px solid"}
-      // Workspace/dashboard cards sit inside the light-blue Analysis shell,
-      // whose design pairs the white card with the blue-10 border (#DDE2F5).
-      borderColor={inWorkspace ? "#DDE2F5" : "blue.fg"}
-      overflow="hidden"
-      bg="neutral.100"
+    <div
+      className={cn(
+        "overflow-hidden rounded-md bg-[var(--zeno-neutral-100)]",
+        print
+          ? "border-none"
+          : inWorkspace
+            ? "border border-[#DDE2F5]"
+            : "border border-blue-600"
+      )}
     >
       {!inWorkspace && (
-        <Flex
-          px={4}
-          py={3}
-          gap={2}
-          bgGradient="LCLGradientLight"
-          align="center"
+        <div
+          className="flex items-center gap-2 px-4 py-3"
+          style={{ background: "var(--lcl-gradient-light)" }}
         >
           {WidgetIcons[widget.type]}
-          <Heading
-            size="xs"
-            fontWeight="medium"
-            color="primary.fg"
-            m={0}
-            minW={0}
-            truncate
+          <h4
+            className="m-0 min-w-0 truncate text-xs font-medium text-primary"
             title={title}
           >
             {title}
-          </Heading>
+          </h4>
           {isNetFlux && <FluxChartInfo chart="overTime" />}
           {isFluxTree && <FluxChartInfo chart="average" />}
-        </Flex>
+        </div>
       )}
-      <Flex gap={3} px={print ? 0 : 4} py={2} flexDir="column">
-        {/* Where the output came from (SOURCE: <dataset> or AI-ASSISTED),
-            above the chart toolbar on every surface (the caption hides "Learn
-            more" in print itself). The dataset is the recorded one, never the
-            map's: that shows what is on screen now, not what was analyzed. */}
+      <div className={cn("flex flex-col gap-3 py-2", print ? "px-0" : "px-4")}>
         <InsightCaption
           curated={isCurated}
           dataset={soleDataset(widget.analysisInputs)}
         />
-        {/* Every surface with a shell of its own puts these pills above the
-            card (see InsightChartPills); inline is the fallback for a host
-            that has none, today only /chart-debug. */}
         {!inWorkspace && <InsightChartPills widget={widget} />}
-        {/* Toolbar row — segmented toggle + full-screen */}
         {!print && (
-          <Flex justify="flex-start" gap={2} flexWrap="wrap" align="center">
+          <div className="flex flex-wrap items-center justify-start gap-2">
             {/* Segmented Chart / Table toggle */}
             {isChartType && hasData && (
-              <Flex
-                gap={0}
-                border="1px solid"
-                borderColor="border.emphasized"
-                rounded="md"
-                overflow="hidden"
+              <div
+                className="flex gap-0 overflow-hidden rounded-md border border-border"
                 role="group"
                 aria-label={t("analysis.widget.format")}
               >
                 <Button
                   size="xs"
-                  variant={!showAsTable ? "solid" : "ghost"}
-                  colorPalette={!showAsTable ? "primary" : undefined}
+                  variant={!showAsTable ? "default" : "ghost"}
                   onClick={() => setShowAsTable(false)}
-                  h={6}
-                  rounded="none"
-                  fontWeight="medium"
+                  className="h-6 rounded-none font-medium"
                   aria-pressed={!showAsTable}
                 >
                   <ChartBarIcon size={14} />
@@ -362,30 +322,26 @@ export default function WidgetMessage({
                 </Button>
                 <Button
                   size="xs"
-                  variant={showAsTable ? "solid" : "ghost"}
-                  colorPalette={showAsTable ? "primary" : undefined}
+                  variant={showAsTable ? "default" : "ghost"}
                   onClick={() => setShowAsTable(true)}
-                  h={6}
-                  rounded="none"
-                  fontWeight="medium"
+                  className="h-6 rounded-none font-medium"
                   aria-pressed={showAsTable}
                 >
                   <TableIcon size={14} />
                   {t("analysis.widget.table")}
                 </Button>
-              </Flex>
+              </div>
             )}
-            {/* Fit y-axis to data — only for types where a non-zero baseline
-              is honest (line/area/scatter; bar lengths encode magnitude) */}
+            {/* Fit y-axis to data */}
             {isChartType && hasData && supportsAxisFit && !showAsTable && (
               <Button
                 size="xs"
-                variant={fitYAxis ? "solid" : "outline"}
-                colorPalette={fitYAxis ? "primary" : undefined}
+                variant={fitYAxis ? "default" : "outline"}
                 onClick={() => setFitYAxis((v) => !v)}
-                h={6}
-                rounded="sm"
-                color={fitYAxis ? undefined : "neutral.500"}
+                className={cn(
+                  "h-6 rounded-sm",
+                  !fitYAxis && "text-[var(--zeno-neutral-500)]"
+                )}
                 aria-pressed={fitYAxis}
                 title={t("analysis.widget.fitYAxis.tooltip")}
               >
@@ -398,20 +354,18 @@ export default function WidgetMessage({
               <Button
                 size="xs"
                 variant="outline"
-                onClick={onExpand}
-                h={6}
-                rounded="sm"
-                color="neutral.500"
+                onClick={() => setExpanded(true)}
+                className="h-6 rounded-sm text-[var(--zeno-neutral-500)]"
               >
                 <ArrowsOutIcon size={14} />
                 {t("analysis.widget.fullScreen")}
               </Button>
             )}
-          </Flex>
+          </div>
         )}
         {isChartType && !showAsTable && (
           <WidgetErrorBoundary fallbackTitle={t("analysis.error.chart")}>
-            <Box ref={chartRef}>
+            <div ref={chartRef}>
               <ChartBody
                 netFluxVariant={netFluxVariant}
                 isFluxTree={isFluxTree}
@@ -419,7 +373,7 @@ export default function WidgetMessage({
                 fitYAxis={fitYAxis}
                 fullWidth={fullWidth}
               />
-            </Box>
+            </div>
           </WidgetErrorBoundary>
         )}
         {isChartType && showAsTable && Array.isArray(displayWidget.data) && (
@@ -437,7 +391,6 @@ export default function WidgetMessage({
         {widget.type === "table" && (
           <WidgetErrorBoundary fallbackTitle={t("analysis.error.table")}>
             {print ? (
-              // Paper cannot scroll: every row, headers wrapping to fit.
               <TableWidget
                 data={widget.data as TableRow[]}
                 caption={title}
@@ -458,7 +411,7 @@ export default function WidgetMessage({
         )}
         {/* Bottom action row — provenance + download + continue in AI */}
         {(isChartType || widget.type === "table") && hasData && !print && (
-          <Flex justify="flex-start" gap={1} flexWrap="wrap" align="center">
+          <div className="flex flex-wrap items-center justify-start gap-1">
             {showsWorking(widget) && (
               <Tooltip
                 content={t("analysis.widget.showWorking.tooltip")}
@@ -470,13 +423,11 @@ export default function WidgetMessage({
                 <Button
                   size="xs"
                   variant="outline"
-                  onClick={handleOpen}
-                  bg={open ? "bg.info" : undefined}
-                  borderColor={open ? "border.info" : undefined}
-                  color="neutral.500"
-                  h={6}
-                  rounded="sm"
-                  _hover={{ bg: open ? "blue.100" : undefined }}
+                  onClick={() => setOpen(true)}
+                  className={cn(
+                    "h-6 rounded-sm text-[var(--zeno-neutral-500)]",
+                    open && "border-blue-300 bg-blue-50 hover:bg-blue-100"
+                  )}
                   aria-label={t("analysis.widget.showWorking.tooltip")}
                 >
                   <Microscope size={12} />
@@ -491,184 +442,130 @@ export default function WidgetMessage({
               }
               loading={exportingImage}
             />
-            <Menu.Root positioning={{ strategy: "fixed" }}>
-              <Menu.Trigger asChild>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  h={6}
-                  rounded="sm"
-                  color="neutral.500"
-                  px={2}
-                  aria-label={t("analysis.widget.askAi")}
-                >
-                  <SparkleIcon size={10} />
-                  {t("analysis.widget.continueIn")}
-                  <CaretDownIcon size={10} />
-                </Button>
-              </Menu.Trigger>
-              <Menu.Positioner>
-                <Menu.Content minW="140px">
-                  {(Object.keys(AI_PROVIDERS) as AIProvider[]).map(
-                    (provider) => {
-                      const ProviderIcon = AI_PROVIDER_ICONS[provider];
-                      return (
-                        <Menu.Item
-                          key={provider}
-                          value={provider}
-                          onSelect={() => handleExportToAI(provider)}
-                          color="fg.muted"
-                          aria-label={t("analysis.widget.continueInProvider", {
-                            provider: AI_PROVIDERS[provider].label,
-                          })}
-                        >
-                          <Flex
-                            w="full"
-                            align="center"
-                            justify="space-between"
-                            gap={2}
-                          >
-                            <Flex align="center" gap={2}>
-                              <Box as="span" color="neutral.600">
-                                <ProviderIcon size={14} />
-                              </Box>
-                              {AI_PROVIDERS[provider].label}
-                            </Flex>
-                            <Box as="span" color="neutral.600">
-                              <ArrowSquareOutIcon size={11} />
-                            </Box>
-                          </Flex>
-                        </Menu.Item>
-                      );
-                    }
-                  )}
-                </Menu.Content>
-              </Menu.Positioner>
-            </Menu.Root>
-            {/* Chat cards only: workspace/dashboard cards manage widgets via
-                their own shell (drag/resize/remove), so no toggle there. */}
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    className="h-6 rounded-sm px-2 text-[var(--zeno-neutral-500)]"
+                    aria-label={t("analysis.widget.askAi")}
+                  />
+                }
+              >
+                <SparkleIcon size={10} />
+                {t("analysis.widget.continueIn")}
+                <CaretDownIcon size={10} />
+              </MenuTrigger>
+              <MenuPopup className="min-w-[140px]">
+                {(Object.keys(AI_PROVIDERS) as AIProvider[]).map((provider) => {
+                  const ProviderIcon = AI_PROVIDER_ICONS[provider];
+                  return (
+                    <MenuItem
+                      key={provider}
+                      onClick={() => handleExportToAI(provider)}
+                      className="text-muted-foreground"
+                      aria-label={t("analysis.widget.continueInProvider", {
+                        provider: AI_PROVIDERS[provider].label,
+                      })}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                          <span className="text-[var(--zeno-neutral-600)]">
+                            <ProviderIcon size={14} />
+                          </span>
+                          {AI_PROVIDERS[provider].label}
+                        </span>
+                        <span className="text-[var(--zeno-neutral-600)]">
+                          <ArrowSquareOutIcon size={11} />
+                        </span>
+                      </div>
+                    </MenuItem>
+                  );
+                })}
+              </MenuPopup>
+            </Menu>
             {!inWorkspace && widget.insightId && (
               <AddToDashboardToggle insightId={widget.insightId} />
             )}
-          </Flex>
+          </div>
         )}
         {showDisclaimer && !inWorkspace && !isCurated && (
           <VisualizationDisclaimer />
         )}
-      </Flex>
+      </div>
       <InsightProvenanceDrawer
         isOpen={open}
-        onClose={onClose}
+        onClose={() => setOpen(false)}
         generation={widget.generation}
         title={widget.title}
       />
       {isChartType && (
-        <Dialog.Root
-          open={expanded}
-          onOpenChange={(e) => !e.open && onCollapse()}
-          size="cover"
-        >
-          <Portal>
-            <Dialog.Backdrop />
-            <Dialog.Positioner>
-              <Dialog.Content p={4}>
-                <Dialog.Header px={0} pt={0} pb={3}>
-                  <Flex align="center" gap={2}>
-                    {WidgetIcons[widget.type]}
-                    <Dialog.Title fontSize="md" fontWeight="medium">
-                      {title}
-                    </Dialog.Title>
-                  </Flex>
-                  <Dialog.CloseTrigger
-                    asChild
-                    position="absolute"
-                    top={3}
-                    right={3}
-                  >
-                    <CloseButton
-                      size="sm"
-                      aria-label={t("analysis.widget.closeFullScreen")}
-                    />
-                  </Dialog.CloseTrigger>
-                </Dialog.Header>
-                <Dialog.Body
-                  px={0}
-                  pb={0}
-                  display="flex"
-                  flexDirection={{ base: "column", md: "row" }}
-                  gap={6}
-                  minH={0}
-                  overflow="auto"
-                >
-                  <Box flex="1" minW={0}>
-                    <WidgetErrorBoundary
-                      fallbackTitle={t("analysis.error.chart")}
-                    >
-                      <ChartBody
-                        netFluxVariant={netFluxVariant}
-                        isFluxTree={isFluxTree}
-                        displayWidget={displayWidget}
-                        fitYAxis={fitYAxis}
-                        expanded
-                      />
-                    </WidgetErrorBoundary>
-                  </Box>
-                  {(widget.description ||
-                    widget.analysisInputs ||
-                    widget.datasetName) && (
-                    <Flex
-                      direction="column"
-                      gap={4}
-                      w={{ base: "100%", md: "300px" }}
-                      flexShrink={0}
-                      borderLeftWidth={{ base: 0, md: "1px" }}
-                      borderTopWidth={{ base: "1px", md: 0 }}
-                      borderColor="border"
-                      pl={{ base: 0, md: 5 }}
-                      pt={{ base: 4, md: 1 }}
-                      overflowY="auto"
-                    >
-                      {widget.description && (
-                        <Box>
-                          <Heading size="xs" mb={1}>
-                            {t("analysis.widget.about")}
-                          </Heading>
-                          <Text fontSize="sm" color="fg.muted">
-                            {widget.description}
-                          </Text>
-                        </Box>
-                      )}
-                      {widget.analysisInputs && (
-                        <Box>
-                          <Heading size="xs" mb={2}>
-                            {t("analysis.params.toggle")}
-                          </Heading>
-                          <AnalysisInputsChips inputs={widget.analysisInputs} />
-                        </Box>
-                      )}
-                      {widget.datasetName && (
-                        <Box>
-                          <Heading size="xs" mb={1}>
-                            {t("analysis.widget.dataset")}
-                          </Heading>
-                          <Text fontSize="sm" color="fg.muted">
-                            {widget.datasetName}
-                          </Text>
-                        </Box>
-                      )}
-                      {!isCurated && (
-                        <Box mt="auto">
-                          <VisualizationDisclaimer />
-                        </Box>
-                      )}
-                    </Flex>
+        <Dialog open={expanded} onOpenChange={setExpanded}>
+          <DialogPopup className="h-[90vh] max-h-[90vh] w-[95vw] max-w-[95vw] p-4 sm:max-w-[95vw]">
+            <DialogHeader className="px-0 pt-0 pb-3">
+              <div className="flex items-center gap-2">
+                {WidgetIcons[widget.type]}
+                <DialogTitle className="text-base font-medium">
+                  {title}
+                </DialogTitle>
+              </div>
+            </DialogHeader>
+            <DialogPanel className="flex min-h-0 flex-col gap-6 overflow-auto px-0 pb-0 md:flex-row">
+              <div className="min-w-0 flex-1">
+                <WidgetErrorBoundary fallbackTitle={t("analysis.error.chart")}>
+                  <ChartBody
+                    netFluxVariant={netFluxVariant}
+                    isFluxTree={isFluxTree}
+                    displayWidget={displayWidget}
+                    fitYAxis={fitYAxis}
+                    expanded
+                  />
+                </WidgetErrorBoundary>
+              </div>
+              {(widget.description ||
+                widget.analysisInputs ||
+                widget.datasetName) && (
+                <div className="flex w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-border pt-4 pl-0 md:w-[300px] md:border-t-0 md:border-l md:pt-1 md:pl-5">
+                  {widget.description && (
+                    <div>
+                      <h5 className="mb-1 text-xs font-semibold">
+                        {t("analysis.widget.about")}
+                      </h5>
+                      <p className="text-sm text-muted-foreground">
+                        {widget.description}
+                      </p>
+                    </div>
                   )}
-                </Dialog.Body>
-              </Dialog.Content>
-            </Dialog.Positioner>
-          </Portal>
-        </Dialog.Root>
+                  {widget.analysisInputs && (
+                    <div>
+                      <h5 className="mb-2 text-xs font-semibold">
+                        {t("analysis.params.toggle")}
+                      </h5>
+                      <AnalysisInputsChips inputs={widget.analysisInputs} />
+                    </div>
+                  )}
+                  {widget.datasetName && (
+                    <div>
+                      <h5 className="mb-1 text-xs font-semibold">
+                        {t("analysis.widget.dataset")}
+                      </h5>
+                      <p className="text-sm text-muted-foreground">
+                        {widget.datasetName}
+                      </p>
+                    </div>
+                  )}
+                  {!isCurated && (
+                    <div className="mt-auto">
+                      <VisualizationDisclaimer />
+                    </div>
+                  )}
+                </div>
+              )}
+            </DialogPanel>
+          </DialogPopup>
+        </Dialog>
       )}
-    </Box>
+    </div>
   );
 }

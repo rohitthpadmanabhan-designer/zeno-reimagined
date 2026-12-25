@@ -1,4 +1,3 @@
-import { chakra, Flex, Text } from "@chakra-ui/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { ParamChip } from "@/src/shared/ui/ParamChip";
 import type { AnalysisInputs } from "@/src/entities/insight";
@@ -20,33 +19,22 @@ export default function AnalysisParametersToggle({
 }: AnalysisParametersToggleProps) {
   const { t } = useTranslation();
   return (
-    <chakra.button
+    <button
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      display="inline-flex"
-      alignItems="center"
-      gap="2px"
-      bg="transparent"
-      fontFamily="mono"
-      fontSize="10px"
-      fontWeight="400"
-      lineHeight="16px"
-      color="#4A64CB"
-      whiteSpace="nowrap"
-      flexShrink={0}
-      cursor="pointer"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-[2px] border-none bg-transparent font-mono text-[10px] leading-4 font-normal whitespace-nowrap text-[#4A64CB]"
     >
-      <Text as="span" textDecoration="underline" textDecorationStyle="solid">
+      <span className="underline decoration-solid">
         {t("analysis.params.toggle")}
-      </Text>
+      </span>
       <CaretDownIcon
         size={10}
         weight="bold"
         aria-hidden
         style={{ transform: expanded ? "rotate(180deg)" : undefined }}
       />
-    </chakra.button>
+    </button>
   );
 }
 
@@ -60,7 +48,7 @@ export function AnalysisParamsChips({
   maxValueWidth?: string;
 }) {
   return (
-    <Flex gap={1.5} flexWrap="wrap">
+    <div className="flex flex-wrap gap-1.5">
       {chips.map((chip, idx) => (
         <ParamChip
           key={`${chip.label}-${idx}`}
@@ -72,19 +60,18 @@ export function AnalysisParamsChips({
           maxValueWidth={maxValueWidth}
         />
       ))}
-    </Flex>
+    </div>
   );
 }
 
 /** An analysis's recorded inputs as chips, or the not-recorded note. */
 export function AnalysisInputsChips({ inputs }: { inputs: AnalysisInputs }) {
-  // Re-renders on a locale change, so buildChips words the labels anew.
   const { t } = useTranslation();
   if (!inputs.recorded) {
     return (
-      <Text fontSize="xs" color="fg.muted">
+      <p className="text-xs text-muted-foreground">
         {t("analysis.params.notRecorded")}
-      </Text>
+      </p>
     );
   }
   return <AnalysisParamsChips chips={buildChips(inputs)} />;

@@ -5,9 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Chart, useChart } from "@chakra-ui/charts";
-import { Box, Flex, Heading, Text } from "@chakra-ui/react";
 import {
+  ResponsiveContainer,
   BarChart,
   Bar,
   AreaChart,
@@ -57,6 +56,7 @@ import {
 import { useTranslation, type MessageKey } from "@/src/shared/lib/i18n";
 import { formatNumber } from "@/src/shared/lib/number-format";
 import { isYearColumn } from "@/src/shared/lib/year-column";
+import { cn } from "@/src/shared/lib/cn";
 
 type ChartType =
   | "bar"
@@ -357,37 +357,26 @@ const CustomScatterTooltip = ({
     const axisPayloads = [payload[0], payload[1]];
 
     return (
-      <Box
-        bg="bg.panel"
-        p={2}
-        py={1}
-        borderRadius="md"
-        boxShadow="md"
-        border="1px"
-        borderColor="border"
-      >
+      <div className="rounded-md border border-border bg-popover p-2 py-1 shadow-md">
         {dataPoint.name && (
-          <Heading size="xs" mb={1}>
+          <h4 className="mb-1 text-xs font-semibold">
             {String(dataPoint.name)}
-          </Heading>
+          </h4>
         )}
         {axisPayloads.map((axisPayload, idx) => (
-          <Flex
+          <div
             key={idx}
-            justifyContent="space-between"
-            fontSize="xs"
-            fontWeight="normal"
-            color="fg.muted"
+            className="flex justify-between text-xs font-normal text-muted-foreground"
           >
-            <Text as="span" mr={4}>
+            <span className="mr-4">
               {columnLabel(axisPayload.name, curated, t)}
-            </Text>
-            <Text fontFamily="mono" textAlign="right">
+            </span>
+            <span className="text-right font-mono">
               {formatTooltipValue(axisPayload.value, axisPayload.name)}
-            </Text>
-          </Flex>
+            </span>
+          </div>
         ))}
-      </Box>
+      </div>
     );
   }
 
@@ -404,47 +393,29 @@ const CustomPieLegend = ({ series, shares }: CustomPieLegendProps) => {
   if (!series) return null;
 
   return (
-    <Flex direction="column" gap={1} as="ul" listStyleType="none" m={0} p={0}>
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
       {series
         .filter((entry) => entry.name && entry.color)
         .map((entry, index) => {
           const share = shares?.get(String(entry.name));
           return (
-            <Flex as="li" key={`item-${index}`} align="center" gap={1.5}>
-              <Box
-                w={2.5}
-                h={2.5}
-                bg={entry.color}
-                border="1px solid"
-                borderColor="neutral.400"
-                rounded="sm"
-                flexShrink={0}
+            <li key={`item-${index}`} className="flex items-center gap-1.5">
+              <div
+                className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[var(--zeno-neutral-400)]"
+                style={{ backgroundColor: entry.color }}
               />
-              <Text
-                fontSize="2xs"
-                color="neutral.500"
-                overflow="hidden"
-                textOverflow="ellipsis"
-                whiteSpace="nowrap"
-                flex="1"
-              >
+              <span className="flex-1 truncate text-[10px] text-[var(--zeno-neutral-500)]">
                 {String(entry.name)}
-              </Text>
+              </span>
               {share && (
-                <Text
-                  fontSize="2xs"
-                  color="fg.muted"
-                  fontFamily="mono"
-                  flexShrink={0}
-                  css={{ fontVariantNumeric: "tabular-nums" }}
-                >
+                <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
                   {share}
-                </Text>
+                </span>
               )}
-            </Flex>
+            </li>
           );
         })}
-    </Flex>
+    </ul>
   );
 };
 
@@ -547,54 +518,103 @@ const CustomPieTooltip = ({
           })
         : null;
     return (
-      <Box bg="bg.panel" p={2} py={1} borderRadius="sm" boxShadow="sm">
-        <Flex
-          fontSize="xs"
-          fontWeight="normal"
-          alignItems="center"
-          color="fg.muted"
-          gap={1}
-        >
-          <Box
-            h={2}
-            w={2}
-            rounded="full"
-            bg={dataPoint.payload.color}
-            boxShadow="inset"
+      <div className="rounded-sm border border-border bg-popover p-2 py-1 shadow-sm">
+        <div className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+          <div
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: String(dataPoint.payload.color) }}
           />
-          <Text as="span" mr={4}>
-            {dataPoint.name}
-          </Text>
-          <Text fontFamily="mono" textAlign="right">
+          <span className="mr-4">{dataPoint.name}</span>
+          <span className="text-right font-mono">
             {formatTooltipValue(value)}
             {pct !== null && (
-              <Text as="span" color="fg.subtle" ml={1}>
-                ({pct})
-              </Text>
+              <span className="ml-1 text-muted-foreground">({pct})</span>
             )}
-          </Text>
-        </Flex>
-      </Box>
+          </span>
+        </div>
+      </div>
     );
   }
   return null;
 };
 
+function ChartLegend({ payload }: { payload?: readonly LegendPayload[] }) {
+  if (!payload?.length) return null;
+  return (
+    <ul className="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1 p-0">
+      {payload.map((entry, idx) => (
+        <li key={`${entry.value}-${idx}`} className="flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-xs"
+            style={{ backgroundColor: entry.color }}
+          />
+          <span className="text-xs text-muted-foreground">{entry.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ChartTooltipContent({
+  active,
+  payload,
+  label,
+  labelFormatter,
+  formatter,
+}: {
+  active?: boolean;
+  payload?: ReadonlyArray<{
+    name?: string | number;
+    value?: number | string;
+    color?: string;
+    dataKey?: string | number;
+  }>;
+  label?: string | number;
+  labelFormatter?: (label: string | number) => React.ReactNode;
+  formatter?: (value: unknown) => string;
+}) {
+  if (!active || !payload?.length) return null;
+  const formattedLabel =
+    label !== undefined
+      ? labelFormatter
+        ? labelFormatter(label)
+        : String(label)
+      : null;
+  return (
+    <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+      {formattedLabel && (
+        <div className="mb-1 font-medium text-foreground">{formattedLabel}</div>
+      )}
+      <div className="flex flex-col gap-0.5">
+        {payload.map((entry, idx) => (
+          <div
+            key={`${entry.dataKey ?? entry.name}-${idx}`}
+            className="flex items-center justify-between gap-4 text-muted-foreground"
+          >
+            <span className="flex items-center gap-1.5">
+              {entry.color && (
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: entry.color }}
+                />
+              )}
+              <span>{entry.name}</span>
+            </span>
+            <span className="font-mono text-foreground tabular-nums">
+              {formatter ? formatter(entry.value) : String(entry.value ?? "")}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ChartFallback({ message }: { message: string }) {
   return (
-    <Flex
-      align="center"
-      justify="center"
-      minH="120px"
-      border="1px dashed"
-      borderColor="border"
-      borderRadius="md"
-      p={4}
-    >
-      <Text fontSize="sm" color="fg.muted">
-        {message}
-      </Text>
-    </Flex>
+    <div className="flex min-h-[120px] items-center justify-center rounded-md border border-dashed border-border p-4">
+      <p className="text-sm text-muted-foreground">{message}</p>
+    </div>
   );
 }
 
@@ -679,7 +699,15 @@ export default function ChartWidget({
     [series, yAxis, curated, t]
   );
 
-  const chart = useChart({ data: formattedData, series: labelledSeries });
+  const chart = useMemo(
+    () => ({
+      data: formattedData,
+      series: labelledSeries,
+      key: (k: string) => k,
+      color: (c: string) => c,
+    }),
+    [formattedData, labelledSeries]
+  );
   const [rootRef, measuredWidth] = useElementWidth<HTMLDivElement>();
   const prefersReducedMotion = usePrefersReducedMotion();
   const animate = !prefersReducedMotion;
@@ -1031,239 +1059,213 @@ export default function ChartWidget({
   const capPieWidth = fullWidth && !expanded && type === "pie";
 
   return (
-    <Box
+    <div
       ref={rootRef}
       role="img"
       aria-label={chartLabel}
       tabIndex={0}
-      borderRadius="sm"
-      maxW={capPieWidth ? PIE_FULL_WIDTH_MAX : undefined}
-      mx={capPieWidth ? "auto" : undefined}
-      _focusVisible={{
-        outline: "2px solid",
-        outlineColor: "primary.focusRing",
-        outlineOffset: "2px",
-      }}
-      // Recharts' `tick={{ fontSize }}` renders an SVG `font-size`
-      // presentation attribute, which loses to Chakra's CSS reset — ticks
-      // render at the inherited ~16-12px, not TICK_FONT_PX. That under-sized
-      // the CHAR_PX-based width/height measurements below, which `yAxisWidth`
-      // used to over-cover thanks to an unrelated 22px title-band margin;
-      // removing that margin (see `yAxisWidth`) exposed the mismatch as
-      // clipped tick text ("1500" rendering as "500"). Same fix as
-      // `GhgFluxTreeChart`: force the real font-size in CSS instead.
-      css={{
-        "& .recharts-cartesian-axis-tick-value": {
-          fontSize: `${TICK_FONT_PX}px`,
-        },
-      }}
+      className={cn(
+        "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_.recharts-cartesian-axis-tick-value]:[font-size:11px]",
+        capPieWidth && "mx-auto max-w-[360px]"
+      )}
     >
-      <Chart.Root
-        maxH={expanded ? "75vh" : type === "pie" ? "190px" : "280px"}
-        chart={chart}
-        overflow="hidden"
+      <div
+        className="w-full overflow-hidden"
+        style={{
+          height: expanded ? "75vh" : type === "pie" ? "190px" : "280px",
+        }}
       >
-        <ChartTypeWrapper
-          // Remount when the series set changes. Recharts stacks bars and
-          // orders the tooltip payload by registration order, and a series
-          // kept across a change (same `Bar` key) keeps its old slot while
-          // the new ones register behind it — e.g. the LGMS agriculture bars
-          // when the card swaps roll-ups — so the stack would draw out of
-          // order.
-          key={yKeys.join("|")}
-          data={chart.data}
-          // Anchor area fills to the data minimum when fitting, so the 0
-          // baseline stops forcing the y-domain down to zero.
-          {...(type === "area" && fitYAxis
-            ? { baseValue: "dataMin" as const }
-            : {})}
-          // Diverging stacks (emissions up / removals down) need the sign
-          // offset: recharts' default accumulates the running total ignoring
-          // sign, which draws negative segments back down from the positive
-          // total instead of below the zero line.
-          {...(type === "stacked-bar-with-line"
-            ? { stackOffset: "sign" as const }
-            : {})}
-        >
-          {type !== "pie" && (
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          )}
-          {showLegend && (
-            <Legend
+        <ResponsiveContainer width="100%" height="100%">
+          <ChartTypeWrapper
+            key={yKeys.join("|")}
+            data={chart.data}
+            {...(type === "area" && fitYAxis
+              ? { baseValue: "dataMin" as const }
+              : {})}
+            {...(type === "stacked-bar-with-line"
+              ? { stackOffset: "sign" as const }
+              : {})}
+          >
+            {type !== "pie" && (
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            )}
+            {showLegend && (
+              <Legend
+                content={
+                  type === "pie" ? (
+                    <CustomPieLegend series={chart.series} shares={pieShares} />
+                  ) : (
+                    <ChartLegend />
+                  )
+                }
+                itemSorter={legendItemSorter(type, yKeys)}
+                align={type === "pie" ? "right" : "left"}
+                layout={type === "pie" ? "vertical" : "horizontal"}
+                verticalAlign={type === "pie" ? "middle" : "top"}
+                wrapperStyle={{
+                  paddingBottom: "0.5rem",
+                  maxHeight: "100%",
+                  width: type === "pie" ? "42%" : undefined,
+                  overflow: "hidden",
+                }}
+              />
+            )}
+            {type !== "pie" && (
+              <>
+                <XAxis
+                  dataKey={chart.key(xAxis)}
+                  type={type === "scatter" ? "number" : undefined}
+                  name={xAxis}
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={TICK_MARGIN}
+                  tick={
+                    needsAngledTicks
+                      ? { dx: -3, dy: 4, fontSize: TICK_FONT_PX }
+                      : { fontSize: TICK_FONT_PX }
+                  }
+                  tickFormatter={(value: number) =>
+                    type === "scatter"
+                      ? String(formatYAxisLabel(value, chart.key(xAxis)))
+                      : String(xTickLabel(value))
+                  }
+                  domain={type === "scatter" ? ["auto", "auto"] : undefined}
+                  angle={needsAngledTicks ? -35 : 0}
+                  textAnchor={needsAngledTicks ? "end" : "middle"}
+                  height={xAxisHeight}
+                  ticks={xTicks}
+                  interval={0}
+                  padding={
+                    isNumericXAxis
+                      ? { left: 10, right: needsAngledTicks ? 14 : 18 }
+                      : dailyAxis
+                        ? // Flat day ticks centre on the last point, so half the
+                          // widest label must fit past it or it clips.
+                          {
+                            left: 0,
+                            right: Math.ceil((longestXTickChars * CHAR_PX) / 2),
+                          }
+                        : undefined
+                  }
+                  fontSize={TICK_FONT_PX}
+                >
+                  {xAxis && (
+                    <Label
+                      value={columnLabel(xAxis, curated, t)}
+                      position="insideBottom"
+                      offset={2}
+                      style={{
+                        fontSize: TICK_FONT_PX,
+                        fill: "var(--chakra-colors-fg-muted)",
+                      }}
+                    />
+                  )}
+                </XAxis>
+                <YAxis
+                  dataKey={type === "scatter" ? chart.key(yAxis) : undefined}
+                  type="number"
+                  name={yAxis}
+                  width={yAxisWidth}
+                  tickMargin={TICK_MARGIN}
+                  tickFormatter={(value: number) =>
+                    yTickFormatter
+                      ? yTickFormatter(value)
+                      : String(formatYAxisLabel(value, chart.key(yAxis)))
+                  }
+                  ticks={yTicks}
+                  // Every pinned tick is rendered; letting recharts thin them
+                  // can drop the zero tick the bars are measured against.
+                  interval={yTicks ? 0 : undefined}
+                  axisLine={false}
+                  tickLine={false}
+                  // Default: floor at 0 for all-positive data, but extend below
+                  // zero for divergent datasets (e.g. GHG net flux sinks) so
+                  // negative bars aren't clipped. "Fit y-axis" rescales to the
+                  // data range for flat line/area/scatter series. A caller-pinned
+                  // domain wins over both — it's what holds the pinned ticks.
+                  domain={
+                    yDomain ??
+                    (fitYAxis &&
+                    AXIS_FIT_TYPES.has(type) &&
+                    Number.isFinite(dataMinValue)
+                      ? [niceFloor(dataMinValue, dataMaxValue), "auto"]
+                      : [(dataMin: number) => Math.min(0, dataMin), "auto"])
+                  }
+                  // Without this, recharts re-expands a fitted domain to cover
+                  // the 0 baseline that area fills contribute.
+                  allowDataOverflow={fitYAxis && AXIS_FIT_TYPES.has(type)}
+                  fontSize={TICK_FONT_PX}
+                >
+                  {yAxisTitle && (
+                    <Label
+                      value={yAxisTitle}
+                      angle={-90}
+                      position="insideLeft"
+                      offset={0}
+                      style={{
+                        fontSize: TICK_FONT_PX,
+                        fill: "var(--muted-foreground)",
+                        textAnchor: "middle",
+                      }}
+                    />
+                  )}
+                </YAxis>
+                {hasNegativeValues && (
+                  <ReferenceLine
+                    y={0}
+                    stroke="var(--chakra-colors-neutral-400)"
+                    strokeWidth={1}
+                  />
+                )}
+              </>
+            )}
+            <Tooltip
+              cursor={{ fill: "var(--chakra-colors-black-alpha-200)" }}
+              animationDuration={100}
+              wrapperStyle={{ zIndex: 9000 }}
               content={
-                type === "pie" ? (
-                  <CustomPieLegend series={chart.series} shares={pieShares} />
+                type === "scatter" ? (
+                  <CustomScatterTooltip curated={curated} />
+                ) : type === "pie" ? (
+                  <CustomPieTooltip total={pieTotal} />
+                ) : tooltipContent ? (
+                  createElement(tooltipContent, { seriesOrder: yKeys })
                 ) : (
-                  <Chart.Legend />
+                  <ChartTooltipContent
+                    labelFormatter={
+                      dailyAxis ? (day) => dayTitle(String(day)) : undefined
+                    }
+                    formatter={(value) =>
+                      formatTooltipValue(value, chart.key(yAxis))
+                    }
+                  />
                 )
               }
-              itemSorter={legendItemSorter(type, yKeys)}
-              align={type === "pie" ? "right" : "left"}
-              layout={type === "pie" ? "vertical" : "horizontal"}
-              verticalAlign={type === "pie" ? "middle" : "top"}
-              wrapperStyle={{
-                paddingBottom: "0.5rem",
-                maxHeight: "100%",
-                width: type === "pie" ? "42%" : undefined,
-                overflow: "hidden",
-              }}
             />
-          )}
-          {type !== "pie" && (
-            <>
-              <XAxis
-                dataKey={chart.key(xAxis)}
-                type={type === "scatter" ? "number" : undefined}
-                name={xAxis}
-                axisLine={false}
-                tickLine={false}
-                tickMargin={TICK_MARGIN}
-                tick={
-                  needsAngledTicks
-                    ? { dx: -3, dy: 4, fontSize: TICK_FONT_PX }
-                    : { fontSize: TICK_FONT_PX }
+            {renderChartItems()}
+            {peak && (
+              // Room above the tallest bar for its label: the axis stretches
+              // to a point just above it and still rounds to recharts' ticks.
+              <ReferenceDot
+                x={peak.x}
+                y={peak.total * PEAK_HEADROOM}
+                r={0}
+                ifOverflow="extendDomain"
+              />
+            )}
+            {peak && (
+              <ReferenceDot
+                x={peak.x}
+                y={peak.total}
+                r={0}
+                label={
+                  <StackPeakLabel text={formatStackTotal(peak.total, yAxis)} />
                 }
-                tickFormatter={(value: number) =>
-                  type === "scatter"
-                    ? String(formatYAxisLabel(value, chart.key(xAxis)))
-                    : String(xTickLabel(value))
-                }
-                domain={type === "scatter" ? ["auto", "auto"] : undefined}
-                angle={needsAngledTicks ? -35 : 0}
-                textAnchor={needsAngledTicks ? "end" : "middle"}
-                height={xAxisHeight}
-                ticks={xTicks}
-                interval={0}
-                padding={
-                  isNumericXAxis
-                    ? { left: 10, right: needsAngledTicks ? 14 : 18 }
-                    : dailyAxis
-                      ? // Flat day ticks centre on the last point, so half the
-                        // widest label must fit past it or it clips.
-                        {
-                          left: 0,
-                          right: Math.ceil((longestXTickChars * CHAR_PX) / 2),
-                        }
-                      : undefined
-                }
-                fontSize={TICK_FONT_PX}
-              >
-                {xAxis && (
-                  <Label
-                    value={columnLabel(xAxis, curated, t)}
-                    position="insideBottom"
-                    offset={2}
-                    style={{
-                      fontSize: TICK_FONT_PX,
-                      fill: "var(--chakra-colors-fg-muted)",
-                    }}
-                  />
-                )}
-              </XAxis>
-              <YAxis
-                dataKey={type === "scatter" ? chart.key(yAxis) : undefined}
-                type="number"
-                name={yAxis}
-                width={yAxisWidth}
-                tickMargin={TICK_MARGIN}
-                tickFormatter={(value: number) =>
-                  yTickFormatter
-                    ? yTickFormatter(value)
-                    : String(formatYAxisLabel(value, chart.key(yAxis)))
-                }
-                ticks={yTicks}
-                // Every pinned tick is rendered; letting recharts thin them
-                // can drop the zero tick the bars are measured against.
-                interval={yTicks ? 0 : undefined}
-                axisLine={false}
-                tickLine={false}
-                // Default: floor at 0 for all-positive data, but extend below
-                // zero for divergent datasets (e.g. GHG net flux sinks) so
-                // negative bars aren't clipped. "Fit y-axis" rescales to the
-                // data range for flat line/area/scatter series. A caller-pinned
-                // domain wins over both — it's what holds the pinned ticks.
-                domain={
-                  yDomain ??
-                  (fitYAxis &&
-                  AXIS_FIT_TYPES.has(type) &&
-                  Number.isFinite(dataMinValue)
-                    ? [niceFloor(dataMinValue, dataMaxValue), "auto"]
-                    : [(dataMin: number) => Math.min(0, dataMin), "auto"])
-                }
-                // Without this, recharts re-expands a fitted domain to cover
-                // the 0 baseline that area fills contribute.
-                allowDataOverflow={fitYAxis && AXIS_FIT_TYPES.has(type)}
-                fontSize={TICK_FONT_PX}
-              >
-                {yAxisTitle && (
-                  <Label
-                    value={yAxisTitle}
-                    angle={-90}
-                    position="insideLeft"
-                    offset={0}
-                    style={{
-                      fontSize: TICK_FONT_PX,
-                      fill: "var(--chakra-colors-fg-muted)",
-                      textAnchor: "middle",
-                    }}
-                  />
-                )}
-              </YAxis>
-              {hasNegativeValues && (
-                <ReferenceLine
-                  y={0}
-                  stroke="var(--chakra-colors-neutral-400)"
-                  strokeWidth={1}
-                />
-              )}
-            </>
-          )}
-          <Tooltip
-            cursor={{ fill: "var(--chakra-colors-black-alpha-200)" }}
-            animationDuration={100}
-            wrapperStyle={{ zIndex: 9000 }}
-            content={
-              type === "scatter" ? (
-                <CustomScatterTooltip curated={curated} />
-              ) : type === "pie" ? (
-                <CustomPieTooltip total={pieTotal} />
-              ) : tooltipContent ? (
-                createElement(tooltipContent, { seriesOrder: yKeys })
-              ) : (
-                <Chart.Tooltip
-                  labelFormatter={
-                    dailyAxis ? (day) => dayTitle(String(day)) : undefined
-                  }
-                  formatter={(value) =>
-                    formatTooltipValue(value, chart.key(yAxis))
-                  }
-                />
-              )
-            }
-          />
-          {renderChartItems()}
-          {peak && (
-            // Room above the tallest bar for its label: the axis stretches
-            // to a point just above it and still rounds to recharts' ticks.
-            <ReferenceDot
-              x={peak.x}
-              y={peak.total * PEAK_HEADROOM}
-              r={0}
-              ifOverflow="extendDomain"
-            />
-          )}
-          {peak && (
-            <ReferenceDot
-              x={peak.x}
-              y={peak.total}
-              r={0}
-              label={
-                <StackPeakLabel text={formatStackTotal(peak.total, yAxis)} />
-              }
-            />
-          )}
-        </ChartTypeWrapper>
-      </Chart.Root>
-    </Box>
+              />
+            )}
+          </ChartTypeWrapper>
+        </ResponsiveContainer>
+      </div>
+    </div>
   );
 }

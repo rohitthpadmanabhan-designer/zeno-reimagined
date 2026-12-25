@@ -70,7 +70,8 @@
 - `app/components/{CookiePreferencesDrawer,ThreadShareDialog,WhatsNewModal,MapAreaControls,Map}.tsx`
 - `app/components/{ConversationAreaActionsMenu,UserAoiActionsMenu,ThreadActionsMenu,ThreadRenameDialog,ThreadDeleteDialog}.tsx`
 - `app/components/{AreaActionBar,AreaCard,AreaLists,AreaSearchResults,BoundariesList,AreasPanel,CatalogPanel,DatasetRow,DatasetInfoModal}.tsx`
-- `app/components/{ChatInput,ChatMessages,MessageBubble,InsightWorkspace,InsightProvenanceDrawer}.tsx`
+- `app/components/{ChatInput,ChatMessages,MessageBubble,InsightWorkspace,InsightProvenanceDrawer,WidgetMessage}.tsx`
+- `app/components/widgets/{AnalysisParameters,TableWidget,ChartWidget}.tsx`
 - `app/components/voice/{VoiceListeningPanel,VoiceErrorPanel,VoiceLanguageMenu,ShortlistLanguagePicker}.tsx`
 - `app/{sidebar,ChatPanel,ChatPanelHeader,ChatHistoryView,ChatPanelDisclaimer,PromptQuotaNotice,ChatPanelCompact,ChatPanelFullSize}.tsx`
 - `app/app/(chat)/layout.tsx`, `app/app/classic/layout.tsx`
@@ -83,8 +84,8 @@
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~328 files remaining)
-- `@chakra-ui/charts`: `^3.22.0`
+- `@chakra-ui/react`: `^3.31.0` (~324 files remaining)
+- `@chakra-ui/charts`: `^3.22.0` (0 consumers remaining — ready for removal in Step 14)
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
 
@@ -102,9 +103,12 @@
   - `pnpm typecheck` PASS
   - `app/components/legend/__tests__/` PASS (11/11 files, 75/75 tests)
   - `AreaLists`, `AreaSearchResults`, `CatalogPanel.search`, `CatalogPanel.supporting-layers`, `AreaActionBar`, `DatasetInfoModal`, `BoundariesList` PASS (7/7 files, 79/79 tests)
-- Checkpoint 4 (Chat Shell, Layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace, ProvenanceDrawer):
+- Checkpoint 4 (`5afd7a2` — Chat Shell, Layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace, ProvenanceDrawer):
   - `pnpm typecheck` PASS
   - `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (2/2 files, 12/12 tests)
+- Checkpoint 5 (WidgetMessage, TableWidget, ChartWidget, AnalysisParameters):
+  - `pnpm typecheck` PASS
+  - `WidgetMessage.print.test.tsx`, `TableWidget.test.ts`, `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (6/6 files, 46/46 tests)
 
 ---
 
@@ -120,11 +124,12 @@
 - `a0c3b12` — Checkpoint 1: Foundation, Coss UI primitives, shared UI, shell navigation, map/legend primitives & utility routes
 - `421f8b4` — Checkpoint 2: Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
 - `cf01e9f` — Checkpoint 3: Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
-- Checkpoint 4 — Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
+- `5afd7a2` — Checkpoint 4: Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
+- Checkpoint 5 — WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate widget components: `WidgetMessage.tsx`, `TableWidget.tsx`, `ChartWidget.tsx`, `AnalysisParameters.tsx`.
-2. Migrate `src/features/*` and remaining `app/` pages.
+1. Migrate `src/features/*` slices (`front-door`, `onboarding`, `analysis`, `area-upload`, `imagery`, `insights-history`, `locale-switcher`, `dashboards`, `alert-subscribers`, `manage-users`, `evals`, `trace-analytics`, `ai-accuracy-scorecards`, `ghg-flux-tree`, `net-flux`).
+2. Migrate remaining `app/components/` and `app/` pages, then execute Step 14 (remove `ChakraProvider`, legacy theme, and `@chakra-ui/*` / `@ark-ui/react` dependencies).

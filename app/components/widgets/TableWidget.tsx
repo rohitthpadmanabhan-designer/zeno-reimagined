@@ -1,18 +1,21 @@
 import { useMemo, useState } from "react";
-import type { TableRow } from "@/src/entities/insight";
+import type { TableRow as InsightTableRow } from "@/src/entities/insight";
 import { toSentenceCase } from "@/src/shared/lib/format-text/format-text";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { formatNumber } from "@/src/shared/lib/number-format";
 import { isYearColumn } from "@/src/shared/lib/year-column";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
-  Badge,
-  Box,
-  Button,
-  chakra,
-  Flex,
   Table,
-  Text,
-} from "@chakra-ui/react";
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
+import { cn } from "@/src/shared/lib/cn";
 import {
   CaretUpIcon,
   CaretDownIcon,
@@ -37,7 +40,6 @@ export function paginateRows<T>(
   needsPagination: boolean;
 } {
   const needsPagination = rows.length > pageSize;
-  // Only multiply by pageSize when paging: `0 * Infinity` is NaN.
   const startIndex = needsPagination ? page * pageSize : 0;
   return {
     pageRows: needsPagination
@@ -67,32 +69,16 @@ export function resolveTableColumns(
 }
 
 interface TableWidgetProps {
-  data: TableRow[];
+  data: InsightTableRow[];
   caption?: string;
-  /**
-   * Preferred column order (exact key match). Columns not listed keep their
-   * original relative order, appended after the ones named here. Generic
-   * default (no prop) is `Object.keys(data[0])`, unchanged for every other
-   * table.
-   */
   columnOrder?: string[];
-  /** Columns to omit entirely (exact key match), e.g. internal id fields. */
   hiddenColumns?: string[];
-  /** Row predicate for emphasis, e.g. a hierarchy's root/total row. */
-  boldRowWhen?: (row: TableRow) => boolean;
-  /** Columns to render bold (exact key match), e.g. a derived net/total column. */
+  boldRowWhen?: (row: InsightTableRow) => boolean;
   boldColumns?: string[];
-  /** Rows per page (default 10). `Infinity` renders every row, no paging. */
   pageSize?: number;
-  /**
-   * Lets the column headers wrap, so the table fits its column instead of
-   * relying on a horizontal scroll (paper has none).
-   */
   wrap?: boolean;
-  /** A column's header, in place of its key made readable. */
   columnLabel?: (column: string) => string | undefined;
-  /** A cell's text, for a column whose values the app names itself. */
-  cellText?: (row: TableRow, column: string) => string | undefined;
+  cellText?: (row: InsightTableRow, column: string) => string | undefined;
 }
 
 type SortDir = "asc" | "desc" | null;
@@ -136,16 +122,12 @@ export default function TableWidget({
   const allHeaders = Object.keys(data[0]);
   const headers = resolveTableColumns(allHeaders, columnOrder, hiddenColumns);
 
-  // Right-align a column when every non-null value in it is numeric, so
-  // magnitudes line up digit-for-digit (paired with tabular-nums below).
   const numericColumns = new Set(
     headers.filter((key) =>
       data.every((row) => row[key] == null || typeof row[key] === "number")
     )
   );
 
-  // Helper function to format numeric values. Years are ordinary data, not
-  // magnitudes — a thousands separator ("2,017") would misread as a value.
   const formatValue = (
     value: string | number | boolean,
     key: string
@@ -158,7 +140,6 @@ export default function TableWidget({
 
   const handleSort = (key: string) => {
     if (sortKey === key) {
-      // Cycle: asc → desc → none
       if (sortDir === "asc") setSortDir("desc");
       else if (sortDir === "desc") {
         setSortKey(null);
@@ -179,36 +160,28 @@ export default function TableWidget({
   } = paginateRows(sortedData, page, pageSize);
 
   return (
-    <Box>
-      <Table.Root
-        variant="line"
-        striped
-        bg="transparent"
-        size="sm"
+    <div>
+      <Table
+        className="bg-transparent text-xs"
         aria-label={caption || t("analysis.table.label")}
       >
         {caption && (
-          <Table.Caption
-            textAlign="left"
-            mt={0}
-            mb={2}
-            fontSize="xs"
-            color="fg.muted"
-            css={{ captionSide: "top" }}
-          >
+          <TableCaption className="mt-0 mb-2 caption-top text-left text-xs text-muted-foreground">
             {caption}
-          </Table.Caption>
+          </TableCaption>
         )}
-        <Table.Header>
-          <Table.Row>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
             {headers.map((key: string) => (
-              <Table.ColumnHeader
+              <TableHead
                 key={key}
-                color="neutral.500"
-                fontWeight="normal"
-                whiteSpace={wrap ? "normal" : "pre"}
                 scope="col"
-                textAlign={numericColumns.has(key) ? "end" : undefined}
+                style={{ whiteSpace: wrap ? "normal" : "pre" }}
+                className={cn(
+                  "h-8 px-2 font-normal text-[var(--zeno-neutral-500)]",
+                  wrap ? "whitespace-normal" : "whitespace-pre",
+                  numericColumns.has(key) && "text-end"
+                )}
                 aria-sort={
                   sortKey === key
                     ? sortDir === "asc"
@@ -217,21 +190,10 @@ export default function TableWidget({
                     : "none"
                 }
               >
-                <chakra.button
+                <button
                   type="button"
-                  display="inline-flex"
-                  alignItems="center"
-                  gap={1}
-                  cursor="pointer"
-                  color="inherit"
+                  className="inline-flex cursor-pointer items-center gap-1 border-none bg-transparent p-0 text-inherit hover:text-foreground focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                   onClick={() => handleSort(key)}
-                  _hover={{ color: "fg" }}
-                  _focusVisible={{
-                    outline: "2px solid",
-                    outlineColor: "primary.focusRing",
-                    outlineOffset: "1px",
-                    borderRadius: "xs",
-                  }}
                   aria-label={t("analysis.table.sortBy", {
                     column: headerText(key),
                   })}
@@ -244,25 +206,30 @@ export default function TableWidget({
                       <CaretDownIcon size={12} />
                     )
                   ) : (
-                    <Box as="span" color="neutral.400" aria-hidden="true">
+                    <span
+                      className="text-[var(--zeno-neutral-400)]"
+                      aria-hidden="true"
+                    >
                       <CaretUpDownIcon size={12} />
-                    </Box>
+                    </span>
                   )}
-                </chakra.button>
-              </Table.ColumnHeader>
+                </button>
+              </TableHead>
             ))}
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {pageData.map((row: TableRow, rowIndex: number) => {
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {pageData.map((row: InsightTableRow, rowIndex: number) => {
             const isBoldRow = boldRowWhen?.(row) ?? false;
             return (
-              <Table.Row key={startIndex + rowIndex} bg="transparent">
+              <TableRow
+                key={startIndex + rowIndex}
+                className="bg-transparent odd:bg-muted/30"
+              >
                 {headers.map((key: string, cellIndex: number) => {
                   const value = row[key];
 
                   const isRankKey = key.toLowerCase() === "rank";
-                  // Years are ordinary data, not ranks — don't badge them.
                   const isFirstNumericColumn =
                     cellIndex === 0 &&
                     typeof value === "number" &&
@@ -270,47 +237,38 @@ export default function TableWidget({
 
                   if (isRankKey || isFirstNumericColumn) {
                     return (
-                      <Table.Cell key={key} textAlign="center">
-                        <Badge
-                          colorPalette="primary"
-                          px={2}
-                          py={1}
-                          borderRadius="full"
-                          variant="solid"
-                        >
+                      <TableCell key={key} className="px-2 py-1.5 text-center">
+                        <Badge className="rounded-full bg-primary px-2 py-1 text-primary-foreground">
                           {formatValue(value, key)}
                         </Badge>
-                      </Table.Cell>
+                      </TableCell>
                     );
                   }
                   return (
-                    <Table.Cell
+                    <TableCell
                       key={key}
-                      textAlign={numericColumns.has(key) ? "end" : undefined}
-                      css={{
-                        "&:nth-child(2)": { fontWeight: "medium" },
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                      fontWeight={
+                      className={cn(
+                        "px-2 py-1.5 tabular-nums [&:nth-child(2)]:font-medium",
+                        numericColumns.has(key) && "text-end",
                         isBoldRow
-                          ? "bold"
+                          ? "font-bold"
                           : boldColumns?.includes(key)
-                            ? "medium"
+                            ? "font-medium"
                             : undefined
-                      }
+                      )}
                     >
                       {cellText?.(row, key) ?? formatValue(value, key)}
-                    </Table.Cell>
+                    </TableCell>
                   );
                 })}
-              </Table.Row>
+              </TableRow>
             );
           })}
-        </Table.Body>
-      </Table.Root>
+        </TableBody>
+      </Table>
       {needsPagination && (
-        <Flex align="center" justify="space-between" mt={2} px={1}>
-          <Text fontSize="xs" color="fg.muted">
+        <div className="mt-2 flex items-center justify-between px-1">
+          <span className="text-xs text-muted-foreground">
             {t("analysis.table.range", {
               from: formatNumber(startIndex + 1),
               to: formatNumber(
@@ -318,8 +276,8 @@ export default function TableWidget({
               ),
               total: formatNumber(sortedData.length),
             })}
-          </Text>
-          <Flex gap={1}>
+          </span>
+          <div className="flex gap-1">
             <Button
               size="xs"
               variant="ghost"
@@ -336,9 +294,9 @@ export default function TableWidget({
             >
               {t("analysis.table.next")}
             </Button>
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
