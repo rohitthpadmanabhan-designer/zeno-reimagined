@@ -1,4 +1,4 @@
-import { Flex, Text, useDisclosure } from "@chakra-ui/react";
+import { useState } from "react";
 import {
   AxeIcon,
   BirdIcon,
@@ -70,23 +70,15 @@ export function BoundariesList() {
 
   return (
     <>
-      <Text fontSize="xs" color="fg.muted" flexShrink={0}>
+      <p className="shrink-0 text-xs text-muted-foreground">
         Show a boundary layer on the map, then click an area to select it.
-      </Text>
+      </p>
       <PanelList>
         {boundaryOptions.map(renderCard)}
         {/* Grouped as on the GNW concessions map. */}
-        <Text
-          fontSize="xs"
-          fontFamily="mono"
-          letterSpacing="wider"
-          textTransform="uppercase"
-          color="fg.muted"
-          flexShrink={0}
-          mt={2}
-        >
+        <p className="mt-2 shrink-0 font-mono text-xs tracking-wider text-muted-foreground uppercase">
           Commodities
-        </Text>
+        </p>
         {commodityOptions.map(renderCard)}
       </PanelList>
     </>
@@ -105,12 +97,18 @@ function BoundaryCard({
   isActive: boolean;
 }) {
   const setSelectAreaLayer = useMapStore((s) => s.setSelectAreaLayer);
-  const { open, onOpen, onClose } = useDisclosure();
+  const [open, setOpen] = useState(false);
   const info = BOUNDARY_LAYER_INFO[id];
 
   return (
     <>
-      {info && <DatasetInfoModal isOpen={open} onClose={onClose} {...info} />}
+      {info && (
+        <DatasetInfoModal
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          {...info}
+        />
+      )}
       <EntityCard
         kind="area"
         thumbnail={<BoundaryThumbnail id={id} />}
@@ -122,7 +120,7 @@ function BoundaryCard({
           onChange: (checked) => setSelectAreaLayer(checked ? id : null),
           dataPanel: "areas-boundaries",
         }}
-        onInfo={info ? onOpen : undefined}
+        onInfo={info ? () => setOpen(true) : undefined}
         // The (i) opens the dataset info modal, so it reads as the Data
         // catalog's does.
         infoLabel={KIND_INFO_LABEL.dataset}
@@ -137,15 +135,12 @@ function BoundaryThumbnail({ id }: { id: LayerId }) {
   // colour of the layer on the map.
   const color = CONCESSION_STYLES[id]?.accent ?? ENTITY_KINDS.area.color;
   return (
-    <Flex
-      w="100%"
-      h="100%"
-      align="center"
-      justify="center"
-      bg={ENTITY_KINDS.area.tint}
+    <div
+      className="flex h-full w-full items-center justify-center"
+      style={{ backgroundColor: ENTITY_KINDS.area.tint }}
       aria-hidden
     >
       <IconComponent size={28} color={color} weight="light" />
-    </Flex>
+    </div>
   );
 }

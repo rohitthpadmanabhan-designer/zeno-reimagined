@@ -90,7 +90,7 @@ describe("MonitoredAreaCard", () => {
     expect(screen.getByRole("button", { name: "Area actions" })).toBeTruthy();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("checkbox"));
+      fireEvent.click(screen.getByRole("switch"));
     });
 
     expect(screen.queryByRole("button", { name: "Area actions" })).toBeNull();

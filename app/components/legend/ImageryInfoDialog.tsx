@@ -1,21 +1,18 @@
-import type { ReactNode } from "react";
-import {
-  Box,
-  Button,
-  Dialog,
-  Grid,
-  Heading,
-  Portal,
-  Separator,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
-import { XIcon } from "@phosphor-icons/react";
+import type { ReactElement } from "react";
 import ReactMarkdown from "react-markdown";
 import { markdownComponents } from "@/app/components/DatasetInfoModal";
 import type { ImageryMetadata } from "@/app/constants/planet-metadata";
 import { imageryCitation } from "@/app/utils/imagery";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import {
+  Dialog,
+  DialogDescription,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger,
+} from "@/src/shared/ui/coss/dialog";
+import { Separator } from "@/src/shared/ui/coss/separator";
 
 /**
  * Full provider metadata (Planet's is several paragraphs, too long for the
@@ -26,89 +23,51 @@ export function ImageryInfoDialog(props: {
   metadata: ImageryMetadata;
   imageDate?: string;
   /** The element that opens the dialog (the legend's info button). */
-  children: ReactNode;
+  children: ReactElement;
 }) {
   const { metadata, imageDate, children } = props;
   const { t } = useTranslation();
 
   return (
-    <Dialog.Root lazyMount>
-      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
-      <Portal>
-        <Dialog.Backdrop backdropFilter="blur(8px)" />
-        <Dialog.Positioner zIndex={1600}>
-          <Dialog.Content maxW="3xl" p="10" borderRadius="8px">
-            <Dialog.Title mb="4" fontSize="xl" fontWeight="bold" pr="6">
-              {metadata.title}
-            </Dialog.Title>
-            <Dialog.Description asChild>
-              <VStack
-                gap="5"
-                align="stretch"
-                maxH="70vh"
-                overflowY="auto"
-                pr="6"
-                pb="6"
-              >
-                <Grid
-                  as="dl"
-                  templateColumns={{ base: "1fr", md: "max-content 1fr" }}
-                  columnGap="6"
-                  rowGap="3"
-                >
-                  {metadata.facts.map((fact) => (
-                    <Box key={fact.label} display="contents">
-                      <Text
-                        as="dt"
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="gray.500"
-                        textTransform="uppercase"
-                        pt="0.5"
-                      >
-                        {fact.label}
-                      </Text>
-                      <Text as="dd" fontSize="sm">
-                        {fact.value}
-                      </Text>
-                    </Box>
-                  ))}
-                </Grid>
-                <Separator />
-                <Box>
-                  <Heading size="sm" mb={3} color="gray.500">
-                    {t("legend.imagery.info.overview")}
-                  </Heading>
-                  <Box css={{ "& p + p": { mt: 3 } }}>
-                    <ReactMarkdown components={markdownComponents}>
-                      {metadata.overview}
-                    </ReactMarkdown>
-                  </Box>
-                </Box>
-                <Separator />
-                <Box>
-                  <Heading size="sm" mb={3} color="gray.500">
-                    {t("legend.imagery.info.citation")}
-                  </Heading>
-                  <Text>
-                    {imageryCitation(metadata.citation, imageDate, new Date())}
-                  </Text>
-                </Box>
-              </VStack>
-            </Dialog.Description>
-            <Dialog.CloseTrigger asChild pos="absolute" top="2" right="2">
-              <Button
-                variant="ghost"
-                size="sm"
-                p="2"
-                aria-label={t("legend.imagery.info.close")}
-              >
-                <XIcon size={16} />
-              </Button>
-            </Dialog.CloseTrigger>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <Dialog>
+      <DialogTrigger render={children} />
+      <DialogPopup className="max-w-3xl rounded-[8px] p-10">
+        <DialogTitle className="mb-4 pr-6 text-xl font-bold">
+          {metadata.title}
+        </DialogTitle>
+        <DialogPanel className="max-h-[70vh] overflow-y-auto p-0 pr-6 pb-6">
+          <DialogDescription render={<div />} className="flex flex-col gap-5">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-[max-content_1fr]">
+              {metadata.facts.map((fact) => (
+                <div key={fact.label} className="contents">
+                  <dt className="pt-0.5 text-xs font-semibold text-gray-500 uppercase">
+                    {fact.label}
+                  </dt>
+                  <dd className="text-sm">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Separator />
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-500">
+                {t("legend.imagery.info.overview")}
+              </h3>
+              <div className="[&_p+p]:mt-3">
+                <ReactMarkdown components={markdownComponents}>
+                  {metadata.overview}
+                </ReactMarkdown>
+              </div>
+            </div>
+            <Separator />
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-500">
+                {t("legend.imagery.info.citation")}
+              </h3>
+              <p>{imageryCitation(metadata.citation, imageDate, new Date())}</p>
+            </div>
+          </DialogDescription>
+        </DialogPanel>
+      </DialogPopup>
+    </Dialog>
   );
 }

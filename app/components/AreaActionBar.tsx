@@ -1,4 +1,3 @@
-import { Button, Flex, Text } from "@chakra-ui/react";
 import { SelectionPlusIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -7,6 +6,8 @@ import useMapStore from "@/app/store/mapStore";
 import { addCustomAreaToMap } from "@/app/utils/addCustomAreaToMap";
 import { formatAreaWithUnits } from "@/src/shared/lib/format-area/format-area";
 import { MAX_AREA_KM2 } from "@/src/entities/custom-area";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 
 /**
  * Draw and Upload for the `AreasPanel`, above the filter chips. While drawing,
@@ -56,39 +57,41 @@ export function AreaActionBar({
   if (hideIdle) return null;
 
   return (
-    <Flex gap="6px" flexShrink={0}>
-      <Button {...actionButtonProps} onClick={handleDraw}>
+    <div className="flex shrink-0 gap-[6px]">
+      <Button
+        size="sm"
+        variant="outline"
+        className={actionButtonClassName}
+        onClick={handleDraw}
+      >
         <SelectionPlusIcon size={16} />
         Draw on map
       </Button>
-      <Button {...actionButtonProps} onClick={handleUpload}>
+      <Button
+        size="sm"
+        variant="outline"
+        className={actionButtonClassName}
+        onClick={handleUpload}
+      >
         <UploadSimpleIcon size={16} />
         Upload file
       </Button>
-    </Flex>
+    </div>
   );
 }
 
-const actionButtonProps = {
-  flex: 1,
-  size: "sm",
-  variant: "outline",
-  fontSize: "12px",
-  fontWeight: "semibold",
-  color: "#3A4048",
-  borderColor: "rgba(19, 22, 25, 0.3)",
-  borderRadius: "4px",
-} as const;
-
-const stripButtonProps = {
-  size: "xs",
-  fontSize: "11px",
-  borderRadius: "4px",
-} as const;
+const actionButtonClassName =
+  "flex-1 rounded-[4px] border-[rgba(19,22,25,0.3)] text-[12px] font-semibold text-[#3A4048]";
 
 const STRIP_TONES = {
-  info: { role: "status", bg: "#F2F6FF", borderColor: "#B7C9F0" },
-  error: { role: "alert", bg: "#FFF5F5", borderColor: "#F2B8B5" },
+  info: {
+    role: "status",
+    className: "bg-[#F2F6FF] border-[#B7C9F0]",
+  },
+  error: {
+    role: "alert",
+    className: "bg-[#FFF5F5] border-[#F2B8B5]",
+  },
 } as const;
 
 /** The one-line bar under the actions: drawing progress or a draw error. */
@@ -99,24 +102,17 @@ function Strip({
   tone: keyof typeof STRIP_TONES;
   children: ReactNode;
 }) {
-  const { role, bg, borderColor } = STRIP_TONES[tone];
+  const { role, className } = STRIP_TONES[tone];
   return (
-    <Flex
+    <div
       role={role}
-      flexShrink={0}
-      align="center"
-      gap="6px"
-      minH="40px"
-      py="4px"
-      pl="10px"
-      pr="4px"
-      bg={bg}
-      border="1px solid"
-      borderColor={borderColor}
-      borderRadius="4px"
+      className={cn(
+        "flex min-h-10 shrink-0 items-center gap-[6px] rounded-[4px] border py-1 pr-1 pl-[10px]",
+        className
+      )}
     >
       {children}
-    </Flex>
+    </div>
   );
 }
 
@@ -145,26 +141,24 @@ function DrawingStatus({ onRedraw }: { onRedraw: () => void }) {
   return (
     <Strip tone="info">
       {pending ? (
-        <Text
-          flex="1"
-          minW={0}
-          fontSize="12px"
-          fontWeight="semibold"
-          color={naming ? "#656E7B" : "#3A4048"}
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-[12px] font-semibold",
+            naming ? "text-[#656E7B]" : "text-[#3A4048]"
+          )}
           title={pending.name ?? undefined}
-          truncate
         >
           {pending.name ?? "Naming area…"}
-        </Text>
+        </span>
       ) : (
-        <Text flex="1" minW={0} fontSize="11px" color="#3A4048">
+        <span className="min-w-0 flex-1 text-[11px] text-[#3A4048]">
           Click the map to add points; double-click to finish.
-        </Text>
+        </span>
       )}
       <Button
-        {...stripButtonProps}
+        size="xs"
         variant="ghost"
-        color="#656E7B"
+        className="rounded-[4px] text-[11px] text-[#656E7B]"
         disabled={saving}
         onClick={cancelDrawing}
       >
@@ -173,16 +167,17 @@ function DrawingStatus({ onRedraw }: { onRedraw: () => void }) {
       {pending && (
         <>
           <Button
-            {...stripButtonProps}
+            size="xs"
             variant="outline"
+            className="rounded-[4px] text-[11px]"
             disabled={saving}
             onClick={onRedraw}
           >
             Redraw
           </Button>
           <Button
-            {...stripButtonProps}
-            colorPalette="primary"
+            size="xs"
+            className="rounded-[4px] text-[11px]"
             disabled={naming || saving}
             onClick={handleSave}
           >
@@ -212,18 +207,23 @@ function DrawError({
 
   return (
     <Strip tone="error">
-      <Text flex="1" minW={0} fontSize="11px" color="#3A4048">
+      <span className="min-w-0 flex-1 text-[11px] text-[#3A4048]">
         {drawErrorMessage(error)}
-      </Text>
+      </span>
       <Button
-        {...stripButtonProps}
+        size="xs"
         variant="ghost"
-        color="#656E7B"
+        className="rounded-[4px] text-[11px] text-[#656E7B]"
         onClick={clearValidationError}
       >
         Dismiss
       </Button>
-      <Button {...stripButtonProps} variant="outline" onClick={onRetry}>
+      <Button
+        size="xs"
+        variant="outline"
+        className="rounded-[4px] text-[11px]"
+        onClick={onRetry}
+      >
         Try again
       </Button>
     </Strip>

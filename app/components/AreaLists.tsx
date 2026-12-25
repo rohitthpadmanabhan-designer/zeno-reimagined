@@ -1,5 +1,4 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Flex, IconButton } from "@chakra-ui/react";
 import { CrosshairIcon } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -27,7 +26,7 @@ import {
 } from "@/src/entities/user-aoi";
 import { ENTITY_KINDS, EntityCard } from "@/src/shared/ui/entity-card";
 
-import { Button as CossButton } from "@/src/shared/ui/coss/button";
+import { Button } from "@/src/shared/ui/coss/button";
 import { areaActionIconClassName } from "@/src/shared/ui/AreaCardMenu";
 import { AreaThumbnail } from "./AreaThumbnail";
 import ConversationAreaActionsMenu from "./ConversationAreaActionsMenu";
@@ -272,7 +271,7 @@ function AreaCardActions({
   menu: ReactNode;
 }) {
   return (
-    <Flex align="center" gap="16px" flexShrink={0} h="16px">
+    <div className="flex h-4 shrink-0 items-center gap-4">
       {onLocate && (
         <Tooltip
           content="Center on map"
@@ -280,7 +279,7 @@ function AreaCardActions({
           showArrow
           variant="dark"
         >
-          <CossButton
+          <Button
             variant="ghost"
             size="icon-xs"
             aria-label="Center on map"
@@ -292,10 +291,10 @@ function AreaCardActions({
             }}
           >
             <CrosshairIcon size={16} color={ENTITY_KINDS.area.color} />
-          </CossButton>
+          </Button>
         </Tooltip>
       )}
       {menu}
-    </Flex>
+    </div>
   );
 }

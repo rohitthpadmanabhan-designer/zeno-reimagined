@@ -1,17 +1,5 @@
 import { Fragment, useState } from "react";
 import {
-  Box,
-  Button,
-  ButtonGroup,
-  Collapsible,
-  Flex,
-  Heading,
-  IconButton,
-  RadioGroup,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
-import {
   ArrowBendDownRightIcon,
   CaretDownIcon,
   CircleHalfIcon,
@@ -38,19 +26,23 @@ import {
 } from "@/src/features/imagery";
 import { previewSentinel2 } from "@/app/store/sentinel2Captures";
 import { i18n, useMessageText, useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Collapsible,
+  CollapsiblePanel,
+} from "@/src/shared/ui/coss/collapsible";
+import { Radio, RadioGroup } from "@/src/shared/ui/coss/radio-group";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { cn } from "@/src/shared/lib/cn";
 
 // The chip row's Edit link, the trigger of both imagery Edit popovers. A plain
 // element, not a component: Popover.Trigger asChild clones it and merges its ref.
 function editButton(ariaLabel: string) {
   return (
     <Button
-      variant="plain"
+      variant="link"
       size="xs"
-      h="20px"
-      px={1}
-      fontSize="xs"
-      color="primary.500"
-      textDecoration="underline"
+      className="h-5 px-1 text-xs text-primary underline"
       aria-label={ariaLabel}
     >
       {i18n.t("legend.imagery.edit")}
@@ -113,80 +105,41 @@ export function ImageryLegendEntry(
   }
 
   return (
-    <Flex
-      flexDir="column"
-      w="100%"
-      minW={0}
-      fontFamily="body"
-      lineHeight="shorter"
-    >
+    <div className="flex w-full min-w-0 flex-col font-sans leading-snug">
       {/* Header row — always visible */}
-      <Flex justifyContent="space-between" gap={1} alignItems="center">
-        <Flex
-          gap={1}
-          alignItems="center"
-          fontSize="sm"
-          cursor="pointer"
+      <div className="flex items-center justify-between gap-1">
+        <div
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 text-sm"
           onClick={onToggleExpand}
-          flex={1}
-          minW={0}
         >
-          <IconButton
+          <Button
             variant="ghost"
-            size="xs"
-            p={0}
-            minW="14px"
-            h="14px"
-            pointerEvents="none"
-            css={{
+            size="icon-xs"
+            className="pointer-events-none h-[14px] min-w-[14px] p-0 transition-transform duration-150"
+            style={{
               transform: expanded ? "rotate(0deg)" : "rotate(-90deg)",
-              transition: "transform 0.15s ease",
             }}
           >
             <CaretDownIcon size={12} />
-          </IconButton>
-          <Heading as="h3" size="sm" m={0} truncate>
-            {title}
-          </Heading>
+          </Button>
+          <h3 className="m-0 truncate text-sm font-semibold">{title}</h3>
           {/* IMAGERY badge — secondary/200 per Figma */}
-          <Flex
-            h="16px"
-            px="5px"
-            alignItems="center"
-            rounded="4px"
-            bg="#F0F9B9"
-            flexShrink={0}
-          >
-            <Text
-              fontFamily="mono"
-              fontSize="9px"
-              lineHeight="16px"
-              color="#23271A"
-              textTransform="uppercase"
-            >
+          <div className="flex h-4 shrink-0 items-center rounded-[4px] bg-[#F0F9B9] px-[5px]">
+            <span className="font-mono text-[9px] leading-4 text-[#23271A] uppercase">
               {t("legend.imagery.badge")}
-            </Text>
-          </Flex>
-        </Flex>
-        <ButtonGroup
-          variant="ghost"
-          size="xs"
-          gap={0}
-          flexShrink={0}
-          css={{
-            "& button": {
-              h: 6,
-              minW: 6,
-            },
-          }}
-        >
+            </span>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-0 [&>button]:h-6 [&>button]:min-w-6">
           {metadata ? (
             <ImageryInfoDialog metadata={metadata} imageDate={imageDate}>
-              <IconButton
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 aria-label={t("infoTooltip.about", { about: metadata.title })}
               >
                 <InfoIcon />
-              </IconButton>
+              </Button>
             </ImageryInfoDialog>
           ) : (
             info && (
@@ -205,42 +158,46 @@ export function ImageryLegendEntry(
               })
             }
           >
-            <IconButton
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-label={t("dashboards.map.contextOpacity", { layer: title })}
             >
               <CircleHalfIcon />
-            </IconButton>
+            </Button>
           </OpacityControl>
-          <IconButton
+          <Button
+            variant="ghost"
+            size="icon-xs"
             aria-label={t("legend.imagery.remove")}
             onClick={() => onLayerAction({ action: "remove", payload: { id } })}
           >
             <XIcon />
-          </IconButton>
-        </ButtonGroup>
-      </Flex>
+          </Button>
+        </div>
+      </div>
 
       {/* Collapsible body */}
-      <Collapsible.Root open={expanded}>
-        <Collapsible.Content css={{ transition: "height 0.15s ease" }}>
+      <Collapsible open={expanded}>
+        <CollapsiblePanel>
           {updating ? (
             <UpdatingBody searching={!!sentinel2} />
           ) : (
-            <Flex flexDir="column" gap={2} pt={2} pr={4}>
+            <div className="flex flex-col gap-2 pt-2 pr-4">
               {/* Summary row: thumbnail + source/rendering label */}
-              <Flex gap={2} alignItems="center" pl={3}>
+              <div className="flex items-center gap-2 pl-3">
                 <ImageryThumbnail
                   src={thumbnailUrl}
                   thumbnail={props.thumbnail}
                   size={32}
                   captioned
                 />
-                <Text fontSize="xs" color="#44505A" truncate>
+                <span className="truncate text-xs text-[#44505A]">
                   {subtitle}
-                </Text>
-              </Flex>
+                </span>
+              </div>
               {(params.length > 0 || sentinel2 || planet) && (
-                <Flex gap={1} flexWrap="wrap" alignItems="center">
+                <div className="flex flex-wrap items-center gap-1">
                   {params.map((p) => (
                     <ParamChip
                       key={p.label}
@@ -273,17 +230,15 @@ export function ImageryLegendEntry(
                       {editButton(t("legend.imagery.edit.planet"))}
                     </PlanetMonthPopover>
                   )}
-                </Flex>
+                </div>
               )}
-              {note && <Text fontSize="xs">{note}</Text>}
+              {note && <p className="text-xs">{note}</p>}
               {captures.length > 0 && (
                 <>
-                  <Box h="1px" bg="border" mx={-4} />
+                  <div className="-mx-4 h-px bg-border" />
                   {/* Captures summary row — toggles the captures list */}
-                  <Flex
-                    alignItems="center"
-                    justifyContent="space-between"
-                    cursor="pointer"
+                  <div
+                    className="flex cursor-pointer items-center justify-between"
                     onClick={() => setCapturesOpen((prev) => !prev)}
                     role="button"
                     aria-expanded={capturesOpen}
@@ -293,68 +248,53 @@ export function ImageryLegendEntry(
                         : "legend.imagery.captures.expand"
                     )}
                   >
-                    <Flex alignItems="center" gap={1}>
+                    <div className="flex items-center gap-1">
                       <ArrowBendDownRightIcon
                         size={12}
-                        color="var(--chakra-colors-fg-muted)"
+                        className="text-muted-foreground"
                       />
-                      <Text fontFamily="mono" fontSize="10px" color="#737C94">
+                      <span className="font-mono text-[10px] text-[#737C94]">
                         {t("legend.imagery.captures.summary", {
                           captures: captures.length,
                           areas: areaCount,
                         })}
-                      </Text>
-                    </Flex>
-                    <Box
-                      as="span"
-                      color="#737C94"
-                      css={{
+                      </span>
+                    </div>
+                    <span
+                      className="text-[#737C94] transition-transform duration-150"
+                      style={{
                         transform: capturesOpen
                           ? "rotate(180deg)"
                           : "rotate(0deg)",
-                        transition: "transform 0.15s ease",
                       }}
                     >
                       <CaretDownIcon size={12} />
-                    </Box>
-                  </Flex>
-                  <Collapsible.Root open={capturesOpen}>
-                    <Collapsible.Content
-                      css={{ transition: "height 0.15s ease" }}
-                    >
-                      <RadioGroup.Root
+                    </span>
+                  </div>
+                  <Collapsible open={capturesOpen}>
+                    <CollapsiblePanel>
+                      <RadioGroup
                         value={captures.find((c) => c.live)?.layerId ?? null}
-                        onValueChange={({ value }) => {
-                          if (!value) return;
+                        onValueChange={(value) => {
+                          if (typeof value !== "string" || !value) return;
                           onLayerAction({
                             action: "imagery-select",
                             payload: { id: value },
                           });
                         }}
-                        size="sm"
-                        colorPalette="primary"
                         aria-label={t("legend.imagery.captures.shown")}
-                        display="flex"
-                        flexDir="column"
-                        gap="10px"
-                        pl={4}
-                        pt={1}
-                        pb={1}
+                        className="flex flex-col gap-[10px] pt-1 pb-1 pl-4"
                       >
                         {areaGroups.map((group, index) => (
                           <Fragment key={group.areaLabel}>
-                            {index > 0 && <Box h="1px" bg="border" />}
-                            <Flex flexDir="column" gap="6px">
-                              <Flex gap={1} alignItems="center">
+                            {index > 0 && <div className="h-px bg-border" />}
+                            <div className="flex flex-col gap-[6px]">
+                              <div className="flex items-center gap-1">
                                 <PolygonIcon size={14} color="#3A4048" />
-                                <Text
-                                  fontSize="10px"
-                                  fontWeight="semibold"
-                                  color="#3A4048"
-                                >
+                                <span className="text-[10px] font-semibold text-[#3A4048]">
                                   {group.areaLabel}
-                                </Text>
-                              </Flex>
+                                </span>
+                              </div>
                               {group.captures.map((capture) => (
                                 <CaptureRow
                                   key={capture.layerId}
@@ -362,19 +302,19 @@ export function ImageryLegendEntry(
                                   onLayerAction={onLayerAction}
                                 />
                               ))}
-                            </Flex>
+                            </div>
                           </Fragment>
                         ))}
-                      </RadioGroup.Root>
-                    </Collapsible.Content>
-                  </Collapsible.Root>
+                      </RadioGroup>
+                    </CollapsiblePanel>
+                  </Collapsible>
                 </>
               )}
-            </Flex>
+            </div>
           )}
-        </Collapsible.Content>
-      </Collapsible.Root>
-    </Flex>
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
   );
 }
 
@@ -388,54 +328,36 @@ function CaptureRow({
 }) {
   const { t } = useTranslation();
   return (
-    <Flex alignItems="center" gap={2} w="100%" pl={2}>
-      <RadioGroup.Item
-        value={capture.layerId}
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        flex={1}
-        minW={0}
-        gap={2}
-        cursor="pointer"
-      >
-        <RadioGroup.ItemHiddenInput />
-        <Flex gap={2} alignItems="center" minW={0}>
+    <div className="flex w-full items-center gap-2 pl-2">
+      <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <ImageryThumbnail
             src={capture.thumbnailUrl}
             thumbnail={capture.thumbnail}
             size={24}
           />
-          <Flex flexDir="column" gap="2px" minW={0}>
+          <div className="flex min-w-0 flex-col gap-[2px]">
             {/* Only the weight marks the capture on the map: the others are
                 choices, not disabled, so they keep a 4.5:1 contrast. */}
-            <Text
-              fontSize="xs"
-              fontWeight={capture.live ? "semibold" : "normal"}
-              color="neutral.600"
-              truncate
+            <span
+              className={cn(
+                "truncate text-xs text-[var(--zeno-neutral-600)]",
+                capture.live ? "font-semibold" : "font-normal"
+              )}
             >
               {capture.dateLabel}
-            </Text>
-            <Text
-              fontFamily="mono"
-              fontSize="10px"
-              color="neutral.500"
-              truncate
-            >
+            </span>
+            <span className="truncate font-mono text-[10px] text-[var(--zeno-neutral-500)]">
               {capture.metaLabel}
-            </Text>
-          </Flex>
-        </Flex>
-        <RadioGroup.ItemIndicator flexShrink={0} />
-      </RadioGroup.Item>
-      <IconButton
+            </span>
+          </div>
+        </div>
+        <Radio value={capture.layerId} className="shrink-0" />
+      </label>
+      <Button
         variant="ghost"
-        size="2xs"
-        minW={6}
-        h={6}
-        flexShrink={0}
-        color="neutral.500"
+        size="icon-xs"
+        className="h-6 min-w-6 shrink-0 text-[var(--zeno-neutral-500)]"
         aria-label={t("legend.imagery.captures.remove", {
           date: capture.dateLabel,
         })}
@@ -447,8 +369,8 @@ function CaptureRow({
         }
       >
         <XIcon size={14} />
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 }
 
@@ -468,14 +390,12 @@ function ImageryThumbnail(props: {
   const { t } = useTranslation();
 
   return (
-    <Box
-      position="relative"
-      w={`${size}px`}
-      h={`${size}px`}
-      rounded={captioned ? "4px" : "6px"}
-      overflow="hidden"
-      bg="#E0E2E5"
-      flexShrink={0}
+    <div
+      className={cn(
+        "relative shrink-0 overflow-hidden bg-[#E0E2E5]",
+        captioned ? "rounded-[4px]" : "rounded-[6px]"
+      )}
+      style={{ width: `${size}px`, height: `${size}px` }}
     >
       <SceneThumbnail
         scenes={thumbnail?.scenes ?? []}
@@ -484,28 +404,13 @@ function ImageryThumbnail(props: {
         size={size}
       />
       {captioned && (
-        <Flex
-          position="absolute"
-          bottom={0}
-          left={0}
-          right={0}
-          h="8px"
-          alignItems="center"
-          justifyContent="center"
-          bg="rgba(15, 27, 36, 0.8)"
-        >
-          <Text
-            fontFamily="mono"
-            fontSize="6px"
-            color="white"
-            letterSpacing="0.03px"
-            textTransform="uppercase"
-          >
+        <div className="absolute right-0 bottom-0 left-0 flex h-2 items-center justify-center bg-[rgba(15,27,36,0.8)]">
+          <span className="font-mono text-[6px] tracking-[0.03px] text-white uppercase">
             {t("legend.imagery.badge")}
-          </Text>
-        </Flex>
+          </span>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
 
@@ -517,36 +422,21 @@ function UpdatingBody({ searching = false }: { searching?: boolean }) {
   const { t } = useTranslation();
   const text = useMessageText();
   return (
-    <Flex flexDir="column" gap={2} pt={2} pr={4}>
-      <Flex gap={2} alignItems="center" pl={3}>
-        <Box
-          w="32px"
-          h="32px"
-          rounded="4px"
-          bg="#F4F5F6"
-          border="1px solid"
-          borderColor="#E0E2E5"
-          flexShrink={0}
-        />
-        <Text fontSize="xs" color="#737C94">
+    <div className="flex flex-col gap-2 pt-2 pr-4">
+      <div className="flex items-center gap-2 pl-3">
+        <div className="h-8 w-8 shrink-0 rounded-[4px] border border-[#E0E2E5] bg-[#F4F5F6]" />
+        <span className="text-xs text-[#737C94]">
           {searching
             ? text(CAPTURE_STATUS_COPY.searching.panel)
             : t("legend.imagery.updating")}
-        </Text>
-      </Flex>
-      <Flex
-        alignItems="center"
-        gap={2}
-        px={2}
-        py="6px"
-        rounded="4px"
-        bg="#F4F5F6"
-      >
-        <Spinner size="xs" color="#737C94" />
-        <Text fontSize="10px" color="#3A4048">
+        </span>
+      </div>
+      <div className="flex items-center gap-2 rounded-[4px] bg-[#F4F5F6] px-2 py-[6px]">
+        <Spinner className="size-3 text-[#737C94]" />
+        <span className="text-[10px] text-[#3A4048]">
           {t("legend.imagery.fetching")}
-        </Text>
-      </Flex>
-    </Flex>
+        </span>
+      </div>
+    </div>
   );
 }

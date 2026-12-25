@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Box, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PolygonIcon, XIcon } from "@phosphor-icons/react";
 
 import {
   getCatalogColumnMotionStyle,
-  getCatalogColumnPanelFlexProps,
+  getCatalogColumnPanelClassName,
 } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
 import { getCatalogLeftPx } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { useCustomAreasCreate } from "@/app/hooks/useCustomAreasCreate";
@@ -15,6 +14,7 @@ import useSidebarStore, {
 } from "@/app/store/sidebarStore";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
 import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
+import { Button } from "@/src/shared/ui/coss/button";
 
 import { AreaActionBar } from "./AreaActionBar";
 import { ConversationAreasList, MonitoredAreasList } from "./AreaLists";
@@ -31,14 +31,6 @@ const areasPanelSlideTransition = {
   ease: "easeInOut",
 } as const;
 
-/** Scrollable list chrome: vertical scroll without visible scrollbars. */
-const areasListScrollStyle = {
-  overflowY: "auto",
-  overflowX: "hidden",
-  scrollbarWidth: "none",
-  "&::-webkit-scrollbar": { display: "none" },
-} as const;
-
 const AREA_FILTERS: { id: AreasPanelFilter; label: string }[] = [
   { id: "boundaries", label: BOUNDARIES_TAB_LABEL },
   { id: "conversation", label: "In this conversation" },
@@ -49,21 +41,6 @@ const AREA_FILTERS: { id: AreasPanelFilter; label: string }[] = [
  * Slide-out panel for selecting and managing Areas of Interest (AOIs). Lives
  * in the same exploration-layout column as `CatalogPanel` (datasets) and is
  * mutually exclusive with it via `sidebarStore`.
- *
- * Wiring:
- *  - "Boundaries" (default) — `BoundariesList`: one card per boundary layer;
- *    the toggle sets `mapStore.selectAreaLayer` (one at a time). Clicking a
- *    feature on the visible boundary layer picks it as an area.
- *  - "In this conversation" — read from `mapStore.layers` (filtered via
- *    `isAreaLayer`); the visible area layer IS the scope. Show-on-map toggle
- *    controls the layer's `visible` flag via `mapStore.setLayerVisibility`.
- *  - "My areas" — the user's areas (`useUserAoisSuspense`): owned custom
- *    areas and saved source areas. Toggling show-on-map fetches the geometry
- *    and adds an area layer (or removes it).
- *  - `AreaActionBar` above the chips: Draw (`startDrawing`) and Upload
- *    (`toggleUploadAreaDialog`), and the draw status / confirm strip.
- *  - The search box: typing swaps the tabs for `AreaSearchResults` (saved
- *    areas that match, then places from `GET /api/aois`).
  */
 export default function AreasPanel() {
   const {
@@ -95,8 +72,8 @@ export default function AreasPanel() {
           transition={areasPanelSlideTransition}
           style={getCatalogColumnMotionStyle(leftPx)}
         >
-          <Flex
-            {...getCatalogColumnPanelFlexProps(isChatFullSize)}
+          <div
+            className={getCatalogColumnPanelClassName(isChatFullSize)}
             {...tourAnchor(TOUR_ANCHORS.areasPanel)}
           >
             <AreasPanelHeader onClose={() => setAreasPanelOpen(false)} />
@@ -105,7 +82,7 @@ export default function AreasPanel() {
               onFilterChange={setFilter}
               onClose={() => setAreasPanelOpen(false)}
             />
-          </Flex>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -130,25 +107,14 @@ function AreasPanelBody({
   const searching = query.trim() !== "";
 
   return (
-    <Flex
-      flex={1}
-      minH={0}
-      minW={0}
-      flexDirection="column"
-      gap={4}
-      pt={4}
-      px={3}
-      pb={6}
-      overflow="hidden"
-    >
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden px-3 pt-4 pb-6">
       {/* One toolbar: find a place, or add your own (Draw / Upload). */}
-      <Stack
+      <div
         role="group"
         aria-label="Find or add an area"
-        gap="6px"
-        flexShrink={0}
+        className="flex shrink-0 flex-col gap-[6px]"
       >
-        <Box {...tourAnchor(TOUR_ANCHORS.areasSearch)}>
+        <div {...tourAnchor(TOUR_ANCHORS.areasSearch)}>
           <PanelSearchInput
             label="Search areas"
             placeholder="Search places, e.g. Pará or Serengeti"
@@ -156,9 +122,9 @@ function AreasPanelBody({
             onChange={setQuery}
             onEscapeEmpty={onClose}
           />
-        </Box>
+        </div>
         <AreaActionBar hideIdle={searching} />
-      </Stack>
+      </div>
       {searching ? (
         <AreaSearchResults query={query} />
       ) : (
@@ -168,14 +134,7 @@ function AreasPanelBody({
             value={filter}
             onChange={onFilterChange}
           />
-          <Stack
-            gap={4}
-            flex={1}
-            minH={0}
-            minW={0}
-            pb={2}
-            css={areasListScrollStyle}
-          >
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {filter === "boundaries" ? (
               <BoundariesList />
             ) : filter === "conversation" ? (
@@ -187,57 +146,31 @@ function AreasPanelBody({
                 <MonitoredAreasList />
               </UserAoisBoundary>
             )}
-          </Stack>
+          </div>
         </>
       )}
-    </Flex>
+    </div>
   );
 }
 
 function AreasPanelHeader({ onClose }: { onClose: () => void }) {
   return (
-    <Flex
-      position="relative"
-      zIndex={10}
-      flexShrink={0}
-      h="40px"
-      py="4px"
-      px={3}
-      justifyContent="space-between"
-      alignItems="center"
-      borderBottom="1px solid"
-      borderColor="#E0E2E5"
-      overflow="hidden"
-      minW={0}
-    >
-      <Flex alignItems="center" gap="8px" minW={0} flex="1" overflow="hidden">
+    <div className="relative z-10 flex h-10 min-w-0 shrink-0 items-center justify-between overflow-hidden border-b border-[#E0E2E5] px-3 py-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
         <PolygonIcon size={16} color={ENTITY_KINDS.area.color} />
-        <Text
-          fontSize="10px"
-          fontWeight="400"
-          fontFamily="mono"
-          lineHeight="16px"
-          letterSpacing="0.03em"
-          textTransform="uppercase"
-          color="#656E7B"
-          m={0}
-        >
+        <span className="m-0 font-mono text-[10px] leading-4 font-normal tracking-[0.03em] text-[#656E7B] uppercase">
           Areas
-        </Text>
-      </Flex>
-      <IconButton
+        </span>
+      </div>
+      <Button
         aria-label="Close areas panel"
         variant="ghost"
-        size="2xs"
-        p={0}
-        minW="16px"
-        h="16px"
-        w="16px"
-        color="#656E7B"
+        size="icon-xs"
+        className="h-4 w-4 min-w-4 p-0 text-[#656E7B]"
         onClick={onClose}
       >
         <XIcon size={12} />
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 }

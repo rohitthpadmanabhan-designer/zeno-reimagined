@@ -128,11 +128,11 @@ describe("ImageryLegendEntry", () => {
     );
     expect(radios.map((r) => r.checked)).toEqual([true, false, false]);
     expect(screen.queryByText("LIVE")).toBeNull();
-    expect(ownStyle(screen.getByText("Jun 12 – 16, 2026"))).toContain(
-      "font-weight:var(--chakra-font-weights-semibold)"
+    expect(screen.getByText("Jun 12 – 16, 2026").className).toContain(
+      "font-semibold"
     );
-    expect(ownStyle(screen.getByText("May 2 – 9, 2026"))).toContain(
-      "font-weight:var(--chakra-font-weights-normal)"
+    expect(screen.getByText("May 2 – 9, 2026").className).toContain(
+      "font-normal"
     );
   });
 
@@ -140,12 +140,12 @@ describe("ImageryLegendEntry", () => {
     renderEntry();
     fireEvent.click(screen.getByRole("button", { name: "Expand captures" }));
 
-    expect(ownStyle(screen.getByText("May 2 – 9, 2026"))).toContain(
-      "color:var(--chakra-colors-neutral-600)"
+    expect(screen.getByText("May 2 – 9, 2026").className).toContain(
+      "text-[var(--zeno-neutral-600)]"
     );
     expect(
-      ownStyle(screen.getByText("Sentinel-2 · cloud <30% · 8 scenes"))
-    ).toContain("color:var(--chakra-colors-neutral-500)");
+      screen.getByText("Sentinel-2 · cloud <30% · 8 scenes").className
+    ).toContain("text-[var(--zeno-neutral-500)]");
   });
 
   it("gives each capture a 24px remove target beside its radio", () => {
@@ -156,11 +156,9 @@ describe("ImageryLegendEntry", () => {
     // Outside the radio's label, so a click on it never picks the capture.
     expect(remove.closest("label")).toBeNull();
     expect(remove.previousElementSibling?.tagName).toBe("LABEL");
-    expect(ownStyle(remove)).toContain("min-width:var(--chakra-sizes-6)");
-    expect(ownStyle(remove)).toContain("height:var(--chakra-sizes-6)");
-    expect(ownStyle(remove.parentElement!)).toContain(
-      "gap:var(--chakra-spacing-2)"
-    );
+    expect(remove.className).toContain("min-w-6");
+    expect(remove.className).toContain("h-6");
+    expect(remove.parentElement!.className).toContain("gap-2");
   });
 
   it("fires a remove action for one capture from its row", () => {

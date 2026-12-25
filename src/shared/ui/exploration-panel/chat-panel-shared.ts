@@ -43,6 +43,18 @@ export function getCatalogColumnPanelFlexProps(isChatFullSize: boolean) {
   };
 }
 
+/** Tailwind equivalent of `getCatalogColumnPanelFlexProps`. */
+export function getCatalogColumnPanelClassName(
+  isChatFullSize: boolean
+): string {
+  return [
+    "hidden md:flex flex-col shrink-0 h-full overflow-hidden bg-background",
+    "w-[340px] min-w-[340px] max-w-[340px]",
+    "border-0 md:border md:border-l-0 border-border",
+    isChatFullSize ? "md:rounded-r-sm md:rounded-l-none" : "md:rounded-sm",
+  ].join(" ");
+}
+
 /** Absolute positioning shell shared by both catalog-column panels. */
 export function getCatalogColumnMotionStyle(leftPx: number) {
   return {

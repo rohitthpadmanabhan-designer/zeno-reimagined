@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Flex,
-  Box,
-  Text,
-  IconButton,
-  chakra,
-  Collapsible,
-} from "@chakra-ui/react";
-import {
   DotsSixVerticalIcon,
   StackIcon,
   CaretDownIcon,
@@ -22,9 +14,11 @@ import { ImageryLegendEntry } from "./ImageryLegendEntry";
 import { LegendInfoButton } from "./LegendInfoButton";
 import { ParamChip } from "@/src/shared/ui/ParamChip";
 import { useTranslation } from "@/src/shared/lib/i18n";
-
-const ChReorderGroup = chakra(Reorder.Group);
-const ChReorderItem = chakra(Reorder.Item);
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Collapsible,
+  CollapsiblePanel,
+} from "@/src/shared/ui/coss/collapsible";
 
 /**
  * Props for the Legend component.
@@ -117,55 +111,22 @@ export function Legend(props: LegendProps) {
   if (!layers.length && !hasAreaChips) return null;
 
   return (
-    <Flex
-      w="100%"
-      maxH={{ base: "50vh", md: "60vh" }}
-      bg="#F7F9FF"
-      border="1px solid"
-      borderColor="#D7D3D0"
-      rounded="4px"
-      flexDirection="column"
-      overflow="hidden"
-      pointerEvents="all"
-      flexShrink={0}
-    >
+    <div className="pointer-events-all flex max-h-[50vh] w-full shrink-0 flex-col overflow-hidden rounded-[4px] border border-[#D7D3D0] bg-[#F7F9FF] md:max-h-[60vh]">
       {/* Always-visible header — 28px section header per Figma */}
-      <Flex
-        h="28px"
-        px="16px"
-        py="6px"
-        gap="8px"
-        alignItems="center"
-        justifyContent="space-between"
-        borderBottom="1px solid"
-        borderColor="#DDE2F5"
-        flexShrink={0}
-      >
+      <div className="flex h-7 shrink-0 items-center justify-between gap-2 border-b border-[#DDE2F5] px-4 py-1.5">
         {/* Icon + label group (matches Figma: width 83, height 16, gap 8px) */}
-        <Flex alignItems="center" gap="8px" h="16px">
+        <div className="flex h-4 items-center gap-2">
           <StackIcon size={12} color="#0049AA" />
-          <Text
-            fontSize="10px"
-            fontWeight="400"
-            fontFamily="mono"
-            lineHeight="16px"
-            letterSpacing="0.03em"
-            textTransform="uppercase"
-            color="#656E7B"
-          >
+          <span className="font-mono text-[10px] leading-4 font-normal tracking-[0.03em] text-[#656E7B] uppercase">
             {t("legend.title")}
-          </Text>
-        </Flex>
-        <Flex alignItems="center" gap="8px">
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
           {headerAction}
-          <IconButton
+          <Button
             variant="ghost"
-            size="2xs"
-            p={0}
-            minW="16px"
-            h="16px"
-            w="16px"
-            color="#656E7B"
+            size="icon-xs"
+            className="h-4 w-4 min-w-4 p-0 text-[#656E7B]"
             aria-label={t(isCollapsed ? "legend.expand" : "legend.collapse")}
             onClick={() => setIsCollapsed((prev) => !prev)}
           >
@@ -174,27 +135,24 @@ export function Legend(props: LegendProps) {
             ) : (
               <CaretUpIcon size={12} weight="bold" />
             )}
-          </IconButton>
-        </Flex>
-      </Flex>
+          </Button>
+        </div>
+      </div>
 
       {/* Collapsible body — animates height on open/close */}
-      <Collapsible.Root open={!isCollapsed}>
-        <Collapsible.Content>
+      <Collapsible open={!isCollapsed}>
+        <CollapsiblePanel>
           {layers.length > 0 && (
-            <ChReorderGroup
+            <Reorder.Group
               axis="y"
               values={layers}
-              onReorder={(layers: LegendEntry[]) =>
-                onLayerAction?.({ action: "reorder", payload: { layers } })
+              onReorder={(reordered: LegendEntry[]) =>
+                onLayerAction?.({
+                  action: "reorder",
+                  payload: { layers: reordered },
+                })
               }
-              listStyleType="none"
-              fontSize="xs"
-              p={0}
-              m={0}
-              w="100%"
-              overflowY="auto"
-              maxH="200px"
+              className="m-0 max-h-[200px] w-full list-none overflow-y-auto p-0 text-xs"
             >
               {layers.map((item) => (
                 <Item
@@ -215,22 +173,14 @@ export function Legend(props: LegendProps) {
                   onLayerAction={(details) => onLayerAction?.(details)}
                 />
               ))}
-            </ChReorderGroup>
+            </Reorder.Group>
           )}
           {hasAreaChips && (
             <>
-              {layers.length > 0 && <Box h="1px" bg="#DDE2F5" />}
-              <Flex
-                bg="#F7F9FF"
-                flexWrap="wrap"
-                gap="8px"
-                pt="8px"
-                pr={0}
-                pb="8px"
-                pl="24px"
-              >
+              {layers.length > 0 && <div className="h-px bg-[#DDE2F5]" />}
+              <div className="flex flex-wrap gap-2 bg-[#F7F9FF] pt-2 pr-0 pb-2 pl-6">
                 {boundary && (
-                  <Flex align="center" gap="1">
+                  <div className="flex items-center gap-1">
                     <ParamChip
                       label={t("paramChip.area")}
                       value={boundary.title}
@@ -249,7 +199,7 @@ export function Legend(props: LegendProps) {
                       h="5"
                       minW="5"
                     />
-                  </Flex>
+                  </div>
                 )}
                 {aois?.map((aoi) => (
                   <ParamChip
@@ -264,12 +214,12 @@ export function Legend(props: LegendProps) {
                     removeLabel={t("legend.area.remove", { name: aoi.name })}
                   />
                 ))}
-              </Flex>
+              </div>
             </>
           )}
-        </Collapsible.Content>
-      </Collapsible.Root>
-    </Flex>
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
   );
 }
 
@@ -287,32 +237,21 @@ function Item(props: {
   const dragControls = useDragControls();
 
   return (
-    <ChReorderItem
+    <Reorder.Item
       value={item}
-      id={item}
+      id={item.id}
       dragListener={false}
       dragControls={dragControls}
-      p={2}
-      pl={1}
-      display="flex"
-      gap={1}
-      bg="bg"
-      borderBottom="1px solid"
-      borderColor="border"
-      _last={{ borderBottom: "none" }}
+      className="flex gap-1 border-b border-border bg-background p-2 pl-1 last:border-b-0"
     >
-      <IconButton
+      <Button
         variant="ghost"
-        size="xs"
-        p={0}
-        minW="18px"
-        h="18px"
-        mt="2px"
-        cursor="grab"
+        size="icon-xs"
+        className="mt-0.5 h-[18px] min-w-[18px] cursor-grab p-0"
         onPointerDown={(event) => dragControls.start(event)}
       >
         <DotsSixVerticalIcon />
-      </IconButton>
+      </Button>
       {isImageryGroup(item) ? (
         <ImageryLegendEntry
           {...item}
@@ -328,6 +267,6 @@ function Item(props: {
           onLayerAction={onLayerAction}
         />
       )}
-    </ChReorderItem>
+    </Reorder.Item>
   );
 }

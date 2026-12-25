@@ -1,4 +1,4 @@
-import { Image } from "@chakra-ui/react";
+import { useState } from "react";
 import { CrosshairIcon, PolygonIcon } from "@phosphor-icons/react";
 import { AOISelection } from "@/src/entities/aoi";
 import { Tooltip } from "@/src/shared/ui/tooltip";
@@ -11,7 +11,6 @@ import {
 import { unionAoiBboxes } from "@/src/shared/lib/bbox/bbox-utils";
 import { buildStaticMapUrl } from "@/app/utils/areaStaticMapUrl";
 import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
-import { useState } from "react";
 
 function getAreaTypeLabel(aoiSelection: AOISelection): string {
   const aoi = aoiSelection.aois[0];
@@ -80,12 +79,10 @@ export function AreaCard({ aoiSelection }: AreaCardProps) {
   const areaTypeLabel = getAreaTypeLabel(aoiSelection);
 
   const thumbnail = showMap ? (
-    <Image
+    <img
       src={staticMapUrl!}
       alt={aoiSelection.name}
-      width="80px"
-      height="80px"
-      objectFit="cover"
+      className="h-20 w-20 object-cover"
       onError={() => setImgError(true)}
     />
   ) : (
@@ -103,15 +100,7 @@ export function AreaCard({ aoiSelection }: AreaCardProps) {
         type="button"
         aria-label="Center on map"
         onClick={handleLocate}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          cursor: "pointer",
-          flexShrink: 0,
-          background: "transparent",
-          border: "none",
-          padding: 0,
-        }}
+        className="inline-flex shrink-0 cursor-pointer items-center border-none bg-transparent p-0"
       >
         <CrosshairIcon size={16} color="#656E7B" />
       </button>

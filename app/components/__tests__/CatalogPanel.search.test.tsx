@@ -40,9 +40,7 @@ async function pickCategory(label: string) {
 async function turnOn(title: string) {
   await act(async () => {
     fireEvent.click(
-      within(screen.getByLabelText(`Show ${title} on map`)).getByRole(
-        "checkbox"
-      )
+      screen.getByRole("switch", { name: `Show ${title} on map` })
     );
   });
 }
@@ -167,9 +165,7 @@ describe("Data Catalog panel — keyboard focus across a move", () => {
   });
 
   const switchFor = (ariaLabel: string) =>
-    within(screen.getByLabelText(ariaLabel)).getByRole(
-      "checkbox"
-    ) as HTMLInputElement;
+    screen.getByRole("switch", { name: ariaLabel });
 
   /** Focus a switch, then press it (a click on the focused input). */
   async function press(ariaLabel: string) {

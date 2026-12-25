@@ -1,4 +1,4 @@
-import { Image, useDisclosure } from "@chakra-ui/react";
+import { useState } from "react";
 
 import type { DatasetCardInfo } from "@/app/utils/datasetCardInfo";
 import { datasetMeta } from "@/app/utils/datasetMeta";
@@ -32,13 +32,13 @@ export function DatasetRow({
   interaction,
   tourAnchorId,
 }: DatasetRowProps) {
-  const { open, onOpen, onClose } = useDisclosure();
+  const [open, setOpen] = useState(false);
 
   return (
     <>
       <DatasetInfoModal
         isOpen={open}
-        onClose={onClose}
+        onClose={() => setOpen(false)}
         dataset={dataset}
         img={img}
       />
@@ -47,12 +47,12 @@ export function DatasetRow({
         title={dataset.dataset_name}
         meta={datasetMeta(dataset)}
         thumbnail={
-          img && <Image objectFit="cover" w="100%" h="100%" src={img} alt="" />
+          img && <img className="h-full w-full object-cover" src={img} alt="" />
         }
         badge={viewOnly && <ViewOnlyBadge />}
         showKind={showKind}
         interaction={interaction}
-        onInfo={onOpen}
+        onInfo={() => setOpen(true)}
         tourAnchorId={tourAnchorId}
       />
     </>

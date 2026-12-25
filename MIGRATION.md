@@ -62,15 +62,16 @@
 
 ### Shared Primitives (`src/shared/ui/*`)
 
-- `ViewOnlyBadge.tsx`, `Swatch.tsx`, `ScrollableTableWrapper.tsx`, `VisualizationDisclaimer.tsx`, `ChartCardSkeleton.tsx`, `tooltip.tsx`, `toaster.tsx`, `ParamChip.tsx`, `ChatDisclaimer.tsx`, `InfoTooltip.tsx`, `FluxChartInfo.tsx`, `FluxTooltip.tsx`, `MeasurePill.tsx`, `LgmsClassInfo.tsx`, `Pill.tsx`, `InfoCard.tsx`, `ContextButton.tsx`, `ContextTag.tsx`, `PanelSearchInput.tsx`, `TopicPills.tsx`, `ChatStatusInfo.tsx`, `entity-card/{InfoButton,EntityCard}.tsx`, `panel-list/PanelList.tsx`, `catalog-card/CatalogCard.tsx`, `legend-primitives/{ColorBar,OpacityControl}.tsx`, `data-table/{EmptyState,ListStatusBar,SortHeader,TablePager,FilterSelect}.tsx`, `WidgetErrorBoundary.tsx`, `BottomSheet.tsx`, `CopySelectionTooltip.tsx`, `DownloadMenu.tsx`, `AreaCardMenu.tsx`
+- `ViewOnlyBadge.tsx`, `Swatch.tsx`, `ScrollableTableWrapper.tsx`, `VisualizationDisclaimer.tsx`, `ChartCardSkeleton.tsx`, `tooltip.tsx`, `toaster.tsx`, `ParamChip.tsx`, `ChatDisclaimer.tsx`, `InfoTooltip.tsx`, `FluxChartInfo.tsx`, `FluxTooltip.tsx`, `MeasurePill.tsx`, `LgmsClassInfo.tsx`, `Pill.tsx`, `InfoCard.tsx`, `ContextButton.tsx`, `ContextTag.tsx`, `PanelSearchInput.tsx`, `TopicPills.tsx`, `ChatStatusInfo.tsx`, `LayerInfoButton.tsx`, `entity-card/{InfoButton,EntityCard}.tsx`, `panel-list/PanelList.tsx`, `catalog-card/CatalogCard.tsx`, `legend-primitives/{ColorBar,OpacityControl}.tsx`, `data-table/{EmptyState,ListStatusBar,SortHeader,TablePager,FilterSelect}.tsx`, `WidgetErrorBoundary.tsx`, `BottomSheet.tsx`, `CopySelectionTooltip.tsx`, `DownloadMenu.tsx`, `AreaCardMenu.tsx`
 
-### Shell, Navigation, Menus, Map & Legend
+### Shell, Navigation, Menus, Map, Legend & Panels
 
 - `app/components/{PageHeader,MenuSideBar,GlobalHeader,SettingsShell,SystemBanner,BackToMapLink,AvailablePromptsCard,PromptQuotaMeter,PreviewInfoPanel,PreviewSupportLinks,DisclaimerPanel,CookieBanner}.tsx`
 - `app/components/{CookiePreferencesDrawer,ThreadShareDialog,WhatsNewModal,MapAreaControls,Map}.tsx`
 - `app/components/{ConversationAreaActionsMenu,UserAoiActionsMenu,ThreadActionsMenu,ThreadRenameDialog,ThreadDeleteDialog}.tsx`
+- `app/components/{AreaActionBar,AreaCard,AreaLists,AreaSearchResults,BoundariesList,AreasPanel,CatalogPanel,DatasetRow,DatasetInfoModal}.tsx`
 - `app/components/map/{ScaleBar,BasemapSelector,AoiActionsMenu,ImageryZoomHint}.tsx`
-- `app/components/legend/{LegendCategorical,LegendDivergent,LegendSequential,LegendSymbolList}.tsx`
+- `app/components/legend/{LegendCategorical,LegendDivergent,LegendSequential,LegendSymbolList,ImageryInfoDialog,LegendInfoButton,LayerEntry,ImageryLegendEntry,Legend,useLegendHook}.tsx`
 - `src/features/front-door/ui/CompleteProfileMenuItem.tsx`
 - `app/{not-found,maintenance/page,unauthorized/page}.tsx`
 
@@ -78,7 +79,7 @@
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~360 files remaining)
+- `@chakra-ui/react`: `^3.31.0` (~345 files remaining)
 - `@chakra-ui/charts`: `^3.22.0`
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
@@ -91,8 +92,12 @@
 - Checkpoint 1 (`a0c3b12` — Foundation + Shared UI + Shell + Map/Legend primitives + Utility Routes):
   - `pnpm prettier --write`, `pnpm typecheck`, `pnpm lint`, `pnpm test:arch`, `pnpm build` (including SSR prerender) PASS
   - Targeted tests PASS: `FluxTooltip.test.tsx`, `TopicPills.test.ts`, `EntityCard.test.tsx`, `prerender.test.tsx`, `PromptQuotaMeter.test.tsx`, `DisclaimerPanel.test.tsx`, `BackToMapLink.test.tsx`, `PageHeader.test.tsx`, `MenuSideBar.test.tsx`, `ConversationAreaActionsMenu.test.tsx`, `AoiActionsMenu.test.tsx`, `ImageryZoomHint.test.tsx`, `Legend.i18n.test.tsx`
-- Checkpoint 2 (Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal):
+- Checkpoint 2 (`421f8b4` — Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal):
   - `pnpm typecheck` PASS, `WhatsNewModal.test.tsx` PASS (21/21 tests)
+- Checkpoint 3 (Legend + Areas & Data Catalog Panels):
+  - `pnpm typecheck` PASS
+  - `app/components/legend/__tests__/` PASS (11/11 files, 75/75 tests)
+  - `AreaLists`, `AreaSearchResults`, `CatalogPanel.search`, `CatalogPanel.supporting-layers`, `AreaActionBar`, `DatasetInfoModal`, `BoundariesList` PASS (7/7 files, 79/79 tests)
 
 ---
 
@@ -106,11 +111,12 @@
 
 - `c867179` — Baseline (`develop`)
 - `a0c3b12` — Checkpoint 1: Foundation, Coss UI primitives, shared UI, shell navigation, map/legend primitives & utility routes
-- Checkpoint 2 — Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
+- `421f8b4` — Checkpoint 2: Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
+- Checkpoint 3 — Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate remaining `app/components/legend/*` (`ImageryInfoDialog`, `LegendInfoButton`, `LayerEntry`, `ImageryLegendEntry`, `Legend`, `useLegendHook`).
-2. Migrate area & catalog components (`AreaActionBar`, `AreaCard`, `AreaLists`, `AreaSearchResults`, `BoundariesList`, `AreasPanel`, `CatalogPanel`, `DatasetRow`, `DatasetInfoModal`).
+1. Migrate `app/app/(chat)/layout.tsx` and `app/app/classic/layout.tsx`.
+2. Migrate chat/composer & insight components (`ChatPanel*`, `ChatInput`, `ChatMessages`, `MessageBubble`, `WidgetMessage`, `InsightWorkspace`, `InsightProvenanceDrawer`, `DatasetCardWidget`, `TableWidget`, `ChartWidget`, `AnalysisParameters`, `voice/*`).

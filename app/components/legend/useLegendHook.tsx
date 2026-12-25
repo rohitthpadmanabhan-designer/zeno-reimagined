@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type QueryObserverResult, useQueries } from "@tanstack/react-query";
-import { Box, Text } from "@chakra-ui/react";
 
 import {
   isImageryGroup,
@@ -120,7 +119,7 @@ export function concessionLegendEntry(
       />
     ),
     children: (
-      <Text fontSize="xs">
+      <p className="text-xs">
         This layer is only available{" "}
         <Tooltip
           content={style.countries.join(", ")}
@@ -128,21 +127,15 @@ export function concessionLegendEntry(
           showArrow
         >
           {/* The dotted underline of the GNW map's country note. */}
-          <Box
-            as="u"
+          <u
+            className="cursor-help underline decoration-dotted decoration-[#b2b6bd] decoration-[0.125em] [text-decoration-skip-ink:none]"
             tabIndex={0}
-            cursor="help"
-            textDecorationLine="underline"
-            textDecorationStyle="dotted"
-            textDecorationColor="#b2b6bd"
-            textDecorationThickness="0.125em"
-            css={{ textDecorationSkipInk: "none" }}
           >
             for certain countries
-          </Box>
+          </u>
         </Tooltip>
         .
-      </Text>
+      </p>
     ),
   };
 }
@@ -341,7 +334,7 @@ export function useLegendHook() {
           params: params.length > 0 ? params : undefined,
           contextLayer: contextLayerByParentId.get(layer.id),
           symbology: renderLegendSymbology(legend),
-          children: note ? <Text fontSize="xs">{note}</Text> : undefined,
+          children: note ? <p className="text-xs">{note}</p> : undefined,
         });
       }
 

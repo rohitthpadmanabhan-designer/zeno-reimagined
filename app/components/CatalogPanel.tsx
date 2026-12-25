@@ -1,5 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CaretDownIcon, StackPlusIcon, XIcon } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
@@ -14,7 +13,7 @@ import {
 } from "@/app/constants/datasets";
 import {
   getCatalogColumnMotionStyle,
-  getCatalogColumnPanelFlexProps,
+  getCatalogColumnPanelClassName,
 } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
 import { getCatalogLeftPx } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import useMapStore from "@/app/store/mapStore";
@@ -33,6 +32,7 @@ import { filterDatasetsByFeatureFlag } from "@/app/utils/filterDatasetsByFeature
 import { searchDatasets } from "@/app/utils/searchDatasets";
 import { useEnabledFlags } from "@/src/shared/lib/feature-flags";
 import { catalogCardAnchor } from "@/src/shared/lib/tour-anchors";
+import { Button } from "@/src/shared/ui/coss/button";
 
 import { DatasetRow } from "./DatasetRow";
 import {
@@ -50,28 +50,9 @@ const catalogPanelSlideTransition = {
   ease: "easeInOut",
 } as const;
 
-/** Scrollable list chrome: vertical scroll without visible scrollbars. */
-const catalogListScrollStyle = {
-  overflowY: "auto",
-  overflowX: "hidden",
-  scrollbarWidth: "none",
-  "&::-webkit-scrollbar": { display: "none" },
-} as const;
-
 /**
  * Slide-out panel that lets users browse the dataset catalogue and add or
  * remove layers from the map directly — without going through the chat agent.
- *
- * Wired into the exploration layout as a left-side column: flush left when the
- * chat panel is compact, and docked immediately to the right of the full-size
- * chat panel.
- *
- * Wiring:
- *  - Show-on-map switch ↔ `mapStore.addLayer` / `removeLayer` — the visible
- *    dataset layer IS the scope, so the layer manager is the source of truth.
- *
- * The legend reads from the same `mapStore.layers`, so any layer toggled here
- * appears there with its visibility and opacity controls.
  */
 export default function DataCatalogPanel() {
   const {
@@ -96,52 +77,30 @@ export default function DataCatalogPanel() {
           transition={catalogPanelSlideTransition}
           style={getCatalogColumnMotionStyle(leftPx)}
         >
-          <Flex {...getCatalogColumnPanelFlexProps(isChatFullSize)}>
-            <Flex
-              flexShrink={0}
-              h="40px"
-              py="4px"
-              px={3}
-              justifyContent="space-between"
-              alignItems="center"
-              borderBottom="1px solid"
-              borderColor="#E0E2E5"
-            >
-              <Flex alignItems="center" gap="8px" minW={0}>
+          <div className={getCatalogColumnPanelClassName(isChatFullSize)}>
+            <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#E0E2E5] px-3 py-1">
+              <div className="flex min-w-0 items-center gap-2">
                 <StackPlusIcon size={16} color="#0049AA" />
-                <Text
-                  fontSize="10px"
-                  fontWeight="400"
-                  fontFamily="mono"
-                  lineHeight="16px"
-                  letterSpacing="0.03em"
-                  textTransform="uppercase"
-                  color="#656E7B"
-                  m={0}
-                >
+                <span className="m-0 font-mono text-[10px] leading-4 font-normal tracking-[0.03em] text-[#656E7B] uppercase">
                   {DATA_CATALOG_LABEL}
-                </Text>
-              </Flex>
-              <IconButton
+                </span>
+              </div>
+              <Button
                 aria-label="Close data catalog"
                 variant="ghost"
-                size="2xs"
-                p={0}
-                minW="16px"
-                h="16px"
-                w="16px"
-                color="#656E7B"
+                size="icon-xs"
+                className="h-4 w-4 min-w-4 p-0 text-[#656E7B]"
                 onClick={() => setDataCatalogOpen(false)}
               >
                 <XIcon size={12} />
-              </IconButton>
-            </Flex>
+              </Button>
+            </div>
             <CatalogBody
               category={category}
               onCategoryChange={setCategory}
               onClose={() => setDataCatalogOpen(false)}
             />
-          </Flex>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -214,17 +173,7 @@ function CatalogBody({
   const categoryLabel = DATASET_CATEGORY_LABELS[category];
 
   return (
-    <Flex
-      flex={1}
-      minH={0}
-      minW={0}
-      flexDirection="column"
-      gap={3}
-      pt={4}
-      px={3}
-      pb={6}
-      overflow="hidden"
-    >
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden px-3 pt-4 pb-6">
       <PanelSearchInput
         label="Search datasets"
         placeholder="Search datasets, e.g. alerts or land cover"
@@ -238,14 +187,7 @@ function CatalogBody({
         value={category}
         onChange={onCategoryChange}
       />
-      <Stack
-        gap={4}
-        flex={1}
-        minH={0}
-        minW={0}
-        pb={2}
-        css={catalogListScrollStyle}
-      >
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {visible.length === 0 ? (
           <CatalogEmptyState
             query={query.trim()}
@@ -267,8 +209,8 @@ function CatalogBody({
             )}
           </>
         )}
-      </Stack>
-    </Flex>
+      </div>
+    </div>
   );
 }
 
@@ -306,10 +248,8 @@ function CardList({
   );
 }
 
-const rowSwitches = (group: HTMLElement | null): HTMLInputElement[] =>
-  Array.from(
-    group?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? []
-  );
+const rowSwitches = (group: HTMLElement | null): HTMLElement[] =>
+  Array.from(group?.querySelectorAll<HTMLElement>('[role="switch"]') ?? []);
 
 function CatalogEmptyState({
   query,
@@ -325,20 +265,19 @@ function CatalogEmptyState({
 }) {
   if (hitsInAll > 0) {
     return (
-      <Stack gap={1} mt={4} align="flex-start">
-        <Text fontSize="sm" color="fg.muted">
+      <div className="mt-4 flex flex-col items-start gap-1">
+        <p className="text-sm text-muted-foreground">
           No matches in {categoryLabel}.
-        </Text>
+        </p>
         <Button
-          variant="plain"
+          variant="link"
           size="sm"
-          p={0}
-          color="fg.link"
+          className="h-auto p-0 text-[var(--zeno-fg-link)]"
           onClick={onShowAll}
         >
           Show {hitsInAll} result{hitsInAll === 1 ? "" : "s"} in All datasets
         </Button>
-      </Stack>
+      </div>
     );
   }
   return (
@@ -352,10 +291,7 @@ function CatalogEmptyState({
 
 /**
  * One dataset in the catalogue, with its supporting layers (if any) indented
- * beneath it. Opacity lives in the legend, which reads the same
- * `mapStore.layers`; at 0% it also hides the layer from the chat context
- * (`isLayerActive`), so a layer can be hidden there without the switch
- * rebuilding it from the card's defaults.
+ * beneath it.
  */
 function CatalogDatasetRow({
   card,
@@ -371,8 +307,6 @@ function CatalogDatasetRow({
 
   // Turning the dataset on or off files this row under the other list, so
   // React mounts a new copy and the focused switch goes with the old one.
-  // Note which switch had focus (only if one did: a pointer click on the row
-  // leaves focus elsewhere), and let the new copy take it back on mount.
   function keepFocusAcrossMove() {
     const index = rowSwitches(groupRef.current).findIndex(
       (el) => el === document.activeElement
@@ -385,15 +319,10 @@ function CatalogDatasetRow({
     if (index !== null) rowSwitches(groupRef.current)[index]?.focus();
   }, [card.dataset_id, refocus]);
 
-  // Ids of every layer this card can put on the map (a single-layer card
-  // synthesizes its one), derived by datasetLayerId — the same formula
-  // buildDatasetLayers uses — so they match the ids actually on the map.
   const layerIds = (
     card.layers?.length ? card.layers : [{ name: card.dataset_name }]
   ).map((l, index) => datasetLayerId(card.dataset_id, index, l.name));
 
-  // Which of this card's layers are on — only needed to mark the selected
-  // supporting layer; whether the dataset is on at all is the `onMap` prop.
   const activeLayerIds = useMapStore(
     useShallow((s) => {
       const ids = new Set(layerIds);
@@ -412,9 +341,6 @@ function CatalogDatasetRow({
     datasetCardLayers(card).forEach(addLayer);
   }
 
-  // The card's own default layer is shown above by the card's own toggle; the
-  // supporting layers are disclosed below as their own selectable rows, each
-  // with its own info modal — PZB-1346 / project-zeno PR #830.
   const supportingLayers = supportingLayersOf(card).map((layer, i) => ({
     layer,
     layerId: layerIds[i + 1],
@@ -422,9 +348,7 @@ function CatalogDatasetRow({
   const [supportingOpen, setSupportingOpen] = useState(true);
 
   return (
-    // `display: contents` keeps the rows direct flex items of the list, so
-    // its gap is unchanged; the box only scopes the switch lookup.
-    <Box display="contents" ref={groupRef}>
+    <div className="contents" ref={groupRef}>
       <DatasetRow
         {...datasetCardInfo(card)}
         viewOnly={card.viewOnly}
@@ -437,35 +361,29 @@ function CatalogDatasetRow({
         tourAnchorId={catalogCardAnchor(card.dataset_id)}
       />
       {supportingLayers.length > 0 && (
-        <Stack gap="6px" pl="16px">
-          <Flex
-            as="button"
+        <div className="flex flex-col gap-[6px] pl-4">
+          <button
+            type="button"
             onClick={() => setSupportingOpen((o) => !o)}
             aria-expanded={supportingOpen}
-            align="center"
-            gap={2}
-            py="2px"
+            className="flex cursor-pointer items-center gap-2 border-none bg-transparent py-0.5 text-left"
           >
-            <Box
-              transform={supportingOpen ? "rotate(180deg)" : undefined}
-              transition="transform 0.15s ease"
-              display="flex"
+            <span
+              className="flex transition-transform duration-150"
+              style={{
+                transform: supportingOpen ? "rotate(180deg)" : undefined,
+              }}
             >
               <CaretDownIcon size={12} color="#3A4048" />
-            </Box>
-            <Text
-              fontFamily="body"
-              fontWeight="medium"
-              fontSize="12px"
-              color="#3A4048"
-            >
+            </span>
+            <span className="font-sans text-xs font-medium text-[#3A4048]">
               {supportingLayers.length} supporting layer
               {supportingLayers.length === 1 ? "" : "s"}
-            </Text>
-            <Text fontFamily="mono" fontSize="10px" color="#656E7B">
+            </span>
+            <span className="font-mono text-[10px] text-[#656E7B]">
               — view only
-            </Text>
-          </Flex>
+            </span>
+          </button>
           {supportingOpen &&
             supportingLayers.map(({ layer, layerId }) => (
               <SupportingLayerRow
@@ -473,21 +391,18 @@ function CatalogDatasetRow({
                 card={card}
                 layer={layer}
                 isSelected={activeLayerIds.includes(layerId)}
-                // Swapping one supporting layer for another keeps the dataset
-                // on the map, so only turning it on from off, or off, moves it.
                 onBeforeToggle={(checked) => {
                   if (!checked || !onMap) keepFocusAcrossMove();
                 }}
               />
             ))}
-        </Stack>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
 
-/** One "supporting layer" row: its own thumbnail, info modal, and toggle —
- * turning it on swaps the card's single visible layer to this one. */
+/** One "supporting layer" row: its own thumbnail, info modal, and toggle. */
 function SupportingLayerRow({
   card,
   layer,

@@ -36,9 +36,8 @@ const setFlags = (...flags: string[]) =>
     flags.length ? `/?ff=${flags.join(",")}` : "/"
   );
 
-function switchFor(ariaLabel: string): HTMLInputElement {
-  const root = screen.getByLabelText(ariaLabel);
-  return within(root).getByRole("checkbox") as HTMLInputElement;
+function switchFor(ariaLabel: string): HTMLElement {
+  return screen.getByRole("switch", { name: ariaLabel });
 }
 
 function renderPanel() {
@@ -199,7 +198,7 @@ describe("Data Catalog panel — compact rows", () => {
 /** The row root: the nearest ancestor that also holds the show-on-map switch. */
 function rowFor(title: string): HTMLElement {
   let el: HTMLElement | null = screen.getByText(title);
-  while (el && !el.querySelector('input[type="checkbox"]')) {
+  while (el && !el.querySelector('[role="switch"]')) {
     el = el.parentElement;
   }
   if (!el) throw new Error(`No row found for ${title}`);

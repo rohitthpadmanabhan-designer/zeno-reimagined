@@ -1,7 +1,21 @@
-import { IconButton, Popover, Portal, Text } from "@chakra-ui/react";
-import type { IconButtonProps } from "@chakra-ui/react";
+import type React from "react";
 import { InfoIcon } from "@phosphor-icons/react";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { cn } from "@/src/shared/lib/cn";
+
+type LayerInfoButtonProps = {
+  info: string;
+  label: string;
+  size?: React.ComponentProps<typeof Button>["size"] | "2xs";
+  color?: string;
+} & Omit<React.ComponentProps<typeof Button>, "aria-label" | "size" | "color">;
 
 /**
  * The info button of a map legend, with the "Layer information" popover it
@@ -10,29 +24,38 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 export function LayerInfoButton({
   info,
   label,
+  variant = "ghost",
+  size = "icon-xs",
+  color,
+  className,
   ...buttonProps
-}: { info: string; label: string } & Omit<IconButtonProps, "aria-label">) {
+}: LayerInfoButtonProps) {
   const { t } = useTranslation();
+  const mappedSize = size === "2xs" ? "icon-xs" : size;
   return (
-    <Popover.Root>
-      <Popover.Trigger asChild>
-        <IconButton aria-label={label} {...buttonProps}>
-          <InfoIcon />
-        </IconButton>
-      </Popover.Trigger>
-      <Portal>
-        <Popover.Positioner>
-          <Popover.Content>
-            <Popover.Arrow />
-            <Popover.Body>
-              <Popover.Title fontWeight="medium">
-                {t("legend.info.title")}
-              </Popover.Title>
-              <Text my="4">{info}</Text>
-            </Popover.Body>
-          </Popover.Content>
-        </Popover.Positioner>
-      </Portal>
-    </Popover.Root>
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label={label}
+            variant={variant}
+            size={mappedSize}
+            className={cn(
+              color === "fg.muted" && "text-muted-foreground",
+              className
+            )}
+            {...buttonProps}
+          />
+        }
+      >
+        <InfoIcon />
+      </PopoverTrigger>
+      <PopoverPopup className="max-w-xs">
+        <PopoverTitle className="text-sm font-medium">
+          {t("legend.info.title")}
+        </PopoverTitle>
+        <p className="my-4 text-sm">{info}</p>
+      </PopoverPopup>
+    </Popover>
   );
 }

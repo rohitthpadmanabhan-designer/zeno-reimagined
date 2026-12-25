@@ -1,13 +1,4 @@
 import {
-  Flex,
-  Heading,
-  Text,
-  Box,
-  ButtonGroup,
-  IconButton,
-  Collapsible,
-} from "@chakra-ui/react";
-import {
   XIcon,
   CircleHalfIcon,
   CaretDownIcon,
@@ -22,6 +13,11 @@ import type {
 } from "./types";
 import { ParamChip } from "@/src/shared/ui/ParamChip";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Collapsible,
+  CollapsiblePanel,
+} from "@/src/shared/ui/coss/collapsible";
 
 /**
  * LayerEntry component displaying details, controls, and legend swatches for a
@@ -53,55 +49,27 @@ export function LayerEntry(
   const { t } = useTranslation();
 
   return (
-    <Flex
-      flexDir="column"
-      w="100%"
-      minW={0}
-      fontFamily="body"
-      lineHeight="shorter"
-    >
+    <div className="flex w-full min-w-0 flex-col font-sans leading-snug">
       {/* Header row — always visible */}
-      <Flex justifyContent="space-between" gap={1} alignItems="center">
+      <div className="flex items-center justify-between gap-1">
         {/* Clickable title area to toggle accordion */}
-        <Flex
-          gap={1}
-          alignItems="center"
-          fontSize="sm"
-          cursor="pointer"
+        <div
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 text-sm"
           onClick={onToggleExpand}
-          flex={1}
-          minW={0}
         >
-          <IconButton
+          <Button
             variant="ghost"
-            size="xs"
-            p={0}
-            minW="14px"
-            h="14px"
-            pointerEvents="none"
-            css={{
+            size="icon-xs"
+            className="pointer-events-none h-[14px] min-w-[14px] p-0 transition-transform duration-150"
+            style={{
               transform: expanded ? "rotate(0deg)" : "rotate(-90deg)",
-              transition: "transform 0.15s ease",
             }}
           >
             <CaretDownIcon size={12} />
-          </IconButton>
-          <Heading as="h3" size="sm" m={0} truncate>
-            {title}
-          </Heading>
-        </Flex>
-        <ButtonGroup
-          variant="ghost"
-          size="xs"
-          gap={0}
-          flexShrink={0}
-          css={{
-            "& button": {
-              h: 6,
-              minW: 6,
-            },
-          }}
-        >
+          </Button>
+          <h3 className="m-0 truncate text-sm font-semibold">{title}</h3>
+        </div>
+        <div className="flex shrink-0 items-center gap-0 [&>button]:h-6 [&>button]:min-w-6">
           <LegendInfoButton entry={props} />
           {!hideOpacityControl && (
             <OpacityControl
@@ -113,33 +81,37 @@ export function LayerEntry(
                 })
               }
             >
-              <IconButton
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 aria-label={t("dashboards.map.contextOpacity", {
                   layer: title,
                 })}
               >
                 <CircleHalfIcon />
-              </IconButton>
+              </Button>
             </OpacityControl>
           )}
-          <IconButton
+          <Button
+            variant="ghost"
+            size="icon-xs"
             aria-label={t("legend.layer.remove", { layer: title })}
             onClick={() =>
               onLayerAction({ action: "remove", payload: { id: id } })
             }
           >
             <XIcon />
-          </IconButton>
-        </ButtonGroup>
-      </Flex>
+          </Button>
+        </div>
+      </div>
 
       {/* Collapsible body — symbology → params → within → notes */}
-      <Collapsible.Root open={expanded}>
-        <Collapsible.Content css={{ transition: "height 0.15s ease" }}>
-          <Flex flexDir="column" gap={2} pt={2} pr={4}>
+      <Collapsible open={expanded}>
+        <CollapsiblePanel>
+          <div className="flex flex-col gap-2 pt-2 pr-4">
             {symbology}
             {params && params.length > 0 && (
-              <Flex gap={1} flexWrap="wrap" alignItems="center">
+              <div className="flex flex-wrap items-center gap-1">
                 {params.map((p) => (
                   <ParamChip
                     key={p.label}
@@ -149,7 +121,7 @@ export function LayerEntry(
                     maxValueWidth={p.maxValueWidth}
                   />
                 ))}
-              </Flex>
+              </div>
             )}
             {contextLayer && (
               <ContextLayerRow
@@ -158,10 +130,10 @@ export function LayerEntry(
               />
             )}
             {children}
-          </Flex>
-        </Collapsible.Content>
-      </Collapsible.Root>
-    </Flex>
+          </div>
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
   );
 }
 
@@ -177,38 +149,27 @@ function ContextLayerRow(props: {
   const { t } = useTranslation();
 
   return (
-    <Flex flexDir="column" gap={1}>
-      <Box h="1px" bg="border" mx={-4} />
-      <Flex alignItems="center" gap={1.5} pl={3}>
+    <div className="flex flex-col gap-1">
+      <div className="-mx-4 h-px bg-border" />
+      <div className="flex items-center gap-1.5 pl-3">
         <ArrowBendDownRightIcon
           size={12}
-          color="var(--chakra-colors-fg-muted)"
+          className="shrink-0 text-muted-foreground"
         />
-        <Text fontSize="xs" color="fg.muted" fontStyle="italic" flexShrink={0}>
+        <span className="shrink-0 text-xs text-muted-foreground italic">
           {t("legend.layer.within")}
-        </Text>
+        </span>
         {/* Colour swatch — stands in for a single-class layer's symbology.
             Multi-class layers render the full list below instead, where the
             same colour already leads the first row. */}
         {!contextLayer.symbology && (
-          <Box
-            w="10px"
-            h="10px"
-            borderRadius="2px"
-            bg={contextLayer.color}
-            flexShrink={0}
+          <div
+            className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+            style={{ backgroundColor: contextLayer.color }}
           />
         )}
-        <Text fontSize="xs" truncate flex={1}>
-          {contextLayer.title}
-        </Text>
-        <ButtonGroup
-          variant="ghost"
-          size="xs"
-          gap={0}
-          flexShrink={0}
-          css={{ "& button": { h: 5, minW: 5 } }}
-        >
+        <span className="flex-1 truncate text-xs">{contextLayer.title}</span>
+        <div className="flex shrink-0 items-center gap-0 [&>button]:h-5 [&>button]:min-w-5">
           <LegendInfoButton entry={contextLayer} />
           <OpacityControl
             value={contextLayer.opacity}
@@ -219,21 +180,21 @@ function ContextLayerRow(props: {
               })
             }
           >
-            <IconButton
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-label={t("dashboards.map.contextOpacity", {
                 layer: contextLayer.title,
               })}
             >
               <CircleHalfIcon />
-            </IconButton>
+            </Button>
           </OpacityControl>
-        </ButtonGroup>
-      </Flex>
+        </div>
+      </div>
       {contextLayer.symbology && (
-        <Box pl={8} fontSize="xs">
-          {contextLayer.symbology}
-        </Box>
+        <div className="pl-8 text-xs">{contextLayer.symbology}</div>
       )}
-    </Flex>
+    </div>
   );
 }

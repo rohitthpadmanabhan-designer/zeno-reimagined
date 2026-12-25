@@ -1,24 +1,20 @@
-import type { ReactNode } from "react";
-import {
-  Dialog,
-  Portal,
-  Button,
-  Stack,
-  StackSeparator,
-  Heading,
-  Box,
-  Flex,
-  Image,
-  Link,
-  Text,
-  useClipboard,
-} from "@chakra-ui/react";
-import { CheckIcon, CopyIcon, XIcon } from "@phosphor-icons/react";
+import { Fragment, type ReactNode } from "react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import type { DatasetCardInfo } from "@/app/utils/datasetCardInfo";
 import { DATASET_FACTS } from "@/app/utils/datasetMeta";
-import { ENTITY_KINDS, EYEBROW_TEXT_STYLE } from "@/src/shared/ui/entity-card";
+import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import { useCopyToClipboard } from "@/src/shared/lib/hooks/use-copy-to-clipboard";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogDescription,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
+import { Separator } from "@/src/shared/ui/coss/separator";
 
 interface DatasetInfoModalProps extends DatasetCardInfo {
   isOpen: boolean;
@@ -38,16 +34,14 @@ interface DatasetInfoModalProps extends DatasetCardInfo {
  */
 export const markdownComponents: Components = {
   a: ({ href, children }) => (
-    <Link
+    <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      color="blue.600"
-      textDecoration="underline"
-      wordBreak="break-word"
+      className="break-words text-blue-600 underline"
     >
       {children}
-    </Link>
+    </a>
   ),
 };
 
@@ -77,146 +71,82 @@ export function DatasetInfoModal({
     },
   ];
 
+  const visibleSections = sections.filter((s) => s.body);
+
   return (
-    // lazyMount + unmountOnExit: a closed modal mounts nothing, before the
-    // first open and after each close. Every catalog row and every source
-    // caption holds one, and most are never opened.
-    // scrollBehavior="inside" caps the box to the viewport; only the sections
-    // scroll, so the header and facts stay in view on a short window.
-    <Dialog.Root
-      lazyMount
-      unmountOnExit
-      scrollBehavior="inside"
-      open={isOpen}
-      onOpenChange={(e) => !e.open && onClose()}
-    >
-      <Portal>
-        <Dialog.Backdrop backdropFilter="blur(8px)" />
-        <Dialog.Positioner zIndex={1600}>
-          <Dialog.Content maxW="3xl" p="10" borderRadius="8px">
-            <Flex gap="4" align="flex-start" mb="5" pr="6">
-              {img && (
-                <Image
-                  src={img}
-                  alt=""
-                  boxSize="64px"
-                  flexShrink={0}
-                  objectFit="cover"
-                  borderRadius="6px"
-                  border="1px solid"
-                  borderColor="border"
-                />
-              )}
-              <Box minW={0}>
-                <Text
-                  {...EYEBROW_TEXT_STYLE}
-                  color={ENTITY_KINDS.dataset.color}
-                >
-                  {ENTITY_KINDS.dataset.label}
-                  {onMap && " · On the map"}
-                </Text>
-                <Dialog.Title fontSize="xl" fontWeight="bold">
-                  {dataset.dataset_name}
-                </Dialog.Title>
-                {dataset.summary && (
-                  <Text mt="1" color="gray.600" fontSize="md">
-                    {dataset.summary}
-                  </Text>
-                )}
-              </Box>
-            </Flex>
-            {facts.length > 0 && (
-              // The 1px gap over a border-coloured ground draws the dividers.
-              // flexShrink: overflow="hidden" would let the capped dialog
-              // squash this row instead of scrolling the sections.
-              <Flex
-                as="dl"
-                flexShrink={0}
-                wrap="wrap"
-                gap="1px"
-                mb="5"
-                mr="6"
-                bg="border"
-                border="1px solid"
-                borderColor="border"
-                borderRadius="6px"
-                overflow="hidden"
-              >
-                {facts.map(({ label, value }) => (
-                  <Box
-                    key={label}
-                    flex="1 1 120px"
-                    bg="primary.25"
-                    px="3"
-                    py="2.5"
-                  >
-                    <Text as="dt" {...EYEBROW_TEXT_STYLE} color="fg.muted">
-                      {label}
-                    </Text>
-                    <Text
-                      as="dd"
-                      fontSize="sm"
-                      fontWeight="semibold"
-                      css={{
-                        "&::first-letter": { textTransform: "uppercase" },
-                      }}
-                    >
-                      {value}
-                    </Text>
-                  </Box>
-                ))}
-              </Flex>
-            )}
-            {/* remark-breaks already turns each newline into a <br>, so no
-                pre-wrap here: it showed the newline as well, an empty line
-                after every break. Long URLs in the text still wrap. */}
-            <Dialog.Description
-              asChild
-              css={{ "& p, & li": { overflowWrap: "break-word" } }}
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogPopup className="max-h-[85vh] max-w-3xl rounded-[8px] p-10">
+        <div className="mb-5 flex items-start gap-4 pr-6">
+          {img && (
+            <img
+              src={img}
+              alt=""
+              className="size-16 shrink-0 rounded-[6px] border border-border object-cover"
+            />
+          )}
+          <div className="min-w-0">
+            <p
+              className="font-mono text-[10px] leading-4 font-normal tracking-[0.03em] uppercase"
+              style={{ color: ENTITY_KINDS.dataset.color }}
             >
-              <Stack
-                gap="5"
-                separator={<StackSeparator />}
-                flex="1"
-                minH={0}
-                overflowY="auto"
-                pr="6"
-                pb="6"
+              {ENTITY_KINDS.dataset.label}
+              {onMap && " · On the map"}
+            </p>
+            <DialogTitle className="text-xl font-bold">
+              {dataset.dataset_name}
+            </DialogTitle>
+            {dataset.summary && (
+              <p className="mt-1 text-base text-gray-600">{dataset.summary}</p>
+            )}
+          </div>
+        </div>
+
+        {facts.length > 0 && (
+          <dl className="mr-6 mb-5 flex shrink-0 flex-wrap gap-px overflow-hidden rounded-[6px] border border-border bg-border">
+            {facts.map(({ label, value }) => (
+              <div
+                key={label}
+                className="flex-1 basis-[120px] bg-[var(--zeno-primary-50)] px-3 py-2.5"
               >
-                {sections
-                  .filter((s) => s.body)
-                  .map(({ title, body, action }) => (
-                    <Box key={title}>
-                      <Flex
-                        justify="space-between"
-                        align="center"
-                        gap="2"
-                        mb="3"
-                      >
-                        <Heading size="sm" color="gray.500">
-                          {title}
-                        </Heading>
-                        {action}
-                      </Flex>
-                      <ReactMarkdown
-                        remarkPlugins={[remarkBreaks]}
-                        components={markdownComponents}
-                      >
-                        {body}
-                      </ReactMarkdown>
-                    </Box>
-                  ))}
-              </Stack>
-            </Dialog.Description>
-            <Dialog.CloseTrigger asChild pos="absolute" top="2" right="2">
-              <Button variant="ghost" size="sm" p="2" aria-label="Close">
-                <XIcon size={16} />
-              </Button>
-            </Dialog.CloseTrigger>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+                <dt className="font-mono text-[10px] leading-4 font-normal tracking-[0.03em] text-muted-foreground uppercase">
+                  {label}
+                </dt>
+                <dd className="text-sm font-semibold first-letter:uppercase">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <DialogPanel className="min-h-0 flex-1 overflow-y-auto p-0 pr-6 pb-6">
+          <DialogDescription
+            render={<div />}
+            className="flex flex-col gap-5 [&_li]:break-words [&_p]:break-words"
+          >
+            {visibleSections.map(({ title, body, action }, index) => (
+              <Fragment key={title}>
+                {index > 0 && <Separator />}
+                <div>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-gray-500">
+                      {title}
+                    </h3>
+                    {action}
+                  </div>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkBreaks]}
+                    components={markdownComponents}
+                  >
+                    {body}
+                  </ReactMarkdown>
+                </div>
+              </Fragment>
+            ))}
+          </DialogDescription>
+        </DialogPanel>
+      </DialogPopup>
+    </Dialog>
   );
 }
 
@@ -226,18 +156,21 @@ export function DatasetInfoModal({
  * is a name, and emphasis marks go.
  */
 function CopyCitationButton({ citation }: { citation: string }) {
-  const clipboard = useClipboard({
-    value: citation
-      .replace(/\[([^\]]*)\]\(([^)]*)\)/g, (_, text: string, url: string) =>
-        text === url ? text : `${text} (${url})`
-      )
-      .replace(/\*/g, ""),
-  });
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
+  const plainCitation = citation
+    .replace(/\[([^\]]*)\]\(([^)]*)\)/g, (_, text: string, url: string) =>
+      text === url ? text : `${text} (${url})`
+    )
+    .replace(/\*/g, "");
 
   return (
-    <Button size="xs" variant="outline" onClick={() => clipboard.copy()}>
-      {clipboard.copied ? <CheckIcon /> : <CopyIcon />}
-      {clipboard.copied ? "Copied" : "Copy citation"}
+    <Button
+      size="xs"
+      variant="outline"
+      onClick={() => copyToClipboard(plainCitation)}
+    >
+      {isCopied ? <CheckIcon /> : <CopyIcon />}
+      {isCopied ? "Copied" : "Copy citation"}
     </Button>
   );
 }

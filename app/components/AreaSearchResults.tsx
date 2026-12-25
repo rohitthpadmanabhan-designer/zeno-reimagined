@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Button, Stack, Text } from "@chakra-ui/react";
 
 import { toaster } from "@/src/shared/ui/toaster";
 import useMapStore from "@/app/store/mapStore";
@@ -23,6 +22,7 @@ import { useUserAoisSuspense } from "@/src/entities/user-aoi";
 import { englishT } from "@/src/shared/lib/i18n";
 import { useDebounced } from "@/src/shared/lib/use-debounced";
 import { EntityCard } from "@/src/shared/ui/entity-card";
+import { Button } from "@/src/shared/ui/coss/button";
 
 import { MonitoredAreaCard } from "./AreaLists";
 import { AreaThumbnail } from "./AreaThumbnail";
@@ -63,7 +63,7 @@ export function AreaSearchResults({ query }: { query: string }) {
   return (
     <>
       <PanelPills options={SCOPE_PILLS} value={scope} onChange={setScope} />
-      <Stack gap={4} flex={1} minH={0} minW={0} pb={2} overflowY="auto">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-2">
         {(scope === "all" || scope === "mine") && (
           <SavedMatches term={term} showEmpty={scope === "mine"} />
         )}
@@ -73,7 +73,7 @@ export function AreaSearchResults({ query }: { query: string }) {
             sources={scope === "all" ? REFERENCE_AOI_SOURCES : [scope]}
           />
         )}
-      </Stack>
+      </div>
     </>
   );
 }
@@ -142,20 +142,19 @@ function PlaceMatches({
   }
   if (search.isError) {
     return (
-      <Stack gap={1} mt={4} align="flex-start">
-        <Text fontSize="sm" color="fg.muted">
+      <div className="mt-4 flex flex-col items-start gap-1">
+        <p className="text-sm text-muted-foreground">
           Couldn&apos;t search places.
-        </Text>
+        </p>
         <Button
-          variant="plain"
+          variant="link"
           size="sm"
-          p={0}
-          color="fg.link"
+          className="h-auto p-0 text-[var(--zeno-fg-link)]"
           onClick={() => void search.refetch()}
         >
           Try again
         </Button>
-      </Stack>
+      </div>
     );
   }
   // No results yet for any term (the first search, or the debounce window).
@@ -174,11 +173,9 @@ function PlaceMatches({
       </PanelList>
       {search.hasNextPage && (
         <Button
-          variant="plain"
+          variant="link"
           size="sm"
-          p={0}
-          alignSelf="flex-start"
-          color="fg.link"
+          className="h-auto self-start p-0 text-[var(--zeno-fg-link)]"
           loading={search.isFetchingNextPage}
           onClick={() => void search.fetchNextPage()}
         >

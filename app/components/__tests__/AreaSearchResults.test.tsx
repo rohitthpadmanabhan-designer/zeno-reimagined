@@ -224,7 +224,7 @@ describe("AreaSearchResults", () => {
     renderResults("santa");
     const found = await places();
 
-    const [argentina] = within(found).getAllByRole("checkbox");
+    const [argentina] = within(found).getAllByRole("switch");
     await act(async () => {
       fireEvent.click(argentina);
     });
@@ -254,13 +254,14 @@ describe("AreaSearchResults", () => {
   it("takes a place off the map again", async () => {
     renderResults("santa");
     const found = await places();
-    const reserve = () =>
-      within(found).getAllByRole("checkbox")[2] as HTMLInputElement;
+    const reserve = () => within(found).getAllByRole("switch")[2];
 
     await act(async () => {
       fireEvent.click(reserve());
     });
-    await waitFor(() => expect(reserve().checked).toBe(true));
+    await waitFor(() =>
+      expect(reserve().getAttribute("aria-checked")).toBe("true")
+    );
     await act(async () => {
       fireEvent.click(reserve());
     });
@@ -271,13 +272,14 @@ describe("AreaSearchResults", () => {
   it("clears the analysis selection when its place comes off the map", async () => {
     renderResults("santa");
     const found = await places();
-    const argentina = () =>
-      within(found).getAllByRole("checkbox")[0] as HTMLInputElement;
+    const argentina = () => within(found).getAllByRole("switch")[0];
 
     await act(async () => {
       fireEvent.click(argentina());
     });
-    await waitFor(() => expect(argentina().checked).toBe(true));
+    await waitFor(() =>
+      expect(argentina().getAttribute("aria-checked")).toBe("true")
+    );
     await act(async () => {
       fireEvent.click(argentina());
     });
@@ -289,15 +291,16 @@ describe("AreaSearchResults", () => {
   it("shows a hidden place again instead of removing it", async () => {
     renderResults("santa");
     const found = await places();
-    const argentina = () =>
-      within(found).getAllByRole("checkbox")[0] as HTMLInputElement;
+    const argentina = () => within(found).getAllByRole("switch")[0];
 
     await act(async () => {
       fireEvent.click(argentina());
     });
-    await waitFor(() => expect(argentina().checked).toBe(true));
+    await waitFor(() =>
+      expect(argentina().getAttribute("aria-checked")).toBe("true")
+    );
     act(() => useMapStore.getState().setLayerVisibility("Santa Cruz", false));
-    expect(argentina().checked).toBe(false);
+    expect(argentina().getAttribute("aria-checked")).toBe("false");
 
     await act(async () => {
       fireEvent.click(argentina());
@@ -318,7 +321,7 @@ describe("AreaSearchResults", () => {
     renderResults("santa");
     const found = await places();
 
-    const reserve = within(found).getAllByRole("checkbox")[2];
+    const reserve = within(found).getAllByRole("switch")[2];
     await act(async () => {
       fireEvent.click(reserve);
     });
@@ -350,11 +353,9 @@ describe("AreaSearchResults", () => {
     });
     renderResults("santa");
     const found = await places();
-    const [argentina, bolivia] = within(found).getAllByRole(
-      "checkbox"
-    ) as HTMLInputElement[];
-    expect(argentina.checked).toBe(true);
-    expect(bolivia.checked).toBe(false);
+    const [argentina, bolivia] = within(found).getAllByRole("switch");
+    expect(argentina.getAttribute("aria-checked")).toBe("true");
+    expect(bolivia.getAttribute("aria-checked")).toBe("false");
 
     await act(async () => {
       fireEvent.click(argentina);
