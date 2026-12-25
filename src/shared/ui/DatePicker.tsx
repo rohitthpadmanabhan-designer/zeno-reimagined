@@ -1,328 +1,349 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  ButtonProps,
-  chakra,
-  Field,
-  Flex,
-  IconButton,
-  Input,
-} from "@chakra-ui/react";
-import {
-  DatePicker as ArcDatePicker,
-  parseDate,
-} from "@ark-ui/react/date-picker";
-import { format, isValid } from "date-fns";
-import { withMask } from "use-mask-input";
 import {
   CalendarDotsIcon,
   CaretLeftIcon,
   CaretRightIcon,
 } from "@phosphor-icons/react";
-
-const DatePickerContent = chakra(ArcDatePicker.Content, {
-  base: {
-    borderRadius: "md",
-    boxShadow: "md",
-    bg: "white",
-    p: 4,
-    w: "19rem",
-    transformOrigin: "top center",
-    animationDuration: "fast",
-
-    '&[data-state="open"]': {
-      animationName: "scale-in, fade-in",
-    },
-    '&[data-state="closed"]': {
-      animationName: "scale-out, fade-out",
-    },
-  },
-});
-
-const DatePickerTable = chakra(ArcDatePicker.Table, {
-  base: {
-    w: "100%",
-  },
-});
-
-const DatePickerTableHeader = chakra(ArcDatePicker.TableHeader, {
-  base: {
-    fontWeight: "bold",
-    color: "gray.500",
-    fontSize: "sm",
-    p: 1,
-  },
-});
-
-const DatePickerTableCell = chakra(ArcDatePicker.TableCell, {
-  base: {
-    textAlign: "center",
-
-    "& [data-outside-range]": {
-      color: "gray.500",
-    },
-  },
-});
-
-const DatePickerViewControl = chakra(ArcDatePicker.ViewControl, {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    mb: 4,
-  },
-});
-
-const DatePickerTableCellButton = (props: ButtonProps) => (
-  <Button
-    variant="ghost"
-    size="xs"
-    fontSize="sm"
-    css={{
-      "&[data-today]": {
-        bg: "primary.100",
-      },
-      "&[data-selected]": {
-        bg: "gray.100",
-      },
-      '[aria-selected="true"] &': {
-        bg: "gray.100",
-      },
-    }}
-    {...props}
-  />
-);
+import { format, isValid } from "date-fns";
+import { withMask } from "use-mask-input";
+import { Button } from "@/src/shared/ui/coss/button";
+import { FieldLabel } from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { cn } from "@/src/shared/lib/cn";
 
 export interface DatePickerProps {
   dateRange: Date[];
-  onChange: (date: Date[]) => void;
+  onChange: (dates: Date[]) => void;
   view?: "day" | "month" | "year";
 }
 
-function ViewControl(props: {
-  children: React.ReactNode;
-  withoutTrigger?: boolean;
-}) {
+const WEEK_DAYS = ["S", "M", "T", "W", "T", "F", "S"];
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function toUtcDate(year: number, month: number, day: number): Date {
+  return new Date(Date.UTC(year, month, day));
+}
+
+function isSameDay(a: Date, b: Date): boolean {
   return (
-    <DatePickerViewControl>
-      <ArcDatePicker.PrevTrigger asChild>
-        <IconButton variant="ghost" size="xs">
-          <CaretLeftIcon />
-        </IconButton>
-      </ArcDatePicker.PrevTrigger>
-      {props.withoutTrigger ? (
-        props.children
-      ) : (
-        <ArcDatePicker.ViewTrigger asChild>
-          <Button variant="ghost" size="sm">
-            {props.children}
-          </Button>
-        </ArcDatePicker.ViewTrigger>
-      )}
-      <ArcDatePicker.NextTrigger asChild>
-        <IconButton variant="ghost" size="xs">
-          <CaretRightIcon />
-        </IconButton>
-      </ArcDatePicker.NextTrigger>
-    </DatePickerViewControl>
+    a.getUTCFullYear() === b.getUTCFullYear() &&
+    a.getUTCMonth() === b.getUTCMonth() &&
+    a.getUTCDate() === b.getUTCDate()
   );
+}
+
+function isSameMonth(a: Date, b: Date): boolean {
+  return (
+    a.getUTCFullYear() === b.getUTCFullYear() &&
+    a.getUTCMonth() === b.getUTCMonth()
+  );
+}
+
+function isSameYear(a: Date, b: Date): boolean {
+  return a.getUTCFullYear() === b.getUTCFullYear();
 }
 
 export function DatePicker(props: DatePickerProps) {
   const { dateRange, onChange, view = "day" } = props;
 
-  const dateValue = useMemo(
-    () => dateRange.map((d) => parseDate(d)),
-    [dateRange]
+  const [calendarView, setCalendarView] = useState<"day" | "month" | "year">(
+    view
   );
-
-  const setDateValue = useCallback(
-    (
-      v:
-        | ArcDatePicker.DateValue[]
-        | ((prev: ArcDatePicker.DateValue[]) => ArcDatePicker.DateValue[])
-    ) => {
-      const range = typeof v === "function" ? v(dateValue) : v;
-      const [start, end] = range;
-      const newVal =
-        start && end && end.compare(start) < 0 ? [end, start] : range;
-      onChange(newVal.map((date) => date.toDate("UTC")));
-    },
-    [dateValue, onChange]
-  );
-
-  const [calendarView, setCalendarView] = useState(view);
   useEffect(() => setCalendarView(view), [view]);
 
+  const initialCursor = dateRange[0] ?? new Date();
+  const [cursorYear, setCursorYear] = useState(initialCursor.getUTCFullYear());
+  const [cursorMonth, setCursorMonth] = useState(initialCursor.getUTCMonth());
+
+  const setNormalizedRange = useCallback(
+    (range: Date[]) => {
+      const [start, end] = range;
+      if (start && end && end.getTime() < start.getTime()) {
+        onChange([end, start]);
+      } else {
+        onChange(range);
+      }
+    },
+    [onChange]
+  );
+
+  const handleSelectDate = (picked: Date) => {
+    if (dateRange.length === 0 || dateRange.length >= 2) {
+      setNormalizedRange([picked]);
+    } else {
+      setNormalizedRange([dateRange[0], picked]);
+    }
+  };
+
+  const startTime = dateRange[0]?.getTime();
+  const endTime = dateRange[1]?.getTime();
+  const isInRange = (d: Date) => {
+    if (startTime === undefined || endTime === undefined) return false;
+    const t = d.getTime();
+    return (
+      t >= Math.min(startTime, endTime) && t <= Math.max(startTime, endTime)
+    );
+  };
+
+  const daysInMonthGrid = useMemo(() => {
+    const firstOfMonth = toUtcDate(cursorYear, cursorMonth, 1);
+    const startOffset = firstOfMonth.getUTCDay();
+    const cells: { date: Date; outside: boolean }[] = [];
+    for (let i = 0; i < 42; i++) {
+      const dayNum = i - startOffset + 1;
+      const d = new Date(Date.UTC(cursorYear, cursorMonth, dayNum));
+      cells.push({
+        date: d,
+        outside: d.getUTCMonth() !== cursorMonth,
+      });
+    }
+    return cells;
+  }, [cursorYear, cursorMonth]);
+
+  const decadeStart = Math.floor(cursorYear / 10) * 10;
+  const yearsGrid = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => decadeStart - 1 + i),
+    [decadeStart]
+  );
+
+  const handlePrev = () => {
+    if (calendarView === "day") {
+      if (cursorMonth === 0) {
+        setCursorMonth(11);
+        setCursorYear((y) => y - 1);
+      } else {
+        setCursorMonth((m) => m - 1);
+      }
+    } else if (calendarView === "month") {
+      setCursorYear((y) => y - 1);
+    } else {
+      setCursorYear((y) => y - 10);
+    }
+  };
+
+  const handleNext = () => {
+    if (calendarView === "day") {
+      if (cursorMonth === 11) {
+        setCursorMonth(0);
+        setCursorYear((y) => y + 1);
+      } else {
+        setCursorMonth((m) => m + 1);
+      }
+    } else if (calendarView === "month") {
+      setCursorYear((y) => y + 1);
+    } else {
+      setCursorYear((y) => y + 10);
+    }
+  };
+
   return (
-    <ArcDatePicker.Root
-      unmountOnExit
-      value={dateValue}
-      onValueChange={({ value }) => {
-        setDateValue(value);
-        setCalendarView(view);
-      }}
-      onViewChange={({ view }) => setCalendarView(view)}
-      view={calendarView}
-      // View changes when opening/closing the calendar.
-      // Ensure it stays the same.
-      onOpenChange={() => setCalendarView(view)}
-      minView={view}
-      selectionMode="range"
-      positioning={{
-        strategy: "fixed",
-        hideWhenDetached: true,
-        placement: "top",
-      }}
-    >
-      <Flex gap={2} alignItems="end">
-        <Field.Root>
-          <Field.Label fontWeight="normal" fontSize="xs">
-            From:
-          </Field.Label>
-          <DateInput
-            calendarView={calendarView}
-            onChange={(date) => {
-              setDateValue(
-                (prev) =>
-                  [date ? parseDate(date) : undefined, prev[1]].filter(
-                    Boolean
-                  ) as ArcDatePicker.DateValue[]
-              );
-            }}
-            value={dateValue[0] ? dateValue[0].toDate("UTC") : null}
-          />
-        </Field.Root>
-        <Field.Root>
-          <Field.Label fontWeight="normal" fontSize="xs">
-            To:
-          </Field.Label>
-          <DateInput
-            calendarView={calendarView}
-            onChange={(date) => {
-              setDateValue(
-                (prev) =>
-                  [prev[0], date ? parseDate(date) : undefined].filter(
-                    Boolean
-                  ) as ArcDatePicker.DateValue[]
-              );
-            }}
-            value={dateValue[1] ? dateValue[1].toDate("UTC") : null}
-          />
-        </Field.Root>
-        <ArcDatePicker.Control>
-          <ArcDatePicker.Trigger asChild>
-            <IconButton size="sm" variant="ghost" alignSelf="end">
+    <div className="flex items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <FieldLabel className="text-xs font-normal">From:</FieldLabel>
+        <DateInput
+          calendarView={view}
+          onChange={(date) => {
+            const next = [date ?? undefined, dateRange[1]].filter(
+              Boolean
+            ) as Date[];
+            setNormalizedRange(next);
+          }}
+          value={dateRange[0] ?? null}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <FieldLabel className="text-xs font-normal">To:</FieldLabel>
+        <DateInput
+          calendarView={view}
+          onChange={(date) => {
+            const next = [dateRange[0], date ?? undefined].filter(
+              Boolean
+            ) as Date[];
+            setNormalizedRange(next);
+          }}
+          value={dateRange[1] ?? null}
+        />
+      </div>
+      <Popover
+        onOpenChange={(open) => {
+          if (open) setCalendarView(view);
+        }}
+      >
+        <PopoverTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Open calendar"
+              className="self-end"
+            >
               <CalendarDotsIcon />
-            </IconButton>
-          </ArcDatePicker.Trigger>
-        </ArcDatePicker.Control>
-      </Flex>
-      <ArcDatePicker.Positioner>
-        <DatePickerContent>
-          <ArcDatePicker.View view="day">
-            <ArcDatePicker.Context>
-              {(datePicker) => (
-                <>
-                  <ViewControl>
-                    <ArcDatePicker.RangeText />
-                  </ViewControl>
-                  <DatePickerTable>
-                    <ArcDatePicker.TableHead>
-                      <ArcDatePicker.TableRow>
-                        {datePicker.weekDays.map((weekDay, id) => (
-                          <DatePickerTableHeader key={id}>
-                            {weekDay.narrow}
-                          </DatePickerTableHeader>
-                        ))}
-                      </ArcDatePicker.TableRow>
-                    </ArcDatePicker.TableHead>
-                    <ArcDatePicker.TableBody>
-                      {datePicker.weeks.map((week, id) => (
-                        <ArcDatePicker.TableRow key={id}>
-                          {week.map((day, id) => (
-                            <DatePickerTableCell key={id} value={day}>
-                              <ArcDatePicker.TableCellTrigger asChild>
-                                <DatePickerTableCellButton>
-                                  {day.day}
-                                </DatePickerTableCellButton>
-                              </ArcDatePicker.TableCellTrigger>
-                            </DatePickerTableCell>
-                          ))}
-                        </ArcDatePicker.TableRow>
-                      ))}
-                    </ArcDatePicker.TableBody>
-                  </DatePickerTable>
-                </>
-              )}
-            </ArcDatePicker.Context>
-          </ArcDatePicker.View>
-          <ArcDatePicker.View view="month">
-            <ArcDatePicker.Context>
-              {(datePicker) => (
-                <>
-                  <ViewControl>
-                    {datePicker.visibleRange.start.year}
-                  </ViewControl>
-                  <DatePickerTable>
-                    <ArcDatePicker.TableBody>
-                      {datePicker
-                        .getMonthsGrid({ columns: 4, format: "short" })
-                        .map((months, id) => (
-                          <ArcDatePicker.TableRow key={id}>
-                            {months.map((month, id) => (
-                              <DatePickerTableCell key={id} value={month.value}>
-                                <ArcDatePicker.TableCellTrigger asChild>
-                                  <DatePickerTableCellButton>
-                                    {month.label}
-                                  </DatePickerTableCellButton>
-                                </ArcDatePicker.TableCellTrigger>
-                              </DatePickerTableCell>
-                            ))}
-                          </ArcDatePicker.TableRow>
-                        ))}
-                    </ArcDatePicker.TableBody>
-                  </DatePickerTable>
-                </>
-              )}
-            </ArcDatePicker.Context>
-          </ArcDatePicker.View>
-          <ArcDatePicker.View view="year">
-            <ArcDatePicker.Context>
-              {(datePicker) => (
-                <>
-                  <ViewControl withoutTrigger>
-                    <span>
-                      {datePicker.getDecade().start} —{" "}
-                      {datePicker.getDecade().end}
-                    </span>
-                  </ViewControl>
-                  <DatePickerTable>
-                    <ArcDatePicker.TableBody>
-                      {datePicker
-                        .getYearsGrid({ columns: 4 })
-                        .map((years, id) => (
-                          <ArcDatePicker.TableRow key={id}>
-                            {years.map((year, id) => (
-                              <DatePickerTableCell key={id} value={year.value}>
-                                <ArcDatePicker.TableCellTrigger asChild>
-                                  <DatePickerTableCellButton>
-                                    {year.label}
-                                  </DatePickerTableCellButton>
-                                </ArcDatePicker.TableCellTrigger>
-                              </DatePickerTableCell>
-                            ))}
-                          </ArcDatePicker.TableRow>
-                        ))}
-                    </ArcDatePicker.TableBody>
-                  </DatePickerTable>
-                </>
-              )}
-            </ArcDatePicker.Context>
-          </ArcDatePicker.View>
-        </DatePickerContent>
-      </ArcDatePicker.Positioner>
-    </ArcDatePicker.Root>
+            </Button>
+          }
+        />
+        <PopoverContent side="top" className="w-72 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={handlePrev}
+              aria-label="Previous"
+            >
+              <CaretLeftIcon />
+            </Button>
+            {calendarView === "year" ? (
+              <span className="text-sm font-medium">
+                {decadeStart} — {decadeStart + 9}
+              </span>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setCalendarView(calendarView === "day" ? "month" : "year")
+                }
+              >
+                {calendarView === "day"
+                  ? `${MONTHS_SHORT[cursorMonth]} ${cursorYear}`
+                  : cursorYear}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={handleNext}
+              aria-label="Next"
+            >
+              <CaretRightIcon />
+            </Button>
+          </div>
+
+          {calendarView === "day" && (
+            <div>
+              <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
+                {WEEK_DAYS.map((wd, i) => (
+                  <div key={i} className="py-1 font-medium">
+                    {wd}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-0.5 text-center">
+                {daysInMonthGrid.map(({ date, outside }, idx) => {
+                  const selected =
+                    (dateRange[0] && isSameDay(date, dateRange[0])) ||
+                    (dateRange[1] && isSameDay(date, dateRange[1]));
+                  const inRange = isInRange(date);
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSelectDate(date)}
+                      className={cn(
+                        "h-8 w-full rounded-md text-xs transition-colors hover:bg-accent",
+                        outside && "text-muted-foreground/50",
+                        inRange && !selected && "bg-primary/15 text-foreground",
+                        selected && "bg-primary text-primary-foreground"
+                      )}
+                    >
+                      {date.getUTCDate()}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {calendarView === "month" && (
+            <div className="grid grid-cols-4 gap-1">
+              {MONTHS_SHORT.map((label, monthIdx) => {
+                const d = toUtcDate(cursorYear, monthIdx, 1);
+                const selected =
+                  (dateRange[0] && isSameMonth(d, dateRange[0])) ||
+                  (dateRange[1] && isSameMonth(d, dateRange[1]));
+                const inRange = isInRange(d);
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => {
+                      if (view === "month") {
+                        handleSelectDate(d);
+                      } else {
+                        setCursorMonth(monthIdx);
+                        setCalendarView("day");
+                      }
+                    }}
+                    className={cn(
+                      "rounded-md py-2 text-xs transition-colors hover:bg-accent",
+                      inRange && !selected && "bg-primary/15 text-foreground",
+                      selected && "bg-primary text-primary-foreground"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {calendarView === "year" && (
+            <div className="grid grid-cols-4 gap-1">
+              {yearsGrid.map((yr) => {
+                const d = toUtcDate(yr, 0, 1);
+                const selected =
+                  (dateRange[0] && isSameYear(d, dateRange[0])) ||
+                  (dateRange[1] && isSameYear(d, dateRange[1]));
+                const inRange = isInRange(d);
+                return (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => {
+                      if (view === "year") {
+                        handleSelectDate(d);
+                      } else {
+                        setCursorYear(yr);
+                        setCalendarView("month");
+                      }
+                    }}
+                    className={cn(
+                      "rounded-md py-2 text-xs transition-colors hover:bg-accent",
+                      inRange && !selected && "bg-primary/15 text-foreground",
+                      selected && "bg-primary text-primary-foreground"
+                    )}
+                  >
+                    {yr}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 
@@ -378,12 +399,10 @@ function DateInput(props: DateInputProps) {
   }, [value, toValue]);
 
   const commitDate = (dateStr: string) => {
-    // Validate date
     const date = toDate(dateStr);
     if (date) {
       onChange(date);
     } else {
-      // If invalid, reset initial value
       setDraftValue(toValue(value));
     }
   };
@@ -391,8 +410,8 @@ function DateInput(props: DateInputProps) {
   return (
     <Input
       {...fieldProps}
-      w="7rem"
-      size="xs"
+      size="sm"
+      className="w-28"
       value={draftValue}
       onBlur={() => {
         commitDate(draftValue);

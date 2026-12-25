@@ -1,6 +1,4 @@
-import { Box, SimpleGrid, Text } from "@chakra-ui/react";
 import SectionEyebrow from "./SectionEyebrow";
-import { PAGE_MAX_W, CONTENT_MAX_W } from "./widths";
 
 const partnerNames = [
   "ALFA",
@@ -31,85 +29,47 @@ const partnerNames = [
 
 export default function Partners() {
   return (
-    <Box as="section" bg="primary.900" color="white" mt="72px">
-      <Box
-        maxW={PAGE_MAX_W}
-        mx="auto"
-        px={{ base: 6, md: 8 }}
-        pt="76px"
-        pb="84px"
-      >
-        <Box maxW={CONTENT_MAX_W}>
+    <section className="mt-[72px] bg-[#0B2218] text-white">
+      <div className="mx-auto max-w-[1100px] px-6 pt-[76px] pb-[84px] md:px-8">
+        <div className="max-w-[780px]">
           <SectionEyebrow
             eyebrow="The coalition"
             heading="Partners"
             tone="dark"
-            my="0"
+            myClassName="my-0"
           />
-          <Text
-            m={0}
-            mt="20px"
-            mb="14px"
-            fontSize="17px"
-            lineHeight="1.7"
-            color="whiteAlpha.800"
-          >
+          <p className="m-0 mt-[20px] mb-[14px] text-[17px] leading-[1.7] text-white/80">
             Amazon.ia is launching in 2026 with founding support from the{" "}
-            <Text as="span" color="white" fontWeight="500">
-              Bezos Earth Fund
-            </Text>
-            . It brings together a diverse network of partners spanning
-            Amazonian research institutions, conservation organizations, leading
+            <span className="font-medium text-white">Bezos Earth Fund</span>. It
+            brings together a diverse network of partners spanning Amazonian
+            research institutions, conservation organizations, leading
             universities and tech companies, national environmental institutes
             and global data and technology platforms. Together, these partners
             are building the locally led infrastructure, scientific capacity,
             decision support and technological innovation needed to generate
             actionable biodiversity intelligence across the Amazon.
-          </Text>
-        </Box>
+          </p>
+        </div>
 
-        <SimpleGrid
-          minChildWidth="240px"
-          gap="0 28px"
-          mt="40px"
-          borderTop="1px solid"
-          borderColor="whiteAlpha.300"
-          pt="8px"
-        >
+        <div className="mt-[40px] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-[28px] border-t border-white/30 pt-[8px]">
           {partnerNames.map((name, i) => (
-            <Box
+            <div
               key={name}
-              display="flex"
-              alignItems="baseline"
-              gap="12px"
-              py="13px"
-              borderBottom="1px solid"
-              borderColor="whiteAlpha.200"
+              className="flex items-baseline gap-[12px] border-b border-white/20 py-[13px]"
             >
-              <Text
-                m={0}
-                fontFamily="mono"
-                fontSize="11px"
-                color="lime.400/70"
-                minW="22px"
-              >
+              <span className="min-w-[22px] font-mono text-[11px] text-[#a3e635]/70">
                 {String(i + 1).padStart(2, "0")}
-              </Text>
-              <Text
-                m={0}
-                fontSize="14.5px"
-                lineHeight="1.35"
-                color="whiteAlpha.900"
-              >
+              </span>
+              <span className="text-[14.5px] leading-[1.35] text-white/90">
                 {name}
-              </Text>
-            </Box>
+              </span>
+            </div>
           ))}
-        </SimpleGrid>
-        <Text m={0} mt="26px" fontSize="14px" color="whiteAlpha.700">
+        </div>
+        <p className="m-0 mt-[26px] text-[14px] text-white/70">
           Additional partners will be announced as the initiative expands.
-        </Text>
-      </Box>
-    </Box>
+        </p>
+      </div>
+    </section>
   );
 }

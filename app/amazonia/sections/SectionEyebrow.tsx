@@ -1,23 +1,23 @@
-import { Box, Heading } from "@chakra-ui/react";
 import type { ReactNode } from "react";
+import { cn } from "@/src/shared/lib/cn";
 
 type SectionEyebrowProps = {
   eyebrow: string;
   heading: ReactNode;
   tone?: "light" | "dark";
-  my?: string;
+  myClassName?: string;
 };
 
 const toneStyles = {
   light: {
-    barColor: "secondary.300",
-    eyebrowColor: "primary.500",
-    headingColor: "neutral.900",
+    barColor: "bg-[#f3e19d]",
+    eyebrowColor: "text-primary",
+    headingColor: "text-foreground",
   },
   dark: {
-    barColor: "lime.400",
-    eyebrowColor: "lime.400",
-    headingColor: "white",
+    barColor: "bg-[#a3e635]",
+    eyebrowColor: "text-[#a3e635]",
+    headingColor: "text-white",
   },
 };
 
@@ -25,32 +25,30 @@ export default function SectionEyebrow({
   eyebrow,
   heading,
   tone = "light",
-  my = "52px",
+  myClassName = "my-[52px]",
 }: SectionEyebrowProps) {
   const { barColor, eyebrowColor, headingColor } = toneStyles[tone];
   return (
-    <Box my={my}>
-      <Box w="44px" h="3px" bg={barColor} rounded="full" mb="18px" />
-      <Box
-        fontFamily="mono"
-        fontSize="11px"
-        letterSpacing="0.18em"
-        textTransform="uppercase"
-        color={eyebrowColor}
-        mb="10px"
+    <div className={myClassName}>
+      <div
+        className={cn("mb-[18px] h-[3px] w-[44px] rounded-full", barColor)}
+      />
+      <div
+        className={cn(
+          "mb-[10px] font-mono text-[11px] uppercase tracking-[0.18em]",
+          eyebrowColor
+        )}
       >
         {eyebrow}
-      </Box>
-      <Heading
-        m={0}
-        fontSize={{ base: "26px", md: "34px" }}
-        lineHeight="1.15"
-        fontWeight="600"
-        letterSpacing="-0.02em"
-        color={headingColor}
+      </div>
+      <h2
+        className={cn(
+          "m-0 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[34px]",
+          headingColor
+        )}
       >
         {heading}
-      </Heading>
-    </Box>
+      </h2>
+    </div>
   );
 }

@@ -1,165 +1,126 @@
-import {
-  Box,
-  Container,
-  Flex,
-  Image,
-  Link as ChakraLink,
-  Text,
-  Heading,
-} from "@chakra-ui/react";
-
 export default function TeamSection() {
   return (
-    <Box
-      py={{ base: 14, md: 24 }}
-      pb={{ base: 14, md: 28 }}
-      borderBlockEnd="1px solid"
-      borderColor="border"
-    >
-      <Container
-        css={{ "& > *": { px: 0 } }}
-        display="flex"
-        flexDir="column"
-        gap={{ base: "6", md: "12" }}
-      >
-        <Container textAlign="center" maxW="2xl">
-          <Heading size={{ base: "3xl", md: "4xl" }}>
+    <section className="border-b border-border py-14 md:py-24 md:pb-28">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 md:gap-12 md:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             The team behind Global Nature Watch Horizon
-          </Heading>
-          <Text fontSize="lg" mb="4">
+          </h2>
+          <p className="mt-4 mb-4 text-lg text-foreground">
             Horizon is developed by Land & Carbon Lab, a research initiative
             convened by the Bezos Earth Fund and World Resources Institute, in
             collaboration with Global Nature Watch (formerly Global Forest
             Watch) and other partners shaping the future of monitoring research,
             data and analysis.
-          </Text>
-        </Container>
-        <Box maxW="3xl" w="100%" mx="auto">
-          <Text fontSize="lg" textAlign="center">
+          </p>
+        </div>
+        <div className="mx-auto w-full max-w-3xl">
+          <p className="text-center text-lg">
             Founding partners and supporters
-          </Text>
-        </Box>
-        <Flex
-          gap="10"
-          alignItems="center"
-          flexWrap="wrap"
-          justifyContent="center"
-        >
-          <ChakraLink
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-10">
+          <a
             href="https://www.wri.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/WRI-Logo.svg"
               alt="WRI Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://landcarbonlab.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/LCL-logo.svg"
               alt="LCL Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://www.bezosearthfund.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/BEF-logo.png"
               alt="BEF Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://www.globalnaturewatch.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/GNW_logo_4c.png"
               alt="GNW Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://developmentseed.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/developmentseed-logo.svg"
               alt="DevSeed Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://www.nicfi.no/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/nicfi-logo.png"
               alt="NICFI Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-          <ChakraLink
+          </a>
+          <a
             href="https://www.google.org/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
+            <img
               src="/google-org-logo.png"
               alt="Google.org Logo"
-              w="128px"
-              h="64px"
-              fit="contain"
+              className="h-16 w-32 object-contain"
             />
-          </ChakraLink>
-        </Flex>
-        <Box maxW="3xl" w="100%" mx="auto">
-          <Text fontSize="lg" mb="2" textAlign="center">
+          </a>
+        </div>
+        <div className="mx-auto w-full max-w-3xl">
+          <p className="mb-2 text-center text-lg">
             View the partners behind{" "}
-            <ChakraLink
+            <a
               href="https://landcarbonlab.org/about"
               target="_blank"
               rel="noopener noreferrer"
-              textDecor="underline"
+              className="underline"
             >
               Land & Carbon Lab
-            </ChakraLink>{" "}
+            </a>{" "}
             and{" "}
-            <ChakraLink
+            <a
               href="https://www.globalforestwatch.org/about"
               target="_blank"
               rel="noopener noreferrer"
-              textDecor="underline"
+              className="underline"
             >
               Global Nature Watch
-            </ChakraLink>
-          </Text>
-        </Box>
-      </Container>
-    </Box>
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

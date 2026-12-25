@@ -1,14 +1,5 @@
-import {
-  Box,
-  Button,
-  Container,
-  Heading,
-  IconButton,
-  Image,
-  Text,
-  useBreakpointValue,
-} from "@chakra-ui/react";
 import { Carousel } from "@/src/shared/ui/carousel";
+import { Button } from "@/src/shared/ui/coss/button";
 import { CaretRightIcon, CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@/src/shared/lib/router";
 
@@ -45,119 +36,102 @@ const SUPPORT_TABS = [
     image: "/carousel-5.png",
   },
 ];
+
 export default function SupportWorkTabsSection() {
   return (
-    <Box
-      py={{ base: 14, md: 24 }}
-      pb={{ base: 14, md: 28 }}
-      bg="linear-gradient(0deg, rgba(0, 0, 0, 0.10) 0%, rgba(0, 0, 0, 0.64) 85%), url(/landing-bg-image2.webp) lightgray 50% / cover no-repeat"
+    <section
+      className="py-14 md:py-24 md:pb-28"
+      style={{
+        background:
+          "linear-gradient(0deg, rgba(0, 0, 0, 0.10) 0%, rgba(0, 0, 0, 0.64) 85%), url(/landing-bg-image2.webp) lightgray 50% / cover no-repeat",
+      }}
     >
-      <Container css={{ "& > *": { px: 0 } }} display="flex" flexDir="column">
-        <Container
-          textAlign="center"
-          maxW="2xl"
-          rounded="md"
-          color="fg.inverted"
-          px={0}
-        >
-          <Heading size={{ base: "3xl", md: "4xl" }} color="fg.inverted">
+      <div className="mx-auto flex max-w-6xl flex-col px-4 md:px-6">
+        <div className="mx-auto max-w-2xl rounded-md text-center text-white">
+          <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
             See how monitoring intelligence can support your work
-          </Heading>
-          <Text fontSize="md" mb="4">
+          </h2>
+          <p className="mt-3 mb-4 text-base">
             Horizon makes advanced monitoring data easy to use,
             <br />
             so you can make smarter, faster decisions for people and the planet.
-          </Text>
-        </Container>
-        <Container maxW="5xl" mt={{ base: "8", md: "10" }} px={0}>
+          </p>
+        </div>
+        <div className="mx-auto mt-8 w-full max-w-5xl md:mt-10">
           <Carousel.Root
             slideCount={SUPPORT_TABS.length}
-            slidesPerPage={useBreakpointValue({ base: 1, md: 2, lg: 3 })}
             slidesPerMove={1}
-            spacing="16px"
-            position="relative"
+            className="relative"
           >
-            <Carousel.Control
-              position="absolute"
-              left={{ base: -4, md: -16 }}
-              top="50%"
-              transform="translateY(-50%)"
-              zIndex={2}
-            >
+            <Carousel.Control className="absolute -left-4 top-1/2 z-[2] -translate-y-1/2 md:-left-16">
               <Carousel.PrevTrigger asChild>
-                <IconButton size="lg" rounded="full" variant="surface">
+                <Button
+                  size="icon-lg"
+                  variant="outline"
+                  className="rounded-full bg-background/90 shadow-md"
+                  aria-label="Previous slide"
+                >
                   <CaretLeftIcon weight="bold" />
-                </IconButton>
+                </Button>
               </Carousel.PrevTrigger>
             </Carousel.Control>
             <Carousel.ItemGroup>
               {SUPPORT_TABS.map((card, idx) => (
-                <Carousel.Item key={idx} index={idx}>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    alignItems="stretch"
-                    gap="4"
-                    bg="secondary.100"
-                    rounded="lg"
-                    p="4"
-                    height="100%"
-                  >
-                    <Image src={card.image} alt={card.title} />
-                    <Heading size="lg" as="p" m={0} minH="3em">
+                <Carousel.Item
+                  key={idx}
+                  index={idx}
+                  className="w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
+                >
+                  <div className="flex h-full flex-col items-stretch gap-4 rounded-lg bg-secondary/40 p-4 backdrop-blur-xs">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full rounded-md object-cover"
+                    />
+                    <p className="m-0 min-h-[3em] text-lg font-semibold leading-snug">
                       {card.title}
-                    </Heading>
-                    <Text color="fg.muted">{card.content}</Text>
-                  </Box>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {card.content}
+                    </p>
+                  </div>
                 </Carousel.Item>
               ))}
             </Carousel.ItemGroup>
-            <Carousel.Control
-              position="absolute"
-              right={{ base: -4, md: -16 }}
-              top="50%"
-              transform="translateY(-50%)"
-              zIndex={2}
-            >
+            <Carousel.Control className="absolute -right-4 top-1/2 z-[2] -translate-y-1/2 md:-right-16">
               <Carousel.NextTrigger asChild>
-                <IconButton size="lg" rounded="full" variant="surface">
+                <Button
+                  size="icon-lg"
+                  variant="outline"
+                  className="rounded-full bg-background/90 shadow-md"
+                  aria-label="Next slide"
+                >
                   <CaretRightIcon weight="bold" />
-                </IconButton>
+                </Button>
               </Carousel.NextTrigger>
             </Carousel.Control>
           </Carousel.Root>
-        </Container>
+        </div>
         {LANDING_PAGE_VERSION !== "closed" && (
-          <Container maxW="5xl" mt={{ base: "8", md: "10" }} px={0}>
-            <Box
-              py={4}
-              px={5}
-              rounded="xl"
-              bg="bg"
-              display="flex"
-              flexDir={{ base: "column", md: "row" }}
-              alignItems={{ base: "flex-start", md: "center" }}
-              justifyContent="space-between"
-              gap={3}
-            >
-              <Heading size="md" as="p">
+          <div className="mx-auto mt-8 w-full max-w-5xl md:mt-10">
+            <div className="flex flex-col items-start justify-between gap-3 rounded-xl bg-background px-5 py-4 md:flex-row md:items-center">
+              <p className="text-base font-semibold">
                 How will you use monitoring intelligence?
-              </Heading>
+              </p>
               <Button
-                asChild
-                variant="solid"
-                colorPalette="primary"
-                rounded="lg"
-              >
-                <Link href="/app">
-                  Explore the preview
-                  <CaretRightIcon weight="bold" />
-                </Link>
-              </Button>
-            </Box>
-          </Container>
+                render={
+                  <Link href="/app">
+                    Explore the preview
+                    <CaretRightIcon weight="bold" />
+                  </Link>
+                }
+                variant="default"
+                className="rounded-lg"
+              />
+            </div>
+          </div>
         )}
-      </Container>
-    </Box>
+      </div>
+    </section>
   );
 }

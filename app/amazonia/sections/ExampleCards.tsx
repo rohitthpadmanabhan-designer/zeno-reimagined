@@ -1,10 +1,10 @@
-import { Box, SimpleGrid, Text, Flex } from "@chakra-ui/react";
 import {
   BinocularsIcon,
   ChartBarIcon,
   PlantIcon,
   type Icon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
 
 type ExampleCard = {
   icon: Icon;
@@ -17,24 +17,24 @@ type ExampleCard = {
 const cards: ExampleCard[] = [
   {
     icon: BinocularsIcon,
-    iconBg: "primary.50",
-    iconColor: "primary.500",
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
     title: "Park manager",
     description:
       "A park manager could receive an alert that mammal diversity has sharply declined in part of a protected area and investigate potential causes.",
   },
   {
     icon: PlantIcon,
-    iconBg: "secondary.200",
-    iconColor: "secondary.700",
+    iconBg: "bg-secondary/60",
+    iconColor: "text-secondary-foreground",
     title: "Indigenous community",
     description:
       "An Indigenous community restoring previously degraded forests could demonstrate that bird diversity is recovering over time.",
   },
   {
     icon: ChartBarIcon,
-    iconBg: "primary.50",
-    iconColor: "primary.500",
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
     title: "National environmental agency",
     description:
       "A national environmental agency could track whether biodiversity indicators are improving across protected areas and use that information to guide policy and investment.",
@@ -43,40 +43,33 @@ const cards: ExampleCard[] = [
 
 export default function ExampleCards() {
   return (
-    <SimpleGrid minChildWidth="240px" gap={4} maxW="940px" mx="auto">
+    <div className="mx-auto grid max-w-[940px] grid-cols-1 gap-4 md:grid-cols-3">
       {cards.map(
         ({ icon: CardIcon, iconBg, iconColor, title, description }) => (
-          <Box
+          <div
             key={title}
-            bg="primary.25"
-            borderWidth="1px"
-            borderColor="neutral.300"
-            rounded="14px"
-            px="20px"
-            py="22px"
+            className="rounded-[14px] border border-border bg-primary/5 px-[20px] py-[22px]"
           >
-            <Flex alignItems="center" gap="10px" mb="12px">
-              <Flex
-                w="34px"
-                h="34px"
-                rounded="9px"
-                bg={iconBg}
-                color={iconColor}
-                alignItems="center"
-                justifyContent="center"
+            <div className="mb-[12px] flex items-center gap-[10px]">
+              <div
+                className={cn(
+                  "flex h-[34px] w-[34px] items-center justify-center rounded-[9px]",
+                  iconBg,
+                  iconColor
+                )}
               >
                 <CardIcon size={18} weight="regular" />
-              </Flex>
-              <Text fontSize="13px" fontWeight="600" color="primary.900">
+              </div>
+              <p className="text-[13px] font-semibold text-foreground">
                 {title}
-              </Text>
-            </Flex>
-            <Text fontSize="15px" lineHeight="1.6" color="neutral.600">
+              </p>
+            </div>
+            <p className="text-[15px] leading-[1.6] text-muted-foreground">
               {description}
-            </Text>
-          </Box>
+            </p>
+          </div>
         )
       )}
-    </SimpleGrid>
+    </div>
   );
 }

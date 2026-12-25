@@ -1,19 +1,11 @@
-import {
-  Box,
-  Container,
-  Heading,
-  IconButton,
-  Image,
-  Text,
-  Card,
-  Button,
-  LinkBox,
-  LinkOverlay,
-  Skeleton,
-  useBreakpointValue,
-} from "@chakra-ui/react";
 import { Carousel } from "@/src/shared/ui/carousel";
-
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Card,
+  CardDescription,
+  CardPanel,
+  CardTitle,
+} from "@/src/shared/ui/coss/card";
 import { Link } from "@/src/shared/lib/router";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
@@ -70,146 +62,120 @@ const POSTS = [
 
 export default function LatestUpdatesSection() {
   return (
-    <Box
+    <section
       id="research"
-      py={{ base: 14, md: 24 }}
-      pb={{ base: 14, md: 28 }}
-      borderBlockEnd="1px solid"
-      borderColor="border"
-      overflowX="hidden"
+      className="overflow-x-hidden border-b border-border py-14 md:py-24 md:pb-28"
     >
-      <Container display="flex" flexDir="column" gap={{ base: "8", md: "10" }}>
-        <Container textAlign="center" maxW="2xl" px={0}>
-          <Heading size={{ base: "3xl", md: "4xl" }}>
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 md:gap-10 md:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             Latest updates & research
-          </Heading>
-          <Text fontSize="lg" mb="4">
+          </h2>
+          <p className="mt-3 mb-4 text-lg text-foreground">
             Horizon serves up the latest breakthroughs in geospatial data from
             the field-leading research and technology partners behind Land &
             Carbon Lab and Global Nature Watch (formerly Global Forest Watch).
-          </Text>
-        </Container>
-        <Container maxW="5xl" px={0}>
+          </p>
+        </div>
+        <div className="mx-auto w-full max-w-5xl">
           <Carousel.Root
             defaultPage={0}
             slideCount={POSTS.length}
-            slidesPerPage={useBreakpointValue({ base: 1, md: 2 })}
             slidesPerMove={1}
-            spacing="32px"
-            flexWrap="wrap"
-            justifyContent="center"
-            position="relative"
+            className="relative flex flex-wrap justify-center"
           >
-            <Carousel.Control
-              position={{ base: "relative", md: "absolute" }}
-              left={{ base: "initial", md: -8, lg: -12 }}
-              top={{ base: "initial", md: "35%" }}
-            >
+            <Carousel.Control className="relative md:absolute md:-left-8 md:top-[35%] lg:-left-12">
               <Carousel.PrevTrigger asChild>
-                <IconButton rounded="full" variant="surface" zIndex="100">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="z-[100] rounded-full bg-background shadow-sm"
+                  aria-label="Previous post"
+                >
                   <CaretLeftIcon weight="bold" />
-                </IconButton>
+                </Button>
               </Carousel.PrevTrigger>
             </Carousel.Control>
-            <Carousel.ItemGroup order={{ base: -1, md: "inherit" }}>
-              {POSTS.map((post, idx) => {
-                return (
-                  <Carousel.Item key={idx} index={idx}>
-                    <LinkBox
-                      as={Card.Root}
-                      border="none"
-                      key={post.title}
-                      flex={1}
-                      gap={4}
-                      rounded="lg"
-                      _hover={{ bg: "bg.subtle" }}
-                    >
-                      <Skeleton loading={false}>
-                        <Image
-                          src={post.image}
-                          alt={post.title}
-                          rounded="lg"
-                          width="full"
-                          height={{ base: "213px", md: "330px" }}
-                        />
-                      </Skeleton>
-                      <Card.Body p={0}>
-                        <Card.Title mb={2}>{post.title}</Card.Title>
-                        <Card.Description
-                          textTransform="uppercase"
-                          letterSpacing="wider"
-                        >
+            <Carousel.ItemGroup className="-order-1 md:order-none">
+              {POSTS.map((post, idx) => (
+                <Carousel.Item
+                  key={idx}
+                  index={idx}
+                  className="w-full md:w-[calc(50%-0.5rem)]"
+                >
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block h-full"
+                  >
+                    <Card className="h-full gap-4 rounded-lg border-none bg-transparent shadow-none transition-colors hover:bg-muted/50">
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="h-[213px] w-full rounded-lg object-cover md:h-[330px]"
+                      />
+                      <CardPanel className="p-0">
+                        <CardTitle className="mb-2 text-lg">
+                          {post.title}
+                        </CardTitle>
+                        <CardDescription className="uppercase tracking-wider">
                           {post.date}
-                        </Card.Description>
-                        <LinkOverlay href={post.url} target="_blank" />
-                      </Card.Body>
-                    </LinkBox>
-                  </Carousel.Item>
-                );
-              })}
+                        </CardDescription>
+                      </CardPanel>
+                    </Card>
+                  </a>
+                </Carousel.Item>
+              ))}
             </Carousel.ItemGroup>
-            <Carousel.Control
-              position={{ base: "relative", md: "absolute" }}
-              right={{ base: "initial", md: -8, lg: -12 }}
-              top={{ base: "initial", md: "35%" }}
-              pl={{ base: 8, md: "initial" }}
-            >
+            <Carousel.Control className="relative pl-8 md:absolute md:-right-8 md:top-[35%] md:pl-0 lg:-right-12">
               <Carousel.NextTrigger asChild>
-                <IconButton rounded="full" variant="surface" zIndex="100">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="z-[100] rounded-full bg-background shadow-sm"
+                  aria-label="Next post"
+                >
                   <CaretRightIcon weight="bold" />
-                </IconButton>
+                </Button>
               </Carousel.NextTrigger>
             </Carousel.Control>
           </Carousel.Root>
-        </Container>
-        <Container maxW="5xl" px={0}>
-          <Box
-            p="4"
-            rounded="md"
-            bg="bg.muted"
-            display="flex"
-            flexDir={{ base: "column", md: "row" }}
-            alignItems={{ base: "stretch", md: "center" }}
-            gap={4}
-            justifyContent="space-between"
-          >
-            <Heading size="xl" as="p">
+        </div>
+        <div className="mx-auto w-full max-w-5xl">
+          <div className="flex flex-col items-stretch justify-between gap-4 rounded-md bg-muted p-4 md:flex-row md:items-center">
+            <p className="text-xl font-semibold">
               Learn more about our data and research
-            </Heading>
+            </p>
             <Button
-              asChild
-              variant="solid"
-              colorPalette="primary"
-              rounded="lg"
-              size="md"
-              ml={{ base: "inherit", md: "auto" }}
-            >
-              <Link
-                href="https://landcarbonlab.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Visit Land & Carbon Lab
-              </Link>
-            </Button>
+              render={
+                <Link
+                  href="https://landcarbonlab.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit Land & Carbon Lab
+                </Link>
+              }
+              variant="default"
+              className="rounded-lg md:ml-auto"
+            />
             <Button
-              asChild
-              variant="solid"
-              colorPalette="primary"
-              rounded="lg"
-              size="md"
-            >
-              <Link
-                href="https://www.globalnaturewatch.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Visit Global Nature Watch
-              </Link>
-            </Button>
-          </Box>
-        </Container>
-      </Container>
-    </Box>
+              render={
+                <Link
+                  href="https://www.globalnaturewatch.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit Global Nature Watch
+                </Link>
+              }
+              variant="default"
+              className="rounded-lg"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

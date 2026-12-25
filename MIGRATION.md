@@ -127,6 +127,11 @@
   - `front-door`: PASS (15/15 files, 136/136 tests)
   - `PinnedPrompt`, `AnalysisCard`, `ImageryCard`, `ConversationHistoryList`, `UserAoiThumbnail`, `AreaDetailsCard`: PASS (6/6 files, 29/29 tests)
 
+- Checkpoint 7 (`(home)`, `amazonia`, `carousel`, `DatePicker`, `ContextMenu`):
+  - `pnpm typecheck` PASS
+  - `pnpm test:arch` PASS (7/7 files, 71/71 tests)
+  - `pnpm test src/app/__tests__/prerender.test.tsx` PASS (1/1 file, 2/2 tests)
+
 ---
 
 ## Blockers
@@ -143,12 +148,12 @@
 - `cf01e9f` — Checkpoint 3: Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
 - `5afd7a2` — Checkpoint 4: Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
 - `d952640` — Checkpoint 5: WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
-- Checkpoint 6 — Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & remaining `app/components/`
+- `745274c` — Checkpoint 6: Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & `app/components/`
+- Checkpoint 7 — `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate `app/(home)/sections/*`, `app/amazonia/sections/*`, `src/shared/ui/{carousel,DatePicker}.tsx`, and `app/components/{ContextMenu,DebugToastsPanel}.tsx`.
-2. Migrate `src/features/{dashboards,alert-subscribers,manage-users,evals,trace-analytics,ai-accuracy-scorecards}/ui/*` and remaining `app/` routes.
-3. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.
+1. Migrate `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics,dashboards}/ui/*` and remaining `app/` routes.
+2. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.

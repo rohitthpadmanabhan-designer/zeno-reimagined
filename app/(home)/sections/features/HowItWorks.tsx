@@ -1,14 +1,20 @@
-import { Box, Container, Flex, Heading, Image, Text } from "@chakra-ui/react";
-
 const HOW_STEPS = [
   {
     title: "Processing your intent",
     description:
       "When you ask Horizon a question, our system of agents work together to understand your request and deliver the most accurate, relevant answers.",
     images: [
-      { src: "/Langchain-logo.svg", alt: "Langchain logo", width: "80px" },
-      { src: "/gemini-icon.svg", alt: "Gemini icon", width: "50px" },
-      { src: "/claude-ai-icon.svg", alt: "Claude AI icon", width: "50px" },
+      {
+        src: "/Langchain-logo.svg",
+        alt: "Langchain logo",
+        className: "w-[80px]",
+      },
+      { src: "/gemini-icon.svg", alt: "Gemini icon", className: "w-[50px]" },
+      {
+        src: "/claude-ai-icon.svg",
+        alt: "Claude AI icon",
+        className: "w-[50px]",
+      },
     ],
   },
   {
@@ -19,19 +25,18 @@ const HOW_STEPS = [
       {
         src: "/GNW_logo_4c.png",
         alt: "GNW logo",
-        width: "64px",
-        height: "65px",
-        objectFit: "contain",
-        maxW: "100%",
+        className: "h-[65px] w-16 max-w-full object-contain",
       },
-      { src: "LCL-logo.svg", alt: "LCL logo", maxW: "100%" },
+      { src: "LCL-logo.svg", alt: "LCL logo", className: "max-w-full" },
     ],
   },
   {
     title: "Tuning the AI model's response",
     description:
       "We use Retrieval-Augmented Generation (RAG) to link data retrieved via our trusted APIs with real documentation, methods papers and metadata from our research.",
-    images: [{ src: "/ri_chat-ai-line.svg", alt: "AI icon", maxW: "100%" }],
+    images: [
+      { src: "/ri_chat-ai-line.svg", alt: "AI icon", className: "max-w-full" },
+    ],
   },
   {
     title: "Returning a response",
@@ -41,108 +46,59 @@ const HOW_STEPS = [
       {
         src: "/HIW-Brazil-Widget.png",
         alt: "Brazil widget example",
-        maxW: "100%",
+        className: "max-w-full",
       },
     ],
   },
 ];
+
 export default function HowItWorksSection() {
   return (
-    <Box
+    <section
       id="technology"
-      py={{ base: 14, md: 24 }}
-      pb={{ base: 14, md: 28 }}
-      borderBlockEnd="1px solid"
-      borderColor="border"
-      display="flex"
-      flexDir="column"
-      gap={{ base: 8, md: 20 }}
+      className="flex flex-col gap-8 border-b border-border py-14 md:gap-20 md:py-24 md:pb-28"
     >
-      <Container textAlign="center" maxW="2xl">
-        <Heading size={{ base: "4xl", md: "5xl" }}>How it works</Heading>
-      </Container>
-      <Container
-        maxW="5xl"
-        display="flex"
-        flexDir="column"
-        gap={{ base: 28, md: 20 }}
-        overflow="hidden"
-      >
-        <Flex
-          flexDir={{ base: "column-reverse", md: "row" }}
-          alignItems="center"
-          bg={{ base: "bg.muted", md: "transparent" }}
-          p={{ base: 6, md: 0 }}
-          rounded="lg"
-          gap={{ base: 0, md: 6 }}
-          zIndex={50}
-        >
-          <Box h={0} w="lg" textAlign={{ base: "center", md: "left" }} />
-          <Box
-            bg="bg.muted"
-            rounded="lg"
-            textAlign="center"
-            maxW="xs"
-            mx="auto"
-            p={{ base: 0, md: 6 }}
-            zIndex={100}
-          >
+      <div className="mx-auto max-w-2xl px-4 text-center">
+        <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">
+          How it works
+        </h2>
+      </div>
+      <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-28 overflow-hidden px-4 md:gap-20">
+        <div className="z-50 flex flex-col-reverse items-center gap-0 rounded-lg bg-muted p-6 md:flex-row md:gap-6 md:bg-transparent md:p-0">
+          <div className="h-0 w-full max-w-lg text-center md:text-left" />
+          <div className="z-[100] mx-auto max-w-xs rounded-lg bg-muted p-0 text-center md:p-6">
             Where are the most disturbances to nature happening now?
-          </Box>
-        </Flex>
+          </div>
+        </div>
         {HOW_STEPS.map((step, index) => (
-          <Flex
+          <div
             key={index}
-            flexDir={{ base: "column-reverse", md: "row" }}
-            alignItems="stretch"
-            gap={6}
-            bg={{ base: "bg.muted", md: "transparent" }}
-            p={{ base: 6, md: 0 }}
-            rounded="lg"
-            zIndex={50}
+            className="z-50 flex flex-col-reverse items-stretch gap-6 rounded-lg bg-muted p-6 md:flex-row md:bg-transparent md:p-0"
           >
-            <Box
+            <div
               title={step.title}
-              maxW="lg"
-              textAlign={{ base: "center", md: "left" }}
+              className="max-w-lg text-center md:text-left"
             >
-              <Heading as="p" size={{ base: "xl", md: "2xl" }}>
-                {step.title}
-              </Heading>
-              <Text fontSize="lg">{step.description}</Text>
-            </Box>
-            <Box
-              bg="bg.muted"
-              rounded="lg"
-              textAlign="center"
-              flexShrink={0}
-              display="flex"
-              flexDir="column"
-              alignItems="center"
-              justifyContent="center"
-              p={6}
-              mx="auto"
-              zIndex={100}
-              maxW={{ base: "none", md: "xs" }}
-            >
-              <Flex gap={4} alignItems="center" justifyContent="center">
+              <p className="text-xl font-semibold md:text-2xl">{step.title}</p>
+              <p className="mt-2 text-lg">{step.description}</p>
+            </div>
+            <div className="z-[100] mx-auto flex shrink-0 flex-col items-center justify-center rounded-lg bg-muted p-6 text-center md:max-w-xs">
+              <div className="flex items-center justify-center gap-4">
                 {step.images.map((image, i) => (
-                  <Image key={i} {...image} alt={image.alt} />
+                  <img
+                    key={i}
+                    src={image.src}
+                    alt={image.alt}
+                    className={image.className}
+                  />
                 ))}
-              </Flex>
-            </Box>
-          </Flex>
+              </div>
+            </div>
+          </div>
         ))}
         {/* Animated line */}
-        <Box
-          width="2px"
-          bg="neutral.400"
-          height="100%"
-          position="absolute"
-          zIndex={1}
-          left={{ base: "50%", md: "calc(512px + 25% + .75rem)" }}
-        />
-      </Container>
-    </Box>
+        <div className="absolute left-1/2 z-[1] h-full w-[2px] bg-border md:left-[calc(512px+25%+0.75rem)]" />
+      </div>
+    </section>
   );
 }

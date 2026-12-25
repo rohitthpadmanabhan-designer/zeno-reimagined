@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "@/src/shared/lib/router";
 import {
-  Box,
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Text,
-  Badge,
-  Textarea,
-  Spinner,
-} from "@chakra-ui/react";
-import {
   ArrowsClockwiseIcon,
   CaretRightIcon,
   QuestionIcon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { Textarea } from "@/src/shared/ui/coss/textarea";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import GlobalHeader from "../../../components/GlobalHeader";
 import SystemBanner from "../../../components/SystemBanner";
@@ -112,39 +106,20 @@ export default function LandingHero({
   };
 
   return (
-    <Box
-      position="relative"
-      top="0"
-      left="0"
-      zIndex="10"
-      height="100%"
-      overflow="hidden"
-      width="100%"
-      bg="hsla(225, 52%, 11%, 1)"
-      backgroundImage="radial-gradient(circle at 80% 80%, hsl(225deg 70% 15%) 0%, hsl(224deg 65% 11%) 50%)"
+    <div
+      className="relative top-0 left-0 z-10 h-full w-full overflow-hidden"
+      style={{
+        backgroundColor: "hsla(225, 52%, 11%, 1)",
+        backgroundImage:
+          "radial-gradient(circle at 80% 80%, hsl(225deg 70% 15%) 0%, hsl(224deg 65% 11%) 50%)",
+      }}
     >
       <GlobalHeader />
       {/* Rebrand announcement — full-width, not dismissible on the landing page */}
-      <Box position="relative" zIndex={10}>
+      <div className="relative z-10">
         <SystemBanner />
-      </Box>
-      <Box
-        width="100%"
-        height="100%"
-        bg="#0D1429"
-        position="absolute"
-        top={28}
-        zIndex="0"
-        pointerEvents="none"
-        css={{
-          "& > video": {
-            height: "100%",
-            width: "100%",
-            objectFit: "cover",
-            objectPosition: "top",
-          },
-        }}
-      >
+      </div>
+      <div className="pointer-events-none absolute top-28 z-0 h-full w-full bg-[#0D1429] [&>video]:h-full [&>video]:w-full [&>video]:object-cover [&>video]:object-top">
         <video
           autoPlay
           loop
@@ -156,58 +131,31 @@ export default function LandingHero({
           <source src={"/landing-hero-bg.webm"} type="video/webm" />
           <source src={"/landing-hero-bg.mp4"} type="video/mp4" />
         </video>
-      </Box>
+      </div>
       {/* Hero Container */}
-      <Box
-        py="20"
-        pt={{ base: 14, md: 24 }}
-        pb={{ base: 24, md: 32 }}
-        zIndex="10"
-        minH={{ base: "none", xl: "45vh" }}
-      >
-        <Container
-          px={{ base: 6, md: 0 }}
-          display="flex"
-          flexDirection="column"
-          gap={{ base: 8, md: 10 }}
-        >
-          <Container
-            textAlign="center"
-            maxW="2xl"
-            color="fg.inverted"
-            px={0}
-            display="flex"
-            flexDirection="column"
-            gap="2"
-          >
-            <Heading
-              size={{ base: "3xl", md: "5xl" }}
-              textShadow="2px 2px 5px hsla(225, 52%, 11%, 0.75)"
-              color="fg.inverted"
-              mb={0}
+      <div className="relative z-10 min-h-0 py-20 pt-14 pb-24 md:pt-24 md:pb-32 xl:min-h-[45vh]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 md:gap-10 md:px-0">
+          <div className="mx-auto flex max-w-2xl flex-col gap-2 px-0 text-center text-background">
+            <h1
+              className="mb-0 text-3xl font-bold text-background md:text-5xl"
+              style={{ textShadow: "2px 2px 5px hsla(225, 52%, 11%, 0.75)" }}
             >
               Tackle nature&rsquo;s toughest monitoring challenges
-            </Heading>
-            <Text
-              fontSize="lg"
-              textShadow="2px 2px 5px hsla(225, 52%, 11%, 0.75)"
+            </h1>
+            <p
+              className="text-lg"
+              style={{ textShadow: "2px 2px 5px hsla(225, 52%, 11%, 0.75)" }}
             >
               Global Nature Watch Horizon is an open, AI-powered system that
               transforms cutting-edge land monitoring data into intelligence for
               understanding Earth&rsquo;s landscapes. Explore the preview and
               help shape the future of land monitoring.
-            </Text>
-          </Container>
-          <Container
-            maxW="2xl"
-            px={0}
-            display="flex"
-            flexDirection="column"
-            gap="3"
-          >
+            </p>
+          </div>
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-0">
             {(LANDING_PAGE_VERSION === "public" ||
               LANDING_PAGE_VERSION === "limited") && (
-              <Box rounded="xl" bg="bg" p="4" zIndex="10">
+              <div className="z-10 rounded-xl bg-background p-4">
                 <Textarea
                   key={
                     !isInputFocused && inputValue === ""
@@ -219,98 +167,64 @@ export default function LandingHero({
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
                   onKeyDown={handleKeyDown}
-                  p="0"
-                  outline="none"
-                  borderWidth="0"
-                  size="lg"
+                  className={cn(
+                    "min-h-[20px] max-h-[3lh] w-full resize-none border-0 p-0 text-base shadow-none outline-none focus:shadow-none focus:outline-none focus-visible:ring-0 disabled:opacity-100",
+                    sendingPrompt
+                      ? "text-muted-foreground placeholder:text-muted-foreground"
+                      : "text-foreground placeholder:text-foreground"
+                  )}
                   placeholder={activePrompt}
-                  animationName="slide-from-bottom, fade-in"
-                  animationDuration="0.32s"
-                  animationTimingFunction="ease-in-out"
-                  _focusWithin={{
-                    animationPlayState: "paused",
-                  }}
                   aria-label="Ask a question..."
-                  minH="20px"
-                  autoresize
-                  maxH="3lh"
-                  border="none"
-                  color={sendingPrompt ? "fg.subtle" : "fg"}
-                  _placeholder={{ color: sendingPrompt ? "fg.subtle" : "fg" }}
                   disabled={sendingPrompt}
-                  _disabled={{ opacity: 1 }}
-                  _focus={{ outline: "none", boxShadow: "none" }}
                 />
-                <Flex justifyContent="space-between" mt="4" gap={4}>
-                  <Flex gap="2" alignItems="flex-start" flexDirection="column">
+                <div className="mt-4 flex justify-between gap-4">
+                  <div className="flex flex-col items-start gap-2">
                     <Button
                       key={animationKey}
                       variant="outline"
-                      rounded="lg"
-                      _after={{
-                        position: "absolute",
-                        top: 0,
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        content: "''",
-                        zIndex: -1,
-                        width: "10%",
-                        height: "100%",
-                        bg: "secondary.100",
-                        animation: ready ? "fillWidth" : "none",
-                        animationPlayState:
-                          isInputFocused ||
-                          inputValue.length > 0 ||
-                          sendingPrompt
-                            ? "paused"
-                            : "running",
-                      }}
+                      className="relative overflow-hidden rounded-lg"
                       onClick={() => {
                         setPromptTimer(10);
                         advancePrompt();
                         setAnimationKey((k) => k + 1);
                       }}
                     >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 -z-10 h-full w-[10%] bg-[var(--zeno-secondary-100)]"
+                        style={{
+                          animation: ready ? "fillWidth 10s linear" : "none",
+                          animationPlayState:
+                            isInputFocused ||
+                            inputValue.length > 0 ||
+                            sendingPrompt
+                              ? "paused"
+                              : "running",
+                        }}
+                      />
                       <ArrowsClockwiseIcon />
                       New Suggestion
                     </Button>
-                    <Text fontSize="xs" color="fg.subtle">
+                    <p className="text-xs text-muted-foreground">
                       Automatically updating in {promptTimer}s
-                    </Text>
-                  </Flex>
+                    </p>
+                  </div>
                   <Button
-                    variant="solid"
-                    colorPalette="primary"
-                    rounded="lg"
+                    className="rounded-lg"
                     onClick={submitPrompt}
                     title="Submit prompt to assistant and go to application"
                     disabled={sendingPrompt}
                   >
-                    {sendingPrompt ? <Spinner size="sm" mr={2} /> : null}
+                    {sendingPrompt ? <Spinner className="mr-2 size-4" /> : null}
                     {sendingPrompt ? "Sending" : "Go"}
                     <CaretRightIcon weight="bold" />
                   </Button>
-                </Flex>
-              </Box>
+                </div>
+              </div>
             )}
-            <Box
-              display="flex"
-              flexWrap="wrap"
-              bg="neutral.950/40"
-              justifyContent="space-between"
-              alignItems={{ base: "flex-start", md: "center" }}
-              gap={2}
-              rounded="md"
-              backdropFilter="blur(4px)"
-              fontSize="xs"
-              color="fg.inverted"
-              zIndex="10"
-              px="2"
-              py="1"
-            >
-              <Text>
-                <Badge size="xs" fontSize="8px" rounded="4px" mr="1">
+            <div className="z-10 flex flex-wrap items-start justify-between gap-2 rounded-md bg-neutral-950/40 px-2 py-1 text-xs text-background backdrop-blur-xs md:items-center">
+              <p>
+                <Badge className="mr-1 rounded-[4px] px-1 py-0 text-[8px]">
                   PREVIEW
                 </Badge>
                 Global Nature Watch Horizon is
@@ -319,29 +233,21 @@ export default function LandingHero({
                   : LANDING_PAGE_VERSION === "limited"
                     ? " in limited preview."
                     : " in preview."}
-              </Text>
+              </p>
               <Tooltip
                 openDelay={100}
                 closeDelay={300}
                 content="This is an early version of Global Nature Watch. Our agent may make mistakes and some features are still in development. Your usage and feedback will help us enhance it!"
               >
-                <Box
-                  color="fg.inverted"
-                  textDecoration="underline"
-                  textDecorationStyle="dotted"
-                  cursor="pointer"
-                  display="flex"
-                  gap="1"
-                  alignItems="center"
-                >
+                <div className="flex cursor-pointer items-center gap-1 text-background underline decoration-dotted">
                   <QuestionIcon />
                   What does preview mean?
-                </Box>
+                </div>
               </Tooltip>
-            </Box>
-          </Container>
-        </Container>
-      </Box>
-    </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

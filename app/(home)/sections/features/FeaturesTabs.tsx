@@ -1,14 +1,7 @@
-import {
-  Box,
-  Container,
-  Heading,
-  Text,
-  Button,
-  Tabs,
-  Image,
-} from "@chakra-ui/react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { Link } from "@/src/shared/lib/router";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/src/shared/ui/coss/tabs";
 
 const LANDING_PAGE_VERSION = import.meta.env.NEXT_PUBLIC_LANDING_PAGE_VERSION;
 
@@ -41,112 +34,73 @@ const FEATURE_TABS = [
 
 export default function FeaturesTabsSection() {
   return (
-    <Box
-      py={{ base: 14, md: 24 }}
-      pb={{ base: 14, md: 28 }}
-      borderBlockEnd="1px solid"
-      borderColor="border"
-    >
-      <Container id="use-cases">
-        <Container textAlign="center" maxW="3xl" px={0}>
-          <Heading size={{ base: "3xl", md: "4xl" }}>
+    <section className="border-b border-border py-14 md:py-24 md:pb-28">
+      <div id="use-cases" className="mx-auto max-w-6xl px-4 md:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             Get answers to your toughest questions about landscapes, backed by
             data
-          </Heading>
-          <Text fontSize="lg">
+          </h2>
+          <p className="mt-4 text-lg text-foreground">
             Global Nature Watch Horizon is testing new ways to make geospatial
             information easier to use. Try asking in plain language and explore
             the insights it can provide.
-          </Text>
+          </p>
           {LANDING_PAGE_VERSION !== "closed" && (
             <Button
-              asChild
-              variant="solid"
-              colorPalette="primary"
-              mt="4"
-              rounded="lg"
-            >
-              <Link href="/app">
-                Explore the preview
-                <CaretRightIcon weight="bold" />
-              </Link>
-            </Button>
+              render={
+                <Link href="/app">
+                  Explore the preview
+                  <CaretRightIcon weight="bold" />
+                </Link>
+              }
+              variant="default"
+              className="mt-4 rounded-lg"
+            />
           )}
-        </Container>
-        <Container mt="12" maxW="5xl" px={0}>
-          <Tabs.Root
+        </div>
+        <div className="mx-auto mt-12 max-w-5xl">
+          <Tabs
             orientation="vertical"
-            colorPalette="primary"
-            flexDirection={{ base: "column", md: "row" }}
             defaultValue="feature-tab-1"
+            className="flex flex-col gap-8 md:flex-row"
           >
-            <Tabs.List borderEndWidth={0} gap={6}>
+            <TabsList
+              variant="underline"
+              className="flex-col items-stretch gap-6 bg-transparent p-0"
+            >
               {FEATURE_TABS.map((tab) => (
-                <Tabs.Trigger
+                <TabsTab
                   key={tab.value}
                   value={tab.value}
-                  display="flex"
-                  flexDir="column"
-                  maxW="sm"
-                  alignItems="flex-start"
-                  textAlign="left"
-                  height="auto"
-                  css={{
-                    "& > *:not(:first-child)": {
-                      display: "none",
-                    },
-                  }}
-                  _before={{
-                    content: "' '",
-                    position: "absolute",
-                    insetBlock: "var(--indicator-offset-y, 0)",
-                    insetInlineStart: "var(--indicator-offset-x, 0)",
-                    width: "var(--indicator-thickness, 2px)",
-                    background: "bg.subtle",
-                  }}
-                  _selected={{
-                    "&[data-orientation=vertical]::before": {
-                      insetInlineStart: "var(--indicator-offset-x, 0)",
-                      insetInlineEnd: 0,
-                      background:
-                        "var(--indicator-color, var(--indicator-color-fallback))",
-                    },
-                    "& > *": {
-                      display: "initial",
-                    },
-                  }}
+                  className="group relative flex h-auto max-w-sm flex-col items-start justify-start border-l-2 border-muted bg-transparent py-2 pl-4 text-left whitespace-normal data-active:border-primary data-active:bg-transparent data-active:shadow-none [&>*:not(:first-child)]:hidden data-active:[&>*]:block"
                 >
-                  <Heading size="lg" mb={0}>
-                    {tab.label}
-                  </Heading>
-                  <Text fontWeight="normal">{tab.description}</Text>
-                </Tabs.Trigger>
+                  <h3 className="mb-0 text-lg font-semibold">{tab.label}</h3>
+                  <p className="mt-1 font-normal text-muted-foreground">
+                    {tab.description}
+                  </p>
+                </TabsTab>
               ))}
-            </Tabs.List>
+            </TabsList>
             {FEATURE_TABS.map((tab) => (
-              <Tabs.Content
+              <TabsPanel
                 key={tab.value}
                 value={tab.value}
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                gap="4"
-                maxW="2xl"
+                className="flex max-w-2xl flex-col items-center gap-4"
               >
-                <Image src={tab.image} alt={tab.label} />
-                <Text
-                  fontSize="xs"
-                  textAlign="center"
-                  as="figcaption"
-                  color="fg.muted"
-                >
+                <img
+                  src={tab.image}
+                  alt={tab.label}
+                  className="w-full rounded-lg"
+                />
+                <figcaption className="text-center text-xs text-muted-foreground">
                   {tab.caption}
-                </Text>
-              </Tabs.Content>
+                </figcaption>
+              </TabsPanel>
             ))}
-          </Tabs.Root>
-        </Container>
-      </Container>
-    </Box>
+          </Tabs>
+        </div>
+      </div>
+    </section>
   );
 }

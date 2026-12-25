@@ -1,5 +1,4 @@
 import { useRef, useEffect, useState } from "react";
-import { Box, Flex } from "@chakra-ui/react";
 
 const MARQUEE_SPEED = 40;
 
@@ -12,25 +11,13 @@ function renderPromptBoxes(prompts: string[]) {
     .fill(prompts)
     .flat()
     .map((prompt, i) => (
-      <Box
+      <div
         key={i}
         data-marquee-item
-        bg="secondary.muted"
-        color="secondary.fg"
-        fontSize="sm"
-        p="3"
-        rounded="md"
-        maxW="19rem"
-        flexShrink="0"
-        cursor="pointer"
-        transition="opacity"
-        shadow="xs"
-        _hover={{
-          "&&": { opacity: 1 },
-        }}
+        className="max-w-[19rem] shrink-0 cursor-pointer rounded-md bg-[var(--zeno-secondary-100)] p-3 text-sm text-foreground shadow-xs transition-opacity hover:!opacity-100"
       >
         {prompt}
-      </Box>
+      </div>
     ));
 }
 
@@ -49,35 +36,32 @@ function renderMarqueeRow({
   direction: "left" | "right";
   sliderRef?: React.Ref<HTMLDivElement>;
 }) {
-  const style =
+  const style = (
     direction === "left"
-      ? ({
+      ? {
           "--start-x": "0px",
           "--end-x": `-${sliderWidth}px`,
-        } as React.CSSProperties)
-      : ({
+        }
+      : {
           "--start-x": `-${sliderWidth}px`,
           "--end-x": "0px",
-        } as React.CSSProperties);
+        }
+  ) as React.CSSProperties;
 
   return (
-    <Flex
-      gap="4"
-      animationName={animationName}
-      animationDuration={animationDuration}
-      animationTimingFunction="linear"
-      animationIterationCount="infinite"
-      style={style}
-      _hover={{
-        animationPlayState: "paused",
-        "& > *": {
-          opacity: 0.6,
-        },
+    <div
+      className="flex gap-4 hover:[animation-play-state:paused] hover:[&>*]:opacity-60"
+      style={{
+        ...style,
+        animationName,
+        animationDuration,
+        animationTimingFunction: "linear",
+        animationIterationCount: "infinite",
       }}
       ref={sliderRef}
     >
       {renderPromptBoxes(prompts)}
-    </Flex>
+    </div>
   );
 }
 
@@ -93,22 +77,16 @@ function PromptMarquee({ prompts }: PromptMarqueeProps) {
       const promptBoxes = slider.querySelectorAll("[data-marquee-item]");
       let width = 0;
       for (let i = 0; i < promptBoxes.length / 2; i++) {
-        width += (promptBoxes[i] as HTMLElement).offsetWidth + 16; // 16px = gap="4"
+        width += (promptBoxes[i] as HTMLElement).offsetWidth + 16; // 16px = gap-4
       }
-      setSliderWidth(width); // Slider width is the cumulative size of the number of prompt boxes plus their padding
-      setAnimationDuration(`${width / MARQUEE_SPEED}s`); // Animation duration is adjusted by screen size and number of prompts for infinite scroll effect
+      setSliderWidth(width);
+      setAnimationDuration(`${width / MARQUEE_SPEED}s`);
     }
   }, [prompts.length]);
 
   return (
-    <Box
-      py="8"
-      borderBlockEnd="1px solid"
-      borderColor="border"
-      gap="4"
-      overflow="hidden"
-      display="flex"
-      flexDirection="column"
+    <div
+      className="flex flex-col gap-4 overflow-hidden border-b border-border py-8"
       ref={containerRef}
     >
       {renderMarqueeRow({
@@ -126,7 +104,7 @@ function PromptMarquee({ prompts }: PromptMarqueeProps) {
         sliderWidth,
         direction: "right",
       })}
-    </Box>
+    </div>
   );
 }
 
