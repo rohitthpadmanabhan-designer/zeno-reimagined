@@ -67,6 +67,7 @@
 ### Shell, Navigation, Menus, Map & Legend
 
 - `app/components/{PageHeader,MenuSideBar,GlobalHeader,SettingsShell,SystemBanner,BackToMapLink,AvailablePromptsCard,PromptQuotaMeter,PreviewInfoPanel,PreviewSupportLinks,DisclaimerPanel,CookieBanner}.tsx`
+- `app/components/{CookiePreferencesDrawer,ThreadShareDialog,WhatsNewModal,MapAreaControls,Map}.tsx`
 - `app/components/{ConversationAreaActionsMenu,UserAoiActionsMenu,ThreadActionsMenu,ThreadRenameDialog,ThreadDeleteDialog}.tsx`
 - `app/components/map/{ScaleBar,BasemapSelector,AoiActionsMenu,ImageryZoomHint}.tsx`
 - `app/components/legend/{LegendCategorical,LegendDivergent,LegendSequential,LegendSymbolList}.tsx`
@@ -77,7 +78,7 @@
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~365 files remaining)
+- `@chakra-ui/react`: `^3.31.0` (~360 files remaining)
 - `@chakra-ui/charts`: `^3.22.0`
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
@@ -87,9 +88,11 @@
 ## Verification Results
 
 - Baseline (`c867179`): `pnpm typecheck` PASS, `pnpm test:arch` PASS (7/7 files, 71/71 tests)
-- Checkpoint 1 (Foundation + Shared UI + Shell + Map/Legend primitives + Utility Routes):
+- Checkpoint 1 (`a0c3b12` — Foundation + Shared UI + Shell + Map/Legend primitives + Utility Routes):
   - `pnpm prettier --write`, `pnpm typecheck`, `pnpm lint`, `pnpm test:arch`, `pnpm build` (including SSR prerender) PASS
   - Targeted tests PASS: `FluxTooltip.test.tsx`, `TopicPills.test.ts`, `EntityCard.test.tsx`, `prerender.test.tsx`, `PromptQuotaMeter.test.tsx`, `DisclaimerPanel.test.tsx`, `BackToMapLink.test.tsx`, `PageHeader.test.tsx`, `MenuSideBar.test.tsx`, `ConversationAreaActionsMenu.test.tsx`, `AoiActionsMenu.test.tsx`, `ImageryZoomHint.test.tsx`, `Legend.i18n.test.tsx`
+- Checkpoint 2 (Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal):
+  - `pnpm typecheck` PASS, `WhatsNewModal.test.tsx` PASS (21/21 tests)
 
 ---
 
@@ -102,11 +105,12 @@
 ## Git Checkpoints
 
 - `c867179` — Baseline (`develop`)
-- Checkpoint 1 — Foundation, Coss UI primitives, shared UI, shell navigation, map/legend primitives & utility routes
+- `a0c3b12` — Checkpoint 1: Foundation, Coss UI primitives, shared UI, shell navigation, map/legend primitives & utility routes
+- Checkpoint 2 — Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate remaining `app/components/` overlays & map controls: `CookiePreferencesDrawer`, `ThreadShareDialog`, `WhatsNewModal`, `MapAreaControls`, `Map`.
-2. Migrate remaining `app/components/legend/*` (`ImageryInfoDialog`, `LegendInfoButton`, `LayerEntry`, `ImageryLegendEntry`, `Legend`, `useLegendHook`) and area/catalog components (`AreaActionBar`, `AreaCard`, `AreaLists`, `AreaSearchResults`, `BoundariesList`, `AreasPanel`, `CatalogPanel`, `DatasetRow`, `DatasetInfoModal`).
+1. Migrate remaining `app/components/legend/*` (`ImageryInfoDialog`, `LegendInfoButton`, `LayerEntry`, `ImageryLegendEntry`, `Legend`, `useLegendHook`).
+2. Migrate area & catalog components (`AreaActionBar`, `AreaCard`, `AreaLists`, `AreaSearchResults`, `BoundariesList`, `AreasPanel`, `CatalogPanel`, `DatasetRow`, `DatasetInfoModal`).

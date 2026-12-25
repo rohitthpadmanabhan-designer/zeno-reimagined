@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { Box, type BoxProps, Button, Flex, IconButton } from "@chakra-ui/react";
 import {
   MinusIcon,
   PlusIcon,
   XIcon,
   MapTrifoldIcon,
 } from "@phosphor-icons/react";
-
 import useMapStore from "../store/mapStore";
 import { Tooltip } from "@/src/shared/ui/tooltip";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import { BasemapSelector } from "./map/BasemapSelector";
 import { ScaleBar } from "./map/ScaleBar";
 import useSidebarStore from "../store/sidebarStore";
@@ -16,28 +16,20 @@ import { getMapControlsLeftPx } from "@/src/shared/lib/exploration-layout/explor
 
 function Wrapper({
   children,
-  ...props
-}: { children: React.ReactNode } & BoxProps) {
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      position="absolute"
-      pt={2}
-      pb={{ base: 4, md: 0 }}
-      pl={{ base: 2, md: 3 }}
-      gap={2}
-      width="100%"
-      height="100%"
-      pointerEvents="none"
-      justifyContent={{ base: "flex-end", md: "flex-start" }}
-      alignItems="flex-start"
-      zIndex={100}
-      borderWidth="4px"
-      {...props}
+    <div
+      className={cn(
+        "pointer-events-none absolute z-[100] flex h-full w-full flex-col items-start justify-end gap-2 border-4 pt-2 pb-4 pl-2 md:justify-start md:pb-0 md:pl-3",
+        className
+      )}
     >
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -81,86 +73,65 @@ function MapAreaControls({
 
   return (
     <Wrapper
-      borderColor={selectionMode ? "secondary.400" : "transparent"}
-      pl={{ base: 2, md: isChatFullSize ? 0 : 3 }}
+      className={cn(
+        selectionMode
+          ? "border-[var(--zeno-secondary-400)]"
+          : "border-transparent",
+        isChatFullSize ? "md:pl-0" : "md:pl-3"
+      )}
     >
       {/* Chat-panel-adjacent controls: basemap + zoom — desktop only.
-          bottom={8} (32px) aligns the stack with the bottom of ChatPanelCompact's
+          bottom-8 (32px) aligns the stack with the bottom of ChatPanelCompact's
           input card — i.e. its pb + disclaimer height + mt. If that disclaimer's
           spacing changes, this offset must follow. */}
-      <Flex
-        display={{ base: "none", md: "flex" }}
-        position="absolute"
-        bottom={8}
-        left={{ base: 2, md: mapControlsLeft }}
-        flexDirection="column"
-        gap={1}
-        pointerEvents="auto"
-        zIndex={200}
-        alignItems="flex-start"
+      <div
+        className="pointer-events-auto absolute bottom-8 left-2 z-[200] hidden flex-col items-start gap-1 md:flex md:left-(--map-controls-left)"
+        style={
+          { "--map-controls-left": mapControlsLeft } as React.CSSProperties
+        }
       >
         <BasemapSelector
           inline
           currentBasemap={basemapTiles}
           onBasemapChange={setBasemapTiles}
         />
-        <Box
-          bg="white"
-          borderRadius="4px"
-          boxShadow="0 0 0 2px rgba(0,0,0,0.1)"
-          overflow="hidden"
-        >
+        <div className="overflow-hidden rounded-[4px] bg-white shadow-[0_0_0_2px_rgba(0,0,0,0.1)]">
           <Tooltip content="Zoom in" positioning={{ placement: "right" }}>
-            <IconButton
+            <Button
               aria-label="Zoom in"
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              bg="white"
-              color="black"
-              borderRadius={0}
-              _hover={{ bg: "gray.100" }}
+              className="rounded-none bg-white text-black hover:bg-neutral-100"
               onClick={() => mapRef?.getMap().zoomIn()}
             >
               <PlusIcon />
-            </IconButton>
+            </Button>
           </Tooltip>
-          <Box h="1px" bg="rgba(0,0,0,0.1)" />
+          <div className="h-px bg-black/10" />
           <Tooltip content="Zoom out" positioning={{ placement: "right" }}>
-            <IconButton
+            <Button
               aria-label="Zoom out"
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              bg="white"
-              color="black"
-              borderRadius={0}
-              _hover={{ bg: "gray.100" }}
+              className="rounded-none bg-white text-black hover:bg-neutral-100"
               onClick={() => mapRef?.getMap().zoomOut()}
             >
               <MinusIcon />
-            </IconButton>
+            </Button>
           </Tooltip>
-        </Box>
+        </div>
         <ScaleBar mapRef={mapRef} />
-      </Flex>
+      </div>
       {/* Mobile map tools: basemap selector only (area tools live in AreasPanel). */}
-      <Flex hideFrom="md" gap={2} align="flex-end" flexDirection="column">
-        <Flex gap={2} align="flex-end">
+      <div className="flex flex-col items-end gap-2 md:hidden">
+        <div className="flex items-end gap-2">
           <Button
-            position="relative"
-            variant="subtle"
+            variant="secondary"
             size="xs"
-            bg={showTools ? "bg.muted" : "bg"}
-            _active={{ bg: "bg.muted" }}
-            flexDirection="column"
-            h="auto"
-            px={3}
-            py={1}
-            bottom={1}
-            color="fg.muted"
-            gap={0}
-            lineHeight="0.875rem"
-            zIndex={500}
-            pointerEvents="all"
+            className={cn(
+              "pointer-events-all relative bottom-1 z-[500] h-auto flex-col gap-0 px-3 py-1 leading-[0.875rem] text-muted-foreground active:bg-muted",
+              showTools ? "bg-muted" : "bg-background"
+            )}
             onClick={() => setShowTools((prev) => !prev)}
           >
             {!showTools ? <MapTrifoldIcon /> : <XIcon />}
@@ -171,8 +142,8 @@ function MapAreaControls({
             onBasemapChange={setBasemapTiles}
             display={showTools ? "inherit" : "none"}
           />
-        </Flex>
-      </Flex>
+        </div>
+      </div>
     </Wrapper>
   );
 }

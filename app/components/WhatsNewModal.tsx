@@ -1,15 +1,4 @@
-import {
-  Box,
-  Button,
-  Flex,
-  HStack,
-  Icon,
-  Image,
-  Link,
-  Portal,
-  Text,
-} from "@chakra-ui/react";
-import { Tooltip } from "@/src/shared/ui/tooltip";
+import { createPortal } from "react-dom";
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
@@ -19,6 +8,8 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { Tooltip } from "@/src/shared/ui/tooltip";
+import { Button } from "@/src/shared/ui/coss/button";
 import { usePromptQuota } from "@/app/hooks/usePromptQuota";
 import {
   WHATS_NEW_OPEN_EVENT,
@@ -174,300 +165,164 @@ const WhatsNewModal = ({ holdAutoOpen }: WhatsNewModalProps) => {
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
-    <Portal>
-      <Box
-        position="fixed"
-        right={0}
-        top={0}
-        h="min(100dvh, 100vh)"
-        w="480px"
-        maxW="100vw"
-        bg="white"
-        display="flex"
-        flexDirection="column"
-        zIndex="modal"
-        borderLeft="1px solid #e0e2e5"
-        boxShadow="0px 0px 1px 0px rgba(24,24,27,0.3), 0px 24px 40px 0px rgba(24,24,27,0.16)"
-      >
-        {/* Header */}
-        <Flex
-          bg="#f4f5f6"
-          px={6}
-          h="40px"
-          align="center"
-          justify="space-between"
-          flexShrink={0}
-          borderBottom="1px solid #e0e2e5"
+  return createPortal(
+    <div
+      className="fixed top-0 right-0 z-[1400] flex h-[min(100dvh,100vh)] w-[480px] max-w-[100vw] flex-col border-l border-[#e0e2e5] bg-white shadow-[0px_0px_1px_0px_rgba(24,24,27,0.3),0px_24px_40px_0px_rgba(24,24,27,0.16)]"
+      role="dialog"
+      aria-label="What's new"
+    >
+      {/* Header */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[#e0e2e5] bg-[#f4f5f6] px-6">
+        <div className="flex items-center gap-2">
+          <ShootingStarIcon size={20} color="#172b7a" />
+          <span className="font-sans text-[18px] leading-none font-normal text-[#172b7a]">
+            {"What's "}
+            <span className="font-medium">new</span>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          className="flex cursor-pointer items-center justify-center border-none bg-transparent p-0 text-[#131619] hover:opacity-70"
+          aria-label="Close what's new"
         >
-          <HStack gap={2}>
-            <ShootingStarIcon size={20} color="#172b7a" />
-            <Text
-              fontSize="18px"
-              color="#172b7a"
-              fontFamily="'IBM Plex Sans', sans-serif"
-              fontWeight="normal"
-              lineHeight="1"
-            >
-              {"What's "}
-              <Box as="span" fontWeight="medium">
-                new
-              </Box>
-            </Text>
-          </HStack>
-          <Box
-            as="button"
-            onClick={dismiss}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            color="#131619"
-            cursor="pointer"
-            _hover={{ opacity: 0.7 }}
-            border="none"
-            bg="transparent"
-            p={0}
-            aria-label="Close what's new"
-          >
-            <XIcon size={20} />
-          </Box>
-        </Flex>
+          <XIcon size={20} />
+        </button>
+      </div>
 
-        {/* Scrollable content */}
-        <Box flex={1} overflowY="auto">
-          {/* Announcement — the rebrand, highlighted above the feature list */}
-          <Box bg="#f7fbd9" borderBottom="1px solid #e0e2e5">
-            <Flex
-              as="button"
-              onClick={() => setAnnouncementOpen((v) => !v)}
-              aria-expanded={announcementOpen}
-              aria-label={
-                announcementOpen
-                  ? `Collapse announcement: ${ANNOUNCEMENT.title}`
-                  : `Expand announcement: ${ANNOUNCEMENT.title}`
-              }
-              align="center"
-              justify="space-between"
-              px={6}
-              py={4}
-              w="full"
-              textAlign="left"
-              bg="transparent"
-              border="none"
-              cursor="pointer"
-            >
-              <Flex
-                direction="column"
-                gap={2}
-                align="flex-start"
-                flex={1}
-                minW={0}
-              >
-                <Box
-                  bg="#f0f9b9"
-                  border="0.5px solid #8e9954"
-                  borderRadius="4px"
-                  px="6px"
-                  py="2px"
-                >
-                  <Text
-                    fontFamily="'IBM Plex Mono', monospace"
-                    fontSize="9px"
-                    letterSpacing="0.06em"
-                    color="#23271a"
-                    lineHeight="normal"
-                  >
-                    ANNOUNCEMENT
-                  </Text>
-                </Box>
-                <HStack gap={2}>
-                  <TreeIcon size={16} weight="fill" color="#8e9954" />
-                  <Text
-                    fontSize="14px"
-                    fontWeight="semibold"
-                    color="#131619"
-                    fontFamily="'IBM Plex Sans', sans-serif"
-                    lineHeight="20px"
-                  >
-                    {ANNOUNCEMENT.title}
-                  </Text>
-                </HStack>
-              </Flex>
-              {announcementOpen ? (
-                <CaretUpIcon size={16} color="#131619" />
-              ) : (
-                <CaretDownIcon size={16} color="#131619" />
-              )}
-            </Flex>
-            {announcementOpen && (
-              <Box px={6} pb={2}>
-                <Text
-                  fontSize="14px"
-                  color="#3a4048"
-                  fontFamily="'IBM Plex Sans', sans-serif"
-                  lineHeight={1.5}
-                  mb={2}
-                >
-                  {ANNOUNCEMENT.body}
-                </Text>
-                <Link
-                  href={ANNOUNCEMENT.linkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  color="fg.link"
-                  fontSize="14px"
-                  textDecoration="underline"
-                  display="inline-flex"
-                  alignItems="center"
-                  gap={1}
-                  whiteSpace="nowrap"
-                >
-                  {ANNOUNCEMENT.linkText}
-                  <Icon asChild boxSize="14px">
-                    <ArrowSquareOutIcon />
-                  </Icon>
-                </Link>
-              </Box>
+      {/* Scrollable content */}
+      <div className="flex-1 overflow-y-auto">
+        {/* Announcement — the rebrand, highlighted above the feature list */}
+        <div className="border-b border-[#e0e2e5] bg-[#f7fbd9]">
+          <button
+            type="button"
+            onClick={() => setAnnouncementOpen((v) => !v)}
+            aria-expanded={announcementOpen}
+            aria-label={
+              announcementOpen
+                ? `Collapse announcement: ${ANNOUNCEMENT.title}`
+                : `Expand announcement: ${ANNOUNCEMENT.title}`
+            }
+            className="flex w-full cursor-pointer items-center justify-between border-none bg-transparent px-6 py-4 text-left"
+          >
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <div className="rounded-[4px] border-[0.5px] border-[#8e9954] bg-[#f0f9b9] px-1.5 py-0.5">
+                <span className="font-mono text-[9px] leading-normal tracking-[0.06em] text-[#23271a]">
+                  ANNOUNCEMENT
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TreeIcon size={16} weight="fill" color="#8e9954" />
+                <span className="font-sans text-[14px] leading-5 font-semibold text-[#131619]">
+                  {ANNOUNCEMENT.title}
+                </span>
+              </div>
+            </div>
+            {announcementOpen ? (
+              <CaretUpIcon size={16} color="#131619" />
+            ) : (
+              <CaretDownIcon size={16} color="#131619" />
             )}
-          </Box>
+          </button>
+          {announcementOpen && (
+            <div className="px-6 pb-2">
+              <p className="mb-2 font-sans text-[14px] leading-[1.5] text-[#3a4048]">
+                {ANNOUNCEMENT.body}
+              </p>
+              <a
+                href={ANNOUNCEMENT.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-sans text-[14px] whitespace-nowrap text-[var(--zeno-fg-link)] underline"
+              >
+                {ANNOUNCEMENT.linkText}
+                <ArrowSquareOutIcon size={14} />
+              </a>
+            </div>
+          )}
+        </div>
 
-          {/* Feature accordion */}
-          {FEATURES.map((feature) => {
-            const isExpanded = expandedStep === feature.step;
-            const { image, action } = feature;
+        {/* Feature accordion */}
+        {FEATURES.map((feature) => {
+          const isExpanded = expandedStep === feature.step;
+          const { image, action } = feature;
 
-            return (
-              <Box key={feature.step} borderBottom="1px solid #e0e2e5">
-                {/* Row */}
-                <Flex
-                  as="button"
-                  onClick={() => setExpandedStep(isExpanded ? 0 : feature.step)}
-                  align="center"
-                  justify="space-between"
-                  px={6}
-                  py={5}
-                  w="full"
-                  textAlign="left"
-                  bg="transparent"
-                  border="none"
-                  cursor="pointer"
-                  _hover={{ bg: "#f9fafb" }}
-                >
-                  <HStack gap={3}>
-                    <Flex
-                      w="24px"
-                      h="24px"
-                      borderRadius="full"
-                      bg="#e3f37f"
-                      align="center"
-                      justify="center"
-                      flexShrink={0}
-                    >
-                      <Text
-                        fontSize="12px"
-                        fontWeight="medium"
-                        color="#393e29"
-                        fontFamily="'IBM Plex Sans', sans-serif"
-                        lineHeight={1}
-                      >
-                        {feature.step}
-                      </Text>
-                    </Flex>
-                    <Text
-                      fontSize="14px"
-                      fontWeight="medium"
-                      color="#131619"
-                      fontFamily="'IBM Plex Sans', sans-serif"
-                      lineHeight={1.5}
-                    >
-                      {feature.title}
-                    </Text>
-                  </HStack>
-                  {isExpanded ? (
-                    <CaretUpIcon size={16} color="#131619" />
-                  ) : (
-                    <CaretDownIcon size={16} color="#131619" />
-                  )}
-                </Flex>
-
-                {/* Expanded content */}
-                {isExpanded && (
-                  <Box px={6} pb={5}>
-                    {image && (
-                      <Box
-                        mb={4}
-                        h="180px"
-                        w="full"
-                        borderRadius="4px"
-                        overflow="hidden"
-                        bg="#f4f5f6"
-                        position="relative"
-                      >
-                        <Image
-                          src={image}
-                          alt={feature.title}
-                          position="absolute"
-                          inset="0"
-                          w="full"
-                          h="full"
-                          objectFit="cover"
-                        />
-                      </Box>
-                    )}
-                    <Text
-                      fontSize="14px"
-                      color="#656e7b"
-                      fontFamily="'IBM Plex Sans', sans-serif"
-                      lineHeight={1.5}
-                    >
-                      {feature.description}
-                    </Text>
-                    {action && (
-                      <Button
-                        mt={4}
-                        size="sm"
-                        variant="outline"
-                        colorPalette="primary"
-                        fontFamily="'IBM Plex Sans', sans-serif"
-                        disabled={action.kind === "prompt" && promptsDisabled}
-                        onClick={() => runAction(action)}
-                      >
-                        {action.label}
-                      </Button>
-                    )}
-                  </Box>
+          return (
+            <div key={feature.step} className="border-b border-[#e0e2e5]">
+              {/* Row */}
+              <button
+                type="button"
+                onClick={() => setExpandedStep(isExpanded ? 0 : feature.step)}
+                className="flex w-full cursor-pointer items-center justify-between border-none bg-transparent px-6 py-5 text-left hover:bg-[#f9fafb]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e3f37f]">
+                    <span className="font-sans text-[12px] leading-none font-medium text-[#393e29]">
+                      {feature.step}
+                    </span>
+                  </div>
+                  <span className="font-sans text-[14px] leading-[1.5] font-medium text-[#131619]">
+                    {feature.title}
+                  </span>
+                </div>
+                {isExpanded ? (
+                  <CaretUpIcon size={16} color="#131619" />
+                ) : (
+                  <CaretDownIcon size={16} color="#131619" />
                 )}
-              </Box>
-            );
-          })}
-        </Box>
+              </button>
 
-        {/* Footer */}
-        <Box borderTop="1px solid #e0e2e5" p={5} flexShrink={0}>
-          <Tooltip
-            content="We ship updates regularly — thanks for being part of the preview!"
-            showArrow
+              {/* Expanded content */}
+              {isExpanded && (
+                <div className="px-6 pb-5">
+                  {image && (
+                    <div className="relative mb-4 h-[180px] w-full overflow-hidden rounded-[4px] bg-[#f4f5f6]">
+                      <img
+                        src={image}
+                        alt={feature.title}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <p className="font-sans text-[14px] leading-[1.5] text-[#656e7b]">
+                    {feature.description}
+                  </p>
+                  {action && (
+                    <Button
+                      className="mt-4 font-sans"
+                      size="sm"
+                      variant="outline"
+                      disabled={action.kind === "prompt" && promptsDisabled}
+                      onClick={() => runAction(action)}
+                    >
+                      {action.label}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer */}
+      <div className="shrink-0 border-t border-[#e0e2e5] p-5">
+        <Tooltip
+          content="We ship updates regularly — thanks for being part of the preview!"
+          showArrow
+        >
+          <Button
+            className="h-11 w-full rounded-[8px] bg-[#0049aa] font-sans text-[16px] font-medium text-white hover:bg-[#003a88]"
+            onClick={dismiss}
           >
-            <Button
-              w="full"
-              h="44px"
-              bg="#0049aa"
-              color="white"
-              borderRadius="8px"
-              fontSize="16px"
-              fontWeight="medium"
-              fontFamily="'IBM Plex Sans', sans-serif"
-              onClick={dismiss}
-              _hover={{ bg: "#003a88" }}
-            >
-              {"Got it! Let's explore!"}
-            </Button>
-          </Tooltip>
-        </Box>
-      </Box>
-    </Portal>
+            {"Got it! Let's explore!"}
+          </Button>
+        </Tooltip>
+      </div>
+    </div>,
+    document.body
   );
 };
 

@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
-import {
-  Box,
-  Button,
-  Drawer,
-  Flex,
-  Link,
-  Portal,
-  Separator,
-  Switch,
-  Text,
-} from "@chakra-ui/react";
 import { XIcon } from "@phosphor-icons/react";
 import useCookieStore from "@/app/store/cookieStore";
 import type { CookiePreferences } from "@/app/store/cookieStore";
 import { URLS } from "@/src/shared/config/urls";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Separator } from "@/src/shared/ui/coss/separator";
+import {
+  Sheet,
+  SheetFooter,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+} from "@/src/shared/ui/coss/sheet";
+import { Switch } from "@/src/shared/ui/coss/switch";
 
 // ─── per-category config ─────────────────────────────────────────────────────
 const COOKIE_CATEGORIES: {
@@ -80,184 +80,107 @@ export default function CookiePreferencesDrawer() {
   }
 
   return (
-    <Drawer.Root
+    <Sheet
       open={preferencesOpen}
-      onOpenChange={(e) => !e.open && closePreferences()}
-      size="sm"
-      placement="end"
+      onOpenChange={(open) => !open && closePreferences()}
     >
-      <Portal>
-        <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content w="284px" maxW="284px">
-            {/* ── Header ──────────────────────────────────────────────── */}
-            <Drawer.Header
-              display="flex"
-              justifyContent="space-between"
-              alignItems="center"
-              px={6}
-              pt={6}
-              pb={4}
-            >
-              <Text fontWeight="semibold" fontSize="md" m={0}>
-                Storage Preferences
-              </Text>
-              <Box
-                as="button"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                bg="transparent"
-                border="none"
-                cursor="pointer"
-                color="fg.muted"
-                p={1}
-                borderRadius="sm"
-                _hover={{ color: "fg" }}
-                onClick={closePreferences}
-              >
-                <XIcon size={18} />
-              </Box>
-            </Drawer.Header>
+      <SheetPopup
+        side="right"
+        showCloseButton={false}
+        className="w-[284px] max-w-[284px] sm:max-w-[284px]"
+      >
+        {/* ── Header ──────────────────────────────────────────────── */}
+        <SheetHeader className="flex flex-row items-center justify-between px-6 pt-6 pb-4">
+          <SheetTitle className="m-0 text-base font-semibold">
+            Storage Preferences
+          </SheetTitle>
+          <button
+            type="button"
+            aria-label="Close storage preferences"
+            className="flex cursor-pointer items-center justify-center rounded-sm border-none bg-transparent p-1 text-muted-foreground hover:text-foreground"
+            onClick={closePreferences}
+          >
+            <XIcon size={18} />
+          </button>
+        </SheetHeader>
 
-            {/* ── Body ────────────────────────────────────────────────── */}
-            <Drawer.Body px={6} py={0}>
-              {/* Intro paragraph */}
-              <Text
-                fontSize="xs"
-                color="#3A4048"
-                mb={2}
-                lineHeight="1.5"
-                fontWeight="400"
-                letterSpacing="0"
-              >
-                When you visit websites, they may store or retrieve data about
-                you using cookies and similar technologies
-                (&ldquo;cookies&rdquo;). Cookies may be necessary for the basic
-                functionality of the website as well as other purposes. You have
-                the option of disabling certain types of cookies, though doing
-                so may impact your experience on the website.
-              </Text>
+        {/* ── Body ────────────────────────────────────────────────── */}
+        <SheetPanel className="px-6 py-0">
+          {/* Intro paragraph */}
+          <p className="mb-2 text-xs leading-[1.5] font-normal tracking-normal text-[#3A4048]">
+            When you visit websites, they may store or retrieve data about you
+            using cookies and similar technologies (&ldquo;cookies&rdquo;).
+            Cookies may be necessary for the basic functionality of the website
+            as well as other purposes. You have the option of disabling certain
+            types of cookies, though doing so may impact your experience on the
+            website.
+          </p>
 
-              {/* Standalone Privacy Policy link */}
-              <Link
-                href={URLS.privacyPolicy}
-                target="_blank"
-                rel="noopener noreferrer"
-                fontSize="12px"
-                lineHeight="16px"
-                fontWeight="400"
-                letterSpacing="0"
-                textDecoration="underline"
-                color="#21509A"
-                display="block"
-                mb={4}
-              >
-                Privacy Policy
-              </Link>
+          {/* Standalone Privacy Policy link */}
+          <a
+            href={URLS.privacyPolicy}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-4 block text-[12px] leading-4 font-normal tracking-normal text-[#21509A] underline"
+          >
+            Privacy Policy
+          </a>
 
-              <Separator mb={4} />
+          <Separator className="mb-4" />
 
-              {/* Cookie category rows */}
-              <Flex direction="column" gap={5}>
-                {COOKIE_CATEGORIES.map(
-                  ({ key, label, description, locked, disclosureHref }) => (
-                    <Box key={label}>
-                      <Flex
-                        justify="space-between"
-                        align="flex-start"
-                        gap={4}
-                        mb={1}
-                      >
-                        <Text
-                          fontSize="sm"
-                          fontWeight="600"
-                          lineHeight="1.4"
-                          letterSpacing="0"
-                          color="#131619"
-                        >
-                          {label}
-                        </Text>
+          {/* Cookie category rows */}
+          <div className="flex flex-col gap-5">
+            {COOKIE_CATEGORIES.map(
+              ({ key, label, description, locked, disclosureHref }) => (
+                <div key={label}>
+                  <div className="mb-1 flex items-start justify-between gap-4">
+                    <span className="text-sm leading-[1.4] font-semibold tracking-normal text-[#131619]">
+                      {label}
+                    </span>
 
-                        {locked ? (
-                          /* Essential — always on, visually disabled */
-                          <Switch.Root
-                            checked={true}
-                            disabled
-                            flexShrink={0}
-                            size="sm"
-                          >
-                            <Switch.HiddenInput />
-                            <Switch.Control>
-                              <Switch.Thumb />
-                            </Switch.Control>
-                          </Switch.Root>
-                        ) : (
-                          /* Toggleable switch */
-                          <Switch.Root
-                            checked={key ? local[key] : false}
-                            onCheckedChange={(e: { checked: boolean }) =>
-                              key && toggle(key, e.checked)
-                            }
-                            flexShrink={0}
-                            size="sm"
-                            colorPalette="primary"
-                          >
-                            <Switch.HiddenInput />
-                            <Switch.Control>
-                              <Switch.Thumb bg="white" />
-                            </Switch.Control>
-                          </Switch.Root>
-                        )}
-                      </Flex>
+                    {locked ? (
+                      /* Essential — always on, visually disabled */
+                      <Switch checked={true} disabled className="shrink-0" />
+                    ) : (
+                      /* Toggleable switch */
+                      <Switch
+                        checked={key ? local[key] : false}
+                        onCheckedChange={(checked) =>
+                          key && toggle(key, checked)
+                        }
+                        className="shrink-0"
+                      />
+                    )}
+                  </div>
 
-                      <Text
-                        fontSize="xs"
-                        color="#3A4048"
-                        lineHeight="1.5"
-                        fontWeight="400"
-                        letterSpacing="0"
-                        mb={1}
-                      >
-                        {description}
-                      </Text>
+                  <p className="mb-1 text-xs leading-[1.5] font-normal tracking-normal text-[#3A4048]">
+                    {description}
+                  </p>
 
-                      <Link
-                        href={disclosureHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        fontSize="xs"
-                        fontWeight="600"
-                        lineHeight="1.5"
-                        letterSpacing="0"
-                        color="#21509A"
-                        display="block"
-                        mt={2}
-                      >
-                        View Disclosures
-                      </Link>
-                    </Box>
-                  )
-                )}
-              </Flex>
-            </Drawer.Body>
+                  <a
+                    href={disclosureHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 block text-xs leading-[1.5] font-semibold tracking-normal text-[#21509A]"
+                  >
+                    View Disclosures
+                  </a>
+                </div>
+              )
+            )}
+          </div>
+        </SheetPanel>
 
-            {/* ── Footer ──────────────────────────────────────────────── */}
-            <Drawer.Footer px={6} pt={6} pb={6}>
-              <Button
-                width="full"
-                bg="#0049A8"
-                color="white"
-                borderRadius="4px"
-                fontWeight="normal"
-                onClick={() => savePreferences(local)}
-              >
-                Save
-              </Button>
-            </Drawer.Footer>
-          </Drawer.Content>
-        </Drawer.Positioner>
-      </Portal>
-    </Drawer.Root>
+        {/* ── Footer ──────────────────────────────────────────────── */}
+        <SheetFooter className="px-6 pt-6 pb-6">
+          <Button
+            className="w-full rounded-[4px] bg-[#0049A8] font-normal text-white hover:bg-[#003a88]"
+            onClick={() => savePreferences(local)}
+          >
+            Save
+          </Button>
+        </SheetFooter>
+      </SheetPopup>
+    </Sheet>
   );
 }

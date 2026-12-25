@@ -8,18 +8,11 @@ import MapGl, {
 } from "react-map-gl/maplibre";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { registerPrimaryForestProtocol } from "@/src/shared/lib/maplibre/primary-forest-tile-protocol";
-import {
-  AbsoluteCenter,
-  Code,
-  Box,
-  Button,
-  Flex,
-  Link as ChLink,
-  Spinner,
-  Text,
-  useBreakpointValue,
-} from "@chakra-ui/react";
 import { ListDashesIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { cn } from "@/src/shared/lib/cn";
+import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
 import useMapStore from "@/app/store/mapStore";
 import useCookieStore from "@/app/store/cookieStore";
 import { URLS } from "@/src/shared/config/urls";
@@ -87,9 +80,10 @@ function Map({
   const isGeneratingInsight = useChatStore((s) => s.isGeneratingInsight);
   const consentStatus = useCookieStore((s) => s.consentStatus);
   const openPreferences = useCookieStore((s) => s.openPreferences);
-  // Desktop shows attribution in the custom footer row (hideBelow="md").
+  // Desktop shows attribution in the custom footer row (hidden below md).
   // Mobile has no footer, so mount MapLibre's compact control there instead.
-  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isMobile = !isDesktop;
   const onMapLoad = () => {
     if (mapRef.current) {
       const map = mapRef.current.getMap();
@@ -110,52 +104,22 @@ function Map({
   };
 
   return (
-    <Box
-      position="relative"
-      overflow="hidden"
-      gridArea="map"
-      height="100%"
-      bg={mapRef.current ? "transparent" : "neutral.200"}
-      css={{
-        _dark: {
-          "& .maplibregl-ctrl.maplibregl-ctrl-attrib": {
-            bgColor: "black/40",
-            "& a": { color: "fg" },
-          },
-          "& .maplibregl-ctrl-group": {
-            bg: "bg",
-            color: "fg",
-            boxShadow: "lg",
-            boxShadowColor: "white",
-            "& button": {
-              "&+button": { borderColor: "border.muted" },
-              "&:not(:disabled):hover": {
-                bgColor: "bg.muted",
-                color: "fg",
-              },
-              "& .maplibregl-ctrl-icon": {
-                filter: "invert(1)",
-              },
-            },
-          },
-        },
-        "& .maplibregl-ctrl-attrib.maplibregl-compact": {
-          mb: 6,
-          opacity: 0.8,
-          transition: "opacity 0.16s ease",
-          _hover: { opacity: 1 },
-        },
-        // Mobile-only compact attribution: lift it clear of the Legend toggle
-        // that occupies the bottom-right corner on small screens.
-        "& .maplibregl-ctrl-bottom-right": {
-          mb: { base: "3.5rem", md: 0 },
-        },
-      }}
+    <div
+      className={cn(
+        "relative h-full overflow-hidden [grid-area:map]",
+        mapRef.current ? "bg-transparent" : "bg-[var(--zeno-neutral-200)]",
+        "dark:[&_.maplibregl-ctrl.maplibregl-ctrl-attrib]:bg-black/40 dark:[&_.maplibregl-ctrl.maplibregl-ctrl-attrib_a]:text-foreground",
+        "dark:[&_.maplibregl-ctrl-group]:bg-background dark:[&_.maplibregl-ctrl-group]:text-foreground dark:[&_.maplibregl-ctrl-group]:shadow-lg",
+        "dark:[&_.maplibregl-ctrl-group_button+button]:border-border dark:[&_.maplibregl-ctrl-group_button:not(:disabled):hover]:bg-muted dark:[&_.maplibregl-ctrl-group_button:not(:disabled):hover]:text-foreground",
+        "dark:[&_.maplibregl-ctrl-group_button_.maplibregl-ctrl-icon]:invert",
+        "[&_.maplibregl-ctrl-attrib.maplibregl-compact]:mb-6 [&_.maplibregl-ctrl-attrib.maplibregl-compact]:opacity-80 [&_.maplibregl-ctrl-attrib.maplibregl-compact]:transition-opacity [&_.maplibregl-ctrl-attrib.maplibregl-compact]:duration-150 [&_.maplibregl-ctrl-attrib.maplibregl-compact:hover]:opacity-100",
+        "[&_.maplibregl-ctrl-bottom-right]:mb-[3.5rem] md:[&_.maplibregl-ctrl-bottom-right]:mb-0"
+      )}
     >
       {!mapRef.current && (
-        <AbsoluteCenter>
-          <Spinner size="xl" borderWidth="4px" color="primary.solid" />
-        </AbsoluteCenter>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <Spinner className="size-10 border-4 text-primary" />
+        </div>
       )}
       <MapGl
         ref={mapRef}
@@ -192,84 +156,45 @@ function Map({
         </Source>
         {(layers.length > 0 || aois.length > 0 || !!boundary) && (
           <Button
-            variant="subtle"
-            position="absolute"
-            bottom={6}
-            right={3}
-            key="legendButton"
+            variant="secondary"
             size="xs"
-            bg={showLegend ? "bg.muted" : "bg"}
-            _active={{ bg: "bg.muted" }}
-            flexDirection="column"
-            h="auto"
-            px={3}
-            py={1}
-            gap={0}
-            lineHeight="0.875rem"
-            hideFrom="md"
-            zIndex={500}
-            pointerEvents="all"
+            key="legendButton"
+            className={cn(
+              "pointer-events-all absolute right-3 bottom-6 z-[500] h-auto flex-col gap-0 px-3 py-1 font-sans leading-[0.875rem] text-muted-foreground active:bg-muted md:hidden",
+              showLegend ? "bg-muted" : "bg-background"
+            )}
             onClick={() => setShowLegend((prev) => !prev)}
-            fontFamily="body"
-            color="fg.muted"
           >
             {!showLegend ? <ListDashesIcon /> : <XIcon />}
             Legend
           </Button>
         )}
         {/* Top-left overlay: disclaimer panel */}
-        <Box
-          position="absolute"
-          top={2}
-          left={3}
-          zIndex={400}
-          maxW="400px"
-          w="calc(100% - 2rem)"
-          pointerEvents="all"
-          hideBelow="md"
-        >
+        <div className="pointer-events-all absolute top-2 left-3 z-[400] hidden w-[calc(100%-2rem)] max-w-[400px] md:block">
           <DisclaimerPanel />
-        </Box>
+        </div>
         {/* Right overlay column: insight panel (top, scrollable) + imagery zoom
             hint + legend (bottom). The hint's width math assumes this
-            column's 420px width and right={3} (ImageryZoomHint.tsx).
+            column's 420px width and right-3 (ImageryZoomHint.tsx).
             Base: spans the viewport (a fixed 420px would overhang narrow phones)
             and starts below the floating hamburger + header pill. */}
-        <Flex
-          position="absolute"
-          top={{ base: "4rem", md: 4 }}
-          right={3}
-          left={{ base: 3, md: "auto" }}
-          bottom={{ base: "4.5rem", md: 7 }}
-          zIndex={400}
-          w={{ base: "auto", md: "420px" }}
-          flexDirection="column"
-          gap={2}
-          pointerEvents="none"
-        >
+        <div className="pointer-events-none absolute top-16 right-3 bottom-[4.5rem] left-3 z-[400] flex flex-col gap-2 md:top-4 md:bottom-7 md:left-auto md:w-[420px]">
           {(hasInsights || isLoading || isGeneratingInsight) && (
             <InsightWorkspace />
           )}
           {/* Spacer: pushes legend to the bottom */}
-          <Box flex="1 1 0" minH="0" />
+          <div className="min-h-0 flex-1" />
           <ImageryZoomHint />
-          <Box
-            flexShrink={0}
-            display={{ base: showLegend ? "block" : "none", md: "block" }}
+          <div
+            className={cn("shrink-0 md:block", showLegend ? "block" : "hidden")}
             {...{ [MAP_LEGEND_ATTR]: "" }}
           >
             {/* Debug panel floats just left of this column, bottom-aligned.
                 Desktop-only: on mobile the column spans the viewport, so
                 "left of the column" is off-screen. */}
-            <Box
-              position="absolute"
-              bottom={0}
-              right="calc(100% + 0.5rem)"
-              pointerEvents="all"
-              hideBelow="md"
-            >
+            <div className="pointer-events-all absolute right-[calc(100%+0.5rem)] bottom-0 hidden md:block">
               <DebugToastsPanel />
-            </Box>
+            </div>
             <Legend
               layers={layers}
               onLayerAction={handleLayerAction}
@@ -279,8 +204,8 @@ function Map({
               onRemoveBoundary={handleRemoveBoundary}
               headerAction={legendHeaderAction}
             />
-          </Box>
-        </Flex>
+          </div>
+        </div>
         {/* Anchor for client-rendered imagery (deck.gl): mounted before the
             raster-top sentinel, so every raster layer sits above it. */}
         <ImageryAnchor id={IMAGERY_SENTINEL_ID} />
@@ -309,98 +234,68 @@ function Map({
           />
         )}
 
-        <AbsoluteCenter fontSize="sm" opacity={0.375} hideBelow="md">
+        <div className="pointer-events-none absolute inset-0 hidden items-center justify-center text-sm opacity-[0.375] md:flex">
           <PlusIcon />
-        </AbsoluteCenter>
-        <Flex
-          pos="absolute"
-          bottom="0"
-          right="3"
-          px="2"
-          py="1"
-          fontSize="0.675rem"
-          color="gray"
-          bg="transparent"
-          hideBelow="md"
-          alignItems="center"
-          gap={2}
-        >
+        </div>
+        <div className="absolute right-3 bottom-0 hidden items-center gap-2 bg-transparent px-2 py-1 text-[0.675rem] text-gray-500 md:flex">
           {consentStatus !== "pending" && (
-            <Text
-              as="button"
+            <button
+              type="button"
               onClick={openPreferences}
-              textDecoration="underline"
-              color="fg.muted"
-              cursor="pointer"
-              fontSize="inherit"
-              fontFamily="inherit"
-              lineHeight="inherit"
-              bg="transparent"
-              border="none"
-              p={0}
+              className="cursor-pointer border-none bg-transparent p-0 font-inherit text-[length:inherit] leading-[inherit] text-muted-foreground underline"
             >
               Cookie Policy
-            </Text>
+            </button>
           )}
-          <ChLink
+          <a
             href={URLS.privacyPolicy}
             target="_blank"
             rel="noopener noreferrer"
-            textDecoration="underline"
-            color="fg.muted"
+            className="text-muted-foreground underline"
           >
             Privacy Policy
-          </ChLink>
-          <ChLink
+          </a>
+          <a
             href={URLS.aiPrivacyPolicy}
             target="_blank"
             rel="noopener noreferrer"
-            textDecoration="underline"
-            color="fg.muted"
+            className="text-muted-foreground underline"
           >
             AI Privacy Policy
-          </ChLink>
-          <ChLink
+          </a>
+          <a
             href={URLS.termsOfUse}
             target="_blank"
             rel="noopener noreferrer"
-            textDecoration="underline"
-            color="fg.muted"
+            className="text-muted-foreground underline"
           >
             Terms of Use
-          </ChLink>
-          <ChLink
+          </a>
+          <a
             href={URLS.aiTermsOfUse}
             target="_blank"
             rel="noopener noreferrer"
-            textDecoration="underline"
-            color="fg.muted"
+            className="text-muted-foreground underline"
           >
             AI Terms of Use
-          </ChLink>
-          <Code
-            bg="transparent"
-            p={0}
-            color="fg.muted"
-            ml={2}
-            fontSize="0.625rem"
-          >
+          </a>
+          <code className="ml-2 bg-transparent p-0 font-mono text-[0.625rem] text-muted-foreground">
             lat, lon: {mapCenter[1].toFixed(3)}, {mapCenter[0].toFixed(3)}
-          </Code>
-          <Box as="span" ml={2}>
+          </code>
+          <span className="ml-2">
             Background tiles: ©{" "}
-            <ChLink
+            <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
               rel="noopener noreferrer"
-              color="inherit"
+              className="text-inherit"
             >
               OpenStreetMap contributors
-            </ChLink>
-          </Box>
-        </Flex>
+            </a>
+          </span>
+        </div>
       </MapGl>
-    </Box>
+    </div>
   );
 }
 
