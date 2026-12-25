@@ -134,10 +134,9 @@ describe("MenuSideBar", () => {
 
   it("closes on Esc", async () => {
     renderMenu();
-    // The dismiss layer registers after a frame and listens on the document.
     await act(() => new Promise((r) => setTimeout(r, 50)));
     await act(async () => {
-      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     });
     expect(useSidebarStore.getState().menuOpen).toBe(false);
   });
@@ -145,8 +144,12 @@ describe("MenuSideBar", () => {
   it("closes on a click outside", async () => {
     renderMenu();
     await act(() => new Promise((r) => setTimeout(r, 50)));
+    const backdrop = document.querySelector(
+      '[data-slot="sheet-backdrop"]'
+    ) as HTMLElement;
     await act(async () => {
-      fireEvent.pointerDown(document.body, { pointerType: "mouse" });
+      fireEvent.pointerDown(backdrop, { pointerType: "mouse" });
+      fireEvent.click(backdrop);
     });
     expect(useSidebarStore.getState().menuOpen).toBe(false);
   });

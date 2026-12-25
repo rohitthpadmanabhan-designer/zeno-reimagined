@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Box } from "@chakra-ui/react";
 import { MapRef } from "react-map-gl/maplibre";
 
 const NICE_DISTANCES = [
@@ -47,25 +46,11 @@ export function ScaleBar({ mapRef }: { mapRef: MapRef | null }) {
   if (!bar) return null;
 
   return (
-    <Box
-      minW={`${bar.width}px`}
-      whiteSpace="nowrap"
-      borderBottom="2px solid"
-      borderLeft="2px solid"
-      borderRight="2px solid"
-      borderColor="rgba(0,0,0,0.5)"
-      bg="transparent"
-      px={1}
-      textAlign="center"
-      fontSize="0.6rem"
-      color="rgba(0,0,0,0.7)"
-      lineHeight="1.4"
-      _dark={{
-        borderColor: "bg.subtle",
-        color: "fg",
-      }}
+    <div
+      className="border-r-2 border-b-2 border-l-2 border-black/50 bg-transparent px-1 text-center text-[0.6rem] leading-[1.4] whitespace-nowrap text-black/70 dark:border-[var(--zeno-neutral-950)] dark:text-foreground"
+      style={{ minWidth: `${bar.width}px` }}
     >
       {bar.label}
-    </Box>
+    </div>
   );
 }

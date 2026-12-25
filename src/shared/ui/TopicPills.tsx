@@ -1,6 +1,8 @@
 "use client";
 
-import { Button, Flex, type FlexProps } from "@chakra-ui/react";
+import type * as React from "react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 
 /** The list with `code` added, or removed when already there. */
 export function toggleTopic(topics: string[], code: string): string[] {
@@ -9,7 +11,10 @@ export function toggleTopic(topics: string[], code: string): string[] {
     : [...topics, code];
 }
 
-interface TopicPillsProps extends Omit<FlexProps, "onToggle"> {
+interface TopicPillsProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onToggle"
+> {
   /** Topic code → label, from GET /api/profile/config. */
   topics: Record<string, string> | undefined;
   selected: string[];
@@ -18,16 +23,17 @@ interface TopicPillsProps extends Omit<FlexProps, "onToggle"> {
 
 /**
  * The profile's topics as toggle pills, shared by User Profile
- * and the in-chat profile card. Flex props go on the wrapper.
+ * and the in-chat profile card.
  */
 export function TopicPills({
   topics,
   selected,
   onToggle,
-  ...flexProps
+  className,
+  ...rest
 }: TopicPillsProps) {
   return (
-    <Flex gap={2} wrap="wrap" {...flexProps}>
+    <div className={cn("flex flex-wrap gap-2", className)} {...rest}>
       {Object.entries(topics ?? {}).map(([code, label]) => {
         const isSelected = selected.includes(code);
         return (
@@ -36,23 +42,18 @@ export function TopicPills({
           <Button
             key={code}
             size="xs"
-            h="auto"
-            minH={6}
-            maxW="full"
-            py={0.5}
-            whiteSpace="normal"
-            textAlign="start"
-            rounded="full"
-            colorPalette={isSelected ? "primary" : undefined}
-            variant={isSelected ? "solid" : "outline"}
-            bg={isSelected ? undefined : "bg"}
+            variant={isSelected ? "default" : "outline"}
             aria-pressed={isSelected}
             onClick={() => onToggle(code)}
+            className={cn(
+              "h-auto sm:h-auto min-h-6 max-w-full rounded-full py-0.5 text-start whitespace-normal before:rounded-full",
+              !isSelected && "bg-background"
+            )}
           >
             {label}
           </Button>
         );
       })}
-    </Flex>
+    </div>
   );
 }

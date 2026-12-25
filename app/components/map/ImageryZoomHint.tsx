@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useState } from "react";
-import { Flex, useBreakpointValue } from "@chakra-ui/react";
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
 import { useMapWidth } from "@/app/hooks/useMapWidth";
 import { useMapZoom } from "@/src/shared/lib/hooks/use-map-zoom";
+import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
+import { cn } from "@/src/shared/lib/cn";
 import {
   EXPLORATION_PANEL_GAP_PX,
   getMapControlsLeftPx,
@@ -17,14 +18,7 @@ const LEGEND_COLUMN_FROM_RIGHT_PX = 420 + 12;
 
 /**
  * Map overlay shown while visible satellite imagery is below its minimum zoom
- * (Planet only renders from zoom 10). Without it the agent says the imagery
- * is on the map while the map looks unchanged. "Zoom in" flies to the
- * imagery's floor over the middle of its AOI; the pill goes once it renders.
- *
- * Mounted in the legend column, just above the legend. On desktop it moves out
- * into the gap between the chat panel and the legend when the pill fits there;
- * an open catalog column can narrow that gap to a few pixels, and on mobile
- * there is no gap at all.
+ * (Planet only renders from zoom 10).
  */
 export function ImageryZoomHint() {
   const mapRef = useMapStore((s) => s.mapRef);
@@ -38,10 +32,7 @@ export function ImageryZoomHint() {
   const measurePill = useCallback((node: HTMLDivElement | null) => {
     if (node) setPillWidthPx(node.offsetWidth);
   }, []);
-  // On desktop the chat panel (and any catalog column) floats over the map's
-  // left edge, so the canvas centre sits left of the map the user can see.
-  // Mobile's chat is a bottom sheet, leaving the full width visible.
-  const isDesktop = useBreakpointValue({ base: false, md: true });
+  const isDesktop = useMediaQuery("(min-width: 768px)", true);
   const coveredLeftPx = isDesktop
     ? getMapControlsLeftPx(
         isChatFullSize,
@@ -59,19 +50,14 @@ export function ImageryZoomHint() {
     isDesktop && gapPx >= pillWidthPx + 2 * EXPLORATION_PANEL_GAP_PX;
 
   return (
-    <Flex
-      // Beside the legend: spans the gap from the chat panel's right edge to
-      // the legend column's left edge, so the pill centres between the two,
-      // bottom-aligned with the legend. Otherwise it stacks above the legend.
-      {...(besideLegend && {
-        position: "absolute",
-        bottom: 0,
-        right: "100%",
-        w: `${gapPx}px`,
-      })}
-      flexShrink={0}
-      justifyContent="center"
-      pointerEvents="none"
+    <div
+      className={cn(
+        "pointer-events-none flex shrink-0 justify-center",
+        besideLegend && "absolute right-full bottom-0"
+      )}
+      style={
+        besideLegend ? { position: "absolute", width: `${gapPx}px` } : undefined
+      }
     >
       <ImageryZoomPill
         ref={measurePill}
@@ -84,6 +70,6 @@ export function ImageryZoomHint() {
           mapRef?.getMap().flyTo({ ...target, offset: [coveredLeftPx / 2, 0] })
         }
       />
-    </Flex>
+    </div>
   );
 }

@@ -1,15 +1,7 @@
-import {
-  Box,
-  Button,
-  Flex,
-  Text,
-  chakra,
-  useClipboard,
-} from "@chakra-ui/react";
 import { CopyIcon, SparkleIcon } from "@phosphor-icons/react";
-const Sparkle = chakra(SparkleIcon);
-
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { useCopyToClipboard } from "@/src/shared/lib/hooks/use-copy-to-clipboard";
 
 interface CopySelectionTooltipProps {
   children: React.ReactNode;
@@ -33,7 +25,7 @@ export default function CopySelectionTooltip({
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   const [selectedText, setSelectedText] = useState("");
-  const clipboard = useClipboard({ value: selectedText });
+  const { copyToClipboard } = useCopyToClipboard();
   const [position, setPosition] = useState<{ top: number; left: number }>({
     top: 0,
     left: 0,
@@ -153,48 +145,37 @@ export default function CopySelectionTooltip({
   }, [updateFromSelection, isSelectionInside, visible]);
 
   const handleCopy = () => {
-    clipboard.copy();
+    copyToClipboard(selectedText);
     setVisible(false);
   };
 
   return (
-    <Box position="relative" ref={containerRef} userSelect="text">
+    <div ref={containerRef} className="relative select-text">
       {children}
       {enabled && visible && (
-        <Box
-          position="absolute"
-          top={`${position.top}px`}
-          left={`${position.left}px`}
-          zIndex="tooltip"
-          bg="bg"
-          color="fg"
-          borderRadius="md"
-          shadow="md"
-          borderWidth="1px"
-          borderColor="border"
-          maxW={{ base: "calc(100% - 16px)", md: "560px" }}
-          p="2.5"
+        <div
           ref={tooltipRef}
+          className="absolute z-50 max-w-[calc(100%-16px)] rounded-md border border-border bg-background p-2.5 text-foreground shadow-md md:max-w-[560px]"
+          style={{ top: `${position.top}px`, left: `${position.left}px` }}
         >
-          <Flex align="center" gap="2">
-            <Sparkle color="secondary.500" weight="fill" />
-            <Text fontSize="xs" flex="1">
-              {notice}
-            </Text>
+          <div className="flex items-center gap-2">
+            <SparkleIcon
+              weight="fill"
+              className="size-4 shrink-0 text-[var(--zeno-secondary-500)]"
+            />
+            <p className="flex-1 text-xs">{notice}</p>
             <Button
               size="xs"
+              variant="default"
               onClick={handleCopy}
-              colorPalette="primary"
-              variant="solid"
-              display="inline-flex"
-              gap="1"
+              className="inline-flex gap-1"
             >
               <CopyIcon />
               Copy
             </Button>
-          </Flex>
-        </Box>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

@@ -15,10 +15,7 @@ export function LegendDatasetsButton() {
       contextType="layer"
       onClick={toggleDataCatalog}
       active={dataCatalogOpen}
-      bg="#FFFFFF"
-      h="20px"
-      px="6px"
-      fontSize="11px"
+      className="h-5 sm:h-5 bg-white px-1.5 text-[11px] sm:text-[11px]"
     />
   );
 }

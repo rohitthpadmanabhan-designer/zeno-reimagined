@@ -1,14 +1,5 @@
 import { ReactNode } from "react";
 import {
-  Box,
-  Button,
-  ButtonGroup,
-  Flex,
-  Heading,
-  Text,
-  Link as ChakraLink,
-} from "@chakra-ui/react";
-import {
   BellRingingIcon,
   ChartBarIcon,
   ExamIcon,
@@ -18,6 +9,8 @@ import {
   UserIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import { Link } from "@/src/shared/lib/router";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import useAuthStore from "@/app/store/authStore";
@@ -53,92 +46,74 @@ export default function SettingsShell({
   const { logout } = useLogout();
 
   return (
-    <Box
-      display="grid"
-      gridTemplateColumns="20rem 1fr"
-      height="100vh"
-      maxH="100vh"
-    >
-      <Flex flexDir="column" bg="bg.subtle" px={6} py={8} maxH="100%" gap={6}>
+    <div className="grid h-screen max-h-screen grid-cols-[20rem_1fr]">
+      <div className="flex max-h-full flex-col gap-6 bg-[var(--zeno-neutral-200)] px-6 py-8">
         <BackToMapLink />
-        <ChakraLink
-          as={Link}
+        <Link
           href="/"
-          display="flex"
-          alignItems="center"
-          gap="2"
-          transition="opacity 0.24s ease"
-          _hover={{ opacity: 0.8, textDecor: "none" }}
+          className="flex items-center gap-2 no-underline transition-opacity duration-200 ease-out hover:no-underline hover:opacity-80"
         >
-          <Heading m={0}>
-            Global Nature Watch{" "}
-            <Text as="span" fontWeight="normal">
-              Horizon
-            </Text>
-          </Heading>
-        </ChakraLink>
-        <ButtonGroup
-          size="sm"
-          w="full"
-          gap={2}
-          variant="outline"
-          _hover={{ "& > :not(:hover)": { opacity: "0.5" } }}
-          css={{ "& > *": { justifyContent: "flex-start", width: "100%" } }}
-          colorPalette="gray"
-          orientation="vertical"
-          alignItems="stretch"
-        >
+          <h1 className="m-0 text-xl font-semibold text-[var(--zeno-neutral-900)]">
+            Global Nature Watch <span className="font-normal">Horizon</span>
+          </h1>
+        </Link>
+        <div className="group/nav flex w-full flex-col items-stretch gap-2">
           <Button
-            asChild
-            bg={activePath === "/dashboard" ? "bg.muted" : undefined}
+            size="sm"
+            variant="outline"
+            render={<Link href="/dashboard" />}
+            className={cn(
+              "w-full justify-start transition-opacity group-hover/nav:[&:not(:hover)]:opacity-50",
+              activePath === "/dashboard" && "bg-[var(--zeno-neutral-300)]"
+            )}
           >
-            <Link href="/dashboard">
-              <UserCircleIcon />
-              {t("account.profile")}
-            </Link>
+            <UserCircleIcon />
+            {t("account.profile")}
           </Button>
           {userType === "superuser" &&
             SUPERUSER_LINKS.map(({ path, label, Icon }) => (
               <Button
                 key={path}
-                asChild
-                bg={activePath === path ? "bg.muted" : undefined}
+                size="sm"
+                variant="outline"
+                render={<Link href={path} />}
+                className={cn(
+                  "w-full justify-start transition-opacity group-hover/nav:[&:not(:hover)]:opacity-50",
+                  activePath === path && "bg-[var(--zeno-neutral-300)]"
+                )}
               >
-                <Link href={path}>
-                  <Icon />
-                  {label}
-                </Link>
+                <Icon />
+                {label}
               </Button>
             ))}
-          <Button asChild>
-            <Link href={PREVIEW_HELP_CENTER_URL} target="_blank">
-              <LifebuoyIcon />
-              {t("nav.help")}
-            </Link>
+          <Button
+            size="sm"
+            variant="outline"
+            render={<Link href={PREVIEW_HELP_CENTER_URL} target="_blank" />}
+            className="w-full justify-start transition-opacity group-hover/nav:[&:not(:hover)]:opacity-50"
+          >
+            <LifebuoyIcon />
+            {t("nav.help")}
           </Button>
-        </ButtonGroup>
-        <Box mt="auto" bg="bg" rounded="sm">
+        </div>
+        <div className="mt-auto rounded-sm bg-background">
           <AvailablePromptsCard />
-        </Box>
+        </div>
         <Button
           size="sm"
-          w="full"
-          gap={2}
           variant="outline"
-          justifyContent="flex-start"
+          className="w-full justify-start gap-2"
           onClick={logout}
           title={t("account.signOut")}
         >
           <UserIcon />
-          <Text mr="auto" truncate maxW="180px">
+          <span className="mr-auto max-w-[180px] truncate">
             {userEmail || t("settings.user")}
-          </Text>
+          </span>
           <SignOutIcon />
         </Button>
-      </Flex>
-      <Box maxH="100%" overflowY="auto">
-        {children}
-      </Box>
-    </Box>
+      </div>
+      <div className="max-h-full overflow-y-auto">{children}</div>
+    </div>
   );
 }

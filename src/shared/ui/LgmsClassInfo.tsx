@@ -1,5 +1,3 @@
-import { Box, Text } from "@chakra-ui/react";
-
 import { lgmsClassDescription } from "@/src/shared/lib/lgms-classes";
 
 import { InfoTitle, InfoTooltip } from "./InfoTooltip";
@@ -28,10 +26,10 @@ export function LgmsClassInfo({
 
   return (
     <InfoTooltip about={label} size={size}>
-      <Box maxW="280px">
+      <div className="max-w-[280px]">
         <InfoTitle>{label}</InfoTitle>
-        <Text>{description}</Text>
-      </Box>
+        <p>{description}</p>
+      </div>
     </InfoTooltip>
   );
 }

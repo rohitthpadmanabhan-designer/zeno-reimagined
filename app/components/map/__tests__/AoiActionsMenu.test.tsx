@@ -43,13 +43,10 @@ const renderMenu = () =>
     </ChakraProvider>
   );
 
-// Ark UI (Chakra v3) opens a menu on pointerdown, not click.
 const openMenu = async () => {
   const trigger = screen.getByRole("button", {
     name: /Actions for Paraná, Brazil/i,
   });
-  fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" });
-  fireEvent.pointerUp(trigger, { button: 0, pointerType: "mouse" });
   fireEvent.click(trigger);
   await screen.findByRole("menu");
 };

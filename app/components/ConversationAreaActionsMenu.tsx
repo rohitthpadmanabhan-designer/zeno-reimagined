@@ -1,6 +1,5 @@
-import { Menu } from "@chakra-ui/react";
 import { FloppyDiskIcon, XIcon } from "@phosphor-icons/react";
-
+import { MenuItem } from "@/src/shared/ui/coss/menu";
 import { toaster } from "@/src/shared/ui/toaster";
 import type { Layer } from "@/app/store/layerManagerSlice";
 import useMapStore from "@/app/store/mapStore";
@@ -44,19 +43,18 @@ export default function ConversationAreaActionsMenu({
   return (
     <AreaCardMenu label={`Actions for ${name}`}>
       {savable.length > 0 && (
-        <Menu.Item
-          value="save"
-          color="fg.muted"
-          onSelect={() => void handleSave()}
+        <MenuItem
+          className="text-muted-foreground"
+          onClick={() => void handleSave()}
         >
           <FloppyDiskIcon />
           Save area
-        </Menu.Item>
+        </MenuItem>
       )}
-      <Menu.Item value="remove" color="fg.muted" onSelect={handleRemove}>
+      <MenuItem className="text-muted-foreground" onClick={handleRemove}>
         <XIcon />
         Remove from conversation
-      </Menu.Item>
+      </MenuItem>
     </AreaCardMenu>
   );
 }
@@ -81,18 +79,19 @@ function saveResultToast(
       duration: 4000,
     };
   }
-  if (rejected.length === results.length) {
+  const saved = results.length - rejected.length;
+  if (saved === 0) {
     return {
       title: "Already in your areas",
-      description: `"${name}" is already in your areas.`,
+      description: `“${name}” is already in your areas.`,
       type: "info",
       duration: 4000,
     };
   }
   return {
     title: "Area saved",
-    description: `"${name}" is now in your areas.`,
+    description: `“${name}” was added to your areas.`,
     type: "success",
-    duration: 3000,
+    duration: 4000,
   };
 }

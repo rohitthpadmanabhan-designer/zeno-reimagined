@@ -1,25 +1,23 @@
-import { Box } from "@chakra-ui/react";
-import type { BoxProps } from "@chakra-ui/react";
+import { cn } from "@/src/shared/lib/cn";
 
 /**
  * ColorBar component rendering a horizontal color bar (gradient or solid).
  * @param props.color - CSS color or gradient string.
  */
-export function ColorBar(props: {
-  color: string;
-  borderRadius?: BoxProps["borderRadius"];
-}) {
+export function ColorBar(props: { color: string; borderRadius?: string }) {
   const { color, borderRadius = "full" } = props;
 
   return (
-    <Box
+    <div
       aria-hidden
-      height={2}
-      width="100%"
-      bg={color}
-      borderRadius={borderRadius}
-      boxShadow="inset 0 0 0 1px {colors.gray.100}"
-      h={2}
+      className={cn(
+        "h-2 w-full shadow-[inset_0_0_0_1px_#f4f4f5]",
+        borderRadius === "full" ? "rounded-full" : undefined
+      )}
+      style={{
+        background: color,
+        borderRadius: borderRadius !== "full" ? borderRadius : undefined,
+      }}
     />
   );
 }

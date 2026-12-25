@@ -1,0 +1,460 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-highlight: var(--code-highlight);
+
+  /* Zeno brand scales preserved from src/shared/ui/theme/index.tsx */
+  --color-brand-25: var(--zeno-primary-25);
+  --color-brand-50: var(--zeno-primary-50);
+  --color-brand-100: var(--zeno-primary-100);
+  --color-brand-200: var(--zeno-primary-200);
+  --color-brand-300: var(--zeno-primary-300);
+  --color-brand-400: var(--zeno-primary-400);
+  --color-brand-500: var(--zeno-primary-500);
+  --color-brand-600: var(--zeno-primary-600);
+  --color-brand-700: var(--zeno-primary-700);
+  --color-brand-800: var(--zeno-primary-800);
+  --color-brand-900: var(--zeno-primary-900);
+  --color-brand-950: var(--zeno-primary-950);
+
+  --color-zeno-neutral-50: var(--zeno-neutral-50);
+  --color-zeno-neutral-100: var(--zeno-neutral-100);
+  --color-zeno-neutral-200: var(--zeno-neutral-200);
+  --color-zeno-neutral-300: var(--zeno-neutral-300);
+  --color-zeno-neutral-400: var(--zeno-neutral-400);
+  --color-zeno-neutral-500: var(--zeno-neutral-500);
+  --color-zeno-neutral-600: var(--zeno-neutral-600);
+  --color-zeno-neutral-700: var(--zeno-neutral-700);
+  --color-zeno-neutral-800: var(--zeno-neutral-800);
+  --color-zeno-neutral-900: var(--zeno-neutral-900);
+  --color-zeno-neutral-950: var(--zeno-neutral-950);
+
+  --color-zeno-secondary-50: var(--zeno-secondary-50);
+  --color-zeno-secondary-100: var(--zeno-secondary-100);
+  --color-zeno-secondary-200: var(--zeno-secondary-200);
+  --color-zeno-secondary-300: var(--zeno-secondary-300);
+  --color-zeno-secondary-400: var(--zeno-secondary-400);
+  --color-zeno-secondary-500: var(--zeno-secondary-500);
+  --color-zeno-secondary-600: var(--zeno-secondary-600);
+  --color-zeno-secondary-700: var(--zeno-secondary-700);
+  --color-zeno-secondary-800: var(--zeno-secondary-800);
+  --color-zeno-secondary-900: var(--zeno-secondary-900);
+  --color-zeno-secondary-950: var(--zeno-secondary-950);
+
+  --color-mint-50: var(--zeno-mint-50);
+  --color-mint-100: var(--zeno-mint-100);
+  --color-mint-200: var(--zeno-mint-200);
+  --color-mint-300: var(--zeno-mint-300);
+  --color-mint-400: var(--zeno-mint-400);
+  --color-mint-500: var(--zeno-mint-500);
+  --color-mint-600: var(--zeno-mint-600);
+  --color-mint-700: var(--zeno-mint-700);
+  --color-mint-800: var(--zeno-mint-800);
+  --color-mint-900: var(--zeno-mint-900);
+  --color-mint-950: var(--zeno-mint-950);
+
+  --color-berenjena-50: var(--zeno-berenjena-50);
+  --color-berenjena-100: var(--zeno-berenjena-100);
+  --color-berenjena-200: var(--zeno-berenjena-200);
+  --color-berenjena-300: var(--zeno-berenjena-300);
+  --color-berenjena-400: var(--zeno-berenjena-400);
+  --color-berenjena-500: var(--zeno-berenjena-500);
+  --color-berenjena-600: var(--zeno-berenjena-600);
+  --color-berenjena-700: var(--zeno-berenjena-700);
+  --color-berenjena-800: var(--zeno-berenjena-800);
+  --color-berenjena-900: var(--zeno-berenjena-900);
+  --color-berenjena-950: var(--zeno-berenjena-950);
+
+  --color-zeno-lime-100: var(--zeno-lime-100);
+  --color-zeno-lime-400: var(--zeno-lime-400);
+  --color-zeno-lime-700: var(--zeno-lime-700);
+
+  --color-link: var(--zeno-fg-link);
+  --color-notification: var(--zeno-notification);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-toast-success-odd: toast-success-odd 0.32s
+    cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s
+    cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s
+    cubic-bezier(0.5, 1, 0.89, 1);
+  @keyframes skeleton {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes toast-success-odd {
+    0% {
+      scale: 1;
+    }
+    30% {
+      scale: 1.025;
+    }
+    60% {
+      scale: 0.99;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes toast-error-odd {
+    0% {
+      translate: 0 0;
+    }
+    25% {
+      translate: -3px 0;
+    }
+    50% {
+      translate: 3px 0;
+    }
+    75% {
+      translate: -3px 0;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+  @keyframes toast-success-even {
+    0% {
+      scale: 1;
+    }
+    30% {
+      scale: 1.025;
+    }
+    60% {
+      scale: 0.99;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes toast-error-even {
+    0% {
+      translate: 0 0;
+    }
+    25% {
+      translate: -3px 0;
+    }
+    50% {
+      translate: 3px 0;
+    }
+    75% {
+      translate: -3px 0;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Zeno Brand Palette (exact values from legacy Chakra theme) */
+  --zeno-primary-25: #f7f9ff;
+  --zeno-primary-50: #e0e8ff;
+  --zeno-primary-100: #d7dff2;
+  --zeno-primary-200: #afbfe6;
+  --zeno-primary-300: #7898d7;
+  --zeno-primary-400: #3361c0;
+  --zeno-primary-500: #0041b1;
+  --zeno-primary-600: #0a3785;
+  --zeno-primary-700: #002c6c;
+  --zeno-primary-800: #022456;
+  --zeno-primary-900: #0e1e3c;
+  --zeno-primary-950: #000828;
+
+  --zeno-neutral-50: #ffffff;
+  --zeno-neutral-100: #ffffff;
+  --zeno-neutral-200: #f4f5f7;
+  --zeno-neutral-300: #e1e2e6;
+  --zeno-neutral-400: #b2b7bd;
+  --zeno-neutral-500: #656e7b;
+  --zeno-neutral-600: #394048;
+  --zeno-neutral-700: #282d33;
+  --zeno-neutral-800: #212629;
+  --zeno-neutral-900: #13171a;
+  --zeno-neutral-950: #02070b;
+
+  --zeno-secondary-50: #fcfee7;
+  --zeno-secondary-100: #f8f8d6;
+  --zeno-secondary-200: #f0f4b4;
+  --zeno-secondary-300: #e2ed7d;
+  --zeno-secondary-400: #cad470;
+  --zeno-secondary-500: #9ca25a;
+  --zeno-secondary-600: #7b8044;
+  --zeno-secondary-700: #5b5f3a;
+  --zeno-secondary-800: #42442c;
+  --zeno-secondary-900: #323625;
+  --zeno-secondary-950: #242e05;
+
+  --zeno-mint-50: #e2fff8;
+  --zeno-mint-100: #b6fde9;
+  --zeno-mint-200: #89fadc;
+  --zeno-mint-300: #5cf2cf;
+  --zeno-mint-400: #35eac2;
+  --zeno-mint-500: #00dca7;
+  --zeno-mint-600: #00b086;
+  --zeno-mint-700: #008465;
+  --zeno-mint-800: #005a45;
+  --zeno-mint-900: #003126;
+  --zeno-mint-950: #001a14;
+
+  --zeno-berenjena-50: #fbe9f7;
+  --zeno-berenjena-100: #efcde5;
+  --zeno-berenjena-200: #e2b2d2;
+  --zeno-berenjena-300: #d596bf;
+  --zeno-berenjena-400: #c57aac;
+  --zeno-berenjena-500: #895277;
+  --zeno-berenjena-600: #9b6488;
+  --zeno-berenjena-700: #734563;
+  --zeno-berenjena-800: #4e2f44;
+  --zeno-berenjena-900: #2a1a25;
+  --zeno-berenjena-950: #170e14;
+
+  --zeno-lime-100: #f7fbd9;
+  --zeno-lime-400: #e3f37f;
+  --zeno-lime-700: #8e9954;
+
+  --zeno-cyan-500: #01b9f3;
+  --zeno-indigo-500: #6f6fdf;
+  --zeno-purple-500: #ba4aff;
+  --zeno-pink-500: #f26798;
+  --zeno-red-500: #ff452c;
+  --zeno-orange-500: #ff9916;
+  --zeno-yellow-500: #ffd80b;
+  --zeno-green-500: #00a651;
+
+  --zeno-fg-link: #0049aa;
+  --zeno-notification: #2495e0;
+  --lcl-gradient-light: linear-gradient(
+    107deg,
+    #cce2ff 5.2%,
+    #e0f1fa 14.44%,
+    #f8fce4 69.9%
+  );
+
+  /* Coss UI semantic tokens (light) mapped to Zeno brand specifications */
+  --background: var(--zeno-neutral-50);
+  --foreground: var(--zeno-neutral-800);
+  --card: var(--zeno-neutral-50);
+  --card-foreground: var(--zeno-neutral-800);
+  --popover: var(--zeno-neutral-50);
+  --popover-foreground: var(--zeno-neutral-800);
+  --primary: var(--zeno-primary-500);
+  --primary-foreground: var(--zeno-primary-50);
+  --secondary: var(--zeno-secondary-400);
+  --secondary-foreground: var(--zeno-secondary-800);
+  --muted: var(--zeno-neutral-200);
+  --muted-foreground: var(--zeno-neutral-600);
+  --accent: --alpha(var(--color-black) / 4%);
+  --accent-foreground: var(--zeno-neutral-800);
+  --destructive: var(--zeno-red-500);
+  --destructive-foreground: var(--color-red-700);
+  --info: var(--zeno-primary-600);
+  --info-foreground: var(--zeno-primary-700);
+  --success: var(--zeno-green-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--zeno-orange-500);
+  --warning-foreground: var(--color-amber-700);
+  --border: var(--zeno-neutral-200);
+  --input: var(--zeno-neutral-300);
+  --ring: var(--zeno-primary-500);
+
+  --chart-1: var(--color-orange-600);
+  --chart-2: var(--color-teal-600);
+  --chart-3: var(--color-cyan-900);
+  --chart-4: var(--color-amber-400);
+  --chart-5: var(--color-amber-500);
+
+  --code: var(--zeno-neutral-50);
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-black) / 4%);
+
+  --sidebar: var(--zeno-neutral-50);
+  --sidebar-foreground: var(--zeno-neutral-800);
+  --sidebar-primary: var(--zeno-primary-500);
+  --sidebar-primary-foreground: var(--zeno-primary-50);
+  --sidebar-accent: var(--zeno-primary-25);
+  --sidebar-accent-foreground: var(--zeno-neutral-900);
+  --sidebar-border: var(--zeno-neutral-200);
+  --sidebar-ring: var(--zeno-primary-500);
+}
+
+.dark {
+  --background: var(--zeno-neutral-950);
+  --foreground: var(--zeno-neutral-50);
+  --card: var(--zeno-neutral-950);
+  --card-foreground: var(--zeno-neutral-50);
+  --popover: var(--zeno-neutral-950);
+  --popover-foreground: var(--zeno-neutral-50);
+  --primary: var(--zeno-primary-600);
+  --primary-foreground: var(--zeno-primary-50);
+  --secondary: var(--zeno-secondary-400);
+  --secondary-foreground: var(--zeno-secondary-300);
+  --muted: var(--zeno-neutral-900);
+  --muted-foreground: var(--zeno-neutral-400);
+  --accent: --alpha(var(--color-white) / 4%);
+  --accent-foreground: var(--zeno-neutral-100);
+  --destructive: var(--color-red-500);
+  --destructive-foreground: var(--color-red-400);
+  --info: var(--zeno-primary-300);
+  --info-foreground: var(--zeno-primary-200);
+  --success: var(--zeno-green-500);
+  --success-foreground: var(--color-emerald-400);
+  --warning: var(--zeno-orange-500);
+  --warning-foreground: var(--color-amber-400);
+  --border: var(--zeno-neutral-800);
+  --input: var(--zeno-neutral-700);
+  --ring: var(--zeno-primary-500);
+
+  --chart-1: var(--color-blue-700);
+  --chart-2: var(--color-emerald-500);
+  --chart-3: var(--color-amber-500);
+  --chart-4: var(--color-purple-500);
+  --chart-5: var(--color-rose-500);
+
+  --code: var(--zeno-neutral-950);
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-white) / 4%);
+
+  --sidebar: var(--zeno-neutral-950);
+  --sidebar-foreground: var(--zeno-neutral-100);
+  --sidebar-primary: var(--zeno-primary-500);
+  --sidebar-primary-foreground: var(--zeno-primary-50);
+  --sidebar-accent: --alpha(var(--color-white) / 4%);
+  --sidebar-accent-foreground: var(--zeno-neutral-100);
+  --sidebar-border: var(--zeno-neutral-800);
+  --sidebar-ring: var(--zeno-primary-500);
+}
+
+@keyframes fillWidth {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: -100%;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dragLift {
+  from {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@keyframes vpDotBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes dynamicSlideLeft {
+  from {
+    transform: translateX(var(--start-x));
+  }
+  to {
+    transform: translateX(var(--end-x));
+  }
+}
+
+@keyframes dynamicSlideRight {
+  from {
+    transform: translateX(var(--start-x));
+  }
+  to {
+    transform: translateX(var(--end-x));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+}

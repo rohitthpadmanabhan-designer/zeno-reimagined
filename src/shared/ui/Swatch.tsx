@@ -1,5 +1,3 @@
-import { Box } from "@chakra-ui/react";
-
 import { isPaintReference } from "@/src/shared/lib/paint";
 
 /**
@@ -18,26 +16,24 @@ export function Swatch({
 }) {
   if (isPaintReference(color)) {
     return (
-      <Box
-        as="span"
-        w={`${width}px`}
-        h={`${height}px`}
-        flexShrink={0}
-        lineHeight={0}
+      <span
+        className="inline-block shrink-0 leading-none"
+        style={{ width: `${width}px`, height: `${height}px` }}
       >
         <svg width={width} height={height} aria-hidden focusable="false">
           <rect width={width} height={height} rx="2" fill={color} />
         </svg>
-      </Box>
+      </span>
     );
   }
   return (
-    <Box
-      w={`${width}px`}
-      h={`${height}px`}
-      rounded="2px"
-      bg={color}
-      flexShrink={0}
+    <div
+      className="shrink-0 rounded-[2px]"
+      style={{
+        width: `${width}px`,
+        height: `${height}px`,
+        backgroundColor: color,
+      }}
     />
   );
 }

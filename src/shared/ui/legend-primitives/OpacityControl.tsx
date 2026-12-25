@@ -1,5 +1,11 @@
+import * as React from "react";
 import { useEffect, useState } from "react";
-import { Popover, Slider } from "@chakra-ui/react";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { Slider } from "@/src/shared/ui/coss/slider";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -21,54 +27,42 @@ export function OpacityControl(props: {
     setDraftValue(value);
   }, [value]);
 
+  const trigger = React.isValidElement(children) ? (
+    <PopoverTrigger render={children} />
+  ) : (
+    <PopoverTrigger>{children}</PopoverTrigger>
+  );
+
   return (
-    <Popover.Root
-      positioning={{
-        placement: "top",
-        strategy: "fixed",
-        hideWhenDetached: true,
-      }}
-      size="xs"
-    >
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content maxW="15rem">
-          <Popover.Arrow>
-            <Popover.ArrowTip />
-          </Popover.Arrow>
-          <Popover.Body>
-            <Slider.Root
-              value={[draftValue]}
-              onValueChange={(v) => setDraftValue(v.value[0])}
-              onValueChangeEnd={() => onValueChange(draftValue)}
-              size="sm"
-            >
-              <Slider.Control>
-                <Slider.Track>
-                  <Slider.Range />
-                </Slider.Track>
-                <Slider.Thumb index={0} aria-label={t("legend.opacity.slider")}>
-                  <Slider.DraggingIndicator
-                    layerStyle="fill.solid"
-                    top="6"
-                    rounded="sm"
-                    px="1.5"
-                  >
-                    <Slider.ValueText />
-                  </Slider.DraggingIndicator>
-                </Slider.Thumb>
-                <Slider.Marks
-                  marks={[
-                    { value: 0, label: "0%" },
-                    { value: 50, label: "50%" },
-                    { value: 100, label: "100%" },
-                  ]}
-                />
-              </Slider.Control>
-            </Slider.Root>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+    <Popover>
+      {trigger}
+      <PopoverPopup side="top" align="center" className="w-60 max-w-60">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>{t("legend.opacity.slider")}</span>
+            <span className="font-mono tabular-nums">{draftValue}%</span>
+          </div>
+          <Slider
+            value={draftValue}
+            min={0}
+            max={100}
+            getAriaLabel={() => t("legend.opacity.slider")}
+            onValueChange={(next) => {
+              const v = Array.isArray(next) ? next[0] : next;
+              setDraftValue(v);
+            }}
+            onValueCommitted={(next) => {
+              const v = Array.isArray(next) ? next[0] : next;
+              onValueChange(v);
+            }}
+          />
+          <div className="flex justify-between text-[11px] text-muted-foreground">
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }

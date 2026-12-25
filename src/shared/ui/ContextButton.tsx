@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { Button, ButtonProps } from "@chakra-ui/react";
 import {
   CalendarBlankIcon,
   PolygonIcon,
   StackSimpleIcon,
 } from "@phosphor-icons/react";
+import { Button, type ButtonProps } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 export const ChatContextOptions = {
@@ -40,23 +41,20 @@ export function PanelToggleButton({
   icon,
   label,
   active,
+  className,
   ...props
 }: PanelToggleButtonProps) {
   return (
     <Button
       size="xs"
       variant="outline"
-      borderRadius="sm"
-      borderColor={active ? "primary.solid" : "#E0E2E5"}
-      color={active ? "primary.solid" : undefined}
       aria-expanded={active}
-      borderWidth="1px"
-      px="2"
-      h="8"
-      gap="1"
-      fontSize="xs"
-      fontWeight="normal"
       aria-label={label}
+      className={cn(
+        "h-8 sm:h-8 gap-1 rounded-sm border px-2 text-xs sm:text-xs font-normal shadow-none before:hidden",
+        active ? "border-primary text-primary" : "border-[#E0E2E5]",
+        className
+      )}
       {...props}
     >
       {icon}

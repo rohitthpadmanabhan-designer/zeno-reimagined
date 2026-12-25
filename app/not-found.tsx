@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Box, Container, Heading, Text, Flex } from "@chakra-ui/react";
 import { WarningIcon } from "@phosphor-icons/react";
 import { Link } from "@/src/shared/lib/router";
 import LclLogo from "@/src/shared/ui/LclLogo";
@@ -7,10 +6,8 @@ import LclLogo from "@/src/shared/ui/LclLogo";
 const NOT_FOUND_MESSAGE = (
   <>
     The link you entered does not exist. Please check the link or visit our{" "}
-    <Link href="/">
-      <Text as="span" textDecoration="underline" color="primary.solid">
-        home page
-      </Text>
+    <Link href="/" className="text-primary underline">
+      home page
     </Link>
     .
   </>
@@ -27,145 +24,71 @@ export default function NotFound({
   code?: string | null;
 }) {
   return (
-    <Box>
-      <Box
-        bg="bg.subtle"
-        h={{ base: "calc(100vh - 5.5rem)", md: "calc(100vh - 3.5rem)" }}
-        display="flex"
-        flexDir="column"
-        justifyContent="space-around"
-      >
-        <Flex alignItems="center" gap="2" justifyContent="center">
+    <div>
+      <div className="flex h-[calc(100vh-5.5rem)] flex-col justify-around bg-[var(--zeno-neutral-200)] md:h-[calc(100vh-3.5rem)]">
+        <div className="flex items-center justify-center gap-2">
           <LclLogo avatarOnly />
-          <Heading size="2xl" m={0}>
+          <h1 className="m-0 text-2xl font-semibold text-[var(--zeno-neutral-900)]">
             Global Nature Watch
-          </Heading>
-        </Flex>
-        <Container maxW="2xl" textAlign="center" alignContent="center">
-          <Heading size={{ base: "4xl", md: "6xl" }} color="primary.800">
+          </h1>
+        </div>
+        <div className="mx-auto max-w-2xl px-4 text-center">
+          <h2 className="text-4xl font-semibold text-[var(--zeno-primary-800)] md:text-6xl">
             {title}
-          </Heading>
-          <Heading as="p" size="2xl" fontWeight="normal">
+          </h2>
+          <p className="mt-2 text-2xl font-normal text-[var(--zeno-neutral-900)]">
             {message}
-          </Heading>
-        </Container>
+          </p>
+        </div>
         {code && (
-          <Container
-            maxW="md"
-            bg="red.100"
-            rounded="2xl"
-            p={5}
-            mb={10}
-            animationName="slide-from-bottom-full, fade-in"
-            animationDuration="0.4s, 0.6s"
-            animationTimingFunction="ease-out, ease-out"
-            animationFillMode="forwards, forwards"
-            animationIterationCount="1, 1"
-          >
-            <Flex gap={2}>
-              <Box
-                bg="red.200"
-                h={4}
-                w={4}
-                rounded="full"
-                opacity={0}
-                animationName="fade-in"
-                animationDuration="0.2s"
-                animationDelay="0.4s"
-                animationTimingFunction="ease-out"
-                animationFillMode="forwards"
-                animationIterationCount="1"
-              />
-              <Box
-                bg="red.200"
-                h={4}
-                w={4}
-                rounded="full"
-                opacity={0}
-                animationName="fade-in"
-                animationDuration="0.2s"
-                animationDelay="0.5s"
-                animationTimingFunction="ease-out"
-                animationFillMode="forwards"
-                animationIterationCount="1"
-              />
-              <Box
-                bg="red.200"
-                h={4}
-                w={4}
-                rounded="full"
-                opacity={0}
-                animationName="fade-in"
-                animationDuration="0.2s"
-                animationDelay="0.6s"
-                animationTimingFunction="ease-out"
-                animationFillMode="forwards"
-                animationIterationCount="1"
-              />
-            </Flex>
-            <Flex
-              gap={4}
-              alignItems="center"
-              justifyContent="center"
-              color="red.700"
-              marginInline={"auto"}
-              p={20}
-              px={16}
-              opacity={0}
-              animationName="fade-in"
-              animationDuration="1s"
-              animationDelay="0.4s"
-              animationTimingFunction="ease-out"
-              animationFillMode="forwards"
-              animationIterationCount="1"
-            >
+          <div className="mx-auto mb-10 w-full max-w-md rounded-2xl bg-red-100 p-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex gap-2">
+              <div className="h-4 w-4 rounded-full bg-red-200" />
+              <div className="h-4 w-4 rounded-full bg-red-200" />
+              <div className="h-4 w-4 rounded-full bg-red-200" />
+            </div>
+            <div className="mx-auto flex items-center justify-center gap-4 px-16 py-20 text-red-700">
               <WarningIcon size={64} weight="fill" />
-              <Heading m={0} size="7xl" fontWeight="normal" color="current">
+              <span className="m-0 text-7xl font-normal text-current">
                 {code}
-              </Heading>
-            </Flex>
-          </Container>
+              </span>
+            </div>
+          </div>
         )}
-      </Box>
-      <Box
-        as="footer"
-        display="flex"
-        flexDirection={{ base: "column", md: "row" }}
-        justifyContent={{ base: "center", md: "space-between" }}
-        alignItems="center"
-        mt="auto"
-        bg="white"
-        p={4}
-        fontSize="sm"
-      >
-        <Flex alignItems="center" gap="2">
+      </div>
+      <footer className="mt-auto flex flex-col items-center justify-center gap-4 bg-white p-4 text-sm md:flex-row md:justify-between">
+        <div className="flex items-center gap-2">
           <LclLogo avatarOnly />
-          <Text>Global Nature Watch</Text>
-        </Flex>
-        <Flex gap={6}>
-          <a href="https://www.wri.org/about/privacy-policy">
-            <Text as="span" textDecoration="underline" color="text.muted">
-              Privacy Policy
-            </Text>
+          <span>Global Nature Watch</span>
+        </div>
+        <div className="flex gap-6">
+          <a
+            href="https://www.wri.org/about/privacy-policy"
+            className="text-muted-foreground underline"
+          >
+            Privacy Policy
           </a>
-          <a href="https://help.horizon.globalnaturewatch.org/privacy-and-terms/global-nature-watch-ai-privacy-policy">
-            <Text as="span" textDecoration="underline" color="text.muted">
-              AI Privacy Policy
-            </Text>
+          <a
+            href="https://help.horizon.globalnaturewatch.org/privacy-and-terms/global-nature-watch-ai-privacy-policy"
+            className="text-muted-foreground underline"
+          >
+            AI Privacy Policy
           </a>
-          <a href="https://www.wri.org/about/legal/general-terms-use">
-            <Text as="span" textDecoration="underline" color="text.muted">
-              Terms of Use
-            </Text>
+          <a
+            href="https://www.wri.org/about/legal/general-terms-use"
+            className="text-muted-foreground underline"
+          >
+            Terms of Use
           </a>
-          <a href="https://help.horizon.globalnaturewatch.org/global-nature-watch-ai-terms-of-use">
-            <Text as="span" textDecoration="underline" color="text.muted">
-              AI Terms of Use
-            </Text>
+          <a
+            href="https://help.horizon.globalnaturewatch.org/global-nature-watch-ai-terms-of-use"
+            className="text-muted-foreground underline"
+          >
+            AI Terms of Use
           </a>
-        </Flex>
-        <Text>©Global Nature Watch {new Date().getFullYear()}</Text>
-      </Box>
-    </Box>
+        </div>
+        <p>©Global Nature Watch {new Date().getFullYear()}</p>
+      </footer>
+    </div>
   );
 }

@@ -1,5 +1,15 @@
 import { useRef, useCallback, useState, useEffect } from "react";
-import { Dialog, Portal, Button, Input } from "@chakra-ui/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
+import { Input } from "@/src/shared/ui/coss/input";
 
 interface ThreadRenameDialogProps {
   name: string;
@@ -23,43 +33,37 @@ function ThreadRenameDialog(props: ThreadRenameDialogProps) {
   }, [threadName, onRename, onOpenChange]);
 
   return (
-    <Dialog.Root
-      initialFocusEl={() => ref.current}
-      open={isOpen}
-      onOpenChange={({ open }) => onOpenChange(open)}
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content
-            as="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!threadName) return;
-              rename();
-            }}
-          >
-            <Dialog.Header>
-              <Dialog.Title>Rename thread</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body pb="4">
-              <Input
-                value={threadName}
-                onChange={(e) => setThreadName(e.target.value)}
-              />
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline">Cancel</Button>
-              </Dialog.ActionTrigger>
-              <Button colorPalette="blue" disabled={!threadName} type="submit">
-                Save
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogPopup initialFocus={ref}>
+        <form
+          className="contents"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!threadName) return;
+            rename();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Rename thread</DialogTitle>
+          </DialogHeader>
+          <DialogPanel className="pb-4">
+            <Input
+              ref={ref}
+              value={threadName}
+              onChange={(e) => setThreadName(e.target.value)}
+            />
+          </DialogPanel>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>
+              Cancel
+            </DialogClose>
+            <Button variant="default" disabled={!threadName} type="submit">
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogPopup>
+    </Dialog>
   );
 }
 export default ThreadRenameDialog;

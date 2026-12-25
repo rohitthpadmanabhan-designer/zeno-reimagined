@@ -1,15 +1,4 @@
 import {
-  Box,
-  Flex,
-  Heading,
-  IconButton,
-  Badge,
-  Menu,
-  Portal,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
-import {
   BellIcon,
   ChartLineIcon,
   GearSixIcon,
@@ -20,7 +9,17 @@ import {
   UserIcon,
   InfoIcon,
 } from "@phosphor-icons/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
 import { Tooltip } from "@/src/shared/ui/tooltip";
+import { cn } from "@/src/shared/lib/cn";
 import { useState, useEffect, useRef } from "react";
 import PreviewInfoPanel from "./PreviewInfoPanel";
 import PromptQuotaMeter from "./PromptQuotaMeter";
@@ -30,8 +29,7 @@ import MenuSideBar from "./MenuSideBar";
 import useAuthStore from "../store/authStore";
 import useChatStore from "../store/chatStore";
 import useSidebarStore from "../store/sidebarStore";
-import { Link } from "@/src/shared/lib/router";
-import { usePathname } from "@/src/shared/lib/router";
+import { Link, usePathname } from "@/src/shared/lib/router";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { useLogout } from "@/app/hooks/useLogout";
 import { openWhatsNew, useWhatsNewUnread } from "@/app/hooks/useWhatsNew";
@@ -65,12 +63,9 @@ function PageHeader({ holdWhatsNew }: { holdWhatsNew?: () => boolean }) {
   const onMap = pathname.startsWith("/app");
   const onDashboards = pathname.startsWith("/dashboards");
 
-  const focusRing = {
-    outline: "2px solid",
-    outlineColor: isPrototype ? "#1f2937" : "neutral.600",
-    outlineOffset: "2px",
-    borderRadius: "sm",
-  };
+  const focusRingClass = isPrototype
+    ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f2937] focus-visible:rounded-sm"
+    : "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zeno-neutral-600)] focus-visible:rounded-sm";
 
   const [disclaimerDismissed, setDisclaimerDismissed] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -99,8 +94,6 @@ function PageHeader({ holdWhatsNew }: { holdWhatsNew?: () => boolean }) {
 
   const tabs = [
     {
-      // Thread-aware: with a live conversation, land on its thread URL
-      // (which preserves state) instead of the resetting /app.
       href: mapTabHref(currentThreadId),
       label: t("nav.map"),
       icon: MapTrifoldIcon,
@@ -115,289 +108,226 @@ function PageHeader({ holdWhatsNew }: { holdWhatsNew?: () => boolean }) {
   ];
 
   return (
-    <Flex
-      alignItems="center"
-      justifyContent="space-between"
-      gap="4"
-      px="4"
-      h="40px"
-      bg={isPrototype ? "#d1d5db" : "white"}
-      color={isPrototype ? "#1f2937" : "#131E47"}
-      borderTop={isPrototype ? undefined : "4px solid #E3F37F"}
-      zIndex={1300}
-      // Pinned to the viewport top on scrolling pages (e.g. dashboards);
-      // inert on the map layout, whose grid cells don't scroll.
-      position="sticky"
-      top={0}
+    <header
+      className={cn(
+        "sticky top-0 z-1300 flex h-10 items-center justify-between gap-4 px-4",
+        isPrototype
+          ? "bg-[#d1d5db] text-[#1f2937]"
+          : "border-t-4 border-t-[#E3F37F] bg-white text-[#131E47]"
+      )}
     >
       {/* Mounted with the header so What's new and the menu open on every
           surface that shows the header (map and dashboards alike). */}
       <WhatsNewModal holdAutoOpen={holdWhatsNew} />
       <MenuSideBar />
-      <Flex gap="10" alignItems="center" alignSelf="stretch" minW={0}>
-        <Flex gap="3" alignItems="center">
+      <div className="flex min-w-0 items-center gap-10 self-stretch">
+        <div className="flex items-center gap-3">
           <Tooltip content={t("nav.menu")} showArrow>
-            <IconButton
-              hideBelow="md"
-              w="32px"
-              h="32px"
-              minW="32px"
-              borderRadius="4px"
-              bg="#F4F5F6"
-              color="#565E7B"
-              _hover={{ bg: "#E0E2E5" }}
-              _focusVisible={focusRing}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "hidden h-8 w-8 min-w-8 rounded-[4px] border-none bg-[#F4F5F6] text-[#565E7B] hover:bg-[#E0E2E5] md:inline-flex",
+                focusRingClass
+              )}
               onClick={() => setMenuOpen(true)}
               aria-label={t("header.menu.open")}
             >
               <ListIcon size={16} />
-            </IconButton>
+            </Button>
           </Tooltip>
-          <Flex gap="2" alignItems="center">
-            <ChakraLink
-              as={Link}
+          <div className="flex items-center gap-2">
+            <Link
               href="/"
-              transition="opacity 0.24s ease"
-              _hover={{ opacity: 0.8 }}
-              _focusVisible={focusRing}
+              className={cn(
+                "no-underline transition-opacity duration-200 ease-out hover:opacity-80",
+                focusRingClass
+              )}
             >
-              <Heading
-                as="h1"
-                size="sm"
-                color={isPrototype ? "#1f2937" : "#131E47"}
+              <h1
+                className={cn(
+                  "m-0 text-sm font-semibold",
+                  isPrototype ? "text-[#1f2937]" : "text-[#131E47]"
+                )}
               >
                 Global Nature Watch{" "}
-                <Text
-                  as="span"
-                  fontWeight="normal"
-                  color={isPrototype ? "#1f2937" : "neutral.600"}
+                <span
+                  className={cn(
+                    "font-normal",
+                    isPrototype
+                      ? "text-[#1f2937]"
+                      : "text-[var(--zeno-neutral-600)]"
+                  )}
                 >
                   Horizon
-                </Text>
-              </Heading>
-            </ChakraLink>
+                </span>
+              </h1>
+            </Link>
             {isPrototype ? (
               <Badge
-                colorPalette="gray"
-                bg="#1f2937"
-                color="#f3f4f6"
-                letterSpacing="wider"
-                variant="solid"
-                size="xs"
+                size="sm"
+                className="bg-[#1f2937] tracking-wider text-[#f3f4f6]"
               >
                 {t("header.badge.prototype")}
               </Badge>
             ) : (
-              <Box position="relative" ref={badgeRef}>
-                <Flex
-                  as={disclaimerDismissed ? "button" : "span"}
-                  align="center"
-                  gap="4px"
-                  h="20px"
-                  px="4px"
-                  py="2px"
-                  borderRadius="4px"
-                  bg="#E0E2E5"
-                  border="none"
-                  cursor={disclaimerDismissed ? "pointer" : "default"}
-                  onClick={
-                    disclaimerDismissed
-                      ? () => setPanelOpen(!panelOpen)
-                      : undefined
-                  }
-                  aria-label={
-                    disclaimerDismissed ? t("preview.open") : undefined
-                  }
-                >
-                  <Text
-                    fontFamily="'IBM Plex Sans', sans-serif"
-                    fontStyle="normal"
-                    fontWeight="500"
-                    fontSize="10px"
-                    lineHeight="16px"
-                    color="#3A4048"
-                    flexShrink={0}
+              <div className="relative" ref={badgeRef}>
+                {disclaimerDismissed ? (
+                  <button
+                    type="button"
+                    className="flex h-5 cursor-pointer items-center gap-1 rounded-[4px] border-none bg-[#E0E2E5] px-1 py-0.5"
+                    onClick={() => setPanelOpen(!panelOpen)}
+                    aria-label={t("preview.open")}
                   >
-                    {t("header.badge.preview")}
-                  </Text>
-                  {disclaimerDismissed && (
+                    <span className="shrink-0 font-sans text-[10px] font-medium leading-4 text-[#3A4048]">
+                      {t("header.badge.preview")}
+                    </span>
                     <InfoIcon size={13} color="#3A4048" weight="fill" />
-                  )}
-                </Flex>
+                  </button>
+                ) : (
+                  <span className="flex h-5 cursor-default items-center gap-1 rounded-[4px] bg-[#E0E2E5] px-1 py-0.5">
+                    <span className="shrink-0 font-sans text-[10px] font-medium leading-4 text-[#3A4048]">
+                      {t("header.badge.preview")}
+                    </span>
+                  </span>
+                )}
                 {panelOpen && (
                   <PreviewInfoPanel onClose={() => setPanelOpen(false)} />
                 )}
-              </Box>
+              </div>
             )}
-          </Flex>
-        </Flex>
-        <Flex
-          as="nav"
+          </div>
+        </div>
+        <nav
           aria-label={t("header.nav.label")}
-          gap="1"
-          alignSelf="stretch"
-          hideBelow="md"
+          className="hidden gap-1 self-stretch md:flex"
         >
           {tabs.map(({ href, label, icon: TabIcon, active }) => (
-            <ChakraLink
+            <Link
               key={href}
-              as={Link}
               href={href}
               aria-current={active ? "page" : undefined}
-              display="flex"
-              alignItems="center"
-              gap="2"
-              px="3"
-              h="full"
-              borderBottom="2px solid"
-              borderColor={active ? "#0049AA" : "transparent"}
-              bg={active ? "#F0F4FF" : "transparent"}
-              color={active ? "#0049AA" : "#565E7B"}
-              fontSize="sm"
-              fontWeight="medium"
-              lineHeight="1.4"
-              letterSpacing="0.0076em"
-              textDecoration="none"
-              transition="background 0.16s ease, color 0.16s ease"
-              _hover={{
-                textDecoration: "none",
-                bg: active ? "#F0F4FF" : "#F4F5F6",
-                color: active ? "#0049AA" : "#3A4048",
-              }}
-              _focusVisible={focusRing}
+              className={cn(
+                "flex h-full items-center gap-2 border-b-2 px-3 text-sm font-medium leading-[1.4] tracking-[0.0076em] no-underline transition-[background,color] duration-150 ease-out hover:no-underline",
+                active
+                  ? "border-[#0049AA] bg-[#F0F4FF] text-[#0049AA] hover:bg-[#F0F4FF] hover:text-[#0049AA]"
+                  : "border-transparent bg-transparent text-[#565E7B] hover:bg-[#F4F5F6] hover:text-[#3A4048]",
+                focusRingClass
+              )}
             >
               <TabIcon size={16} />
               {label}
-            </ChakraLink>
+            </Link>
           ))}
-        </Flex>
-      </Flex>
-      <Flex gap="4" alignItems="center" hideBelow="md">
+        </nav>
+      </div>
+      <div className="hidden items-center gap-4 md:flex">
         {/* State items (quota meter, What's new) and the language selector
             sit left of the avatar. */}
         <PromptQuotaMeter />
         {whatsNewUnread && (
           <Tooltip content={t("nav.whatsNew")} showArrow>
-            <IconButton
-              position="relative"
-              overflow="visible"
-              w="32px"
-              h="32px"
-              minW="32px"
-              borderRadius="4px"
-              bg="#F4F5F6"
-              color="#565E7B"
-              _hover={{ bg: "#E0E2E5" }}
-              _focusVisible={focusRing}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "relative h-8 w-8 min-w-8 overflow-visible rounded-[4px] border-none bg-[#F4F5F6] text-[#565E7B] hover:bg-[#E0E2E5]",
+                focusRingClass
+              )}
               onClick={openWhatsNew}
               aria-label={t("header.whatsNew.unread")}
             >
               <ShootingStarIcon size={16} />
-              <Box
+              <span
                 data-testid="whats-new-header-dot"
-                position="absolute"
-                top="-4px"
-                right="-4px"
-                w="12px"
-                h="12px"
-                borderRadius="full"
-                bg="notification"
-                border="2px solid white"
+                className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-[var(--zeno-notification)]"
               />
-            </IconButton>
+            </Button>
           </Tooltip>
         )}
         <LocaleSwitcher />
         {isAuthenticated ? (
-          <Menu.Root positioning={{ placement: "bottom-end" }}>
-            <Menu.Trigger asChild>
-              <IconButton
-                w="32px"
-                h="32px"
-                minW="32px"
-                borderRadius="full"
-                bg="#F4F5F6"
-                color="#394048"
-                _hover={{ bg: "#E0E2E5" }}
-                _focusVisible={focusRing}
-                // No email in the label: GTM click triggers read aria-label,
-                // and personal data must not reach GA4. The menu shows it.
-                aria-label={t("header.account.menu")}
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "relative h-8 w-8 min-w-8 rounded-full border-none bg-[#F4F5F6] text-[#394048] hover:bg-[#E0E2E5] before:rounded-full",
+                    focusRingClass
+                  )}
+                  // No email in the label: GTM click triggers read aria-label,
+                  // and personal data must not reach GA4. The menu shows it.
+                  aria-label={t("header.account.menu")}
+                />
+              }
+            >
+              <UserIcon size={16} />
+              {/* Front door: renders only while the profile is incomplete. */}
+              <span className="absolute top-0 right-0 flex">
+                <ProfileReminderDot />
+              </span>
+            </MenuTrigger>
+            <MenuPopup
+              side="bottom"
+              align="end"
+              className="z-1400 min-w-[220px] [&_a]:cursor-pointer"
+            >
+              <div className="min-w-0 px-[14px] py-2">
+                <p className="text-xs text-[var(--zeno-neutral-600)]">
+                  {t("header.account.signedIn")}
+                </p>
+                <p className="truncate text-sm text-[var(--zeno-neutral-900)]">
+                  {userEmail}
+                </p>
+              </div>
+              <MenuSeparator />
+              <MenuItem
+                render={<Link href="/subscriptions" />}
+                className="cursor-pointer"
               >
-                <UserIcon size={16} />
-                {/* Front door: renders only while the profile is incomplete. */}
-                <Box position="absolute" top="0" right="0" display="flex">
-                  <ProfileReminderDot />
-                </Box>
-              </IconButton>
-            </Menu.Trigger>
-            <Portal>
-              <Menu.Positioner>
-                <Menu.Content
-                  minW="220px"
-                  css={{ "& a": { cursor: "pointer" } }}
-                >
-                  <Box px="14px" py="2" minW={0}>
-                    <Text fontSize="xs" color="neutral.600">
-                      {t("header.account.signedIn")}
-                    </Text>
-                    <Text fontSize="sm" color="neutral.900" truncate>
-                      {userEmail}
-                    </Text>
-                  </Box>
-                  <Menu.Separator />
-                  <Menu.Item value="subscriptions" asChild>
-                    <Link href="/subscriptions">
-                      <BellIcon />
-                      {t("nav.subscriptions")}
-                    </Link>
-                  </Menu.Item>
-                  <ProfileReminderMenuItem
-                    fallback={
-                      <Menu.Item value="dashboard" asChild>
-                        <Link href="/dashboard">
-                          <GearSixIcon />
-                          {t("nav.settings")}
-                        </Link>
-                      </Menu.Item>
-                    }
-                  />
-                  <Menu.Separator />
-                  <Menu.Item
-                    value="logout"
-                    cursor="pointer"
-                    color="fg.error"
-                    _hover={{ bg: "bg.error", color: "fg.error" }}
-                    onClick={logout}
-                    title={t("account.logOut")}
+                <BellIcon />
+                {t("nav.subscriptions")}
+              </MenuItem>
+              <ProfileReminderMenuItem
+                fallback={
+                  <MenuItem
+                    render={<Link href="/dashboard" />}
+                    className="cursor-pointer"
                   >
-                    <SignOutIcon />
-                    {t("account.logOut")}
-                  </Menu.Item>
-                </Menu.Content>
-              </Menu.Positioner>
-            </Portal>
-          </Menu.Root>
+                    <GearSixIcon />
+                    {t("nav.settings")}
+                  </MenuItem>
+                }
+              />
+              <MenuSeparator />
+              <MenuItem
+                variant="destructive"
+                className="cursor-pointer"
+                onClick={logout}
+                title={t("account.logOut")}
+              >
+                <SignOutIcon />
+                {t("account.logOut")}
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
         ) : (
-          <ChakraLink
-            as={Link}
+          <Link
             href="/app"
-            display="flex"
-            alignItems="center"
-            gap="2"
-            color={isPrototype ? "#1f2937" : "#656E7B"}
-            fontSize="xs"
-            fontWeight="medium"
-            transition="opacity 0.24s ease"
-            _hover={{ opacity: 0.8 }}
-            _focusVisible={focusRing}
+            className={cn(
+              "flex items-center gap-2 text-xs font-medium no-underline transition-opacity duration-200 ease-out hover:opacity-80",
+              isPrototype ? "text-[#1f2937]" : "text-[#656E7B]",
+              focusRingClass
+            )}
           >
             <UserIcon size={16} />
             {t("header.account.login")}
-          </ChakraLink>
+          </Link>
         )}
-      </Flex>
-    </Flex>
+      </div>
+    </header>
   );
 }
 

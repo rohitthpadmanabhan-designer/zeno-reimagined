@@ -1,15 +1,14 @@
-import {
-  Button,
-  ButtonGroup,
-  CloseButton,
-  Container,
-  Drawer,
-  Flex,
-  Heading,
-  Portal,
-  Text,
-} from "@chakra-ui/react";
 import { useState } from "react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Sheet,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+  SheetTrigger,
+} from "@/src/shared/ui/coss/sheet";
+import { cn } from "@/src/shared/lib/cn";
 import { Link } from "@/src/shared/lib/router";
 
 const LANDING_PAGE_VERSION = import.meta.env.NEXT_PUBLIC_LANDING_PAGE_VERSION;
@@ -20,77 +19,91 @@ const renderNavItems = (
   setNavOpen?: (open: boolean) => void | undefined
 ): React.ReactElement | null => {
   return (
-    <ButtonGroup
-      size={{ base: "md", md: "xs", lg: "sm" }}
-      w={isMobile ? "full" : "initial"}
-      gap={{ base: 4, md: 1, lg: 2 }}
-      variant="plain"
-      _hover={{ "& > :not(:hover)": { opacity: "0.5" } }}
-      className="dark"
-      colorPalette="gray"
-      rounded="lg"
-      orientation={isMobile ? "vertical" : "horizontal"}
-      css={
-        isMobile && {
-          "& > *": {
-            justifyContent: "flex-start",
-            width: "100%",
-          },
-        }
-      }
+    <div
+      className={cn(
+        "group/nav flex rounded-lg",
+        isMobile
+          ? "w-full flex-col gap-4 [&_a]:w-full [&_a]:justify-start"
+          : "flex-row items-center gap-1 lg:gap-2"
+      )}
     >
       {showSectionLinks && (
         <>
-          <Button asChild onClick={() => setNavOpen && setNavOpen(false)}>
-            <Link href="#use-cases">Use cases</Link>
+          <Button
+            variant="ghost"
+            size={isMobile ? "default" : "sm"}
+            className="text-[var(--zeno-neutral-50)] hover:bg-white/10 hover:text-white group-hover/nav:[&:not(:hover)]:opacity-50"
+            render={<Link href="#use-cases" />}
+            onClick={() => setNavOpen && setNavOpen(false)}
+          >
+            Use cases
           </Button>
-          <Button asChild onClick={() => setNavOpen && setNavOpen(false)}>
-            <Link href="#technology">Technology</Link>
+          <Button
+            variant="ghost"
+            size={isMobile ? "default" : "sm"}
+            className="text-[var(--zeno-neutral-50)] hover:bg-white/10 hover:text-white group-hover/nav:[&:not(:hover)]:opacity-50"
+            render={<Link href="#technology" />}
+            onClick={() => setNavOpen && setNavOpen(false)}
+          >
+            Technology
           </Button>
-          <Button asChild onClick={() => setNavOpen && setNavOpen(false)}>
-            <Link href="#research">Research</Link>
+          <Button
+            variant="ghost"
+            size={isMobile ? "default" : "sm"}
+            className="text-[var(--zeno-neutral-50)] hover:bg-white/10 hover:text-white group-hover/nav:[&:not(:hover)]:opacity-50"
+            render={<Link href="#research" />}
+            onClick={() => setNavOpen && setNavOpen(false)}
+          >
+            Research
           </Button>
-          <Button asChild onClick={() => setNavOpen && setNavOpen(false)}>
-            <Link href="#about">About</Link>
+          <Button
+            variant="ghost"
+            size={isMobile ? "default" : "sm"}
+            className="text-[var(--zeno-neutral-50)] hover:bg-white/10 hover:text-white group-hover/nav:[&:not(:hover)]:opacity-50"
+            render={<Link href="#about" />}
+            onClick={() => setNavOpen && setNavOpen(false)}
+          >
+            About
           </Button>
         </>
       )}
       {LANDING_PAGE_VERSION === "closed" && (
         <Button
-          asChild
-          ml={{ base: 0, md: 1 }}
           variant="outline"
-          borderColor="white"
-          _hover={{
-            bg: "whiteAlpha.100",
-          }}
+          size={isMobile ? "default" : "sm"}
+          className="border-white bg-transparent text-white hover:bg-white/10 md:ml-1"
+          render={<Link href="/app" />}
           onClick={() => setNavOpen && setNavOpen(false)}
         >
-          <Link href="/app">Sign in (invite only)</Link>
+          Sign in (invite only)
         </Button>
       )}
       <Button
-        asChild
-        ml={{ base: 0, md: 1 }}
-        className="light"
-        variant="solid"
-        colorPalette="primary"
+        variant="default"
+        size={isMobile ? "default" : "sm"}
+        className="md:ml-1"
+        render={
+          LANDING_PAGE_VERSION === "closed" ? (
+            <Link
+              href="https://forms.office.com/r/jmFh27TUUz"
+              rel="noreferrer"
+              target="_blank"
+            />
+          ) : (
+            <Link href="/app" />
+          )
+        }
+        onClick={
+          LANDING_PAGE_VERSION === "closed"
+            ? undefined
+            : () => setNavOpen && setNavOpen(false)
+        }
       >
-        {LANDING_PAGE_VERSION === "closed" ? (
-          <Link
-            href="https://forms.office.com/r/jmFh27TUUz"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Join waitlist
-          </Link>
-        ) : (
-          <Link href="/app" onClick={() => setNavOpen && setNavOpen(false)}>
-            Explore the preview
-          </Link>
-        )}
+        {LANDING_PAGE_VERSION === "closed"
+          ? "Join waitlist"
+          : "Explore the preview"}
       </Button>
-    </ButtonGroup>
+    </div>
   );
 };
 
@@ -103,95 +116,38 @@ export default function GlobalHeader({
 }: GlobalHeaderProps) {
   const [openNav, setNavOpen] = useState(false);
   return (
-    <Container
-      display="flex"
-      alignItems="center"
-      flexWrap={{ base: "nowrap", md: "wrap" }}
-      justifyContent="space-between"
-      maxW="8xl"
-      color="fg.inverted"
-      py={2}
-      pt={4}
-      zIndex={10}
-      backdropBlur="10px"
-    >
-      <Flex
-        divideColor={"whiteAlpha.300"}
-        divideStyle={"solid"}
-        divideX={{ base: "0px", md: "1px" }}
-        flexDir={{ base: "column", md: "row" }}
-        alignItems={{ base: "flex-start", md: "center" }}
-        gap={{ base: 2, md: 4 }}
-      >
-        <Heading
-          m="0"
-          size={{ base: "xl", lg: "2xl" }}
-          lineHeight="shorter"
-          color="fg.inverted"
-        >
-          Global Nature Watch{" "}
-          <Text as="span" fontWeight="normal">
-            Horizon
-          </Text>
-        </Heading>
-        <Text
-          pl={{ base: 0, md: 4 }}
-          fontSize="xs"
-          display="inline-block"
-          lineHeight="1.1"
-          maxW={{ base: "none", md: "200px" }}
-        >
+    <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-nowrap items-center justify-between px-4 py-2 pt-4 text-[var(--zeno-neutral-50)] backdrop-blur-[10px] md:flex-wrap">
+      <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4 md:divide-x md:divide-white/30">
+        <h1 className="m-0 text-xl leading-tight font-semibold text-[var(--zeno-neutral-50)] lg:text-2xl">
+          Global Nature Watch <span className="font-normal">Horizon</span>
+        </h1>
+        <p className="inline-block max-w-none text-xs leading-[1.1] md:max-w-[200px] md:pl-4">
           Turning intelligent monitoring into impact
-        </Text>
-      </Flex>
-      <Drawer.Root
-        size="md"
-        open={openNav}
-        onOpenChange={(e) => setNavOpen(e.open)}
-      >
-        <Drawer.Trigger asChild>
-          <Button
-            hideFrom="md"
-            variant="solid"
-            colorPalette="primary"
-            rounded="lg"
-          >
-            Menu
-          </Button>
-        </Drawer.Trigger>
-        <Portal>
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content
-              hideFrom="md"
-              backgroundImage="radial-gradient(circle at 80% 80%, hsl(225deg 70% 15%) 0%, hsl(224deg 65% 11%) 50%)"
-            >
-              <Drawer.Header>
-                <Drawer.Title color="fg.inverted" fontSize="2xl">
-                  Global Nature Watch{" "}
-                  <Text as="span" fontWeight="normal">
-                    Horizon
-                  </Text>
-                </Drawer.Title>
-              </Drawer.Header>
-              <Drawer.Body>
-                {renderNavItems(true, showSectionLinks, setNavOpen)}
-              </Drawer.Body>
-              <Drawer.CloseTrigger asChild>
-                <CloseButton
-                  size="sm"
-                  className="dark"
-                  colorPalette="primary"
-                  variant="plain"
-                />
-              </Drawer.CloseTrigger>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Portal>
-      </Drawer.Root>
-      <Flex ml="auto" hideBelow="md">
+        </p>
+      </div>
+      <Sheet open={openNav} onOpenChange={(open) => setNavOpen(open)}>
+        <SheetTrigger
+          render={<Button variant="default" className="rounded-lg md:hidden" />}
+        >
+          Menu
+        </SheetTrigger>
+        <SheetPopup
+          side="right"
+          className="border-none bg-[radial-gradient(circle_at_80%_80%,hsl(225deg_70%_15%)_0%,hsl(224deg_65%_11%)_50%)] text-white md:hidden"
+        >
+          <SheetHeader>
+            <SheetTitle className="text-2xl text-[var(--zeno-neutral-50)]">
+              Global Nature Watch <span className="font-normal">Horizon</span>
+            </SheetTitle>
+          </SheetHeader>
+          <SheetPanel>
+            {renderNavItems(true, showSectionLinks, setNavOpen)}
+          </SheetPanel>
+        </SheetPopup>
+      </Sheet>
+      <div className="ml-auto hidden md:flex">
         {renderNavItems(false, showSectionLinks)}
-      </Flex>
-    </Container>
+      </div>
+    </header>
   );
 }

@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { Button, Flex, Menu, Portal, Text } from "@chakra-ui/react";
 import {
   CaretDownIcon,
   ClockIcon,
@@ -7,6 +6,17 @@ import {
   FileCsvIcon,
   ImageIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { cn } from "@/src/shared/lib/cn";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -61,74 +71,69 @@ export default function DownloadMenu({
   );
 
   return (
-    <Menu.Root positioning={{ placement: "bottom-start" }}>
-      <Menu.Trigger asChild>
-        <Button
-          size="xs"
-          variant="outline"
-          h={6}
-          rounded="sm"
-          color="neutral.500"
-          loading={loading}
-          disabled={disabled}
-        >
-          <DownloadSimpleIcon size={14} />
-          {t("downloadMenu.label")}
-          <CaretDownIcon size={12} />
-        </Button>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content minW="180px" maxW="320px" zIndex={1400}>
-            {requestItems ? (
-              <>
-                <Menu.ItemGroup>
-                  <GroupLabel>{t("downloadMenu.instant")}</GroupLabel>
-                  {instant}
-                </Menu.ItemGroup>
-                <Menu.Separator />
-                <Menu.ItemGroup>
-                  <GroupLabel color="primary.500">
-                    <ClockIcon size={12} />
-                    {t("downloadMenu.onRequest")}
-                  </GroupLabel>
-                  {requestItems.map((item) => (
-                    <DownloadMenuItem key={item.value} {...item} />
-                  ))}
-                </Menu.ItemGroup>
-              </>
-            ) : (
-              instant
-            )}
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            size="xs"
+            variant="outline"
+            className="h-6 sm:h-6 rounded-sm text-[var(--zeno-neutral-500)]"
+            loading={loading}
+            disabled={disabled}
+          />
+        }
+      >
+        <DownloadSimpleIcon size={14} />
+        {t("downloadMenu.label")}
+        <CaretDownIcon size={12} />
+      </MenuTrigger>
+      <MenuPopup
+        side="bottom"
+        align="start"
+        className="z-1400 min-w-[180px] max-w-[320px]"
+      >
+        {requestItems ? (
+          <>
+            <MenuGroup>
+              <GroupLabel>{t("downloadMenu.instant")}</GroupLabel>
+              {instant}
+            </MenuGroup>
+            <MenuSeparator />
+            <MenuGroup>
+              <GroupLabel className="text-primary">
+                <ClockIcon size={12} />
+                {t("downloadMenu.onRequest")}
+              </GroupLabel>
+              {requestItems.map((item) => (
+                <DownloadMenuItem key={item.value} {...item} />
+              ))}
+            </MenuGroup>
+          </>
+        ) : (
+          instant
+        )}
+      </MenuPopup>
+    </Menu>
   );
 }
 
 /** A group's heading, in the design's mono caps. */
 function GroupLabel({
-  color = "neutral.500",
+  className,
   children,
 }: {
-  color?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Menu.ItemGroupLabel
-      display="flex"
-      alignItems="center"
-      gap="6px"
-      fontFamily="mono"
-      fontSize="10px"
-      fontWeight="normal"
-      letterSpacing="0.5px"
-      textTransform="uppercase"
-      color={color}
+    <MenuGroupLabel
+      className={cn(
+        "flex items-center gap-1.5 font-mono text-[10px] font-normal uppercase tracking-[0.5px] text-[var(--zeno-neutral-500)]",
+        className
+      )}
     >
       {children}
-    </Menu.ItemGroupLabel>
+    </MenuGroupLabel>
   );
 }
 
@@ -148,7 +153,6 @@ interface DownloadItem {
 }
 
 function DownloadMenuItem({
-  value,
   icon,
   label,
   description,
@@ -157,33 +161,27 @@ function DownloadMenuItem({
 }: DownloadItem) {
   const id = useId();
   return (
-    <Menu.Item
-      value={value}
+    <MenuItem
       disabled={disabled}
-      onSelect={onSelect}
-      alignItems={description ? "flex-start" : undefined}
+      onClick={onSelect}
+      className={cn(description && "items-start")}
       aria-labelledby={`${id}-label`}
       aria-describedby={description ? `${id}-description` : undefined}
     >
       {/* The name's line height, so the icon stays level with the name
           when a description runs under it. */}
-      <Flex as="span" h="20px" align="center" flexShrink={0}>
-        {icon}
-      </Flex>
-      <Flex direction="column" gap="2px" minW={0}>
+      <span className="flex h-5 shrink-0 items-center">{icon}</span>
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span id={`${id}-label`}>{label}</span>
         {description && (
-          <Text
+          <span
             id={`${id}-description`}
-            fontSize="xs"
-            lineHeight="16px"
-            color="neutral.500"
-            whiteSpace="normal"
+            className="text-xs leading-4 whitespace-normal text-[var(--zeno-neutral-500)]"
           >
             {description}
-          </Text>
+          </span>
         )}
-      </Flex>
-    </Menu.Item>
+      </div>
+    </MenuItem>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { Box, Menu } from "@chakra-ui/react";
 import { GearSixIcon } from "@phosphor-icons/react";
+import { MenuItem } from "@/src/shared/ui/coss/menu";
 import { Link } from "@/src/shared/lib/router";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { ProfileIncompleteDot } from "./ProfileIncompleteDot";
@@ -17,7 +17,7 @@ function Content() {
   return (
     <>
       <GearSixIcon />
-      <Box flex="1">{t("header.account.completeProfile")}</Box>
+      <span className="flex-1">{t("header.account.completeProfile")}</span>
       <ProfileIncompleteDot />
     </>
   );
@@ -31,20 +31,14 @@ function Content() {
 export function CompleteProfileMenuItem(props: CompleteProfileMenuItemProps) {
   if (props.href !== undefined) {
     return (
-      <Menu.Item value="complete-profile" asChild>
-        <Link href={props.href}>
-          <Content />
-        </Link>
-      </Menu.Item>
+      <MenuItem render={<Link href={props.href} />} className="cursor-pointer">
+        <Content />
+      </MenuItem>
     );
   }
   return (
-    <Menu.Item
-      value="complete-profile"
-      cursor="pointer"
-      onClick={props.onSelect}
-    >
+    <MenuItem className="cursor-pointer" onClick={props.onSelect}>
       <Content />
-    </Menu.Item>
+    </MenuItem>
   );
 }

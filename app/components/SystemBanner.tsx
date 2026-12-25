@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Box, CloseButton, Flex, Icon, Link, Text } from "@chakra-ui/react";
-import { ArrowSquareOutIcon, TreeIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, TreeIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   SYSTEM_BANNER_BODY,
   SYSTEM_BANNER_DISMISSED_EVENT,
@@ -20,12 +20,7 @@ interface SystemBannerProps {
   dismissible?: boolean;
 }
 
-// Shared styling for the banner's three stacked text lines.
-const lineTextStyle = {
-  fontSize: "xs",
-  lineHeight: "1.5",
-  color: "neutral.900",
-} as const;
+const lineTextClass = "text-xs leading-[1.5] text-[var(--zeno-neutral-900)]";
 
 /**
  * Site-wide rebrand announcement banner, rendered from the Figma "System
@@ -35,9 +30,6 @@ const lineTextStyle = {
 export default function SystemBanner({
   dismissible = false,
 }: SystemBannerProps) {
-  // A non-dismissible banner is always shown. A dismissible one starts hidden
-  // until the effect confirms it wasn't previously closed, which avoids a flash
-  // of the banner on reload for users who already dismissed it.
   const [visible, setVisible] = useState(!dismissible);
 
   useEffect(() => {
@@ -55,65 +47,51 @@ export default function SystemBanner({
   };
 
   return (
-    <Box
-      as="aside"
+    <aside
       aria-label="Announcement"
-      w="full"
-      bg="lime.100"
-      border="1px solid"
-      borderColor="lime.400"
-      px={4}
-      py={2}
-      fontFamily="body"
+      className="w-full border border-[var(--zeno-lime-400)] bg-[var(--zeno-lime-100)] px-4 py-2 font-sans"
     >
-      <Flex align="flex-start" justify="space-between" gap={2}>
-        <Flex align="flex-start" gap={1} flex="1" minW={0}>
-          <Box p="2px" lineHeight={0} flexShrink={0}>
-            <Icon color="lime.700" asChild>
-              <TreeIcon weight="fill" size={16} />
-            </Icon>
-          </Box>
-          <Box pr={2} flex="1" minW={0}>
-            <Text {...lineTextStyle} fontWeight="semibold">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-start gap-1">
+          <div className="shrink-0 p-[2px] leading-none text-[var(--zeno-lime-700)]">
+            <TreeIcon weight="fill" size={16} />
+          </div>
+          <div className="min-w-0 flex-1 pr-2">
+            <p className={`${lineTextClass} font-semibold`}>
               {SYSTEM_BANNER_HEADING}
-            </Text>
-            <Text {...lineTextStyle} mt="2px">
+            </p>
+            <p className={`${lineTextClass} mt-[2px]`}>
               {SYSTEM_BANNER_BODY}{" "}
-              <Link
+              <a
                 href={SYSTEM_BANNER_LINK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                color="fg.link"
-                textDecoration="underline"
-                display="inline-flex"
-                alignItems="center"
-                verticalAlign="text-bottom"
-                gap={1}
-                whiteSpace="nowrap"
+                className="inline-flex items-center gap-1 align-text-bottom whitespace-nowrap text-[var(--zeno-fg-link)] underline"
               >
                 {SYSTEM_BANNER_LINK_LABEL}
-                <Icon asChild boxSize="14px">
-                  <ArrowSquareOutIcon />
-                </Icon>
-              </Link>
-            </Text>
+                <ArrowSquareOutIcon className="size-[14px]" />
+              </a>
+            </p>
             {/* Divider separating the rebrand announcement from the Horizon
                 preview disclaimer (Figma "System message" Line 94). */}
-            <Box w="full" h="1px" bg="lime.400" mt={2} />
-            <Text {...lineTextStyle} mt={2}>
+            <div className="mt-2 h-px w-full bg-[var(--zeno-lime-400)]" />
+            <p className={`${lineTextClass} mt-2`}>
               {SYSTEM_BANNER_PREVIEW_NOTE}
-            </Text>
-          </Box>
-        </Flex>
+            </p>
+          </div>
+        </div>
         {dismissible && (
-          <CloseButton
-            size="2xs"
-            flexShrink={0}
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="h-5 w-5 shrink-0 p-0"
             onClick={dismiss}
             aria-label="Dismiss announcement"
-          />
+          >
+            <XIcon size={12} />
+          </Button>
         )}
-      </Flex>
-    </Box>
+      </div>
+    </aside>
   );
 }

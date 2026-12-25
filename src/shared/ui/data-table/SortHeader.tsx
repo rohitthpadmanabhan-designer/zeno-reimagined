@@ -1,4 +1,3 @@
-import { Box, Table, chakra } from "@chakra-ui/react";
 import {
   CaretDownIcon,
   CaretUpDownIcon,
@@ -21,24 +20,13 @@ export function SortHeader<K extends string>({
   const active = sort.key === sortKey;
   const ascending = sort.direction === "asc";
   return (
-    <Table.ColumnHeader
+    <th
+      className="h-10 px-2.5 text-left align-middle font-medium whitespace-nowrap text-muted-foreground"
       aria-sort={active ? (ascending ? "ascending" : "descending") : "none"}
     >
-      <chakra.button
+      <button
         type="button"
-        display="inline-flex"
-        alignItems="center"
-        gap={1}
-        cursor="pointer"
-        color="inherit"
-        fontWeight="inherit"
-        _hover={{ color: "fg" }}
-        _focusVisible={{
-          outline: "2px solid",
-          outlineColor: "primary.focusRing",
-          outlineOffset: "1px",
-          borderRadius: "xs",
-        }}
+        className="inline-flex cursor-pointer items-center gap-1 font-inherit text-inherit hover:text-foreground focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
         onClick={() => onSort(sortKey)}
       >
         {label}
@@ -49,11 +37,11 @@ export function SortHeader<K extends string>({
             <CaretDownIcon size={12} />
           )
         ) : (
-          <Box as="span" color="fg.subtle" aria-hidden="true">
+          <span className="text-muted-foreground/60" aria-hidden="true">
             <CaretUpDownIcon size={12} />
-          </Box>
+          </span>
         )}
-      </chakra.button>
-    </Table.ColumnHeader>
+      </button>
+    </th>
   );
 }

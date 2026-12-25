@@ -1,7 +1,9 @@
-import { Box, Flex, IconButton, Switch, Text } from "@chakra-ui/react";
 import { InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Switch } from "@/src/shared/ui/coss/switch";
+import { cn } from "@/src/shared/lib/cn";
 import {
   CATALOG_CARD_HEIGHT_PX,
   CATALOG_CARD_WIDTH_PX,
@@ -72,65 +74,41 @@ export function CatalogCard({
   badge,
 }: CatalogCardProps) {
   return (
-    <Flex
-      w={`${CATALOG_CARD_WIDTH_PX}px`}
-      maxW="100%"
-      h={`${CATALOG_CARD_HEIGHT_PX}px`}
-      flexShrink={0}
-      bg={selected && selectedBg ? selectedBg : "#FFFFFF"}
-      border={selected ? "2px solid" : "1px solid"}
-      borderColor={selected ? "primary.solid" : "rgba(19, 22, 25, 0.3)"}
-      borderRadius="4px"
-      overflow="hidden"
-      transition="border-color 0.16s ease, background-color 0.16s ease"
+    <div
+      className={cn(
+        "flex max-w-full shrink-0 overflow-hidden rounded-[4px] transition-[border-color,background-color] duration-150 ease-out",
+        selected
+          ? "border-2 border-primary"
+          : "border border-[rgba(19,22,25,0.3)]"
+      )}
+      style={{
+        width: `${CATALOG_CARD_WIDTH_PX}px`,
+        height: `${CATALOG_CARD_HEIGHT_PX}px`,
+        backgroundColor: selected && selectedBg ? selectedBg : "#FFFFFF",
+      }}
     >
-      <Flex
-        w="96px"
-        h="100%"
-        flexShrink={0}
-        bg="#FFFFFF"
-        borderRight="1px solid rgba(19, 22, 25, 0.1)"
-        overflow="hidden"
-      >
+      <div className="flex h-full w-24 shrink-0 overflow-hidden border-r border-[rgba(19,22,25,0.1)] bg-white">
         {thumbnail}
-      </Flex>
-      <Flex flex="1" flexDirection="column" minW={0} h="100%">
-        <Box px="16px" pt="12px" pb="8px" minW={0}>
+      </div>
+      <div className="flex h-full min-w-0 flex-1 flex-col">
+        <div className="min-w-0 px-4 pt-3 pb-2">
           {typeLabel && (
-            <Flex align="center" gap="8px" minW={0} h="16px">
-              <Text
-                minW={0}
-                fontFamily="mono"
-                fontSize="10px"
-                fontWeight="normal"
-                lineHeight="16px"
-                letterSpacing="0.5px"
-                color={typeLabelColor}
-                textTransform="uppercase"
-                whiteSpace="nowrap"
+            <div className="flex h-4 min-w-0 items-center gap-2">
+              <span
+                className="min-w-0 whitespace-nowrap font-mono text-[10px] font-normal uppercase leading-4 tracking-[0.5px]"
+                style={{ color: typeLabelColor }}
               >
                 {typeLabel}
-              </Text>
+              </span>
               {badge}
-              <Box flex="1" minW={0} />
+              <div className="min-w-0 flex-1" />
               {titleActions}
-            </Flex>
+            </div>
           )}
-          <Flex align="center" gap="8px" mt="2px" minW={0}>
-            <Text
-              flex="1"
-              minW={0}
-              fontFamily="body"
-              fontSize="12px"
-              fontWeight="semibold"
-              lineHeight="150%"
-              color="#3A4048"
-              whiteSpace="nowrap"
-              overflow="hidden"
-              textOverflow="ellipsis"
-            >
+          <div className="mt-0.5 flex min-w-0 items-center gap-2">
+            <span className="min-w-0 flex-1 truncate font-sans text-xs font-semibold leading-[1.5] text-[#3A4048]">
               {title}
-            </Text>
+            </span>
             {onInfoClick && (
               <Tooltip
                 content={infoTooltip}
@@ -138,68 +116,44 @@ export function CatalogCard({
                 showArrow
                 variant="dark"
               >
-                <IconButton
+                <Button
                   aria-label={`Show ${title} info`}
-                  size="2xs"
+                  size="icon-xs"
                   variant="ghost"
-                  color="#656E7B"
-                  flexShrink={0}
+                  className="shrink-0 text-[#656E7B]"
                   onClick={(e) => {
                     e.stopPropagation();
                     onInfoClick();
                   }}
                 >
                   <InfoIcon size={16} />
-                </IconButton>
+                </Button>
               </Tooltip>
             )}
-          </Flex>
+          </div>
           {description && (
-            <Text
-              mt="2px"
-              fontFamily="mono"
-              fontSize="10px"
-              fontWeight="normal"
-              lineHeight="16px"
-              color="#656E7B"
-              whiteSpace="nowrap"
-              overflow="hidden"
-              textOverflow="ellipsis"
-            >
+            <p className="mt-0.5 truncate font-mono text-[10px] font-normal leading-4 text-[#656E7B]">
               {description}
-            </Text>
+            </p>
           )}
-        </Box>
-        <Box
-          mt="auto"
-          borderTop="1px solid"
-          borderColor="rgba(19, 22, 25, 0.1)"
-        />
-        <Flex align="center" gap="8px" px="16px" py="10px" flexShrink={0}>
-          <Switch.Root
-            size="sm"
+        </div>
+        <div className="mt-auto border-t border-[rgba(19,22,25,0.1)]" />
+        <div className="flex shrink-0 items-center gap-2 px-4 py-2.5">
+          <Switch
             checked={showOnMap}
-            onCheckedChange={(e: { checked: boolean }) =>
-              onShowOnMapChange(e.checked)
-            }
+            onCheckedChange={(checked) => onShowOnMapChange(checked)}
             disabled={toggleDisabled}
-            colorPalette="primary"
-            flexShrink={0}
+            className="shrink-0"
             aria-label={
               toggleAriaLabel ?? mapToggleAriaLabel("map", title, showOnMap)
             }
             data-panel={dataPanel}
-          >
-            <Switch.HiddenInput />
-            <Switch.Control>
-              <Switch.Thumb bg="white" />
-            </Switch.Control>
-          </Switch.Root>
-          <Text fontFamily="body" fontSize="12px" color="#656E7B">
+          />
+          <span className="font-sans text-xs text-[#656E7B]">
             {toggleLabel}
-          </Text>
-        </Flex>
-      </Flex>
-    </Flex>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

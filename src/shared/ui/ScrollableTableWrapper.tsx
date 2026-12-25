@@ -1,5 +1,4 @@
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Box } from "@chakra-ui/react";
 
 interface ScrollableTableWrapperProps {
   children: React.ReactNode;
@@ -44,40 +43,18 @@ export default function ScrollableTableWrapper({
   }, [checkScroll]);
 
   return (
-    <Box position="relative" maxW="100%">
+    <div className="relative max-w-full">
       {/* Left fade */}
       {canScrollLeft && (
-        <Box
-          position="absolute"
-          left={0}
-          top={0}
-          bottom={0}
-          w="32px"
-          zIndex={1}
-          pointerEvents="none"
-          bgGradient="to-r"
-          gradientFrom="bg"
-          gradientTo="transparent"
-        />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-1 w-8 bg-gradient-to-r from-background to-transparent" />
       )}
       {/* Right fade */}
       {canScrollRight && (
-        <Box
-          position="absolute"
-          right={0}
-          top={0}
-          bottom={0}
-          w="32px"
-          zIndex={1}
-          pointerEvents="none"
-          bgGradient="to-l"
-          gradientFrom="bg"
-          gradientTo="transparent"
-        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-1 w-8 bg-gradient-to-l from-background to-transparent" />
       )}
-      <Box ref={scrollRef} overflowX="auto" maxW="100%">
+      <div ref={scrollRef} className="max-w-full overflow-x-auto">
         {children}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

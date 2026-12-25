@@ -55,15 +55,7 @@ export default function ClassicLayout() {
         >
           <LayerDialog />
         </Flex>
-        <ChatStatusInfo
-          position="absolute"
-          top={4}
-          left={4}
-          m={0}
-          zIndex={100}
-          p={2}
-          borderRadius="md"
-        >
+        <ChatStatusInfo className="absolute top-4 left-4 z-100 m-0 rounded-md p-2">
           <Text>
             AI features are unavailable.{" "}
             <ChLink as={Link} href="/app">

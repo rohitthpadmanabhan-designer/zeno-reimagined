@@ -1,6 +1,5 @@
-import { IconButton } from "@chakra-ui/react";
 import { InfoIcon } from "@phosphor-icons/react";
-
+import { Button } from "@/src/shared/ui/coss/button";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 
 /**
@@ -25,19 +24,18 @@ export function InfoButton({
       showArrow
       variant="dark"
     >
-      <IconButton
+      <Button
         aria-label={`${label}: ${title}`}
-        size="2xs"
+        size="icon-xs"
         variant="ghost"
-        color="#656E7B"
-        flexShrink={0}
+        className="shrink-0 text-[#656E7B]"
         onClick={(e) => {
           e.stopPropagation();
           onClick();
         }}
       >
         <InfoIcon size={16} />
-      </IconButton>
+      </Button>
     </Tooltip>
   );
 }

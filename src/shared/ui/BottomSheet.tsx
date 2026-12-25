@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { motion, useAnimation, PanInfo } from "framer-motion";
-import { Box, Flex, chakra } from "@chakra-ui/react";
-
-const MotionBox = chakra(motion.div);
 
 interface DraggableBottomSheetProps {
   children: React.ReactNode;
@@ -104,41 +101,20 @@ export default function DraggableBottomSheet({
   };
 
   return (
-    <MotionBox
+    <motion.div
       drag="y"
       onDrag={onDrag}
       onDragEnd={onDragEnd}
       animate={controls}
       dragConstraints={{ top: 0, bottom: 0 }}
       dragElastic={{ top: 0.1, bottom: 0.1 }}
-      pos="absolute"
-      zIndex={200}
-      bottom={0}
-      left={0}
-      right={0}
-      bg="bg"
-      borderTopRadius="xl"
-      boxShadow="lg"
-      display="flex"
-      flexDirection="column"
-      // Prevent page scroll on mobile while dragging
-      css={{ touchAction: "none" }}
+      className="absolute inset-x-0 bottom-0 z-200 flex touch-none flex-col rounded-t-xl bg-background shadow-lg"
     >
-      <Flex
-        justifyContent="center"
-        alignItems="center"
-        py={3}
-        w="100%"
-        cursor="grab"
-        borderBottom="1px solid"
-        borderColor="border"
-      >
-        <Box w="40px" h="5px" bg="gray.400" borderRadius="full" />
-      </Flex>
+      <div className="flex w-full cursor-grab items-center justify-center border-b border-border py-3">
+        <div className="h-[5px] w-10 rounded-full bg-[var(--zeno-neutral-400)]" />
+      </div>
 
-      <Box flex="1" overflow="hidden" css={{ touchAction: "auto" }}>
-        {children}
-      </Box>
-    </MotionBox>
+      <div className="flex-1 touch-auto overflow-hidden">{children}</div>
+    </motion.div>
   );
 }

@@ -646,7 +646,7 @@ export default function UserProfilePage() {
                 <RequirementHint field="topics" />
               </Field.Label>
               <TopicPills
-                pt={2}
+                className="pt-2"
                 topics={config?.topics}
                 selected={form.topics}
                 onToggle={(code) =>

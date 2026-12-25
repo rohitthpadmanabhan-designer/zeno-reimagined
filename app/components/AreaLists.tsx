@@ -27,7 +27,8 @@ import {
 } from "@/src/entities/user-aoi";
 import { ENTITY_KINDS, EntityCard } from "@/src/shared/ui/entity-card";
 
-import { areaActionIconProps } from "@/src/shared/ui/AreaCardMenu";
+import { Button as CossButton } from "@/src/shared/ui/coss/button";
+import { areaActionIconClassName } from "@/src/shared/ui/AreaCardMenu";
 import { AreaThumbnail } from "./AreaThumbnail";
 import ConversationAreaActionsMenu from "./ConversationAreaActionsMenu";
 import UserAoiActionsMenu from "./UserAoiActionsMenu";
@@ -279,16 +280,19 @@ function AreaCardActions({
           showArrow
           variant="dark"
         >
-          <IconButton
+          <CossButton
+            variant="ghost"
+            size="icon-xs"
             aria-label="Center on map"
-            {...areaActionIconProps}
+            className={areaActionIconClassName}
+            style={{ color: ENTITY_KINDS.area.color }}
             onClick={(e) => {
               e.stopPropagation();
               onLocate();
             }}
           >
             <CrosshairIcon size={16} color={ENTITY_KINDS.area.color} />
-          </IconButton>
+          </CossButton>
         </Tooltip>
       )}
       {menu}

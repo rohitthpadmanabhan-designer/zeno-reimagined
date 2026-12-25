@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import { formatLoadedAt } from "@/src/shared/lib/format-date";
 
 /**
@@ -26,25 +26,25 @@ export function ListStatusBar({
   onRefresh: () => void;
 }) {
   return (
-    <Flex alignItems="center" gap={3} wrap="wrap" fontSize="sm">
-      <Text aria-live="polite">{count}</Text>
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <span aria-live="polite">{count}</span>
       {onClearFilters && (
         <Button
           size="xs"
           variant="ghost"
-          colorPalette="primary"
+          className="text-primary"
           onClick={onClearFilters}
         >
           Clear filters
         </Button>
       )}
-      <Box ml="auto" color="fg.muted">
+      <div className="ml-auto text-muted-foreground">
         {isFetching ? (
           loading
         ) : (
-          <Text>Loaded at {formatLoadedAt(loadedAt)}</Text>
+          <span>Loaded at {formatLoadedAt(loadedAt)}</span>
         )}
-      </Box>
+      </div>
       <Button
         size="xs"
         variant="ghost"
@@ -54,6 +54,6 @@ export function ListStatusBar({
         <ArrowClockwiseIcon />
         Refresh
       </Button>
-    </Flex>
+    </div>
   );
 }

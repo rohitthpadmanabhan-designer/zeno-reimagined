@@ -4,23 +4,20 @@
  * chat, picker). GTM tracks its toggles by the switch's `data-panel` +
  * aria-label, so the analytics contract is pinned here once for every caller.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EntityCard, type EntityCardProps } from "../EntityCard";
 
 function renderCard(props: Partial<EntityCardProps> = {}) {
   return render(
-    <ChakraProvider value={defaultSystem}>
-      <EntityCard
-        kind="area"
-        thumbnail={null}
-        title="Pará, Brazil"
-        meta="Administrative area"
-        {...props}
-      />
-    </ChakraProvider>
+    <EntityCard
+      kind="area"
+      thumbnail={null}
+      title="Pará, Brazil"
+      meta="Administrative area"
+      {...props}
+    />
   );
 }
 
@@ -34,9 +31,7 @@ const toggle = (
 });
 
 const checkbox = (ariaLabel: string) =>
-  within(screen.getByLabelText(ariaLabel)).getByRole(
-    "checkbox"
-  ) as HTMLInputElement;
+  screen.getByRole("switch", { name: ariaLabel });
 
 /** Clicks on `document` that landed inside the switch tagged for GTM. */
 async function documentClicksOnSwitch(
@@ -145,11 +140,15 @@ describe("EntityCard — content", () => {
 describe("EntityCard — toggle", () => {
   it("labels the switch by the action it will take (map by default)", () => {
     const { unmount } = renderCard({ interaction: toggle({}) });
-    expect(checkbox("Show Pará, Brazil on map").checked).toBe(false);
+    expect(
+      checkbox("Show Pará, Brazil on map").getAttribute("aria-checked")
+    ).toBe("false");
     unmount();
 
     renderCard({ interaction: toggle({ checked: true }) });
-    expect(checkbox("Hide Pará, Brazil from map").checked).toBe(true);
+    expect(
+      checkbox("Hide Pará, Brazil from map").getAttribute("aria-checked")
+    ).toBe("true");
   });
 
   it("labels a dashboard switch as add / remove, and custom labels verbatim", () => {
@@ -199,7 +198,9 @@ describe("EntityCard — toggle", () => {
     });
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(checkbox("Show Pará, Brazil on map").disabled).toBe(true);
+    expect(
+      checkbox("Show Pará, Brazil on map").getAttribute("aria-disabled")
+    ).toBe("true");
   });
 
   it("does not toggle from the (i) or the actions", async () => {

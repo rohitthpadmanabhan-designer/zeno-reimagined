@@ -1,4 +1,3 @@
-import { Link } from "@chakra-ui/react";
 import {
   PREVIEW_FEEDBACK_FORM,
   PREVIEW_HELP_CENTER_URL,
@@ -15,10 +14,13 @@ export default function PreviewSupportLinks({
 }: {
   linkColor: string;
 }) {
+  const resolvedColor =
+    linkColor === "fg.link" ? "var(--zeno-fg-link)" : linkColor;
+
   const link = (href: string) => (
-    <Link
-      color={linkColor}
-      textDecoration="underline"
+    <a
+      style={{ color: resolvedColor }}
+      className="underline"
       href={href}
       target="_blank"
       rel="noopener noreferrer"

@@ -167,7 +167,9 @@ export default function DashboardAlertsMenu({
         ids={{ trigger: triggerId }}
         content={getAlertsLabel}
         variant="dark"
-        contentProps={{ color: "white", px: "10px", py: "6px", rounded: "6px" }}
+        contentProps={{
+          className: "rounded-[6px] px-[10px] py-[6px] text-white",
+        }}
         // Only the invitation names the area. Hidden over the open menu,
         // whose title names it. While held shut, the tooltip still reports a
         // keyboard-focus open but never a close, so that request is not stored.

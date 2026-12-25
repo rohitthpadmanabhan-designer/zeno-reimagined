@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Box, Flex, Text, chakra } from "@chakra-ui/react";
 import { InfoIcon } from "@phosphor-icons/react";
 
 import { Tooltip } from "@/src/shared/ui/tooltip";
@@ -28,25 +27,17 @@ function PromptQuotaMeter() {
   const percent = Math.min(100, (usedPrompts / totalPrompts) * 100);
 
   return (
-    <Flex
-      direction="column"
-      gap="1"
-      w="127px"
-      flexShrink={0}
+    <div
+      className="flex w-[127px] shrink-0 flex-col gap-1"
       data-testid="prompt-quota-meter"
     >
-      <Flex align="center" justify="space-between" gap="1">
-        <Text
-          fontSize="xs"
-          lineHeight="1.5"
-          whiteSpace="nowrap"
-          color="#656E7B"
-        >
+      <div className="flex items-center justify-between gap-1">
+        <span className="whitespace-nowrap text-xs leading-[1.5] text-[#656E7B]">
           {t("prompts.count", {
             used: usedPrompts,
             total: totalPrompts,
           })}
-        </Text>
+        </span>
         <Tooltip
           open={infoOpen}
           onOpenChange={(e) => setInfoOpen(e.open)}
@@ -57,38 +48,31 @@ function PromptQuotaMeter() {
           })}
           showArrow
         >
-          <chakra.button
+          <button
             type="button"
             aria-label={t("prompts.limit")}
-            display="inline-flex"
-            color="#656E7B"
-            cursor="help"
-            borderRadius="sm"
-            _focusVisible={{
-              outline: "2px solid",
-              outlineColor: "neutral.600",
-              outlineOffset: "2px",
-            }}
+            className="inline-flex cursor-help rounded-sm text-[#656E7B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zeno-neutral-600)]"
             onClick={() => setInfoOpen(true)}
           >
             <InfoIcon size={12} />
-          </chakra.button>
+          </button>
         </Tooltip>
-      </Flex>
-      <Box
+      </div>
+      <div
         role="progressbar"
         aria-label={t("prompts.used")}
         aria-valuemin={0}
         aria-valuemax={totalPrompts}
         aria-valuenow={Math.min(usedPrompts, totalPrompts)}
-        h="4px"
-        bg={METER_TRACK}
-        rounded="full"
-        overflow="hidden"
+        className="h-1 overflow-hidden rounded-full"
+        style={{ backgroundColor: METER_TRACK }}
       >
-        <Box h="full" w={`${percent}%`} bg={METER_FILL} rounded="full" />
-      </Box>
-    </Flex>
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${percent}%`, backgroundColor: METER_FILL }}
+        />
+      </div>
+    </div>
   );
 }
 

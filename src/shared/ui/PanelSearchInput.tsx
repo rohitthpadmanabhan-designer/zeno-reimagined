@@ -1,5 +1,10 @@
-import { Input, InputGroup, useBreakpointValue } from "@chakra-ui/react";
+import { useEffect, useRef } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/src/shared/ui/coss/input-group";
 
 export interface PanelSearchInputProps {
   /** Accessible name ("Search areas"). */
@@ -28,19 +33,26 @@ export function PanelSearchInput({
   onEscapeEmpty,
   autoFocusOnDesktop = false,
 }: PanelSearchInputProps) {
-  const isDesktop = useBreakpointValue({ base: false, md: true }) ?? false;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!autoFocusOnDesktop) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 768px)").matches
+    ) {
+      inputRef.current?.focus();
+    }
+  }, [autoFocusOnDesktop]);
 
   return (
-    <InputGroup
-      flexShrink={0}
-      startElement={<MagnifyingGlassIcon size={14} color="#656E7B" />}
-    >
-      <Input
+    <InputGroup className="shrink-0 rounded-[4px] border-[rgba(19,22,25,0.3)] bg-white">
+      <InputGroupInput
+        ref={inputRef}
         size="sm"
         type="text"
         aria-label={label}
         placeholder={placeholder}
-        autoFocus={autoFocusOnDesktop && isDesktop}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -48,11 +60,11 @@ export function PanelSearchInput({
           if (value) onChange("");
           else onEscapeEmpty();
         }}
-        fontSize="12px"
-        bg="#FFFFFF"
-        borderColor="rgba(19, 22, 25, 0.3)"
-        borderRadius="4px"
+        className="text-xs sm:text-xs"
       />
+      <InputGroupAddon align="inline-start">
+        <MagnifyingGlassIcon size={14} color="#656E7B" />
+      </InputGroupAddon>
     </InputGroup>
   );
 }

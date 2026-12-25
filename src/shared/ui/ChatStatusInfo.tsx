@@ -1,22 +1,36 @@
-import { Box, Flex, FlexProps } from "@chakra-ui/react";
+import type * as React from "react";
 import {
   WarningIcon,
   InfoIcon,
   WarningCircleIcon,
   CheckCircleIcon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
 
-interface ChatStatusInfoProps extends FlexProps {
+interface ChatStatusInfoProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: "info" | "error" | "warning" | "success";
   children: React.ReactNode;
 }
 
-const typeColorMap = {
-  info: "secondary",
-  error: "red",
-  warning: "orange",
-  success: "green",
-};
+const typeStyleMap = {
+  info: {
+    container:
+      "bg-[var(--zeno-secondary-100)] border-[var(--zeno-secondary-200)]",
+    iconColor: "var(--zeno-secondary-600)",
+  },
+  error: {
+    container: "bg-red-50 border-red-200",
+    iconColor: "#dc2626",
+  },
+  warning: {
+    container: "bg-orange-50 border-orange-200",
+    iconColor: "#ea580c",
+  },
+  success: {
+    container: "bg-green-50 border-green-200",
+    iconColor: "#16a34a",
+  },
+} as const;
 
 const TypeIcon = {
   info: InfoIcon,
@@ -25,40 +39,31 @@ const TypeIcon = {
   success: CheckCircleIcon,
 };
 
-export default function ChatStatusInfo(props: ChatStatusInfoProps) {
-  const { type = "error", children, ...rest } = props;
+export default function ChatStatusInfo({
+  type = "error",
+  children,
+  className,
+  ...rest
+}: ChatStatusInfoProps) {
   const IconComponent = TypeIcon[type];
+  const styles = typeStyleMap[type];
+
   return (
-    <Flex
-      background={`${typeColorMap[type]}.subtle`}
-      border="solid 1px"
-      borderColor={`${typeColorMap[type]}.muted`}
-      borderBottom="none"
-      borderTopRightRadius="md"
-      borderTopLeftRadius="md"
-      mx={4}
-      py={4}
-      px={2}
-      gap={2}
-      fontSize="xs"
-      css={{
-        "& a": {
-          color: "primary.solid",
-          textDecoration: "underline",
-        },
-        "& svg": {
-          mt: "2px",
-        },
-      }}
+    <div
+      className={cn(
+        "mx-4 flex gap-2 rounded-t-md border border-b-0 px-2 py-4 text-xs [&_a]:text-primary [&_a]:underline [&_svg]:mt-0.5",
+        styles.container,
+        className
+      )}
       {...rest}
     >
       <IconComponent
         weight="fill"
         style={{ flexShrink: 0 }}
-        size="16"
-        fill={`var(--chakra-colors-${typeColorMap[type]}-600)`}
+        size={16}
+        fill={styles.iconColor}
       />
-      <Box>{children}</Box>
-    </Flex>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
-import { Grid, GridItem, Text, Tooltip } from "@chakra-ui/react";
-
+import { Tooltip } from "@/src/shared/ui/tooltip";
 import { SymbolColorValue } from "@/src/shared/ui/legend-primitives/types";
 import { ColorBar } from "@/src/shared/ui/legend-primitives/ColorBar";
 
@@ -12,35 +11,24 @@ export function LegendCategorical(props: { items: SymbolColorValue[] }) {
   const { items } = props;
 
   return (
-    <Grid
-      as="ul"
-      gap={1}
-      m={0}
-      p={0}
-      w="100%"
-      listStyle="none"
-      gridTemplateColumns="repeat(auto-fit, minmax(3rem, 1fr))"
-    >
+    <ul className="m-0 grid w-full list-none grid-cols-[repeat(auto-fit,minmax(3rem,1fr))] gap-1 p-0">
       {items.map((item) => (
-        <GridItem key={item.color} as="li" flexDir="column" maxW="100%">
-          <Tooltip.Root positioning={{ placement: "top" }} openDelay={50}>
-            <Tooltip.Trigger width="100%">
+        <li key={item.color} className="flex max-w-full flex-col">
+          <Tooltip
+            content={item.value}
+            positioning={{ placement: "top" }}
+            openDelay={50}
+            showArrow
+          >
+            <div className="w-full">
               <ColorBar color={item.color} borderRadius="3px" />
-              <Text textOverflow="ellipsis" textWrap="nowrap" overflow="hidden">
+              <p className="overflow-hidden text-ellipsis whitespace-nowrap">
                 {item.value}
-              </Text>
-            </Tooltip.Trigger>
-            <Tooltip.Positioner>
-              <Tooltip.Content>
-                <Tooltip.Arrow>
-                  <Tooltip.ArrowTip />
-                </Tooltip.Arrow>
-                {item.value}
-              </Tooltip.Content>
-            </Tooltip.Positioner>
-          </Tooltip.Root>
-        </GridItem>
+              </p>
+            </div>
+          </Tooltip>
+        </li>
       ))}
-    </Grid>
+    </ul>
   );
 }

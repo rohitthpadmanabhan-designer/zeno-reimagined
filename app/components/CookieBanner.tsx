@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Box, Button, Flex, Icon, Link, Text } from "@chakra-ui/react";
 import { CookieIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import useCookieStore from "@/app/store/cookieStore";
 import { URLS } from "@/src/shared/config/urls";
 
@@ -17,67 +17,32 @@ export default function CookieBanner() {
   if (!hydrated || consentStatus !== "pending") return null;
 
   return (
-    <Box
-      position="fixed"
-      bottom={4}
-      right={4}
-      zIndex={1200}
-      // A fixed notice repeats on every printed page (the dashboard report).
-      _print={{ display: "none" }}
-      bg="white"
-      border="1px solid"
-      borderColor="neutral.300"
-      rounded="lg"
-      p={4}
-      w="332px"
-      boxShadow="0 24px 40px rgba(24, 24, 27, 0.16)"
-      _dark={{ bg: "neutral.800", borderColor: "neutral.700" }}
-    >
-      <Flex gap={3} align="flex-start">
+    <div className="fixed right-4 bottom-4 z-1200 w-[332px] rounded-lg border border-[var(--zeno-neutral-300)] bg-white p-4 shadow-[0_24px_40px_rgba(24,24,27,0.16)] print:hidden dark:border-[var(--zeno-neutral-700)] dark:bg-[var(--zeno-neutral-800)]">
+      <div className="flex items-start gap-3">
         {/* Cookie icon */}
-        <Box
-          flexShrink={0}
-          bg="primary.100"
-          rounded="md"
-          p="6px"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-        >
-          <Icon color="primary.500" asChild>
-            <CookieIcon size={20} />
-          </Icon>
-        </Box>
+        <div className="flex shrink-0 items-center justify-center rounded-md bg-[var(--zeno-primary-100)] p-[6px] text-primary">
+          <CookieIcon size={20} />
+        </div>
 
         {/* Text + buttons share the same column — guarantees left-alignment */}
-        <Flex direction="column" gap={3} flex={1}>
-          <Text
-            fontSize="12px"
-            lineHeight="19.5px"
-            color="neutral.500"
-            fontWeight="400"
-          >
+        <div className="flex flex-1 flex-col gap-3">
+          <p className="text-xs font-normal leading-[19.5px] text-[var(--zeno-neutral-500)]">
             We use cookies for analytics and to improve your experience.{" "}
-            <Link
+            <a
               href={URLS.privacyPolicy}
               target="_blank"
               rel="noopener noreferrer"
-              textDecoration="underline"
-              color="fg.link"
+              className="text-[var(--zeno-fg-link)] underline"
             >
               Privacy Notice
-            </Link>
-          </Text>
+            </a>
+          </p>
 
-          <Flex gap={2}>
+          <div className="flex gap-2">
             <Button
               size="xs"
-              bg="#0049A8"
-              color="white"
-              borderRadius="4px"
-              fontWeight="normal"
-              lineHeight="1.4"
-              letterSpacing="0.0076em"
+              variant="default"
+              className="rounded-[4px] bg-[#0049A8] font-normal leading-[1.4] tracking-[0.0076em] text-white hover:bg-[#0049A8]/90"
               onClick={acceptAll}
             >
               Accept All
@@ -85,33 +50,24 @@ export default function CookieBanner() {
             <Button
               size="xs"
               variant="outline"
-              borderRadius="4px"
-              fontWeight="normal"
-              lineHeight="1.4"
-              letterSpacing="0.0076em"
+              className="rounded-[4px] font-normal leading-[1.4] tracking-[0.0076em]"
               onClick={rejectNonEssential}
             >
               Reject Non-Essential
             </Button>
-          </Flex>
-        </Flex>
+          </div>
+        </div>
 
         {/* Dismiss */}
-        <Box
-          as="button"
-          flexShrink={0}
+        <button
+          type="button"
           onClick={rejectNonEssential}
-          color="fg.muted"
-          cursor="pointer"
-          bg="transparent"
-          border="none"
-          p={0}
-          display="flex"
-          alignItems="center"
+          aria-label="Dismiss cookie banner"
+          className="flex shrink-0 cursor-pointer items-center border-none bg-transparent p-0 text-muted-foreground"
         >
           <XIcon size={14} />
-        </Box>
-      </Flex>
-    </Box>
+        </button>
+      </div>
+    </div>
   );
 }

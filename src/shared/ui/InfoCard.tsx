@@ -1,6 +1,6 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import * as React from "react";
+import { cn } from "@/src/shared/lib/cn";
 
 export interface InfoCardProps {
   /** Element rendered inside the left 80x80 thumbnail slot — image or icon. */
@@ -48,23 +48,26 @@ export function InfoCard({
   interactive = false,
   ariaLabel,
 }: InfoCardProps) {
+  const resolvedThumbnailBg =
+    thumbnailBg === "gray.100" ? "#F4F4F5" : thumbnailBg;
+
   return (
-    <Flex
-      flexDirection="row"
-      alignItems="center"
-      position="relative"
-      w="100%"
-      h="80px"
-      bg="#FFFFFF"
-      border={selected ? "2px solid" : "1px solid"}
-      borderColor={selected ? "primary.solid" : "rgba(19, 22, 25, 0.3)"}
-      borderRadius="4px"
-      overflow="hidden"
-      cursor={onClick ? "pointer" : "default"}
+    <div
+      className={cn(
+        "group relative flex h-20 w-full flex-row items-center overflow-hidden rounded-[4px] bg-white transition-[border-color,background] duration-150 ease-out",
+        selected
+          ? "border-2 border-primary"
+          : "border border-[rgba(19,22,25,0.3)]",
+        onClick ? "cursor-pointer" : "cursor-default",
+        onClick &&
+          !interactive &&
+          !selected &&
+          "hover:border-[var(--zeno-primary-300)]",
+        interactive &&
+          onClick &&
+          "active:border-[#0049AA] active:bg-[#F0F4FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0049AA]"
+      )}
       onClick={onClick}
-      // The interactive card is the sole affordance for opening the dashboard,
-      // so it must be reachable and operable from the keyboard, not just the
-      // mouse. Expose it as a button and activate on Enter/Space.
       role={interactive && onClick ? "button" : undefined}
       aria-label={interactive && onClick ? ariaLabel : undefined}
       tabIndex={interactive && onClick ? 0 : undefined}
@@ -78,123 +81,55 @@ export function InfoCard({
             }
           : undefined
       }
-      _hover={
-        onClick && !interactive ? { borderColor: "primary.300" } : undefined
-      }
-      _active={
-        interactive && onClick
-          ? { bg: "#F0F4FF", borderColor: "#0049AA" }
-          : undefined
-      }
-      _focusVisible={
-        interactive && onClick
-          ? { outline: "2px solid #0049AA", outlineOffset: "2px" }
-          : undefined
-      }
-      css={
-        interactive
-          ? {
-              "&:hover .info-card-arrow": { opacity: 1 },
-              "&:active .info-card-arrow": { color: "#0049AA" },
-            }
-          : undefined
-      }
-      transition="border-color 0.16s ease, background 0.16s ease"
     >
-      <Flex
-        w="80px"
-        h="80px"
-        minH="80px"
-        flexShrink={0}
-        bg={thumbnailBg}
-        borderRight="1px solid rgba(19, 22, 25, 0.1)"
-        alignItems="center"
-        justifyContent="center"
+      <div
+        className="flex h-20 min-h-20 w-20 shrink-0 items-center justify-center border-r border-[rgba(19,22,25,0.1)]"
+        style={{ backgroundColor: resolvedThumbnailBg }}
       >
         {thumbnail}
-      </Flex>
-      <Box
-        flex="1"
-        display="flex"
-        flexDirection="column"
-        gap="2px"
-        pl="16px"
-        pr={interactive ? "44px" : "16px"}
-        py={0}
-        minW={0}
+      </div>
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-[2px] py-0 pl-4",
+          interactive ? "pr-[44px]" : "pr-4"
+        )}
       >
         {typeLabel && (
-          <Flex align="center" gap="4px" minW={0}>
+          <div className="flex min-w-0 items-center gap-1">
             {typeLabelIcon}
-            <Text
-              fontFamily="mono"
-              fontSize="10px"
-              fontWeight="normal"
-              lineHeight="16px"
-              letterSpacing="0.5px"
-              color={typeLabelColor}
-              textTransform="uppercase"
-              whiteSpace="nowrap"
-              overflow="hidden"
-              textOverflow="ellipsis"
+            <span
+              className="truncate font-mono text-[10px] font-normal uppercase leading-4 tracking-[0.5px]"
+              style={{ color: typeLabelColor }}
             >
               {typeLabel}
-            </Text>
-          </Flex>
+            </span>
+          </div>
         )}
-        <Flex align="center" gap="8px" minW={0}>
-          <Text
-            fontFamily="body"
-            fontSize="12px"
-            fontWeight="medium"
-            lineHeight="150%"
-            color="#3A4048"
-            whiteSpace="nowrap"
-            overflow="hidden"
-            textOverflow="ellipsis"
-          >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-sans text-xs font-medium leading-[1.5] text-[#3A4048]">
             {title}
-          </Text>
+          </span>
           {titleActions}
-        </Flex>
+        </div>
         {(description || descriptionActions) && (
-          <Flex align="center" gap="8px" minW={0}>
+          <div className="flex min-w-0 items-center gap-2">
             {description && (
-              <Text
-                flex="1"
-                minW={0}
-                fontFamily="mono"
-                fontSize="10px"
-                fontWeight="normal"
-                lineHeight="16px"
-                color="#656E7B"
-                whiteSpace="nowrap"
-                overflow="hidden"
-                textOverflow="ellipsis"
-              >
+              <span className="min-w-0 flex-1 truncate font-mono text-[10px] font-normal leading-4 text-[#656E7B]">
                 {description}
-              </Text>
+              </span>
             )}
             {descriptionActions}
-          </Flex>
+          </div>
         )}
-      </Box>
+      </div>
       {interactive && (
-        <Flex
-          className="info-card-arrow"
-          position="absolute"
-          right="16px"
-          top="50%"
-          transform="translateY(-50%)"
-          opacity={0}
-          transition="opacity 0.16s ease, color 0.16s ease"
-          color="#656E7B"
-          pointerEvents="none"
+        <div
+          className="pointer-events-none absolute right-4 top-1/2 flex -translate-y-1/2 text-[#656E7B] opacity-0 transition-[opacity,color] duration-150 ease-out group-hover:opacity-100 group-active:text-[#0049AA]"
           aria-hidden="true"
         >
           <ArrowRightIcon size={20} color="currentColor" />
-        </Flex>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }

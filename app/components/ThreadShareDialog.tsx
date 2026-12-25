@@ -110,7 +110,7 @@ function ThreadShareDialog(props: ThreadShareDialogProps) {
               <Dialog.Title>Share Conversation</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body pb="4" display="flex" flexDir="column" gap="4">
-              <ChatDisclaimer m={0}>
+              <ChatDisclaimer className="my-0">
                 Sharing creates a public, view-only link to this conversation.
                 Make sure it contains no personal or sensitive information. You
                 can switch Visibility back to private later. For more

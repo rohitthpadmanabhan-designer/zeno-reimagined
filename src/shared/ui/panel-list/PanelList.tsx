@@ -1,6 +1,6 @@
-import { Button, Stack, Text, Wrap } from "@chakra-ui/react";
 import type { ReactNode } from "react";
-
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import { CATALOG_CARD_WIDTH_PX } from "@/src/shared/lib/exploration-layout/exploration-layout";
 
 /**
@@ -10,24 +10,18 @@ import { CATALOG_CARD_WIDTH_PX } from "@/src/shared/lib/exploration-layout/explo
  */
 export function PanelList({ children }: { children: ReactNode }) {
   return (
-    <Stack
-      gap="6px"
-      w={`${CATALOG_CARD_WIDTH_PX}px`}
-      maxW="100%"
-      flexShrink={0}
+    <div
+      className="flex max-w-full shrink-0 flex-col gap-[6px]"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
     >
       {children}
-    </Stack>
+    </div>
   );
 }
 
 /** The muted message a panel shows instead of an empty list. */
 export function PanelEmpty({ children }: { children: ReactNode }) {
-  return (
-    <Text fontSize="sm" color="fg.muted" mt={4}>
-      {children}
-    </Text>
-  );
+  return <p className="mt-4 text-sm text-muted-foreground">{children}</p>;
 }
 
 /** A labelled group of rows ("My areas", "Places"); a landmark region. */
@@ -39,19 +33,12 @@ export function PanelSection({
   children: ReactNode;
 }) {
   return (
-    <Stack as="section" aria-label={label} gap="6px" flexShrink={0}>
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="16px"
-        letterSpacing="0.03em"
-        textTransform="uppercase"
-        color="#656E7B"
-      >
+    <section aria-label={label} className="flex shrink-0 flex-col gap-[6px]">
+      <p className="font-mono text-[10px] uppercase leading-4 tracking-[0.03em] text-[#656E7B]">
         {label}
-      </Text>
+      </p>
       {children}
-    </Stack>
+    </section>
   );
 }
 
@@ -66,34 +53,26 @@ export function PanelPills<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <Wrap gap={1} flexShrink={0} overflow="hidden">
+    <div className="flex shrink-0 flex-wrap gap-1 overflow-hidden">
       {options.map((option) => {
         const isActive = value === option.id;
         return (
           <Button
             key={option.id}
+            variant="ghost"
             aria-pressed={isActive}
-            h="24px"
-            minH="24px"
-            py="4px"
-            px="8px"
-            borderRadius="full"
-            fontSize="12px"
-            fontWeight="400"
-            lineHeight="16px"
-            bg={isActive ? "fg.link" : "neutral.300"}
-            color={isActive ? "white" : "fg"}
-            border="1px solid"
-            borderColor={isActive ? "fg.link" : "neutral.300"}
-            _hover={{
-              bg: isActive ? "fg.link" : "neutral.400",
-            }}
             onClick={() => onChange(option.id)}
+            className={cn(
+              "h-6 sm:h-6 min-h-6 rounded-full border px-2 py-1 text-xs sm:text-xs font-normal leading-4 shadow-none before:rounded-full",
+              isActive
+                ? "border-[var(--zeno-fg-link)] bg-[var(--zeno-fg-link)] text-white hover:bg-[var(--zeno-fg-link)]"
+                : "border-[var(--zeno-neutral-300)] bg-[var(--zeno-neutral-300)] text-foreground hover:bg-[var(--zeno-neutral-400)]"
+            )}
           >
             {option.label}
           </Button>
         );
       })}
-    </Wrap>
+    </div>
   );
 }

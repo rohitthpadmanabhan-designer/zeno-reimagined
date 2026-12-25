@@ -1,5 +1,3 @@
-import { Box, Text } from "@chakra-ui/react";
-
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import { InfoTitle, InfoTooltip } from "./InfoTooltip";
@@ -9,14 +7,14 @@ export function FluxChartInfo({ chart }: { chart: "overTime" | "average" }) {
   const { t } = useTranslation();
   return (
     <InfoTooltip>
-      <Box>
+      <div>
         <InfoTitle>{t("analysis.flux.info.title")}</InfoTitle>
-        <Text mb="8px">{t(`analysis.flux.info.${chart}`)}</Text>
-        <Text mb="8px">{t(`analysis.flux.info.${chart}.levels`)}</Text>
-        <Text color="#8A8F98" fontSize="11px">
+        <p className="mb-2">{t(`analysis.flux.info.${chart}`)}</p>
+        <p className="mb-2">{t(`analysis.flux.info.${chart}.levels`)}</p>
+        <p className="text-[11px] text-[#8A8F98]">
           {t(`analysis.flux.info.${chart}.more`)}
-        </Text>
-      </Box>
+        </p>
+      </div>
     </InfoTooltip>
   );
 }

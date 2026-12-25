@@ -1,5 +1,3 @@
-import { Box } from "@chakra-ui/react";
-
 import type { FluxMeasure } from "@/src/shared/lib/flux-tooltip";
 import { useTranslation, type MessageKey } from "@/src/shared/lib/i18n";
 
@@ -15,7 +13,7 @@ const MEASURE_LABEL: Record<FluxMeasure, MessageKey> = {
 function MeasureInfo() {
   const { t } = useTranslation();
   return (
-    <Box>
+    <div>
       <InfoTitle>{t("analysis.flux.measure.info.title")}</InfoTitle>
       <InfoDefinition term={t(MEASURE_LABEL.gross)}>
         {t("analysis.flux.measure.info.gross")}
@@ -23,7 +21,7 @@ function MeasureInfo() {
       <InfoDefinition term={t(MEASURE_LABEL.net)}>
         {t("analysis.flux.measure.info.net")}
       </InfoDefinition>
-    </Box>
+    </div>
   );
 }
 

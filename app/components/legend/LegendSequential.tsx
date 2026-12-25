@@ -1,5 +1,3 @@
-import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
-
 import {
   SymbolColor,
   SymbolColorValue,
@@ -11,9 +9,6 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 /**
  * LegendSequential component rendering a sequential color ramp with min/max
  * labels.
- * @param props.minLabel - Minimum value label.
- * @param props.maxLabel - Maximum value label.
- * @param props.color - Array of colors or color/value stops for the ramp.
  */
 export function LegendSequential(props: {
   unit?: string;
@@ -28,21 +23,19 @@ export function LegendSequential(props: {
   if (!colorRamp) return null;
 
   return (
-    <Box w="100%">
+    <div className="w-full">
       {unit && (
-        <Flex justifyContent="flex-end">
-          <Text as="span" fontSize="xs">
-            {unit}
-          </Text>
-        </Flex>
+        <div className="flex justify-end">
+          <span className="text-xs">{unit}</span>
+        </div>
       )}
       <ColorBar color={colorRamp} />
-      <Flex justifyContent="space-between" fontSize="xs">
-        <VisuallyHidden>{t("legend.range.from")}</VisuallyHidden>
-        <Text as="span">{minLabel}</Text>
-        <VisuallyHidden>{t("legend.range.to")}</VisuallyHidden>
-        <Text as="span">{maxLabel}</Text>
-      </Flex>
-    </Box>
+      <div className="flex justify-between text-xs">
+        <span className="sr-only">{t("legend.range.from")}</span>
+        <span>{minLabel}</span>
+        <span className="sr-only">{t("legend.range.to")}</span>
+        <span>{maxLabel}</span>
+      </div>
+    </div>
   );
 }

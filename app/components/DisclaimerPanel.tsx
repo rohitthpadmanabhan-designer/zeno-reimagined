@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Box, CloseButton, Flex, Icon, Link, Text } from "@chakra-ui/react";
-import { InfoIcon } from "@phosphor-icons/react";
+import { InfoIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import { PREVIEW_LINKS } from "@/src/shared/config/preview-content";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import PreviewSupportLinks from "./PreviewSupportLinks";
@@ -56,58 +56,46 @@ export default function DisclaimerPanel() {
   };
 
   return (
-    <Box
+    <div
       id="gnw-disclaimer-panel"
-      px={2}
-      pt={2}
-      pb={3}
-      bg="lime.100"
-      border="1px solid"
-      borderColor="lime.400"
-      rounded="sm"
-      fontSize="xs"
-      fontFamily="body"
+      className="relative rounded-sm border border-[var(--zeno-lime-400)] bg-[var(--zeno-lime-100)] px-2 pt-2 pb-3 font-sans text-xs"
     >
-      <Flex gap={2} align="flex-start">
-        <Icon color="lime.700" flexShrink={0} mt="2px" asChild>
-          <InfoIcon weight="fill" size={16} />
-        </Icon>
-        <Box flex="1" pr={5}>
-          <Text mb={1}>{t("preview.body")}</Text>
-          <Text>
+      <div className="flex items-start gap-2">
+        <InfoIcon
+          weight="fill"
+          size={16}
+          className="mt-0.5 shrink-0 text-[var(--zeno-lime-700)]"
+        />
+        <div className="flex-1 pr-5">
+          <p className="mb-1">{t("preview.body")}</p>
+          <p>
             <PreviewSupportLinks linkColor="fg.link" />
-          </Text>
+          </p>
 
-          <Flex
-            mt={4}
-            gap={3}
-            flexWrap="wrap"
-            fontSize="xs"
-            fontFamily="heading"
-          >
+          <div className="mt-4 flex flex-wrap gap-3 font-sans text-xs">
             {PREVIEW_LINKS.map((link) => (
-              <Link
+              <a
                 key={link.href}
-                color="fg.link"
-                textDecoration="underline"
+                className="text-[var(--zeno-fg-link)] underline"
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {t(link.labelKey)}
-              </Link>
+              </a>
             ))}
-          </Flex>
-        </Box>
-        <CloseButton
-          size="2xs"
-          position="absolute"
-          top={2}
-          right={2}
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="absolute top-2 right-2 h-5 w-5 p-0"
           onClick={dismiss}
           aria-label={t("preview.dismiss")}
-        />
-      </Flex>
-    </Box>
+        >
+          <XIcon size={12} />
+        </Button>
+      </div>
+    </div>
   );
 }

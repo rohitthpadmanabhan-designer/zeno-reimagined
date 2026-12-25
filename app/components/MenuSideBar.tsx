@@ -1,15 +1,4 @@
 import {
-  Badge,
-  Box,
-  Drawer,
-  Flex,
-  IconButton,
-  Portal,
-  Stack,
-  Text,
-  chakra,
-} from "@chakra-ui/react";
-import {
   BellIcon,
   ChartLineIcon,
   CompassIcon,
@@ -24,7 +13,11 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Sheet, SheetPopup } from "@/src/shared/ui/coss/sheet";
 import { Tooltip } from "@/src/shared/ui/tooltip";
+import { cn } from "@/src/shared/lib/cn";
 import AvailablePromptsCard from "./AvailablePromptsCard";
 import { WHATS_NEW_FEATURES } from "./whatsNewFeatures";
 import { Link, usePathname, useRouter } from "@/src/shared/lib/router";
@@ -41,8 +34,6 @@ import {
   isTourLocale,
   startTourHref,
 } from "@/src/features/onboarding";
-
-const ACTIVE_COLOR = "#0049AA";
 
 type MenuItemProps = {
   label: string;
@@ -66,71 +57,43 @@ function MenuItem({
   const content = (
     <>
       <ItemIcon size={16} />
-      <Box as="span" flex="1">
-        {label}
-      </Box>
+      <span className="flex-1">{label}</span>
       {badge && (
-        <Badge
-          size="xs"
-          variant="subtle"
-          colorPalette="blue"
-          fontFamily="mono"
-          fontWeight="normal"
-        >
+        <Badge size="sm" variant="info" className="font-mono font-normal">
           {badge}
         </Badge>
       )}
     </>
   );
 
-  const styles = {
-    display: "flex",
-    alignItems: "center",
-    gap: "3",
-    w: "full",
-    h: "40px",
-    px: "3",
-    borderLeft: "2px solid",
-    borderColor: active ? ACTIVE_COLOR : "transparent",
-    bg: active ? "#F0F4FF" : "transparent",
-    color: active ? ACTIVE_COLOR : "#3A4048",
-    fontSize: "sm",
-    fontWeight: "medium",
-    textAlign: "left" as const,
-    textDecoration: "none",
-    cursor: "pointer",
-    _hover: {
-      bg: active ? "#F0F4FF" : "#F4F5F6",
-      textDecoration: "none",
-    },
-    _focusVisible: {
-      outline: "2px solid",
-      outlineColor: "neutral.600",
-      outlineOffset: "-2px",
-    },
-  };
+  const itemClass = cn(
+    "flex h-10 w-full cursor-pointer items-center gap-3 border-l-2 px-3 text-left text-sm font-medium no-underline hover:no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--zeno-neutral-600)]",
+    active
+      ? "border-[#0049AA] bg-[#F0F4FF] text-[#0049AA] hover:bg-[#F0F4FF]"
+      : "border-transparent bg-transparent text-[#3A4048] hover:bg-[#F4F5F6]"
+  );
 
   if (href) {
     return (
-      <chakra.a asChild {...styles} aria-current={active ? "page" : undefined}>
-        <Link
-          href={href}
-          onClick={() => {
-            useSidebarStore.getState().setMenuOpen(false);
-            onClick?.();
-          }}
-          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-        >
-          {content}
-        </Link>
-      </chakra.a>
+      <Link
+        href={href}
+        className={itemClass}
+        aria-current={active ? "page" : undefined}
+        onClick={() => {
+          useSidebarStore.getState().setMenuOpen(false);
+          onClick?.();
+        }}
+        {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      >
+        {content}
+      </Link>
     );
   }
 
   return (
-    <chakra.button
+    <button
       type="button"
-      {...styles}
+      className={itemClass}
       aria-current={active ? "page" : undefined}
       onClick={() => {
         useSidebarStore.getState().setMenuOpen(false);
@@ -138,7 +101,7 @@ function MenuItem({
       }}
     >
       {content}
-    </chakra.button>
+    </button>
   );
 }
 
@@ -175,146 +138,125 @@ export default function MenuSideBar() {
   };
 
   return (
-    <Drawer.Root
-      placement="start"
-      open={menuOpen}
-      onOpenChange={(e) => setMenuOpen(e.open)}
-    >
-      <Portal>
-        <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content
-            maxW="330px"
-            w="330px"
-            borderTop="4px solid #E3F37F"
-            aria-label={t("nav.menu")}
-          >
-            <Flex align="center" gap="3" h="40px" px="4" flexShrink={0}>
-              <Tooltip content={t("sidebar.close")} showArrow>
-                <IconButton
-                  w="32px"
-                  h="32px"
-                  minW="32px"
-                  borderRadius="4px"
-                  bg="#F4F5F6"
-                  color="#565E7B"
-                  _hover={{ bg: "#E0E2E5" }}
-                  aria-label={t("sidebar.close")}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <ListIcon size={16} />
-                </IconButton>
-              </Tooltip>
-              <Text fontSize="sm" fontWeight="bold" color="#131E47">
-                Global Nature Watch{" "}
-                <Text as="span" fontWeight="normal" color="neutral.600">
-                  Horizon
-                </Text>
-              </Text>
-            </Flex>
-            <Flex
-              as="nav"
-              aria-label={t("sidebar.destinations")}
-              direction="column"
-              flex="1"
-              minH={0}
-              overflowY="auto"
-              px="4"
-              py="4"
-              gap="6"
+    <Sheet open={menuOpen} onOpenChange={(open) => setMenuOpen(open)}>
+      <SheetPopup
+        side="left"
+        showCloseButton={false}
+        className="w-[330px] max-w-[330px] border-t-4 border-t-[#E3F37F] p-0"
+        aria-label={t("nav.menu")}
+      >
+        <div className="flex h-10 shrink-0 items-center gap-3 px-4">
+          <Tooltip content={t("sidebar.close")} showArrow>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 min-w-8 rounded-[4px] border-none bg-[#F4F5F6] text-[#565E7B] hover:bg-[#E0E2E5]"
+              aria-label={t("sidebar.close")}
+              onClick={() => setMenuOpen(false)}
             >
-              <Stack gap="1">
-                <MenuItem
-                  label={t("nav.map")}
-                  icon={MapTrifoldIcon}
-                  href={mapTabHref(currentThreadId)}
-                  // On My areas the link points at the current page, so leave
-                  // the tab by closing the Areas panel.
-                  onClick={
-                    myAreasActive
-                      ? () =>
-                          useSidebarStore.getState().setAreasPanelOpen(false)
-                      : undefined
-                  }
-                  active={onMap && !myAreasActive}
-                />
-                <MenuItem
-                  label={t("nav.dashboards")}
-                  icon={ChartLineIcon}
-                  href="/dashboards"
-                  active={pathname.startsWith("/dashboards")}
-                />
-                <MenuItem
-                  label={t("sidebar.myAreas")}
-                  icon={PolygonIcon}
-                  onClick={openMyAreas}
-                  active={myAreasActive}
-                />
-              </Stack>
-              <Stack gap="1" mt="auto">
-                <MenuItem
-                  label={t("nav.help")}
-                  icon={LifebuoyIcon}
-                  href={PREVIEW_HELP_CENTER_URL}
-                  external
-                />
-                <MenuItem
-                  label={t("nav.whatsNew")}
-                  icon={ShootingStarIcon}
-                  onClick={openWhatsNew}
-                  badge={
-                    whatsNewUnread
-                      ? t("sidebar.whatsNew.badge", { count: updateCount })
-                      : undefined
-                  }
-                />
-                {tourAvailable && (
-                  <MenuItem
-                    label={TAKE_THE_TOUR_LABEL}
-                    icon={CompassIcon}
-                    onClick={() =>
-                      router.push(startTourHref(window.location.search))
-                    }
-                  />
-                )}
-                <MenuItem
-                  label={t("nav.subscriptions")}
-                  icon={BellIcon}
-                  href="/subscriptions"
-                  active={pathname.startsWith("/subscriptions")}
-                />
-                <MenuItem
-                  label={t("nav.settings")}
-                  icon={GearSixIcon}
-                  href="/dashboard"
-                  active={/^\/dashboard(\/|$)/.test(pathname)}
-                />
-              </Stack>
-            </Flex>
-            <Stack gap="2" px="4" pb="4" flexShrink={0}>
-              <AvailablePromptsCard />
-              <Flex align="center" gap="2" h="40px" px="3" color="#3A4048">
-                <UserIcon size={16} />
-                <Text flex="1" fontSize="sm" truncate title={userEmail ?? ""}>
-                  {userEmail}
-                </Text>
-                <Tooltip content={t("account.signOut")} showArrow>
-                  <IconButton
-                    size="xs"
-                    variant="ghost"
-                    color="#565E7B"
-                    aria-label={t("account.signOut")}
-                    loading={isLoggingOut}
-                    onClick={logout}
-                  >
-                    <SignOutIcon size={16} />
-                  </IconButton>
-                </Tooltip>
-              </Flex>
-            </Stack>
-          </Drawer.Content>
-        </Drawer.Positioner>
-      </Portal>
-    </Drawer.Root>
+              <ListIcon size={16} />
+            </Button>
+          </Tooltip>
+          <span className="text-sm font-bold text-[#131E47]">
+            Global Nature Watch{" "}
+            <span className="font-normal text-[var(--zeno-neutral-600)]">
+              Horizon
+            </span>
+          </span>
+        </div>
+        <nav
+          aria-label={t("sidebar.destinations")}
+          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4"
+        >
+          <div className="flex flex-col gap-1">
+            <MenuItem
+              label={t("nav.map")}
+              icon={MapTrifoldIcon}
+              href={mapTabHref(currentThreadId)}
+              // On My areas the link points at the current page, so leave
+              // the tab by closing the Areas panel.
+              onClick={
+                myAreasActive
+                  ? () => useSidebarStore.getState().setAreasPanelOpen(false)
+                  : undefined
+              }
+              active={onMap && !myAreasActive}
+            />
+            <MenuItem
+              label={t("nav.dashboards")}
+              icon={ChartLineIcon}
+              href="/dashboards"
+              active={pathname.startsWith("/dashboards")}
+            />
+            <MenuItem
+              label={t("sidebar.myAreas")}
+              icon={PolygonIcon}
+              onClick={openMyAreas}
+              active={myAreasActive}
+            />
+          </div>
+          <div className="mt-auto flex flex-col gap-1">
+            <MenuItem
+              label={t("nav.help")}
+              icon={LifebuoyIcon}
+              href={PREVIEW_HELP_CENTER_URL}
+              external
+            />
+            <MenuItem
+              label={t("nav.whatsNew")}
+              icon={ShootingStarIcon}
+              onClick={openWhatsNew}
+              badge={
+                whatsNewUnread
+                  ? t("sidebar.whatsNew.badge", { count: updateCount })
+                  : undefined
+              }
+            />
+            {tourAvailable && (
+              <MenuItem
+                label={TAKE_THE_TOUR_LABEL}
+                icon={CompassIcon}
+                onClick={() =>
+                  router.push(startTourHref(window.location.search))
+                }
+              />
+            )}
+            <MenuItem
+              label={t("nav.subscriptions")}
+              icon={BellIcon}
+              href="/subscriptions"
+              active={pathname.startsWith("/subscriptions")}
+            />
+            <MenuItem
+              label={t("nav.settings")}
+              icon={GearSixIcon}
+              href="/dashboard"
+              active={/^\/dashboard(\/|$)/.test(pathname)}
+            />
+          </div>
+        </nav>
+        <div className="flex shrink-0 flex-col gap-2 px-4 pb-4">
+          <AvailablePromptsCard />
+          <div className="flex h-10 items-center gap-2 px-3 text-[#3A4048]">
+            <UserIcon size={16} />
+            <span className="flex-1 truncate text-sm" title={userEmail ?? ""}>
+              {userEmail}
+            </span>
+            <Tooltip content={t("account.signOut")} showArrow>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                className="text-[#565E7B]"
+                aria-label={t("account.signOut")}
+                loading={isLoggingOut}
+                onClick={logout}
+              >
+                <SignOutIcon size={16} />
+              </Button>
+            </Tooltip>
+          </div>
+        </div>
+      </SheetPopup>
+    </Sheet>
   );
 }

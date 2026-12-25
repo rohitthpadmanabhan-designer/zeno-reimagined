@@ -1,9 +1,7 @@
-import { Box, Flex, Text, chakra } from "@chakra-ui/react";
 import { SparkleIcon } from "@phosphor-icons/react";
 
 import { useTranslation } from "@/src/shared/lib/i18n";
-
-const Sparkle = chakra(SparkleIcon);
+import { cn } from "@/src/shared/lib/cn";
 
 interface VisualizationDisclaimerProps {
   variant?: "inline" | "overlay";
@@ -14,41 +12,22 @@ export default function VisualizationDisclaimer({
 }: VisualizationDisclaimerProps) {
   const { t } = useTranslation();
 
-  const content = (
-    <Flex align="flex-start" gap="2">
-      <Sparkle color="secondary.500" weight="fill" mt="0.5" />
-      <Text fontSize="xs" color="fg.muted" flex="1">
-        {t("analysis.disclaimer")}
-      </Text>
-    </Flex>
-  );
-
-  if (variant === "overlay") {
-    return (
-      <Box
-        bg="bg"
-        color="fg"
-        borderRadius="md"
-        borderWidth="1px"
-        borderColor="border.emphasized"
-        p="2.5"
-        maxW={{ base: "calc(100% - 16px)", md: "640px" }}
-      >
-        {content}
-      </Box>
-    );
-  }
-
   return (
-    <Box
-      bg="bg"
-      color="fg"
-      borderRadius="md"
-      borderWidth="1px"
-      borderColor="border.emphasized"
-      p="2.5"
+    <div
+      className={cn(
+        "rounded-md border border-[var(--zeno-neutral-300)] bg-background p-2.5 text-foreground",
+        variant === "overlay" && "max-w-[calc(100%-16px)] md:max-w-[640px]"
+      )}
     >
-      {content}
-    </Box>
+      <div className="flex items-start gap-2">
+        <SparkleIcon
+          weight="fill"
+          className="mt-0.5 size-4 shrink-0 text-[var(--zeno-secondary-500)]"
+        />
+        <p className="flex-1 text-xs text-muted-foreground">
+          {t("analysis.disclaimer")}
+        </p>
+      </div>
+    </div>
   );
 }

@@ -1,10 +1,9 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 import type {
   FluxTooltipModel,
   FluxTooltipTotal,
 } from "@/src/shared/lib/flux-tooltip";
 import { formatSigned } from "@/src/shared/lib/number-format";
+import { cn } from "@/src/shared/lib/cn";
 
 import { Swatch } from "./Swatch";
 
@@ -14,18 +13,7 @@ import { Swatch } from "./Swatch";
  * dense stack of light browns and greens, and only a dark card keeps its own
  * swatches legible against them.
  */
-const PANEL_BG = "#1B1D29";
-const PANEL_RULE = "rgba(255, 255, 255, 0.18)";
-const LABEL_COLOR = "#DFE2EA";
-const VALUE_COLOR = "#FFFFFF";
 const SWATCH_SIZE = 9;
-/** Separates the total from the rows above it. */
-const RULE_ABOVE = {
-  mt: "6px",
-  pt: "5px",
-  borderTop: "1px solid",
-  borderColor: PANEL_RULE,
-} as const;
 
 /**
  * The design's panel width. The longest row label, "Cropland mgmt (static)",
@@ -49,29 +37,30 @@ interface LineProps extends FluxTooltipTotal {
 
 function Line({ label, value, color, emphasis, ruled }: LineProps) {
   return (
-    <Flex
-      align="flex-start"
-      gap="6px"
-      lineHeight="1.35"
-      fontWeight={emphasis ? "bold" : "normal"}
-      {...(ruled ? RULE_ABOVE : {})}
+    <div
+      className={cn(
+        "flex items-start gap-[6px] leading-[1.35]",
+        emphasis ? "font-bold" : "font-normal",
+        ruled && "mt-[6px] border-t border-white/18 pt-[5px]"
+      )}
     >
       {color && (
-        <Box pt="2px">
+        <div className="pt-[2px]">
           <Swatch color={color} width={SWATCH_SIZE} height={SWATCH_SIZE} />
-        </Box>
+        </div>
       )}
-      <Text flex="1" minW={0} color={emphasis ? VALUE_COLOR : LABEL_COLOR}>
-        {label}
-      </Text>
-      <Text
-        color={VALUE_COLOR}
-        whiteSpace="nowrap"
-        css={{ fontVariantNumeric: "tabular-nums" }}
+      <span
+        className={cn(
+          "min-w-0 flex-1",
+          emphasis ? "text-white" : "text-[#DFE2EA]"
+        )}
       >
+        {label}
+      </span>
+      <span className="whitespace-nowrap text-white tabular-nums">
         {formatSigned(value)}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }
 
@@ -86,25 +75,15 @@ export function FluxTooltip({ title, rows, total }: FluxTooltipProps) {
   if (rows.length === 0 && !total) return null;
 
   return (
-    <Box
-      bg={PANEL_BG}
-      borderRadius="6px"
-      boxShadow="md"
-      px="10px"
-      py="8px"
-      w={`${FLUX_TOOLTIP_WIDTH}px`}
-      maxW="100%"
-      fontFamily="mono"
-      fontSize="9.5px"
-      fontWeight="normal"
+    <div
+      className="max-w-full rounded-[6px] bg-[#1B1D29] px-[10px] py-[8px] font-mono text-[9.5px] font-normal shadow-md"
+      style={{ width: `${FLUX_TOOLTIP_WIDTH}px` }}
     >
       {title != null && (
-        <Text color={VALUE_COLOR} fontWeight="medium" fontSize="11px" mb="6px">
-          {title}
-        </Text>
+        <p className="mb-[6px] text-[11px] font-medium text-white">{title}</p>
       )}
       {rows.length > 0 && (
-        <Flex direction="column" gap="3px">
+        <div className="flex flex-col gap-[3px]">
           {rows.map((row) => (
             <Line
               key={row.key}
@@ -113,9 +92,9 @@ export function FluxTooltip({ title, rows, total }: FluxTooltipProps) {
               color={row.color}
             />
           ))}
-        </Flex>
+        </div>
       )}
       {total && <Line {...total} emphasis ruled={rows.length > 0} />}
-    </Box>
+    </div>
   );
 }

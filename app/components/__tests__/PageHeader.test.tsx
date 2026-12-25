@@ -183,7 +183,7 @@ describe("PageHeader account menu", () => {
     renderHeader("/app");
     avatar().focus();
     await act(async () => {
-      fireEvent.keyDown(avatar(), { key: "Enter" });
+      fireEvent.keyDown(avatar(), { key: "ArrowDown" });
     });
     expect(await screen.findByRole("menu")).toBeTruthy();
 

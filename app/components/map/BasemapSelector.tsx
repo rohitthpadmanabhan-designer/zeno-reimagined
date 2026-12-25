@@ -1,12 +1,11 @@
+import { CheckIcon, MapTrifoldIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   Popover,
-  Image,
-  VStack,
-  IconButton,
-  Flex,
-  Heading,
-} from "@chakra-ui/react";
-import { CheckIcon, MapTrifoldIcon } from "@phosphor-icons/react";
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { cn } from "@/src/shared/lib/cn";
 
 export type BasemapTheme = "light" | "dark";
 
@@ -72,106 +71,86 @@ export function BasemapSelector({
     basemapOptions.find((option) => option.tileUrl === currentBasemap) ||
     basemapOptions[0];
 
+  const isHidden = display === "none";
+
   return (
-    <Popover.Root positioning={{ placement: "top-start", strategy: "fixed" }}>
-      <Popover.Trigger asChild>
-        <IconButton
-          display={display}
-          variant="subtle"
-          size="lg"
-          bg={currentOption ? `url(${currentOption.thumbnailUrl})` : "bg"}
-          bgSize="cover"
-          position={inline ? "relative" : "absolute"}
-          pointerEvents="all"
-          bottom={inline ? undefined : { base: "4.25rem", md: bottomMd }}
-          left={inline ? undefined : { base: 3.5, md: leftMd }}
-          zIndex={inline ? undefined : 510}
-          boxShadow="md"
-          border="1px solid"
-          borderColor={
-            currentOption.id === "light" ? "border" : "border.inverted"
-          }
-          animation={
-            inline
-              ? undefined
-              : {
-                  base: "0.16s ease-out 1 forwards slide-from-bottom-full, 0.24s ease-out 1 forwards fade-in",
-                  md: "none",
-                }
-          }
-        >
-          <MapTrifoldIcon
-            fill={
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="secondary"
+            size="icon-lg"
+            aria-label="Basemap style"
+            className={cn(
+              "pointer-events-all border bg-cover shadow-md",
+              inline
+                ? "relative"
+                : "absolute bottom-[4.25rem] left-3.5 z-510 md:bottom-(--basemap-bottom-md) md:left-(--basemap-left-md)",
               currentOption.id === "light"
-                ? "var(--chakra-colors-fg-muted)"
-                : "var(--chakra-colors-fg-inverted)"
+                ? "border-border"
+                : "border-[var(--zeno-neutral-800)]",
+              isHidden && "hidden"
+            )}
+            style={
+              {
+                backgroundImage: currentOption
+                  ? `url(${currentOption.thumbnailUrl})`
+                  : undefined,
+                "--basemap-bottom-md":
+                  typeof bottomMd === "number" ? `${bottomMd}px` : bottomMd,
+                "--basemap-left-md":
+                  typeof leftMd === "number" ? `${leftMd}px` : leftMd,
+              } as React.CSSProperties
             }
           />
-        </IconButton>
-      </Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content maxW="12rem">
-          <Popover.Body p={3}>
-            <VStack gap={2} align="stretch">
-              <Heading
-                size="xs"
-                fontWeight="medium"
-                textTransform="uppercase"
-                letterSpacing="wide"
-                as="p"
-                color="fg.muted"
+        }
+      >
+        <MapTrifoldIcon
+          fill={
+            currentOption.id === "light"
+              ? "var(--zeno-neutral-600)"
+              : "var(--zeno-neutral-50)"
+          }
+        />
+      </PopoverTrigger>
+      <PopoverPopup side="top" align="start" className="w-48 max-w-48 p-3">
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
+            Basemap Style
+          </p>
+          {basemapOptions.map((option) => {
+            const active = option.tileUrl === currentBasemap;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className="flex cursor-pointer items-center gap-2 overflow-hidden border-none bg-transparent p-0 text-left transition-colors hover:text-primary"
+                onClick={() => onBasemapChange(option.tileUrl)}
               >
-                Basemap Style
-              </Heading>
-              {basemapOptions.map((option) => (
-                <Flex
-                  key={option.id}
-                  gap={2}
-                  cursor="pointer"
-                  alignItems="center"
-                  onClick={() => onBasemapChange(option.tileUrl)}
-                  overflow="hidden"
-                  _hover={{ color: "primary.solid" }}
-                  transition="border-color 0.2s"
-                >
-                  <Image
-                    src={option.thumbnailUrl}
-                    alt={option.name}
-                    width="40px"
-                    height="40px"
-                    objectFit="cover"
-                    overflow="hidden"
-                    borderRadius="md"
-                    border="2px solid"
-                    borderColor={
-                      option.tileUrl === currentBasemap
-                        ? "primary.solid"
-                        : "border"
-                    }
-                  />
-                  <Heading
-                    size="sm"
-                    mr="auto"
-                    as="p"
-                    my={0}
-                    color={
-                      option.tileUrl === currentBasemap ? "primary.solid" : "fg"
-                    }
-                  >
-                    {option.name}
-                  </Heading>
-                  {option.tileUrl === currentBasemap && (
-                    <CheckIcon
-                      fill="var(--chakra-colors-primary-solid)"
-                      weight="bold"
-                    />
+                <img
+                  src={option.thumbnailUrl}
+                  alt={option.name}
+                  className={cn(
+                    "h-10 w-10 shrink-0 rounded-md border-2 object-cover",
+                    active ? "border-primary" : "border-border"
                   )}
-                </Flex>
-              ))}
-            </VStack>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+                />
+                <span
+                  className={cn(
+                    "mr-auto text-sm font-semibold",
+                    active ? "text-primary" : "text-foreground"
+                  )}
+                >
+                  {option.name}
+                </span>
+                {active && (
+                  <CheckIcon fill="var(--zeno-primary-500)" weight="bold" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }

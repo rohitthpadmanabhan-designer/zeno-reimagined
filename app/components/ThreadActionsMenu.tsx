@@ -1,14 +1,20 @@
 import { useState, useCallback } from "react";
-import { Menu, IconButton } from "@chakra-ui/react";
-import { useRouter } from "@/src/shared/lib/router";
-import useSidebarStore from "../store/sidebarStore";
-import useChatStore from "../store/chatStore";
 import {
   DotsThreeIcon,
   PencilSimpleIcon,
   TrashIcon,
   ShareIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { useRouter } from "@/src/shared/lib/router";
+import useSidebarStore from "../store/sidebarStore";
+import useChatStore from "../store/chatStore";
 import ThreadDeleteDialog from "./ThreadDeleteDialog";
 import ThreadRenameDialog from "./ThreadRenameDialog";
 import ThreadShareDialog from "./ThreadShareDialog";
@@ -56,55 +62,44 @@ function ThreadActionsMenu({
 
   return (
     <>
-      <Menu.Root positioning={{ strategy: "fixed", hideWhenDetached: true }}>
-        <Menu.Trigger asChild>
-          {children || (
-            <IconButton
-              aria-label={`Thread actions for ${thread.name}`}
-              variant="ghost"
-              size="xs"
-              mr="1"
-              opacity="0"
-              transition="opacity 0.15s"
-              className="thread-actions"
-              _focusVisible={{ opacity: 1 }}
-              _hover={{ bg: "blackAlpha.50/50" }}
-              _active={{ bg: "blackAlpha.50/50" }}
-            >
-              <DotsThreeIcon size={20} weight="bold" />
-            </IconButton>
-          )}
-        </Menu.Trigger>
-        <Menu.Positioner>
-          <Menu.Content>
-            <Menu.Item
-              value="rename conversation"
-              color="fg.muted"
-              onSelect={() => setRenameOpen(true)}
-            >
-              <PencilSimpleIcon />
-              Rename
-            </Menu.Item>
-            <Menu.Item
-              value="share conversation"
-              color="fg.muted"
-              onSelect={() => setShareOpen(true)}
-            >
-              <ShareIcon />
-              Share
-            </Menu.Item>
-            <Menu.Item
-              value="delete"
-              color="fg.error"
-              _hover={{ bg: "bg.error", color: "fg.error" }}
-              onSelect={() => setDeleteOpen(true)}
-            >
-              <TrashIcon />
-              Delete
-            </Menu.Item>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Menu.Root>
+      <Menu>
+        <MenuTrigger
+          render={
+            children && typeof children === "object" && "type" in children ? (
+              (children as React.ReactElement)
+            ) : (
+              <Button
+                aria-label={`Thread actions for ${thread.name}`}
+                variant="ghost"
+                size="icon-xs"
+                className="thread-actions mr-1 opacity-0 transition-opacity duration-150 hover:bg-black/5 focus-visible:opacity-100 active:bg-black/5"
+              >
+                <DotsThreeIcon size={20} weight="bold" />
+              </Button>
+            )
+          }
+        />
+        <MenuPopup side="bottom" align="end">
+          <MenuItem
+            className="text-muted-foreground"
+            onClick={() => setRenameOpen(true)}
+          >
+            <PencilSimpleIcon />
+            Rename
+          </MenuItem>
+          <MenuItem
+            className="text-muted-foreground"
+            onClick={() => setShareOpen(true)}
+          >
+            <ShareIcon />
+            Share
+          </MenuItem>
+          <MenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+            <TrashIcon />
+            Delete
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
       <ThreadRenameDialog
         name={thread.name}
         isOpen={renameOpen}

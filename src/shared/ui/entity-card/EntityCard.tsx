@@ -1,13 +1,13 @@
-import { Box, Flex, Switch, Text, chakra } from "@chakra-ui/react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useRef, type MouseEvent, type ReactNode } from "react";
 
+import { Switch } from "@/src/shared/ui/coss/switch";
+import { cn } from "@/src/shared/lib/cn";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { tourAnchor, type TourAnchorId } from "@/src/shared/lib/tour-anchors";
 
 import {
   ENTITY_KINDS,
-  EYEBROW_TEXT_STYLE,
   KIND_INFO_LABEL,
   VERIFICATION_EYEBROW,
   type AnalysisVerification,
@@ -19,7 +19,6 @@ import { toggleAriaLabel, type ToggleVerb } from "./toggle-aria-label";
 
 /** Side of the card's square thumbnail slot. */
 export const ENTITY_CARD_THUMBNAIL_PX = 44;
-const ARROW_CLASS = "entity-card-arrow";
 
 /**
  * How the card responds to the user.
@@ -77,20 +76,6 @@ export interface EntityCardProps {
  * The compact row behind every card in the app: thumbnail, optional eyebrow,
  * title, meta, then badge, actions, (i) and the control. Width comes from the
  * list it sits in.
- *
- * In `toggle` mode the whole row is a pointer target, but the switch stays the
- * accessible control (focusable, labelled) — making the row a `<button>` would
- * nest the info and action buttons inside it. Analytics (GTM) tracks toggles
- * by the switch's `data-panel` and aria-label, so a row click is forwarded as a
- * real click on the switch's root `<label>` rather than calling `onChange`
- * directly, and nothing here stops propagation (that would hide the click
- * from GTM's document listener).
- *
- * In `link` mode the control is a real `<button>` laid over the row, so a
- * click anywhere opens the card and Enter / Space come from the browser. The
- * actions and (i) are its siblings, stacked above it, not its children: a
- * button's content is presentational to assistive tech, so buttons nested in
- * one go unannounced.
  */
 export function EntityCard({
   kind,
@@ -107,18 +92,12 @@ export function EntityCard({
   tourAnchorId,
 }: EntityCardProps) {
   const { t } = useTranslation();
-  const switchRef = useRef<HTMLLabelElement>(null);
+  const switchRef = useRef<HTMLSpanElement>(null);
   const trailingRef = useRef<HTMLDivElement>(null);
   const toggle = interaction.mode === "toggle" ? interaction : null;
   const link = interaction.mode === "link" ? interaction : null;
   const toggleable = !!toggle && !toggle.disabled;
   const clickable = toggleable || !!link;
-  // A static card sits in chat beside the AREA and ANALYSIS cards (InfoCard),
-  // so it takes their outline; panel and picker rows keep the lighter token.
-  const restingBorder =
-    interaction.mode === "static"
-      ? "rgba(19, 22, 25, 0.3)"
-      : "border.emphasized";
 
   /** True for a click on the row itself — not on a child control or a portal. */
   function isRowClick(e: MouseEvent<HTMLDivElement>): boolean {
@@ -149,86 +128,59 @@ export function EntityCard({
       : null;
 
   return (
-    <Flex
-      w="100%"
-      minW={0}
-      flexShrink={0}
-      align="center"
-      gap="10px"
-      p="6px"
-      bg="#FFFFFF"
-      border={toggle?.checked ? "2px solid" : "1px solid"}
-      borderColor={toggle?.checked ? "primary.solid" : restingBorder}
-      borderRadius="4px"
-      cursor={clickable ? "pointer" : undefined}
-      transition="border-color 0.16s ease, background-color 0.16s ease"
-      _hover={clickable ? { bg: "#FAFBFC" } : undefined}
-      _active={link ? { bg: "#F0F4FF", borderColor: "#0049AA" } : undefined}
-      css={link ? { [`&:hover .${ARROW_CLASS}`]: { opacity: 1 } } : undefined}
-      position={link ? "relative" : undefined}
+    <div
+      className={cn(
+        "group flex w-full min-w-0 shrink-0 items-center gap-[10px] rounded-[4px] bg-white p-[6px] transition-[border-color,background-color] duration-150 ease-out",
+        toggle?.checked
+          ? "border-2 border-primary"
+          : interaction.mode === "static"
+            ? "border border-[rgba(19,22,25,0.3)]"
+            : "border border-[var(--zeno-neutral-300)]",
+        clickable && "cursor-pointer hover:bg-[#FAFBFC]",
+        link && "relative active:border-[#0049AA] active:bg-[#F0F4FF]"
+      )}
       onClick={toggleable ? handleClick : undefined}
       {...(tourAnchorId ? tourAnchor(tourAnchorId) : undefined)}
     >
       {link && (
         // Over the border too (-1px), so its focus ring sits where the card's
         // edge is.
-        <chakra.button
+        <button
           type="button"
           aria-label={link.ariaLabel}
           onClick={link.onClick}
-          position="absolute"
-          inset="-1px"
-          borderRadius="4px"
-          cursor="pointer"
-          _focusVisible={{ outline: "2px solid #0049AA", outlineOffset: "2px" }}
+          className="absolute -inset-px cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0049AA]"
         />
       )}
-      <Flex
-        w={`${ENTITY_CARD_THUMBNAIL_PX}px`}
-        h={`${ENTITY_CARD_THUMBNAIL_PX}px`}
-        flexShrink={0}
-        align="center"
-        justify="center"
-        bg="gray.50"
-        borderRadius="2px"
-        overflow="hidden"
+      <div
+        className="flex shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-[#fafafa]"
+        style={{
+          width: `${ENTITY_CARD_THUMBNAIL_PX}px`,
+          height: `${ENTITY_CARD_THUMBNAIL_PX}px`,
+        }}
       >
         {thumbnail ?? <KindIcon size={20} color={kindSpec.color} />}
-      </Flex>
-      <Box flex="1" minW={0}>
+      </div>
+      <div className="min-w-0 flex-1">
         {eyebrow && <Eyebrow spec={eyebrow} />}
-        <Text
-          fontFamily="body"
-          fontSize="12px"
-          fontWeight="semibold"
-          lineHeight="150%"
-          color="#3A4048"
-          truncate
-        >
+        <p className="truncate font-sans text-xs font-semibold leading-[1.5] text-[#3A4048]">
           {title}
-        </Text>
+        </p>
         {meta && (
-          <Text
-            fontFamily="mono"
-            fontSize="10px"
-            lineHeight="16px"
-            color="#656E7B"
-            truncate
-          >
+          <p className="truncate font-mono text-[10px] leading-4 text-[#656E7B]">
             {meta}
-          </Text>
+          </p>
         )}
-      </Box>
+      </div>
       {badge}
       {(actions || onInfo) && (
-        <Flex
+        <div
           ref={trailingRef}
-          align="center"
-          gap="4px"
-          flexShrink={0}
-          // Above the link button, which would otherwise take their clicks.
-          position={link ? "relative" : undefined}
-          zIndex={link ? 1 : undefined}
+          className={cn(
+            "flex shrink-0 items-center gap-1",
+            // Above the link button, which would otherwise take their clicks.
+            link && "relative z-1"
+          )}
         >
           {actions}
           {onInfo && (
@@ -238,65 +190,45 @@ export function EntityCard({
               onClick={onInfo}
             />
           )}
-        </Flex>
+        </div>
       )}
       {toggle && (
-        <Flex align="center" gap="6px" flexShrink={0}>
+        <div className="flex shrink-0 items-center gap-[6px]">
           {toggle.status && (
-            <Text
-              fontFamily="mono"
-              fontSize="10px"
-              lineHeight="16px"
-              color="#656E7B"
-              whiteSpace="nowrap"
-            >
+            <span className="whitespace-nowrap font-mono text-[10px] leading-4 text-[#656E7B]">
               {toggle.status}
-            </Text>
+            </span>
           )}
-          <Switch.Root
+          <Switch
             ref={switchRef}
-            size="sm"
             checked={toggle.checked}
-            onCheckedChange={(e: { checked: boolean }) =>
-              toggle.onChange(e.checked)
-            }
+            onCheckedChange={(checked) => toggle.onChange(checked)}
             disabled={toggle.disabled}
-            colorPalette="primary"
             aria-label={toggleAriaLabel(
               toggle.verb ?? "map",
               title,
               toggle.checked
             )}
             data-panel={toggle.dataPanel}
-          >
-            <Switch.HiddenInput />
-            <Switch.Control>
-              <Switch.Thumb bg="white" />
-            </Switch.Control>
-          </Switch.Root>
-        </Flex>
+          />
+        </div>
       )}
       {link && (
-        <Flex
-          className={ARROW_CLASS}
-          flexShrink={0}
-          mr="4px"
-          opacity={0}
-          transition="opacity 0.16s ease"
-          color="#656E7B"
+        <div
+          className="mr-1 shrink-0 text-[#656E7B] opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100"
           aria-hidden="true"
         >
           <ArrowRightIcon size={18} />
-        </Flex>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }
 
 function Eyebrow({ spec }: { spec: EyebrowSpec }) {
   const { Icon } = spec;
   return (
-    <Flex align="center" gap="4px" minW={0}>
+    <div className="flex min-w-0 items-center gap-1">
       {Icon && (
         <Icon
           size={12}
@@ -304,9 +236,12 @@ function Eyebrow({ spec }: { spec: EyebrowSpec }) {
           weight={spec.iconWeight}
         />
       )}
-      <Text {...EYEBROW_TEXT_STYLE} color={spec.color} truncate>
+      <span
+        className="truncate font-mono text-[10px] font-normal uppercase leading-4 tracking-[0.5px]"
+        style={{ color: spec.color }}
+      >
         {spec.label}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }

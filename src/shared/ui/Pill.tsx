@@ -1,5 +1,12 @@
-import { Button, Flex, Menu, Portal, Text } from "@chakra-ui/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { cn } from "@/src/shared/lib/cn";
 
 import { InfoTooltip } from "./InfoTooltip";
 
@@ -28,23 +35,10 @@ export interface PillProps<T extends string = string> {
   variant?: PillVariant;
 }
 
-const LABEL_STYLE = {
-  mono: {
-    fontFamily: "mono",
-    fontSize: "10px",
-    fontWeight: "400",
-    lineHeight: "16px",
-    letterSpacing: "0.5px",
-    color: "#4A64CB",
-  },
-  text: {
-    fontFamily: "body",
-    fontSize: "12px",
-    fontWeight: "normal",
-    lineHeight: "16px",
-    color: "#565E7B",
-  },
-} as const;
+const LABEL_CLASS: Record<PillVariant, string> = {
+  mono: "font-mono text-[10px] font-normal leading-4 tracking-[0.5px] text-[#4A64CB]",
+  text: "font-sans text-xs font-normal leading-4 text-[#565E7B]",
+};
 
 const VALUE_COLOR = { mono: "#656E7B", text: "#131619" } as const;
 
@@ -69,67 +63,59 @@ export function Pill<T extends string = string>({
 }: PillProps<T>) {
   const current = options.find((option) => option.value === value);
   return (
-    <Flex
-      align="center"
-      gap="4px"
-      h="24px"
-      pr={info ? "8px" : 0}
-      bg="white"
-      border="1px solid"
-      borderColor="#E0E2E5"
-      rounded="4px"
-      _hover={{ bg: "neutral.100" }}
+    <div
+      className={cn(
+        "flex h-6 items-center gap-1 rounded-[4px] border border-[#E0E2E5] bg-white hover:bg-[var(--zeno-neutral-100)]",
+        info ? "pr-2" : "pr-0"
+      )}
     >
-      <Menu.Root positioning={{ placement: "bottom-start" }}>
-        <Menu.Trigger asChild>
-          <Button
-            variant="plain"
-            h="100%"
-            pl={variant === "text" ? "10px" : "8px"}
-            pr={info ? 0 : "8px"}
-            gap={variant === "text" ? "6px" : "4px"}
-            border="none"
-            // The button recipe sizes every descendant svg to 20px; let the
-            // caret keep its declared size.
-            _icon={{ width: "auto", height: "auto" }}
-            aria-label={`${label}: ${current?.label ?? ""}`}
-          >
-            <Text {...LABEL_STYLE[variant]}>
-              {label}
-              {variant === "text" && ":"}
-            </Text>
-            <Text
-              fontFamily="body"
-              fontSize="12px"
-              fontWeight="medium"
-              color={VALUE_COLOR[variant]}
-            >
-              {current?.label}
-            </Text>
-            <CaretDownIcon
-              size={variant === "text" ? 10 : 12}
-              color={VALUE_COLOR[variant]}
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              className={cn(
+                "h-full rounded-none border-none py-0 hover:bg-transparent [&_svg]:mx-0 [&_svg]:size-auto",
+                variant === "text" ? "gap-1.5 pl-2.5" : "gap-1 pl-2",
+                info ? "pr-0" : "pr-2"
+              )}
+              aria-label={`${label}: ${current?.label ?? ""}`}
             />
-          </Button>
-        </Menu.Trigger>
-        <Portal>
-          <Menu.Positioner>
-            <Menu.Content minW={minW} zIndex={1400}>
-              {options.map((option) => (
-                <Menu.Item
-                  key={option.value}
-                  value={option.value}
-                  onSelect={() => onSelect(option.value)}
-                  fontSize="12px"
-                >
-                  {option.label}
-                </Menu.Item>
-              ))}
-            </Menu.Content>
-          </Menu.Positioner>
-        </Portal>
-      </Menu.Root>
+          }
+        >
+          <span className={LABEL_CLASS[variant]}>
+            {label}
+            {variant === "text" && ":"}
+          </span>
+          <span
+            className="font-sans text-xs font-medium"
+            style={{ color: VALUE_COLOR[variant] }}
+          >
+            {current?.label}
+          </span>
+          <CaretDownIcon
+            size={variant === "text" ? 10 : 12}
+            color={VALUE_COLOR[variant]}
+          />
+        </MenuTrigger>
+        <MenuPopup
+          side="bottom"
+          align="start"
+          className="z-1400"
+          style={{ minWidth: minW }}
+        >
+          {options.map((option) => (
+            <MenuItem
+              key={option.value}
+              className="text-xs sm:text-xs"
+              onClick={() => onSelect(option.value)}
+            >
+              {option.label}
+            </MenuItem>
+          ))}
+        </MenuPopup>
+      </Menu>
       {info && <InfoTooltip about={label}>{info}</InfoTooltip>}
-    </Flex>
+    </div>
   );
 }

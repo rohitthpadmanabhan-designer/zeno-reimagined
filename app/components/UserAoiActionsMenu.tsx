@@ -1,6 +1,25 @@
 import { useRef, useState } from "react";
-import { Button, Dialog, Input, Menu, Portal } from "@chakra-ui/react";
 import { PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
+import { Input } from "@/src/shared/ui/coss/input";
+import { MenuItem } from "@/src/shared/ui/coss/menu";
 
 import { toaster } from "@/src/shared/ui/toaster";
 import useMapStore from "@/app/store/mapStore";
@@ -17,11 +36,6 @@ import { AreaCardMenu } from "@/src/shared/ui/AreaCardMenu";
 /**
  * Kebab (⋮) menu for a "My areas" card: rename and remove, with toast
  * feedback and map synchronisation.
- *
- * An owned custom area is renamed or deleted itself, so the map's copies of
- * it follow. A saved source area only changes in the user's areas: its
- * label, or whether it is listed. The area itself, and any map layer or
- * dashboard showing it, stay as they are.
  */
 export default function UserAoiActionsMenu({ userAoi }: { userAoi: UserAoi }) {
   const [renameOpen, setRenameOpen] = useState(false);
@@ -85,23 +99,17 @@ export default function UserAoiActionsMenu({ userAoi }: { userAoi: UserAoi }) {
   return (
     <>
       <AreaCardMenu label={`Actions for ${userAoi.name}`}>
-        <Menu.Item
-          value="rename"
-          color="fg.muted"
-          onSelect={() => setRenameOpen(true)}
+        <MenuItem
+          className="text-muted-foreground"
+          onClick={() => setRenameOpen(true)}
         >
           <PencilSimpleIcon />
           Rename
-        </Menu.Item>
-        <Menu.Item
-          value="delete"
-          color="fg.error"
-          _hover={{ bg: "bg.error", color: "fg.error" }}
-          onSelect={() => setDeleteOpen(true)}
-        >
+        </MenuItem>
+        <MenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
           <TrashIcon />
           {isOwned ? "Delete" : "Remove from my areas"}
-        </Menu.Item>
+        </MenuItem>
       </AreaCardMenu>
       {renameOpen && (
         <UserAoiRenameDialog
@@ -140,54 +148,50 @@ function UserAoiRenameDialog({
   const [draft, setDraft] = useState(name);
 
   return (
-    <Dialog.Root
-      initialFocusEl={() => ref.current}
+    <Dialog
       open
-      onOpenChange={({ open }) => {
+      onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content
-            as="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const trimmed = draft.trim();
-              if (!trimmed || isPending) return;
-              void onRename(trimmed);
-            }}
-          >
-            <Dialog.Header>
-              <Dialog.Title>Rename area</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body pb="4">
-              <Input
-                ref={ref}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline" disabled={isPending}>
-                  Cancel
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button
-                colorPalette="blue"
-                type="submit"
-                loading={isPending}
-                disabled={!draft.trim()}
-              >
-                Save
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+      <DialogPopup initialFocus={ref}>
+        <form
+          className="contents"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const trimmed = draft.trim();
+            if (!trimmed || isPending) return;
+            void onRename(trimmed);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Rename area</DialogTitle>
+          </DialogHeader>
+          <DialogPanel className="pb-4">
+            <Input
+              ref={ref}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+          </DialogPanel>
+          <DialogFooter>
+            <DialogClose
+              render={<Button variant="outline" disabled={isPending} />}
+            >
+              Cancel
+            </DialogClose>
+            <Button
+              variant="default"
+              type="submit"
+              loading={isPending}
+              disabled={!draft.trim()}
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogPopup>
+    </Dialog>
   );
 }
 
@@ -206,50 +210,44 @@ function UserAoiDeleteDialog({
   isPending: boolean;
 }) {
   return (
-    <Dialog.Root
-      role="alertdialog"
+    <AlertDialog
       open
-      onOpenChange={({ open }) => {
+      onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>Are you sure?</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              {isOwned ? (
-                <p>
-                  This action cannot be undone. This will permanently delete the
-                  area <strong>{areaName}</strong>.
-                </p>
-              ) : (
-                <p>
-                  <strong>{areaName}</strong> will be removed from your areas.
-                  Dashboards built on it are not affected.
-                </p>
-              )}
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline" disabled={isPending}>
-                  Cancel
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button
-                colorPalette="red"
-                loading={isPending}
-                onClick={() => void onConfirm()}
-              >
-                {isOwned ? "Delete" : "Remove"}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+      <AlertDialogPopup>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+        </AlertDialogHeader>
+        <div className="px-6 pb-4 text-sm text-muted-foreground">
+          {isOwned ? (
+            <p>
+              This action cannot be undone. This will permanently delete the
+              area <strong className="text-foreground">{areaName}</strong>.
+            </p>
+          ) : (
+            <p>
+              <strong className="text-foreground">{areaName}</strong> will be
+              removed from your areas. Dashboards built on it are not affected.
+            </p>
+          )}
+        </div>
+        <AlertDialogFooter>
+          <AlertDialogClose
+            render={<Button variant="outline" disabled={isPending} />}
+          >
+            Cancel
+          </AlertDialogClose>
+          <Button
+            variant="destructive"
+            loading={isPending}
+            onClick={() => void onConfirm()}
+          >
+            {isOwned ? "Delete" : "Remove"}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }

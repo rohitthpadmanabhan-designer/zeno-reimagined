@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Box, Text } from "@chakra-ui/react";
 import { InfoIcon } from "@phosphor-icons/react";
 
 import { Tooltip } from "@/src/shared/ui/tooltip";
@@ -8,8 +7,7 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 /**
  * The info icon that opens a dark tooltip, shared by the curated chart titles
  * and the DETAIL/MEASURE pills so glyph, size, colour, delay and placement are
- * decided once. The body is mounted only while open — it is a handful of
- * styled nodes per tooltip and there are several per card.
+ * decided once.
  */
 export function InfoTooltip({
   children,
@@ -41,14 +39,9 @@ export function InfoTooltip({
       showArrow
       openDelay={200}
       positioning={{ placement: "bottom" }}
-      lazyMount
-      unmountOnExit
     >
-      <Box
-        as="span"
-        display="inline-flex"
-        cursor="pointer"
-        flexShrink={0}
+      <span
+        className="inline-flex shrink-0 cursor-pointer"
         // Focusable and named, so the tooltip is reachable without a mouse.
         // `img` rather than `button`: the icon has no action of its own, so
         // announcing one would promise a press that does nothing.
@@ -62,18 +55,14 @@ export function InfoTooltip({
         }
       >
         <InfoIcon size={size} color="#737C94" />
-      </Box>
+      </span>
     </Tooltip>
   );
 }
 
 /** The bold heading that opens an info tooltip's body. */
 export function InfoTitle({ children }: { children: ReactNode }) {
-  return (
-    <Text fontWeight="bold" mb="4px">
-      {children}
-    </Text>
-  );
+  return <p className="mb-1 font-bold">{children}</p>;
 }
 
 /** One "Term: description" row of an info tooltip; rows space themselves. */
@@ -86,11 +75,11 @@ export function InfoDefinition({
 }) {
   const { t } = useTranslation();
   return (
-    <Text _notLast={{ mb: "8px" }}>
-      <Text as="span" fontWeight="bold">
+    <p className="not-last:mb-2">
+      <span className="font-bold">
         {t("infoTooltip.term", { label: term })}
-      </Text>{" "}
+      </span>{" "}
       {children}
-    </Text>
+    </p>
   );
 }

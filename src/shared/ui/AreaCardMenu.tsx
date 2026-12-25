@@ -1,32 +1,18 @@
 import type { ReactNode } from "react";
-import { IconButton, Menu, Portal } from "@chakra-ui/react";
 import { DotsThreeVerticalIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Menu, MenuPopup, MenuTrigger } from "@/src/shared/ui/coss/menu";
 
 import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 
 /** Compact 16px icon styling shared by the area card title actions. */
-export const areaActionIconProps = {
-  variant: "ghost" as const,
-  color: ENTITY_KINDS.area.color,
-  boxSize: "16px",
-  minW: "16px",
-  maxW: "16px",
-  minH: "16px",
-  maxH: "16px",
-  p: 0,
-  css: {
-    "& svg": {
-      width: "16px",
-      height: "16px",
-    },
-  },
-};
+export const areaActionIconClassName =
+  "h-4 w-4 min-h-4 min-w-4 max-h-4 max-w-4 p-0 [&_svg]:h-4 [&_svg]:w-4";
 
 /**
  * Kebab (⋮) menu shell for an area card's title actions: compact trigger,
- * portalled content, and the z-index override in one place — Chakra's default
- * dropdown z-index (1000) paints behind the exploration panel column
- * (CATALOG_COLUMN_Z_INDEX = 1095), so menus opening over the panel must sit
+ * portalled content, and the z-index override in one place — menus opening
+ * over the exploration panel column (CATALOG_COLUMN_Z_INDEX = 1095) must sit
  * above it.
  */
 export function AreaCardMenu({
@@ -35,25 +21,28 @@ export function AreaCardMenu({
 }: {
   /** Accessible name for the trigger, e.g. `Actions for ${areaName}`. */
   label: string;
-  /** The `Menu.Item`s to render. */
+  /** The `MenuItem`s to render. */
   children: ReactNode;
 }) {
   return (
-    <Menu.Root positioning={{ placement: "bottom-end" }}>
-      <Menu.Trigger asChild>
-        <IconButton
-          aria-label={label}
-          {...areaActionIconProps}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <DotsThreeVerticalIcon size={16} color={ENTITY_KINDS.area.color} />
-        </IconButton>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content zIndex={1500}>{children}</Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={label}
+            className={areaActionIconClassName}
+            style={{ color: ENTITY_KINDS.area.color }}
+            onClick={(e) => e.stopPropagation()}
+          />
+        }
+      >
+        <DotsThreeVerticalIcon size={16} color={ENTITY_KINDS.area.color} />
+      </MenuTrigger>
+      <MenuPopup side="bottom" align="end" className="z-1500">
+        {children}
+      </MenuPopup>
+    </Menu>
   );
 }

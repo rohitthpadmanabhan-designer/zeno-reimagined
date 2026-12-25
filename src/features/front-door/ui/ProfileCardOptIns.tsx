@@ -73,7 +73,7 @@ function TopicPicker({ options, draft, onChange }: OptInsProps) {
         Topics you are interested in
       </Text>
       <TopicPills
-        gap={1.5}
+        className="gap-1.5"
         topics={options.topics}
         selected={draft.topics}
         onToggle={(code) =>

@@ -1,19 +1,18 @@
-import { Flex, IconButton, Text } from "@chakra-ui/react";
 import { XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import { Tooltip } from "@/src/shared/ui/tooltip";
+import { cn } from "@/src/shared/lib/cn";
 
 export type ParamChipColorScheme = "blue" | "green" | "purple";
 
 // Label text colors mapped from the Figma spec to the nearest theme tokens.
-// The legend previously hardcoded the raw Figma hexes (#4A64CB, #A51EC7);
-// these tokens are the canonical equivalents and the single source of truth.
 //   blue   AREA            #4A64CB → primary.400 (#3361C0)
 //   green  DATA            #1AA815 → green.500   (#00A651)
 //   purple CANOPY / YEARS  #A51EC7 → purple.500  (#BA4AFF)
-const LABEL_COLOR: Record<ParamChipColorScheme, string> = {
-  blue: "primary.400",
-  green: "green.500",
-  purple: "purple.500",
+const LABEL_COLOR_CLASS: Record<ParamChipColorScheme, string> = {
+  blue: "text-[var(--zeno-primary-400)]",
+  green: "text-[var(--zeno-green-500)]",
+  purple: "text-[var(--zeno-purple-500)]",
 };
 
 // Matches a `ch`-unit width (e.g. "15ch") so it doubles as a char-count
@@ -75,66 +74,51 @@ export function ParamChip({
   maxValueWidth = "15ch",
   tooltip,
 }: ParamChipProps) {
-  const labelColor = LABEL_COLOR[colorScheme];
+  const labelColorClass = LABEL_COLOR_CLASS[colorScheme];
 
   const tooltipText = tooltip ?? value;
-  // Only tooltip when it reveals something not already visible: a distinct
-  // full text, or a value wide enough to be truncated. For a `ch` maxWidth and
-  // this mono font, 1 char ≈ 1ch, so a char-count threshold is accurate.
   const chMatch = CH_UNIT_PATTERN.exec(maxValueWidth);
   const maxChars = chMatch ? parseFloat(chMatch[1]) : Infinity;
   const showTooltip = tooltipText !== value || value.length > maxChars;
 
   return (
-    <Flex
-      align="center"
-      gap={1}
-      h="20px"
-      px="6px"
-      rounded="sm"
-      border="1px solid"
-      borderColor="neutral.300"
-      bg={bg}
-      flexShrink={0}
+    <div
+      className={cn(
+        "flex h-5 shrink-0 items-center gap-1 rounded-sm border border-[var(--zeno-neutral-300)] px-1.5"
+      )}
+      style={bg ? { backgroundColor: bg } : undefined}
     >
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        fontWeight="400"
-        lineHeight="16px"
-        letterSpacing="0.5px"
-        color={labelColor}
-        textTransform="uppercase"
+      <span
+        className={cn(
+          "font-mono text-[10px] font-normal uppercase leading-4 tracking-[0.5px]",
+          labelColorClass
+        )}
       >
         {label}
-      </Text>
+      </span>
       <Tooltip content={tooltipText} disabled={!showTooltip} showArrow>
-        <Text
-          fontFamily="mono"
-          fontSize="10px"
-          fontWeight="500"
-          lineHeight="16px"
-          color={highlightValue ? labelColor : "fg"}
-          maxW={maxValueWidth}
-          truncate
+        <span
+          className={cn(
+            "truncate font-mono text-[10px] font-medium leading-4",
+            highlightValue ? labelColorClass : "text-foreground"
+          )}
+          style={{ maxWidth: maxValueWidth }}
         >
           {value}
-        </Text>
+        </span>
       </Tooltip>
       {onRemove && (
-        <IconButton
+        <Button
           variant="ghost"
-          size="xs"
-          p={0}
-          minW="12px"
-          h="12px"
+          size="icon-xs"
+          className="h-3 min-w-3 p-0"
           aria-label={removeLabel ?? `Remove ${value}`}
           onClick={onRemove}
         >
           <XIcon size={10} />
-        </IconButton>
+        </Button>
       )}
-    </Flex>
+    </div>
   );
 }
 

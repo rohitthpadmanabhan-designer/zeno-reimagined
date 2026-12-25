@@ -1,5 +1,4 @@
 import { Component, type ReactNode } from "react";
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { WarningIcon } from "@phosphor-icons/react";
 
 import { useTranslation } from "@/src/shared/lib/i18n";
@@ -18,23 +17,17 @@ interface State {
 function WidgetErrorMessage({ title }: { title?: string }) {
   const { t } = useTranslation();
   return (
-    <Box
-      p={4}
-      border="1px solid"
-      borderColor="border.error"
-      borderRadius="md"
-      bg="bg.error"
-    >
-      <Flex align="center" gap={2} mb={1}>
-        <WarningIcon weight="fill" />
-        <Text fontSize="sm" fontWeight="medium">
+    <div className="rounded-md border border-destructive/40 bg-red-50 p-4">
+      <div className="mb-1 flex items-center gap-2">
+        <WarningIcon weight="fill" className="size-4 text-destructive" />
+        <p className="text-sm font-medium">
           {title ?? t("analysis.error.visualization")}
-        </Text>
-      </Flex>
-      <Text fontSize="xs" color="fg.muted">
+        </p>
+      </div>
+      <p className="text-xs text-muted-foreground">
         {t("analysis.error.description")}
-      </Text>
-    </Box>
+      </p>
+    </div>
   );
 }
 

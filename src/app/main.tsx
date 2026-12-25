@@ -8,6 +8,7 @@ import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-sans/700.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/700.css";
+import "./styles.css";
 
 const container = document.getElementById("root")!;
 // Set by scripts/prerender.mjs on the pages it renders at build time.

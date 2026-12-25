@@ -1,5 +1,3 @@
-import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
-
 import {
   SymbolColor,
   SymbolColorValue,
@@ -11,9 +9,6 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 /**
  * LegendDivergent component rendering a divergent color ramp with min/zero/max
  * labels.
- * @param props.min - Minimum value label.
- * @param props.max - Maximum value label.
- * @param props.color - Array of colors or color/value stops for the ramp.
  */
 export function LegendDivergent(props: {
   unit: string;
@@ -27,35 +22,23 @@ export function LegendDivergent(props: {
   if (!colorRamp) return null;
 
   return (
-    <Box w="100%">
-      <Flex justifyContent="flex-end">
-        <Text as="span" fontSize="xs">
-          {unit}
-        </Text>
-      </Flex>
+    <div className="w-full">
+      <div className="flex justify-end">
+        <span className="text-xs">{unit}</span>
+      </div>
       <ColorBar color={colorRamp} />
-      <Box position="relative" h="20px">
-        <Flex
-          justifyContent="space-between"
-          fontSize="xs"
-          position="absolute"
-          w="100%"
-        >
-          <VisuallyHidden>{t("legend.range.from")}</VisuallyHidden>
-          <Text as="span">{minLabel}</Text>
-          <VisuallyHidden>{t("legend.range.to")}</VisuallyHidden>
-          <Text as="span">{maxLabel}</Text>
-        </Flex>
-        <Flex
-          justifyContent="center"
-          fontSize="xs"
-          position="absolute"
-          w="100%"
-        >
-          <VisuallyHidden>0</VisuallyHidden>
-          <Text as="span">0</Text>
-        </Flex>
-      </Box>
-    </Box>
+      <div className="relative h-5">
+        <div className="absolute flex w-full justify-between text-xs">
+          <span className="sr-only">{t("legend.range.from")}</span>
+          <span>{minLabel}</span>
+          <span className="sr-only">{t("legend.range.to")}</span>
+          <span>{maxLabel}</span>
+        </div>
+        <div className="absolute flex w-full justify-center text-xs">
+          <span className="sr-only">0</span>
+          <span>0</span>
+        </div>
+      </div>
+    </div>
   );
 }

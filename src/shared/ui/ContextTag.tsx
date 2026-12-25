@@ -1,8 +1,11 @@
-import { Tag } from "@chakra-ui/react";
+import { XIcon } from "@phosphor-icons/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   ChatContextOptions,
   ChatContextType,
 } from "@/src/shared/ui/ContextButton";
+import { cn } from "@/src/shared/lib/cn";
 
 interface ContextTagProps {
   contextType?: ChatContextType;
@@ -18,30 +21,29 @@ function ContextTag({
   onClose,
 }: ContextTagProps) {
   return (
-    <Tag.Root
-      variant="solid"
-      bg="bg"
-      color="fg.muted"
-      borderWidth={closeable ? "1px" : "none"}
-      borderColor={closeable ? "border" : "transparent"}
-    >
-      <Tag.StartElement>
-        {ChatContextOptions[contextType].icon}
-      </Tag.StartElement>
-      <Tag.Label>{content}</Tag.Label>
-      {closeable && (
-        <Tag.EndElement>
-          <Tag.CloseTrigger
-            onClick={onClose}
-            cursor="pointer"
-            borderRadius="sm"
-            _hover={{
-              bg: "bg.muted",
-            }}
-          />
-        </Tag.EndElement>
+    <Badge
+      variant="outline"
+      className={cn(
+        "gap-1.5 bg-background font-normal text-muted-foreground",
+        closeable ? "border-border" : "border-transparent"
       )}
-    </Tag.Root>
+    >
+      <span className="inline-flex shrink-0 items-center">
+        {ChatContextOptions[contextType].icon}
+      </span>
+      <span className="truncate">{content}</span>
+      {closeable && (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          onClick={onClose}
+          aria-label={`Remove ${content}`}
+          className="h-4 w-4 rounded-sm p-0 hover:bg-muted"
+        >
+          <XIcon size={10} />
+        </Button>
+      )}
+    </Badge>
   );
 }
 export default ContextTag;
