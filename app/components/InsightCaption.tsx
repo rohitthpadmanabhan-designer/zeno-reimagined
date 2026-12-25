@@ -1,17 +1,16 @@
-import { Box, Flex, Text, useDisclosure } from "@chakra-ui/react";
+import { useState } from "react";
 import {
   DATASET_CARD_BY_ID,
   type DatasetCardConfig,
 } from "@/app/constants/datasets";
 import { datasetCardInfo } from "@/app/utils/datasetCardInfo";
 import type { AnalyzedDataset } from "@/src/entities/insight";
+import { cn } from "@/src/shared/lib/cn";
 import { VERIFICATION_EYEBROW } from "@/src/shared/ui/entity-card";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import { DatasetInfoModal } from "./DatasetInfoModal";
 import { i18n, useTranslation } from "@/src/shared/lib/i18n";
 
-// A curated chart can sit beside text the model wrote, so the note
-// vouches for the charts and figures only, never the whole answer.
 function sourceDataNote(datasetName: string | undefined, linked: boolean) {
   if (!datasetName) return i18n.t("analysis.caption.note");
   return linked
@@ -21,44 +20,22 @@ function sourceDataNote(datasetName: string | undefined, linked: boolean) {
 
 function CaptionTooltip({ heading, body }: { heading: string; body: string }) {
   return (
-    <Box display="flex" flexDirection="column" gap="2px" maxW="296px">
-      <Text
-        fontFamily="body"
-        fontSize="12px"
-        lineHeight="150%"
-        fontWeight="medium"
-        color="#FFFFFF"
-      >
+    <div className="flex max-w-[296px] flex-col gap-0.5">
+      <p className="font-sans text-xs leading-[150%] font-medium text-white">
         {heading}
-      </Text>
-      <Text
-        fontFamily="body"
-        fontSize="12px"
-        lineHeight="150%"
-        fontWeight="normal"
-        color="#B2B6BD"
-      >
+      </p>
+      <p className="font-sans text-xs leading-[150%] font-normal text-[#B2B6BD]">
         {body}
-      </Text>
-    </Box>
+      </p>
+    </div>
   );
 }
 
-// A long name truncates; its full text is in the title and the modal.
-const NAME_STYLE = {
-  display: "inline-block",
-  maxW: "28ch",
-  truncate: true,
-  color: "#3A4048",
-  verticalAlign: "bottom",
-  letterSpacing: "0.01em",
-} as const;
+const NAME_CLASS =
+  "inline-block max-w-[28ch] truncate align-bottom tracking-[0.01em] text-[#3A4048]";
 
-// The caption's link look, shared by the dataset name and "Learn more".
-const LINK_STYLE = { color: "fg.link", textDecoration: "underline" } as const;
+const LINK_CLASS = "text-[var(--zeno-fg-link)] underline";
 
-// The disclosure lives beside its trigger, so only a linked name holds the
-// modal state.
 function DatasetNameButton({
   name,
   card,
@@ -66,86 +43,55 @@ function DatasetNameButton({
   name: string;
   card: DatasetCardConfig;
 }) {
-  const { open, onOpen, onClose } = useDisclosure();
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <Box
-        as="button"
-        {...NAME_STYLE}
-        {...LINK_STYLE}
-        textUnderlineOffset="2px"
-        cursor="pointer"
+      <button
+        type="button"
+        className={cn(
+          NAME_CLASS,
+          LINK_CLASS,
+          "cursor-pointer underline-offset-2 focus-visible:rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zeno-fg-link)] print:text-[#3A4048] print:no-underline"
+        )}
         title={name}
         aria-haspopup="dialog"
-        onClick={onOpen}
-        _focusVisible={{
-          outlineWidth: "2px",
-          outlineStyle: "solid",
-          outlineColor: "fg.link",
-          outlineOffset: "2px",
-          borderRadius: "2px",
-        }}
-        // Paper cannot open a modal, so the name prints as plain text.
-        _print={{ color: NAME_STYLE.color, textDecoration: "none" }}
+        onClick={() => setOpen(true)}
       >
         {name}
-      </Box>
+      </button>
       <DatasetInfoModal
         isOpen={open}
-        onClose={onClose}
+        onClose={() => setOpen(false)}
         {...datasetCardInfo(card)}
       />
     </>
   );
 }
 
-/**
- * Caption that says where an insight came from, in the map workspace,
- * the Analyses pane and dashboards. Both variants carry a
- * "Learn more" tooltip; `showLearnMore={false}` drops it for compact badges.
- * It is hidden in print by the caption itself, where nothing can be hovered.
- * curated → green check circle + "SOURCE: <dataset>" (direct data query), or
- *   "SOURCE DATA" when the surface does not know the dataset. Never guess
- *   one: a wrong name is worse than none. The name opens the dataset's
- *   metadata when the catalog has a card for it, else it is plain text.
- * default → gray sparkle + "AI-ASSISTED" (AI-generated, carries a disclaimer)
- */
 export default function InsightCaption({
   curated,
   dataset,
   showLearnMore = true,
 }: {
   curated?: boolean;
-  /**
-   * The one dataset a curated insight was computed from, as the backend
-   * recorded it. An AI-assisted caption names no dataset, so it ignores this.
-   */
   dataset?: AnalyzedDataset;
   showLearnMore?: boolean;
 }) {
   const { t } = useTranslation();
-  // One rule for an empty name, so the label and the note never disagree.
   const named = curated && dataset?.name ? dataset : undefined;
   const name = named?.name;
-  // The card is the one the Data catalog opens; with no card (or no recorded
-  // id) the name stays plain text.
   const card =
     named?.id !== undefined ? DATASET_CARD_BY_ID[named.id] : undefined;
   const spec = VERIFICATION_EYEBROW[curated ? "verified" : "ai-generated"];
   const BadgeIcon = spec.Icon;
   return (
-    <Flex align="center" gap="4px" h="16px">
+    <div className="flex h-4 items-center gap-1">
       {BadgeIcon && (
         <BadgeIcon size={12} weight={spec.iconWeight} color={spec.iconColor} />
       )}
-      <Text
-        fontSize="10px"
-        fontFamily="mono"
-        fontWeight="normal"
-        lineHeight="16px"
-        letterSpacing="0.03em"
-        color={spec.color}
-        whiteSpace="nowrap"
+      <span
+        className="font-mono text-[10px] leading-4 font-normal tracking-[0.03em] whitespace-nowrap"
+        style={{ color: spec.color }}
       >
         {!curated ? (
           t("analysis.caption.aiAssisted")
@@ -155,17 +101,16 @@ export default function InsightCaption({
             {card ? (
               <DatasetNameButton name={name} card={card} />
             ) : (
-              <Box as="span" {...NAME_STYLE} title={name}>
+              <span className={NAME_CLASS} title={name}>
                 {name}
-              </Box>
+              </span>
             )}
           </>
         ) : (
           t("analysis.caption.sourceData")
         )}
         {showLearnMore && (
-          // Paper cannot hover, so the whole "Learn more" part is hidden in print.
-          <Box as="span" _print={{ display: "none" }}>
+          <span className="print:hidden">
             {" · "}
             <Tooltip
               variant="dark"
@@ -187,10 +132,8 @@ export default function InsightCaption({
               openDelay={100}
               closeDelay={100}
             >
-              <Box
-                as="span"
-                {...LINK_STYLE}
-                cursor="help"
+              <span
+                className={cn(LINK_CLASS, "cursor-help")}
                 tabIndex={0}
                 aria-label={
                   curated
@@ -199,11 +142,11 @@ export default function InsightCaption({
                 }
               >
                 {t("analysis.caption.learnMore")}
-              </Box>
+              </span>
             </Tooltip>
-          </Box>
+          </span>
         )}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }

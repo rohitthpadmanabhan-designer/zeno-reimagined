@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import {
   Bar,
@@ -13,9 +12,11 @@ import {
 } from "recharts";
 
 import { formatTick, niceTicks } from "@/src/shared/lib/chart-ticks";
+import { cn } from "@/src/shared/lib/cn";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { lgmsClassShortLabel } from "@/src/shared/lib/lgms-classes";
 import { formatSigned } from "@/src/shared/lib/number-format";
+import { Button } from "@/src/shared/ui/coss/button";
 import { FLUX_TOOLTIP_WIDTH, FluxTooltip } from "@/src/shared/ui/FluxTooltip";
 import { LgmsClassInfo } from "@/src/shared/ui/LgmsClassInfo";
 import type { FluxMeasure } from "@/src/shared/lib/flux-tooltip";
@@ -132,26 +133,15 @@ function TreeLabel({
   const displayLabel = lgmsClassShortLabel(row.node.id, name);
 
   return (
-    <Flex
-      h={`${ROW_HEIGHT}px`}
-      align="center"
-      gap="4px"
-      pl={`${row.depth * 16}px`}
-      pr="8px"
-      flexShrink={0}
+    <div
+      className="flex shrink-0 items-center gap-1 pr-2"
+      style={{ height: `${ROW_HEIGHT}px`, paddingLeft: `${row.depth * 16}px` }}
     >
       {showCaret ? (
-        <IconButton
-          size="2xs"
-          variant="plain"
-          h="16px"
-          minW="16px"
-          w="16px"
-          p={0}
-          bg="transparent"
-          color="#656E7B"
-          flexShrink={0}
-          _hover={{ color: "#172B7A" }}
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="h-4 min-h-4 w-4 min-w-4 shrink-0 bg-transparent p-0 text-[#656E7B] hover:bg-transparent hover:text-[#172B7A]"
           onClick={() => onToggle(row.node.id)}
           aria-expanded={row.expanded}
           aria-label={
@@ -161,28 +151,26 @@ function TreeLabel({
           }
         >
           <Caret size={12} weight="fill" />
-        </IconButton>
+        </Button>
       ) : (
-        <Box w="12px" flexShrink={0} />
+        <div className="w-3 shrink-0" />
       )}
-      <Text
-        flex="0 1 auto"
-        minW={0}
-        fontFamily="body"
-        fontSize={isRoot ? "14px" : "12px"}
-        fontWeight={isRoot || row.hasChildren ? "medium" : "normal"}
-        color={isRoot ? "#172B7A" : "#282D33"}
-        lineHeight="1.25"
+      <span
+        className={cn(
+          "min-w-0 flex-[0_1_auto] font-sans leading-[1.25]",
+          isRoot ? "text-[14px] text-[#172B7A]" : "text-[12px] text-[#282D33]",
+          isRoot || row.hasChildren ? "font-medium" : "font-normal"
+        )}
         title={name}
       >
         {displayLabel}
-      </Text>
+      </span>
       <LgmsClassInfo
         classId={row.node.id}
         label={name}
         size={NODE_INFO_ICON_SIZE}
       />
-    </Flex>
+    </div>
   );
 }
 
@@ -191,24 +179,20 @@ function ValueCell({ row }: { row: FluxRow }) {
   const isCategory = row.hasChildren && !isRoot;
 
   return (
-    <Flex
-      h={`${ROW_HEIGHT}px`}
-      direction="column"
-      align="flex-end"
-      justify="center"
-      pl="12px"
-      flexShrink={0}
+    <div
+      className="flex shrink-0 flex-col items-end justify-center pl-3"
+      style={{ height: `${ROW_HEIGHT}px` }}
     >
-      <Text
-        fontFamily="body"
-        fontSize={isRoot ? "14px" : "12px"}
-        fontWeight={isRoot || isCategory ? "medium" : "normal"}
-        color={isRoot ? "#172B7A" : "#282D33"}
-        css={{ fontVariantNumeric: "tabular-nums" }}
+      <span
+        className={cn(
+          "font-sans tabular-nums",
+          isRoot ? "text-[14px] text-[#172B7A]" : "text-[12px] text-[#282D33]",
+          isRoot || isCategory ? "font-medium" : "font-normal"
+        )}
       >
         {row.net == null ? "—" : formatSigned(row.net)}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }
 
@@ -218,17 +202,6 @@ const TOOLTIP_GAP = 8;
 /**
  * Bar-hover tooltip: the category as heading, then its lines per
  * `fluxTreeTooltipModel`, in the same shared panel the time series uses.
- *
- * The tooltip is taller than a row and the plot has no empty space in either
- * axis (every pixel band belongs to some row's bar), so recharts' own
- * cursor-following placement always lands on bars. Instead recharts renders
- * this into the bar-free label column (its `portal`), level with the hovered
- * row — placed by the row's index and this component's uniform row pitch (see
- * the file doc comment). recharts still decides *when* it shows, so mouse,
- * touch and keyboard activation all reach it. It hugs the plot when the column
- * has room, and is flush left and no wider than the column when it doesn't:
- * overhanging the column put it over the bars, and pinning it left of the plot
- * let the card's horizontal-scroll wrapper clip it.
  */
 export function TreeTooltipContent({
   active,
@@ -247,16 +220,16 @@ export function TreeTooltipContent({
   const row = rows[index];
   const { rows: lines, total } = fluxTreeTooltipModel(row, measure);
   return (
-    <Box
-      position="absolute"
-      top={`${AXIS_HEIGHT + index * ROW_HEIGHT}px`}
-      left={`max(0px, calc(100% - ${FLUX_TOOLTIP_WIDTH + TOOLTIP_GAP}px))`}
-      w={`min(${FLUX_TOOLTIP_WIDTH}px, 100%)`}
-      zIndex={1}
-      pointerEvents="none"
+    <div
+      className="pointer-events-none absolute z-[1]"
+      style={{
+        top: `${AXIS_HEIGHT + index * ROW_HEIGHT}px`,
+        left: `max(0px, calc(100% - ${FLUX_TOOLTIP_WIDTH + TOOLTIP_GAP}px))`,
+        width: `min(${FLUX_TOOLTIP_WIDTH}px, 100%)`,
+      }}
     >
       <FluxTooltip title={nodeLabel(row.node)} rows={lines} total={total} />
-    </Box>
+    </div>
   );
 }
 
@@ -269,13 +242,6 @@ interface GhgFluxTreeChartProps {
 /**
  * The design's hierarchical diverging bar chart: an indented collapsible tree,
  * a shared value scale with its axis on top, and a right-hand value column.
- *
- * Recharts owns the bar geometry, scale and axis; the tree and value columns are
- * HTML because they need multi-line wrapping, click targets and a two-line
- * value — none of which belong in an SVG tick. Alignment is exact rather than
- * eyeballed: the chart is `AXIS_HEIGHT + rows * ROW_HEIGHT` tall with zero
- * vertical margin, so each category band is exactly `ROW_HEIGHT` and lines up
- * with the HTML row at the same index.
  */
 export function GhgFluxTreeChart({
   rows,
@@ -310,41 +276,23 @@ export function GhgFluxTreeChart({
   const [labelColumn, setLabelColumn] = useState<HTMLDivElement | null>(null);
 
   return (
-    <Flex align="flex-start" w="full">
+    <div className="flex w-full items-start">
       {/* Tree column */}
-      {/* Basis 0, not auto: with `auto` the column claims its longest label's
-          width up front and squeezes the plot below its floor, collapsing the
-          axis. Sharing free space instead lets the plot keep its minimum and
-          the labels clip, which is the degradation the design intends. */}
-      <Flex
-        direction="column"
-        flex="1 1 0"
-        minW={0}
-        maxW={`${TREE_COLUMN_MAX_WIDTH}px`}
-        position="relative"
+      <div
+        className="relative flex min-w-0 flex-[1_1_0] flex-col"
+        style={{ maxWidth: `${TREE_COLUMN_MAX_WIDTH}px` }}
         ref={setLabelColumn}
       >
-        <Box h={`${AXIS_HEIGHT}px`} />
+        <div style={{ height: `${AXIS_HEIGHT}px` }} />
         {rows.map((row) => (
           <TreeLabel key={row.node.id} row={row} onToggle={onToggle} />
         ))}
-      </Flex>
+      </div>
 
-      {/* Plot column.
-          The tick font has to be set in CSS, not through recharts' `tick`
-          prop: that renders an SVG `font-size` *presentation attribute*, which
-          loses to any matching CSS rule — Chakra's reset wins, and the labels
-          silently render at the inherited 16px. That is what made five axis
-          labels impossible to fit. */}
-      <Box
-        flex="1"
-        minW={`${PLOT_MIN_WIDTH}px`}
-        position="relative"
-        css={{
-          "& .recharts-cartesian-axis-tick-value": {
-            fontSize: `${AXIS_FONT_SIZE}px`,
-          },
-        }}
+      {/* Plot column */}
+      <div
+        className="relative flex-1 [&_.recharts-cartesian-axis-tick-value]:[font-size:11px]"
+        style={{ minWidth: `${PLOT_MIN_WIDTH}px` }}
       >
         <ResponsiveContainer width="100%" height={height}>
           <BarChart
@@ -363,9 +311,6 @@ export function GhgFluxTreeChart({
               orientation="top"
               domain={domain}
               ticks={ticks}
-              // Render every tick `niceTicks` chose. Letting recharts thin them
-              // (`preserveStart` and friends) can drop the zero tick, which the
-              // design always labels and the bars are measured against.
               interval={0}
               tickFormatter={formatTick}
               height={AXIS_HEIGHT}
@@ -376,7 +321,7 @@ export function GhgFluxTreeChart({
             <YAxis type="category" dataKey="id" hide />
             <ReferenceLine x={0} stroke={ZERO_LINE_COLOR} strokeWidth={1} />
             <Tooltip
-              cursor={{ fill: "var(--chakra-colors-black-alpha-200)" }}
+              cursor={{ fill: "rgba(0, 0, 0, 0.08)" }}
               portal={labelColumn}
               content={<TreeTooltipContent rows={rows} measure={measure} />}
             />
@@ -415,53 +360,40 @@ export function GhgFluxTreeChart({
             if (!single) return null;
             const onRight = single === "removals only";
             return (
-              <Text
+              <span
                 key={row.node.id}
-                position="absolute"
-                top={`${AXIS_HEIGHT + index * ROW_HEIGHT}px`}
-                h={`${ROW_HEIGHT}px`}
-                left={`calc(${PLOT_MARGIN_X}px + ${zeroFraction} * (100% - ${
-                  PLOT_MARGIN_X * 2
-                }px))`}
-                transform={
-                  onRight
+                className="pointer-events-none absolute flex items-center font-mono text-[9px] text-[#9AA0AB]"
+                style={{
+                  top: `${AXIS_HEIGHT + index * ROW_HEIGHT}px`,
+                  height: `${ROW_HEIGHT}px`,
+                  left: `calc(${PLOT_MARGIN_X}px + ${zeroFraction} * (100% - ${
+                    PLOT_MARGIN_X * 2
+                  }px))`,
+                  transform: onRight
                     ? "translateX(6px)"
-                    : "translateX(-6px) translateX(-100%)"
-                }
-                display="flex"
-                alignItems="center"
-                fontFamily="mono"
-                fontSize="9px"
-                color="#9AA0AB"
-                pointerEvents="none"
+                    : "translateX(-6px) translateX(-100%)",
+                }}
               >
                 {t("analysis.flux.notApplicable")}
-              </Text>
+              </span>
             );
           })}
-      </Box>
+      </div>
 
       {/* Value column */}
-      <Flex direction="column" flexShrink={0}>
-        <Flex
-          h={`${AXIS_HEIGHT}px`}
-          align="center"
-          justify="flex-end"
-          pl="12px"
+      <div className="flex shrink-0 flex-col">
+        <div
+          className="flex items-center justify-end pl-3"
+          style={{ height: `${AXIS_HEIGHT}px` }}
         >
-          <Text
-            fontFamily="mono"
-            fontSize="10px"
-            color="#9AA0AB"
-            whiteSpace="nowrap"
-          >
+          <span className="font-mono text-[10px] whitespace-nowrap text-[#9AA0AB]">
             {t("analysis.flux.unit")}
-          </Text>
-        </Flex>
+          </span>
+        </div>
         {rows.map((row) => (
           <ValueCell key={row.node.id} row={row} />
         ))}
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

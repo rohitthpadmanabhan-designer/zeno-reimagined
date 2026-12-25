@@ -1,5 +1,4 @@
 import { Fragment, useState } from "react";
-import { Box, Flex, Text, chakra } from "@chakra-ui/react";
 import { ArrowSquareOutIcon, CaretDownIcon } from "@phosphor-icons/react";
 import type { CitedArticleRef } from "@/app/lib/blog-citations";
 import {
@@ -7,6 +6,7 @@ import {
   inferBlogSource,
   type BlogSource,
 } from "@/app/lib/blog-source-branding";
+import { cn } from "@/src/shared/lib/cn";
 import { SourcePill } from "./BlogArticleCard";
 import { BlogSourceIcon } from "./BlogSourceIcon";
 
@@ -31,28 +31,11 @@ function distinctSources(refs: CitedArticleRef[]): BlogSource[] {
 /** Citation number chip mirroring the inline marker (mono, white, bordered). */
 function NumberBadge({ number }: { number: string }) {
   return (
-    <Flex
-      align="center"
-      justify="center"
-      boxSize="16px"
-      px="4px"
-      py="2px"
-      borderRadius="4px"
-      border="1px solid"
-      borderColor="border"
-      bg="bg.panel"
-      flexShrink={0}
-    >
-      <Text
-        fontFamily="mono"
-        fontWeight="600"
-        fontSize="9px"
-        lineHeight="1"
-        color="fg.muted"
-      >
+    <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-border bg-card px-1 py-0.5">
+      <span className="font-mono text-[9px] leading-none font-semibold text-muted-foreground">
         {number}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }
 
@@ -60,19 +43,15 @@ function NumberBadge({ number }: { number: string }) {
 function SourceIconBadge({ source }: { source: BlogSource }) {
   const branding = blogSourceBranding(source);
   return (
-    <Flex
-      align="center"
-      justify="center"
-      boxSize="16px"
-      p="2px"
-      borderRadius="4px"
-      border="1px solid"
-      bg={branding.pillBg}
-      borderColor={branding.pillBorder}
-      flexShrink={0}
+    <div
+      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border p-0.5"
+      style={{
+        backgroundColor: branding.pillBg,
+        borderColor: branding.pillBorder,
+      }}
     >
       <BlogSourceIcon source={source} size={12} />
-    </Flex>
+    </div>
   );
 }
 
@@ -82,44 +61,29 @@ function SourceRow({ item }: { item: CitedArticleRef }) {
   const source = inferBlogSource(url, article.source);
 
   return (
-    <chakra.a
+    <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      display="flex"
-      alignItems="flex-start"
-      gap="8px"
-      w="100%"
-      py="2px"
-      color="fg.link"
-      _hover={{ textDecoration: "underline" }}
+      className="flex w-full items-start gap-2 py-0.5 text-[var(--zeno-fg-link)] no-underline hover:underline"
     >
-      <Flex flex="1" minW={0} gap="4px" align="flex-start">
+      <div className="flex min-w-0 flex-1 items-start gap-1">
         <NumberBadge number={number} />
         <SourceIconBadge source={source} />
-        <Text
-          fontSize="12px"
-          lineHeight="16px"
-          color="fg.link"
-          flex="1"
-          minW={0}
-        >
+        <span className="min-w-0 flex-1 text-xs leading-4 text-[var(--zeno-fg-link)]">
           {article.title}
-        </Text>
-      </Flex>
-      <Box as="span" display="inline-flex" flexShrink={0} color="fg.link">
+        </span>
+      </div>
+      <span className="inline-flex shrink-0 text-[var(--zeno-fg-link)]">
         <ArrowSquareOutIcon size={16} />
-      </Box>
-    </chakra.a>
+      </span>
+    </a>
   );
 }
 
 /**
  * Sources footer shown at the end of an assistant reply that cites Insights
- * articles. Collapsed, it summarises the distinct publishers ("From [WRI]
- * [LCL] · N sources"); clicking the chevron expands a compact list of every
- * cited article. The top border is the divider separating the reply text from
- * its sources.
+ * articles.
  */
 export function BlogCitationsList({ refs }: BlogCitationsListProps) {
   const [open, setOpen] = useState(false);
@@ -129,78 +93,50 @@ export function BlogCitationsList({ refs }: BlogCitationsListProps) {
   const total = refs.length;
 
   return (
-    <Flex
-      direction="column"
-      w="100%"
-      mt="3"
-      pt="8px"
-      borderTop="1px solid"
-      borderColor="border.emphasized"
-    >
-      <chakra.button
+    <div className="mt-3 flex w-full flex-col border-t border-border pt-2">
+      <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? "Hide sources" : "Show sources"}
-        display="flex"
-        alignItems="flex-start"
-        justifyContent="space-between"
-        gap="8px"
-        w="100%"
-        pb="4px"
-        bg="transparent"
-        textAlign="left"
-        cursor="pointer"
+        className="flex w-full cursor-pointer items-start justify-between gap-2 bg-transparent pb-1 text-left"
       >
-        <Flex flex="1" minW={0} gap="8px" align="flex-start">
-          <Text
-            fontFamily="mono"
-            fontSize="xs"
-            lineHeight="20px"
-            color="fg.muted"
-            flexShrink={0}
-          >
+        <div className="flex min-w-0 flex-1 items-start gap-2">
+          <span className="shrink-0 font-mono text-xs leading-5 text-muted-foreground">
             From
-          </Text>
-          <Flex wrap="wrap" gap="4px" py="4px" flex="1" minW={0}>
+          </span>
+          <div className="flex min-w-0 flex-1 flex-wrap gap-1 py-1">
             {sources.map((source) => (
               <SourcePill key={source} source={source} iconSize={12} />
             ))}
-          </Flex>
-        </Flex>
-        <Flex align="center" gap="4px" flexShrink={0}>
-          <Text
-            fontFamily="mono"
-            fontSize="xs"
-            lineHeight="20px"
-            color="fg.muted"
-            whiteSpace="nowrap"
-          >
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="font-mono text-xs leading-5 whitespace-nowrap text-muted-foreground">
             {total} {total === 1 ? "source" : "sources"}
-          </Text>
-          <Box
-            as="span"
-            display="inline-flex"
-            color="fg.muted"
-            transform={open ? "rotate(180deg)" : undefined}
-            transition="transform 0.16s ease"
+          </span>
+          <span
+            className={cn(
+              "inline-flex text-muted-foreground transition-transform duration-150",
+              open && "rotate-180"
+            )}
           >
             <CaretDownIcon size={16} />
-          </Box>
-        </Flex>
-      </chakra.button>
+          </span>
+        </div>
+      </button>
 
       {open && (
-        <Flex direction="column" gap="8px" w="100%" pt="12px" pb="4px">
+        <div className="flex w-full flex-col gap-2 pt-3 pb-1">
           {refs.map((item, i) => (
             <Fragment key={item.article.slug}>
               <SourceRow item={item} />
-              {i < refs.length - 1 && <Box h="1px" w="100%" bg="border" />}
+              {i < refs.length - 1 && <div className="h-px w-full bg-border" />}
             </Fragment>
           ))}
-        </Flex>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }
 

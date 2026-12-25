@@ -1,4 +1,4 @@
-import { Flex, HoverCard, Portal, Text, chakra } from "@chakra-ui/react";
+import { PreviewCard } from "@base-ui/react/preview-card";
 import type { BlogArticle } from "@/app/schemas/api/blogs/get";
 import {
   blogSourceBranding,
@@ -24,103 +24,64 @@ function FallbackCard({
   source: ReturnType<typeof inferBlogSource>;
 }) {
   return (
-    <Flex direction="column" gap="12px" p="16px">
+    <div className="flex flex-col gap-3 p-4">
       <SourcePill source={source} />
-      <Text fontSize="xs" color="fg.muted" wordBreak="break-all">
-        {url}
-      </Text>
-    </Flex>
+      <p className="text-xs break-all text-muted-foreground">{url}</p>
+    </div>
   );
 }
 
 /**
  * Inline citation chip rendered in place of `[N](url)` markers in
- * assistant replies. Shows the article card on hover; clicking the chip
- * or the card opens the article in a new tab.
+ * assistant replies.
  */
 export function BlogCitation({ number, url, article }: BlogCitationProps) {
   const source = inferBlogSource(url, article?.source);
   const branding = blogSourceBranding(source);
 
   return (
-    <HoverCard.Root
-      openDelay={200}
-      closeDelay={150}
-      lazyMount
-      unmountOnExit
-      positioning={{ placement: "top" }}
-    >
-      <HoverCard.Trigger asChild>
-        <chakra.a
-          data-citation=""
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Citation ${number}: ${article?.title ?? branding.label}`}
-          display="inline-flex"
-          alignItems="center"
-          justifyContent="center"
-          gap="2px"
-          verticalAlign="super"
-          fontFamily="mono"
-          fontSize="8px"
-          fontWeight="600"
-          letterSpacing="0.9px"
-          lineHeight="1"
-          px="4px"
-          py="2px"
-          mx="1px"
-          borderRadius="4px"
-          // Source-tinted citation chip (WRI gold / LCL blue / neutral other),
-          // matching the latest Figma "source-chip" — colours track the source
-          // pill so inline markers read as the same brand as the sources list.
-          bg={branding.pillBg}
-          color={branding.pillText}
-          border="1px solid"
-          borderColor={branding.pillBorder}
-          cursor="pointer"
-          transition="filter 0.16s ease"
-          _hover={{ filter: "brightness(0.96)" }}
-        >
-          <BlogSourceIcon source={source} size={10} />
-          {number}
-        </chakra.a>
-      </HoverCard.Trigger>
-      <Portal>
-        <HoverCard.Positioner>
-          <HoverCard.Content
-            w="340px"
-            maxW="90vw"
-            p={0}
-            overflow="hidden"
-            borderRadius="lg"
-            bg="bg.panel"
-            border="1px solid"
-            borderColor="border.emphasized"
-            boxShadow="0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1)"
+    <PreviewCard.Root>
+      <PreviewCard.Trigger
+        delay={200}
+        closeDelay={150}
+        render={
+          <a
+            data-citation=""
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Citation ${number}: ${article?.title ?? branding.label}`}
+            className="mx-px inline-flex cursor-pointer items-center justify-center gap-0.5 rounded-[4px] border px-1 py-0.5 align-super font-mono text-[8px] leading-none font-semibold tracking-[0.9px] transition-[filter] duration-150 hover:brightness-95"
+            style={{
+              backgroundColor: branding.pillBg,
+              color: branding.pillText,
+              borderColor: branding.pillBorder,
+            }}
           >
-            <HoverCard.Arrow>
-              <HoverCard.ArrowTip />
-            </HoverCard.Arrow>
-            <chakra.a
+            <BlogSourceIcon source={source} size={10} />
+            {number}
+          </a>
+        }
+      />
+      <PreviewCard.Portal>
+        <PreviewCard.Positioner side="top" sideOffset={6} className="z-50">
+          <PreviewCard.Popup className="w-[340px] max-w-[90vw] overflow-hidden rounded-lg border border-border bg-card p-0 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]">
+            <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              display="block"
-              color="inherit"
-              textDecoration="none"
-              _hover={{ textDecoration: "none" }}
+              className="block text-inherit no-underline hover:no-underline"
             >
               {article ? (
                 <BlogArticleCard article={article} href={url} variant="hover" />
               ) : (
                 <FallbackCard url={url} source={source} />
               )}
-            </chakra.a>
-          </HoverCard.Content>
-        </HoverCard.Positioner>
-      </Portal>
-    </HoverCard.Root>
+            </a>
+          </PreviewCard.Popup>
+        </PreviewCard.Positioner>
+      </PreviewCard.Portal>
+    </PreviewCard.Root>
   );
 }
 

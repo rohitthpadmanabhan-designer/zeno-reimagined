@@ -1,6 +1,6 @@
 import React from "react";
 import { Source, Layer as MapLayer, Marker } from "react-map-gl/maplibre";
-import { Flex, Tag } from "@chakra-ui/react";
+import { XIcon } from "@phosphor-icons/react";
 import { ChatContextOptions } from "@/src/shared/ui/ContextButton";
 import { Feature, FeatureCollection } from "geojson";
 import useMapStore from "@/app/store/mapStore";
@@ -251,39 +251,36 @@ function GeoJsonLayerGroup({
               The menu is attached to single-AOI labels only, since a dashboard
               is scoped to one AOI (POST /api/dashboards takes min 1, max 1)
               and the analysis actions take one area. */}
-          <Flex align="center" gap={AOI_CHIP_GAP}>
-            <Tag.Root
-              colorPalette="primary"
-              bg={AOI_LABEL_BG}
-              color="white"
-              h={AOI_LABEL_HEIGHT}
-              px={AOI_LABEL_PADDING}
-              gap={AOI_LABEL_GAP}
-              rounded={AOI_LABEL_RADIUS}
-              size="md"
-              variant="solid"
+          <div className="flex items-center" style={{ gap: AOI_CHIP_GAP }}>
+            <div
+              className="inline-flex items-center text-sm text-white"
+              style={{
+                backgroundColor: AOI_LABEL_BG,
+                height: AOI_LABEL_HEIGHT,
+                paddingLeft: AOI_LABEL_PADDING,
+                paddingRight: AOI_LABEL_PADDING,
+                gap: AOI_LABEL_GAP,
+                borderRadius: AOI_LABEL_RADIUS,
+              }}
             >
-              <Tag.StartElement>
+              <span className="inline-flex shrink-0">
                 {ChatContextOptions.area.icon}
-              </Tag.StartElement>
-              <Tag.Label fontWeight="medium">{displayName}</Tag.Label>
-              <Tag.EndElement>
-                {/* Full-strength white at rest: the close is a primary action
-                    on the label, not a hover-revealed one. */}
-                <Tag.CloseTrigger
-                  color="white"
-                  opacity={1}
-                  cursor="pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemove();
-                  }}
-                  aria-label="Remove area"
-                />
-              </Tag.EndElement>
-            </Tag.Root>
+              </span>
+              <span className="font-medium">{displayName}</span>
+              <button
+                type="button"
+                className="inline-flex cursor-pointer items-center text-white opacity-100"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemove();
+                }}
+                aria-label="Remove area"
+              >
+                <XIcon size={12} />
+              </button>
+            </div>
             {actionsTarget && <AoiActionsMenu target={actionsTarget} />}
-          </Flex>
+          </div>
         </Marker>
       )}
     </>

@@ -1,20 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Box,
-  Button,
-  Field,
-  Flex,
-  Grid,
-  Input,
-  Link as ChakraLink,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
 import { useLocale } from "@/src/shared/lib/i18n";
 import { Link } from "@/src/shared/lib/router";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
 import type { PersonNames } from "../lib/person-names";
 import {
   draftFromSuggestion,
@@ -48,11 +45,6 @@ export interface ProfilePromptCardProps {
 /** Where the full profile form lives (User Profile). */
 const FULL_PROFILE_HREF = "/dashboard";
 
-/**
- * The suggestion, with the country from the request and the language from the
- * current UI locale filling gaps, so a person who already picked a language
- * in the header finds it preselected here.
- */
 function initialDraft(
   suggestion: ProfileSuggestion | undefined,
   options: ProfileCardOptions,
@@ -111,28 +103,16 @@ function ConfirmRows({
     ["Organisation", draft.organisation],
   ];
   return (
-    <Grid
-      as="dl"
-      // minmax(0, …): a long unbroken value (an organisation name, say)
-      // wraps instead of widening the grid past the card.
-      templateColumns="max-content minmax(0, 1fr)"
-      columnGap={6}
-      rowGap={1.5}
-      fontSize="sm"
-    >
+    <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
       {rows
         .filter(([, value]) => value)
         .map(([label, value]) => (
-          <Box key={label} display="contents">
-            <Text as="dt" color="fg.muted">
-              {label}
-            </Text>
-            <Text as="dd" fontWeight="medium" overflowWrap="anywhere">
-              {value}
-            </Text>
-          </Box>
+          <div key={label} className="contents">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium [overflow-wrap:anywhere]">{value}</dd>
+          </div>
         ))}
-    </Grid>
+    </dl>
   );
 }
 
@@ -146,15 +126,7 @@ function ProfileFields({
   onChange: DraftUpdate;
 }) {
   return (
-    // Sized by the card's own width, not the viewport: in the chat panels
-    // (grid ~330–370px) the fields stack, so each field and its option list
-    // is wide enough to read; where the card has room (the offline preview)
-    // they form a 2-column grid. Each column is at least half the width, so
-    // there are never three.
-    <Grid
-      templateColumns="repeat(auto-fit, minmax(max(13rem, calc(50% - 0.375rem)), 1fr))"
-      gap={3}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(max(13rem,calc(50%-0.375rem)),1fr))] gap-3">
       <OptionCombobox
         id="profile-card-country"
         label="Country"
@@ -180,11 +152,15 @@ function ProfileFields({
         value={draft.sector}
         onChange={(sector) => onChange((d) => ({ ...d, sector }))}
       />
-      <Field.Root id="profile-card-organisation" required gridColumn="1 / -1">
-        <Field.Label>Organisation</Field.Label>
+      <Field className="col-span-full">
+        <FieldLabel htmlFor="profile-card-organisation">
+          Organisation
+        </FieldLabel>
         <Input
+          id="profile-card-organisation"
           size="sm"
-          bg="bg"
+          required
+          className="bg-background"
           placeholder="e.g. Kenya Forest Service"
           autoComplete="organization"
           value={draft.organisation}
@@ -193,18 +169,16 @@ function ProfileFields({
             onChange((d) => ({ ...d, organisation }));
           }}
         />
-        <Field.HelperText>
+        <FieldDescription>
           Please write the full name. Avoid acronyms.
-        </Field.HelperText>
-      </Field.Root>
-    </Grid>
+        </FieldDescription>
+      </Field>
+    </div>
   );
 }
 
 /**
- * Asks for the profile after an answer instead of before it. Shows a one-click
- * confirmation when a GFW profile covers the required fields, otherwise the
- * fields: country, preferred language (optional), sector, organisation. Both modes end with the testing and email-list opt-ins.
+ * Asks for the profile after an answer instead of before it.
  */
 export function ProfilePromptCard({
   options,
@@ -215,8 +189,6 @@ export function ProfilePromptCard({
   onSave,
   onDismiss,
 }: ProfilePromptCardProps) {
-  // "Edit details" on the one-click confirmation switches to the fields for
-  // good. The suggestion only seeds the card, so its mode is settled once.
   const [editing, setEditing] = useState(false);
   const [suggestedMode] = useState(() => profileCardMode(suggestion, options));
   const mode: ProfileCardMode = editing ? "fields" : suggestedMode;
@@ -230,26 +202,19 @@ export function ProfilePromptCard({
   const save = () => onSave(toProfilePatch(draft, options));
 
   return (
-    <Box
-      as="section"
+    <section
       aria-label={title}
-      bg="primary.25"
-      borderWidth="1px"
-      borderColor="primary.200"
-      rounded="lg"
-      p={4}
+      className="rounded-lg border border-[var(--zeno-primary-200)] bg-[var(--zeno-primary-25)] p-4"
     >
-      <Stack gap={4}>
-        <Stack gap={1}>
-          <Flex align="center" gap={1}>
-            <Text fontWeight="semibold">{title}</Text>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <p className="font-semibold">{title}</p>
             {privacy.button}
-          </Flex>
+          </div>
           {privacy.tip}
-          <Text fontSize="sm" color="fg.muted">
-            {body}
-          </Text>
-        </Stack>
+          <p className="text-sm text-muted-foreground">{body}</p>
+        </div>
 
         {mode === "confirm" ? (
           <ConfirmRows draft={draft} options={options} />
@@ -263,21 +228,16 @@ export function ProfilePromptCard({
           onChange={setDraft}
         />
 
-        <Flex gap={2} wrap="wrap" align="center">
-          <Button
-            colorPalette="primary"
-            size="sm"
-            disabled={!canSave}
-            loading={isSaving}
-            onClick={save}
-          >
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={!canSave} onClick={save}>
+            {isSaving && <Loader2 className="size-3.5 animate-spin" />}
             {mode === "confirm" ? "Looks right" : "Save"}
           </Button>
           {mode === "confirm" ? (
             <Button
               variant="outline"
               size="sm"
-              bg="bg"
+              className="bg-background"
               onClick={() => setEditing(true)}
             >
               Edit details
@@ -287,22 +247,15 @@ export function ProfilePromptCard({
               Not now
             </Button>
           )}
-          {/* For people who want to give more than the card asks for. */}
-          <ChakraLink
-            asChild
-            ml="auto"
-            fontSize="sm"
-            fontWeight="medium"
-            color="primary.fg"
-            minH={9}
+          <Link
+            href={FULL_PROFILE_HREF}
+            className="ml-auto inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            <Link href={FULL_PROFILE_HREF}>
-              Full profile
-              <ArrowUpRightIcon aria-hidden />
-            </Link>
-          </ChakraLink>
-        </Flex>
-      </Stack>
-    </Box>
+            Full profile
+            <ArrowUpRightIcon aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

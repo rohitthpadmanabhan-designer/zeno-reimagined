@@ -1,6 +1,5 @@
 "use client";
 
-import { Box, Flex, Grid, Text } from "@chakra-ui/react";
 import {
   CalendarBlankIcon,
   MapPinIcon,
@@ -31,23 +30,9 @@ export function InlineIcon({
   weight?: IconWeight;
 }) {
   return (
-    <Box
-      as="span"
-      display="inline-flex"
-      alignItems="center"
-      justifyContent="center"
-      verticalAlign="-3px"
-      w="20px"
-      h="20px"
-      mx="1px"
-      borderWidth="1px"
-      borderColor="border"
-      rounded="sm"
-      bg="bg"
-      fontSize="13px"
-    >
+    <span className="mx-px inline-flex h-5 w-5 items-center justify-center rounded-sm border border-border bg-background align-[-3px] text-[13px]">
       <IconComponent weight={weight} />
-    </Box>
+    </span>
   );
 }
 
@@ -62,34 +47,18 @@ export function ToggleIcon() {
 /** A prompt shown as the user would type it. */
 export function Example({ children }: { children: ReactNode }) {
   return (
-    <Box
-      bg="#F4F5F6"
-      borderWidth="1px"
-      borderColor="#E0E2E5"
-      rounded="md"
-      px="3"
-      py="2"
-      my="2"
-      fontSize="sm"
-    >
+    <div className="my-2 rounded-md border border-[#E0E2E5] bg-[#F4F5F6] px-3 py-2 text-sm">
       {children}
-    </Box>
+    </div>
   );
 }
 
 /** Secondary advice under the main copy. */
 export function Tip({ children }: { children: ReactNode }) {
   return (
-    <Box
-      mt="2"
-      pl="2"
-      borderLeftWidth="2px"
-      borderColor="#C3D16F"
-      fontSize="xs"
-      color="fg.muted"
-    >
+    <div className="mt-2 border-l-2 border-[#C3D16F] pl-2 text-xs text-muted-foreground">
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -114,27 +83,19 @@ const INGREDIENTS = [
 /** The three things a good question contains. */
 export function Ingredients() {
   return (
-    <Grid templateColumns="repeat(3, 1fr)" gap="2" my="3">
+    <div className="my-3 grid grid-cols-3 gap-2">
       {INGREDIENTS.map((i) => (
-        <Box
-          key={i.title}
-          borderWidth="1px"
-          borderColor="border"
-          rounded="md"
-          p="2.5"
-        >
-          <Flex align="center" gap="1.5" color="primary.solid" mb="0.5">
+        <div key={i.title} className="rounded-md border border-border p-2.5">
+          <div className="mb-0.5 flex items-center gap-1.5 text-primary">
             {i.icon}
-            <Text fontWeight="semibold" fontSize="sm" color="fg">
+            <span className="text-sm font-semibold text-foreground">
               {i.title}
-            </Text>
-          </Flex>
-          <Text fontSize="xs" color="fg.muted">
-            {i.text}
-          </Text>
-        </Box>
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">{i.text}</p>
+        </div>
       ))}
-    </Grid>
+    </div>
   );
 }
 
@@ -145,24 +106,17 @@ export function SummaryPair({
   items: readonly { title: ReactNode; text: ReactNode }[];
 }) {
   return (
-    <Grid templateColumns="1fr 1fr" gap="2" my="3">
+    <div className="my-3 grid grid-cols-2 gap-2">
       {items.map((item, idx) => (
-        <Box
+        <div
           key={idx}
-          borderWidth="1px"
-          borderColor="border"
-          rounded="md"
-          px="2.5"
-          py="2"
-          fontSize="xs"
+          className="rounded-md border border-border px-2.5 py-2 text-xs"
         >
-          <Text fontWeight="semibold" fontSize="sm" mb="0.5">
-            {item.title}
-          </Text>
+          <p className="mb-0.5 text-sm font-semibold">{item.title}</p>
           {item.text}
-        </Box>
+        </div>
       ))}
-    </Grid>
+    </div>
   );
 }
 

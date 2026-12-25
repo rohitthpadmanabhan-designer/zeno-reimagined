@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { Box, Button, Flex, IconButton, Text } from "@chakra-ui/react";
 import {
   ArrowArcLeftIcon,
   ArrowArcRightIcon,
@@ -19,6 +18,7 @@ import {
   useNetFluxDetail,
 } from "@/src/features/net-flux";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import { WidgetIconComponent } from "@/app/utils/widgetIcons";
 import type {
@@ -42,9 +42,9 @@ export const INSIGHT_SELECTED_BG = "rgba(0, 73, 170, 0.06)";
 export function InsightThumbnail({ type }: { type: InsightWidget["type"] }) {
   const Icon = WidgetIconComponent[type];
   return (
-    <Flex w="100%" h="100%" align="center" justify="center" bg="primary.25">
+    <div className="flex h-full w-full items-center justify-center bg-[var(--zeno-primary-25)]">
       <Icon size={28} color={INSIGHT_LABEL_COLOR} weight="thin" />
-    </Flex>
+    </div>
   );
 }
 
@@ -97,57 +97,33 @@ export function AnalyzedInputsPanel({
   const shown = rows.filter(([, values]) => values.length > 0);
 
   return (
-    <Box
-      as="section"
+    <section
       aria-label="What was analyzed"
-      bg="primary.25"
-      borderWidth="1px"
-      borderColor="#DDE2F5"
-      borderRadius="6px"
-      px="14px"
-      py="12px"
-      fontSize="12px"
-      lineHeight="16px"
-      color="neutral.700"
+      className="rounded-[6px] border border-[#DDE2F5] bg-[var(--zeno-primary-25)] px-[14px] py-3 text-xs leading-4 text-neutral-700"
     >
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        letterSpacing="0.03em"
-        color="neutral.500"
-        mb="8px"
-      >
+      <p className="mb-2 font-mono text-[10px] tracking-[0.03em] text-neutral-500">
         WHAT WAS ANALYZED
-      </Text>
+      </p>
       {!inputs.recorded && (
-        <Text mb={shown.length > 0 ? "8px" : 0}>
+        <p className={shown.length > 0 ? "mb-2" : undefined}>
           {t("analysis.params.notRecorded")}
-        </Text>
+        </p>
       )}
       {shown.length > 0 && (
-        <Box
-          as="dl"
-          display="grid"
-          gridTemplateColumns="96px minmax(0, 1fr)"
-          columnGap="8px"
-          rowGap="4px"
-          m={0}
-        >
+        <dl className="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-x-2 gap-y-1">
           {shown.map(([term, values]) => (
             <Fragment key={term}>
-              <Box as="dt" color="neutral.500">
-                {term}
-              </Box>
-              <Box as="dd" m={0} minW={0} overflowWrap="anywhere">
+              <dt className="text-neutral-500">{term}</dt>
+              <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">
                 {values.map((value, i) => (
-                  <Text key={i}>{value}</Text>
+                  <p key={i}>{value}</p>
                 ))}
-              </Box>
+              </dd>
             </Fragment>
           ))}
-        </Box>
+        </dl>
       )}
-    </Box>
+    </section>
   );
 }
 
@@ -169,13 +145,6 @@ export function VerificationBadge({
 
 /**
  * Detail view for one analysis: pages through its own charts.
- *
- * An LGMS analysis arrives as four charts, three of which are the same time
- * series at different roll-ups. They fold into one entry chosen by the DETAIL
- * pill, so the pane pages through two charts and not four — the same reading
- * the map workspace gives. The pane already holds this one analysis's charts,
- * so the roll-ups are found among them and keyed on its id (see
- * `netFluxRollups`).
  */
 export function InsightGroupDetail({
   group,
@@ -249,70 +218,67 @@ export function InsightDetail({
       : `${index + 1} of ${total} charts in this analysis`;
 
   return (
-    <Box w={`${CATALOG_CARD_WIDTH_PX}px`} maxW="100%" flexShrink={0}>
+    <div
+      className="max-w-full shrink-0"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
+    >
       <Button
         variant="ghost"
         size="xs"
-        px={1}
-        mb={2}
-        color="#656E7B"
+        className="mb-2 px-1 text-[#656E7B]"
         onClick={onBack}
       >
         <CaretLeftIcon size={14} />
         Back to analyses
       </Button>
 
-      {toolbar && <Box mb={2}>{toolbar}</Box>}
+      {toolbar && <div className="mb-2">{toolbar}</div>}
 
       <WidgetMessage widget={widget} inWorkspace />
 
       {widget.analysisInputs && (
-        <Box mt={3}>
+        <div className="mt-3">
           <AnalyzedInputsPanel
             inputs={widget.analysisInputs}
             createdAt={createdAt}
           />
-        </Box>
+        </div>
       )}
 
       {total > 1 && (
-        <Flex mt={3} justify="space-between" align="center">
+        <div className="mt-3 flex items-center justify-between">
           <Tooltip content={`Previous ${unit}`} openDelay={400}>
-            <IconButton
-              size="xs"
+            <Button
+              size="icon-xs"
               variant="ghost"
-              border="1px solid"
-              borderColor="border.emphasized"
+              className="border border-border"
               aria-label={`Previous ${unit}`}
               disabled={index === 0}
               onClick={() => onIndexChange(index - 1)}
             >
               <ArrowArcLeftIcon size={14} />
-            </IconButton>
+            </Button>
           </Tooltip>
-          <Text
-            fontSize="xs"
-            color="neutral.500"
+          <span
+            className="text-xs text-neutral-500 tabular-nums"
             aria-live="polite"
-            css={{ fontVariantNumeric: "tabular-nums" }}
           >
             {counter}
-          </Text>
+          </span>
           <Tooltip content={`Next ${unit}`} openDelay={400}>
-            <IconButton
-              size="xs"
+            <Button
+              size="icon-xs"
               variant="ghost"
-              border="1px solid"
-              borderColor="border.emphasized"
+              className="border border-border"
               aria-label={`Next ${unit}`}
               disabled={index === total - 1}
               onClick={() => onIndexChange(index + 1)}
             >
               <ArrowArcRightIcon size={14} />
-            </IconButton>
+            </Button>
           </Tooltip>
-        </Flex>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

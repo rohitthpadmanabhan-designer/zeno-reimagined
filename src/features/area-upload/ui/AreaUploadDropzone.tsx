@@ -1,17 +1,10 @@
 import { Fragment, useRef, useState } from "react";
-import {
-  Box,
-  Button,
-  HStack,
-  Link,
-  Spinner,
-  Text,
-  VStack,
-  VisuallyHidden,
-} from "@chakra-ui/react";
 
 import type { UploadRequirements } from "@/src/entities/custom-area";
 import { Trans, useMessageText, useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { cn } from "@/src/shared/lib/cn";
 
 import type { AreaUpload } from "./useAreaUpload";
 
@@ -21,9 +14,7 @@ const SUPPORT_EMAIL = "gnw@wri.org";
 /**
  * File picker for custom-area uploads: a drag-and-drop zone with the rules
  * the backend publishes under it, or the selected file, plus any error with
- * the backend's per-row details. Until the rules load, the drop zone stays in
- * place but greyed out, with a loading line (or, if they fail, an error with
- * a retry) where the rules go: no rules are hard-coded.
+ * the backend's per-row details.
  */
 export function AreaUploadDropzone({
   upload,
@@ -60,22 +51,19 @@ export function AreaUploadDropzone({
         </>
       )}
       {error && (
-        <Box
+        <div
           role="alert"
-          color="red.500"
-          fontSize="sm"
-          maxH="160px"
-          overflowY="auto"
+          className="max-h-40 overflow-y-auto text-sm text-red-500"
         >
-          <Text>{text(error.message)}</Text>
+          <p>{text(error.message)}</p>
           {error.details.length > 0 && (
-            <Box as="ul" pl="4" listStyleType="disc">
+            <ul className="list-disc pl-4">
               {error.details.map((detail, i) => (
                 <li key={`${i}-${detail}`}>{detail}</li>
               ))}
-            </Box>
+            </ul>
           )}
-        </Box>
+        </div>
       )}
     </>
   );
@@ -115,41 +103,30 @@ function DropFileZone({
   };
 
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      bgGradient="to-br"
-      gradientFrom={isDragOver ? "primary.100" : "primary.50"}
-      gradientTo={isDragOver ? "secondary.100" : "secondary.50"}
-      border={isDragOver ? "1px solid" : "1px dashed"}
-      borderColor={isDragOver ? "secondary.400" : "secondary.700"}
-      borderRadius="lg"
-      gap="8px"
-      padding="4"
-      transition="all 0.2s ease"
-      cursor={disabled ? "not-allowed" : "pointer"}
-      opacity={disabled ? 0.5 : 1}
-      filter={disabled ? "grayscale(1)" : undefined}
+    <div
+      className={cn(
+        "flex flex-col items-center gap-2 rounded-lg bg-gradient-to-br p-4 transition-all duration-200",
+        isDragOver
+          ? "border border-[var(--zeno-secondary-400)] from-[var(--zeno-primary-100)] to-[var(--zeno-secondary-100)]"
+          : "border border-dashed border-[var(--zeno-secondary-700)] from-[var(--zeno-primary-50)] to-[var(--zeno-secondary-50)]",
+        disabled
+          ? "cursor-not-allowed opacity-50 grayscale"
+          : "cursor-pointer opacity-100"
+      )}
       aria-disabled={disabled}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onClick={() => fileInputRef.current?.click()}
     >
-      <Text lineHeight="20px">
+      <p className="leading-5">
         <Trans i18nKey="areaUpload.drop" components={{ strong: <strong /> }} />
-      </Text>
-      <Button
-        variant="solid"
-        size="2xs"
-        colorPalette="primary"
-        disabled={disabled}
-      >
+      </p>
+      <Button size="xs" disabled={disabled}>
         {t("areaUpload.selectFile")}
       </Button>
       {!disabled && (
-        <VisuallyHidden>
+        <span className="sr-only">
           <input
             ref={fileInputRef}
             type="file"
@@ -157,14 +134,13 @@ function DropFileZone({
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) onFile(file);
-              // Re-picking the same file after an error must fire onChange.
               e.target.value = "";
             }}
             accept={extensions.join(",")}
           />
-        </VisuallyHidden>
+        </span>
       )}
-    </Box>
+    </div>
   );
 }
 
@@ -179,60 +155,60 @@ function UploadRules({ requirements }: { requirements: UploadRequirements }) {
     t("areaUpload.rules.areaSize", { ha: maxAreaKm2 * 100, km2: maxAreaKm2 }),
   ];
   return (
-    <VStack gap="1" fontSize="xs" lineHeight="16px" color="fg.muted">
-      <Text textAlign="center">
+    <div className="flex flex-col items-center gap-1 text-xs leading-4 text-muted-foreground">
+      <p className="text-center">
         {rules.map((rule, i) => (
           <Fragment key={rule}>
             {i > 0 && <span aria-hidden="true"> · </span>}
-            <Box as="span" display="inline-block">
-              {rule}
-            </Box>
+            <span className="inline-block">{rule}</span>
           </Fragment>
         ))}
-      </Text>
-      <Text textAlign="center">
+      </p>
+      <p className="text-center">
         <Trans
           i18nKey="areaUpload.formatHelp"
           components={{ code: <code /> }}
         />
-      </Text>
-    </VStack>
+      </p>
+    </div>
   );
 }
 
 function RequirementsLoading() {
   const { t } = useTranslation();
   return (
-    <HStack gap="2" justify="center" fontSize="xs" color="fg.muted">
-      <Spinner size="xs" /> {t("areaUpload.requirements.loading")}
-    </HStack>
+    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+      <Spinner className="size-3" /> {t("areaUpload.requirements.loading")}
+    </div>
   );
 }
 
 function RequirementsFailed({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
   return (
-    <VStack role="alert" gap="2" fontSize="xs" textAlign="center">
-      <Text>
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-2 text-center text-xs"
+    >
+      <p>
         <strong>{t("areaUpload.requirements.failed")}</strong>{" "}
         <Trans
           i18nKey="areaUpload.requirements.failedHelp"
           values={{ email: SUPPORT_EMAIL }}
           components={{
             a: (
-              <Link
+              <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                color="fg.link"
-                textDecoration="underline"
+                className="text-[var(--zeno-fg-link)] underline"
               />
             ),
           }}
         />
-      </Text>
-      <Button variant="outline" size="2xs" onClick={onRetry}>
+      </p>
+      <Button variant="outline" size="xs" onClick={onRetry}>
         {t("areaUpload.requirements.retry")}
       </Button>
-    </VStack>
+    </div>
   );
 }
 
@@ -247,25 +223,17 @@ function SelectedFileBox({
 }) {
   const { t } = useTranslation();
   return (
-    <Box
-      border="1px dashed var(--chakra-colors-secondary-500, #8E9954)"
-      borderRadius="md"
-      padding="4"
-      gap="8px"
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
-    >
-      <Text>📂 {filename}</Text>
+    <div className="flex items-center justify-between gap-2 rounded-md border border-dashed border-[var(--zeno-secondary-500)] p-4">
+      <p>📂 {filename}</p>
       <Button
         variant="ghost"
         size="sm"
         onClick={onClear}
-        colorPalette="red"
+        className="text-destructive hover:text-destructive"
         disabled={disabled}
       >
         {t("areaUpload.clear")}
       </Button>
-    </Box>
+    </div>
   );
 }

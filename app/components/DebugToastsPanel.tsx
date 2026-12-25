@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { useSearchParams } from "@/src/shared/lib/router";
-import { Link as NextLink } from "@/src/shared/lib/router";
-import { Box, Button, CloseButton, Link, Stack, Text } from "@chakra-ui/react";
+import { useSearchParams, Link as NextLink } from "@/src/shared/lib/router";
 import {
   BugIcon,
   CaretDownIcon,
   CaretUpIcon,
   ChartBarIcon,
   UserPlusIcon,
+  XIcon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   showApiError,
   showError,
@@ -174,8 +175,8 @@ function DebugToastsPanel({ enabled }: { enabled?: boolean }) {
   const pill = (
     <Button
       size="xs"
-      variant="subtle"
-      colorPalette="gray"
+      variant="secondary"
+      className="h-6 px-2 text-xs"
       onClick={() => setCollapsed((v) => !v)}
     >
       <BugIcon size={12} /> Debug{" "}
@@ -183,83 +184,91 @@ function DebugToastsPanel({ enabled }: { enabled?: boolean }) {
     </Button>
   );
 
-  const panel = (
-    <Box
-      bg="white"
-      border="1px solid"
-      borderColor="#E0E2E5"
-      borderRadius="md"
-      p="2"
-      boxShadow="sm"
-    >
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb="2"
-      >
-        <Text fontSize="xs" fontWeight="600" color="gray.600">
-          Debug
-        </Text>
-        <CloseButton size="2xs" onClick={() => setDismissed(true)} />
-      </Box>
+  const smallBtn = "h-5 min-h-5 px-1.5 text-[10px]";
 
-      <Stack direction="row" gap="3" align="flex-start">
-        <Box>
-          <Text fontSize="2xs" fontWeight="500" color="gray.400" mb="1">
-            Layers
-          </Text>
-          <Stack direction="column" gap="1">
+  const panel = (
+    <div className="rounded-md border border-[#E0E2E5] bg-white p-2 shadow-sm">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-semibold text-gray-600">Debug</span>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="h-5 min-h-5 w-5 min-w-5 p-0"
+          aria-label="Dismiss debug panel"
+          onClick={() => setDismissed(true)}
+        >
+          <XIcon size={12} />
+        </Button>
+      </div>
+
+      <div className="flex flex-row items-start gap-3">
+        <div>
+          <p className="mb-1 text-[10px] font-medium text-gray-400">Layers</p>
+          <div className="flex flex-col gap-1">
             <Button
-              size="2xs"
-              colorPalette={globalLayerActive ? "red" : "blue"}
-              variant="subtle"
+              size="xs"
+              variant="secondary"
+              className={cn(
+                smallBtn,
+                globalLayerActive
+                  ? "bg-red-100 text-red-700 hover:bg-red-200"
+                  : "bg-blue-100 text-blue-700 hover:bg-blue-200"
+              )}
               onClick={handleToggleGlobalLayer}
             >
               {globalLayerActive ? "Remove Global" : "Global Layer"}
             </Button>
             <Button
-              size="2xs"
-              colorPalette="green"
-              variant="subtle"
+              size="xs"
+              variant="secondary"
+              className={cn(
+                smallBtn,
+                "bg-green-100 text-green-700 hover:bg-green-200"
+              )}
               onClick={() => handleMockDataset(MOCK_VECTOR_DATASET)}
             >
               MVT context
             </Button>
             <Button
-              size="2xs"
-              colorPalette="orange"
-              variant="subtle"
+              size="xs"
+              variant="secondary"
+              className={cn(
+                smallBtn,
+                "bg-orange-100 text-orange-700 hover:bg-orange-200"
+              )}
               onClick={() => handleMockDataset(MOCK_RASTER_IFL_DATASET)}
             >
               IFL raster
             </Button>
             <Button
-              size="2xs"
-              colorPalette="orange"
-              variant="subtle"
+              size="xs"
+              variant="secondary"
+              className={cn(
+                smallBtn,
+                "bg-orange-100 text-orange-700 hover:bg-orange-200"
+              )}
               onClick={() =>
                 handleMockDataset(MOCK_RASTER_PRIMARY_FOREST_DATASET)
               }
             >
               Primary forest
             </Button>
-          </Stack>
-        </Box>
+          </div>
+        </div>
 
-        <Box>
-          <Text fontSize="2xs" fontWeight="500" color="gray.400" mb="1">
-            Toasts
-          </Text>
-          <Stack direction="column" gap="1">
+        <div>
+          <p className="mb-1 text-[10px] font-medium text-gray-400">Toasts</p>
+          <div className="flex flex-col gap-1">
             <Button
-              size="2xs"
+              size="xs"
+              className={smallBtn}
               onClick={() => showServiceUnavailableError("Demo Service")}
             >
               Unavailable
             </Button>
             <Button
-              size="2xs"
+              size="xs"
+              className={smallBtn}
               onClick={() =>
                 showApiError("Example API error message", {
                   title: "API Error",
@@ -269,7 +278,8 @@ function DebugToastsPanel({ enabled }: { enabled?: boolean }) {
               API Error
             </Button>
             <Button
-              size="2xs"
+              size="xs"
+              className={smallBtn}
               onClick={() => showError("Generic error message")}
             >
               Error
@@ -277,7 +287,8 @@ function DebugToastsPanel({ enabled }: { enabled?: boolean }) {
             {TOAST_TRIGGERS.map(({ label, type }) => (
               <Button
                 key={type}
-                size="2xs"
+                size="xs"
+                className={smallBtn}
                 onClick={() =>
                   toaster.create({
                     title: label,
@@ -291,85 +302,60 @@ function DebugToastsPanel({ enabled }: { enabled?: boolean }) {
                 {label}
               </Button>
             ))}
-            <Button size="2xs" onClick={showLoadingToast}>
+            <Button size="xs" className={smallBtn} onClick={showLoadingToast}>
               Loading
             </Button>
-          </Stack>
-        </Box>
+          </div>
+        </div>
 
-        <Box>
-          <Text fontSize="2xs" fontWeight="500" color="gray.400" mb="1">
+        <div>
+          <p className="mb-1 text-[10px] font-medium text-gray-400">
             Tool errors
-          </Text>
-          <Stack direction="column" gap="1">
+          </p>
+          <div className="flex flex-col gap-1">
             {TOOL_ERROR_OPTIONS.map(({ name, label }) => (
               <Button
                 key={name}
-                size="2xs"
-                variant="subtle"
+                size="xs"
+                variant="secondary"
+                className={smallBtn}
                 onClick={() => triggerToolError(name)}
               >
                 {label}
               </Button>
             ))}
-          </Stack>
-        </Box>
-      </Stack>
+          </div>
+        </div>
+      </div>
 
-      <Stack
-        direction="column"
-        gap="1"
-        align="flex-start"
-        borderTop="1px solid"
-        borderColor="#E0E2E5"
-        mt="2"
-        pt="2"
-      >
-        {/* Offline gallery of the front door's components, no API/auth. */}
-        <Link
-          as={NextLink}
+      <div className="mt-2 flex flex-col items-start gap-1 border-t border-[#E0E2E5] pt-2">
+        <NextLink
           href="/onboarding-debug"
-          fontSize="2xs"
-          color="gray.500"
-          _hover={{ color: "gray.800" }}
-          display="inline-flex"
-          alignItems="center"
-          gap="1"
+          className="inline-flex items-center gap-1 text-[10px] text-gray-500 hover:text-gray-800"
         >
           <UserPlusIcon size={10} />
           User onboarding and profile →
-        </Link>
-        <Link
-          as={NextLink}
+        </NextLink>
+        <NextLink
           href="/chart-debug"
-          fontSize="2xs"
-          color="gray.500"
-          _hover={{ color: "gray.800" }}
-          display="inline-flex"
-          alignItems="center"
-          gap="1"
+          className="inline-flex items-center gap-1 text-[10px] text-gray-500 hover:text-gray-800"
         >
           <ChartBarIcon size={10} />
           Go to Chart debugger →
-        </Link>
-      </Stack>
-    </Box>
+        </NextLink>
+      </div>
+    </div>
   );
 
   return (
-    <Box position="relative">
+    <div className="relative">
       {pill}
       {!collapsed && (
-        <Box
-          position="absolute"
-          bottom="calc(100% + 4px)"
-          right="0"
-          zIndex={9999}
-        >
+        <div className="absolute right-0 bottom-[calc(100%+4px)] z-[9999]">
           {panel}
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
 

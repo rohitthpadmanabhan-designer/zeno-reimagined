@@ -1,7 +1,8 @@
-import type { ComponentProps } from "react";
-import { Button, Flex, Text } from "@chakra-ui/react";
+import type { HTMLAttributes, Ref } from "react";
 import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 
 /**
  * Tells the user to zoom in: nothing draws below the imagery's minimum zoom,
@@ -10,34 +11,57 @@ import { useTranslation } from "@/src/shared/lib/i18n";
  */
 export function ImageryZoomPill({
   onZoomIn,
+  className,
+  pointerEvents,
+  pos: _pos,
+  position: _position,
+  bottom,
+  left,
+  transform,
+  zIndex,
+  style,
+  ref,
   ...props
-}: { onZoomIn?: () => void } & ComponentProps<typeof Flex>) {
+}: {
+  onZoomIn?: () => void;
+  ref?: Ref<HTMLDivElement>;
+  pointerEvents?: "none" | "auto" | "all";
+  pos?: string;
+  position?: string;
+  bottom?: number | string;
+  left?: number | string;
+  transform?: string;
+  zIndex?: number;
+} & HTMLAttributes<HTMLDivElement>) {
   const { t } = useTranslation();
   return (
-    <Flex
-      alignItems="center"
-      gap={2}
-      pl={3}
-      pr={onZoomIn ? 1 : 3}
-      py={1}
-      bg="bg"
-      rounded="full"
-      boxShadow="md"
+    <div
+      ref={ref}
       role="status"
+      className={cn(
+        "flex items-center gap-2 rounded-full bg-background py-1 pl-3 shadow-md",
+        onZoomIn ? "pr-1" : "pr-3",
+        (_pos === "absolute" || _position === "absolute") && "absolute",
+        pointerEvents === "none" && "pointer-events-none",
+        pointerEvents === "all" && "pointer-events-auto",
+        className
+      )}
+      style={{
+        bottom,
+        left,
+        transform,
+        zIndex,
+        ...style,
+      }}
       {...props}
     >
       <MagnifyingGlassPlusIcon size={16} />
-      <Text fontSize="sm">{t("imagery.zoomHint.message")}</Text>
+      <span className="text-sm">{t("imagery.zoomHint.message")}</span>
       {onZoomIn && (
-        <Button
-          size="xs"
-          rounded="full"
-          colorPalette="primary"
-          onClick={onZoomIn}
-        >
+        <Button size="xs" className="rounded-full" onClick={onZoomIn}>
           {t("imagery.zoomHint.zoomIn")}
         </Button>
       )}
-    </Flex>
+    </div>
   );
 }

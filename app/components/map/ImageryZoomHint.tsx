@@ -61,9 +61,7 @@ export function ImageryZoomHint() {
     >
       <ImageryZoomPill
         ref={measurePill}
-        flexShrink={0}
-        whiteSpace="nowrap"
-        pointerEvents="all"
+        className="shrink-0 whitespace-nowrap pointer-events-auto"
         // offset (not padding, which would persist on the map) lands the
         // AOI centre in the middle of the uncovered map.
         onZoomIn={() =>

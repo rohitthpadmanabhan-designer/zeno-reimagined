@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Flex, IconButton, Text } from "@chakra-ui/react";
 import { XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 
 export interface ProfileNudgeBannerProps {
   onOpen: () => void;
@@ -14,38 +14,25 @@ export function ProfileNudgeBanner({
   onDismiss,
 }: ProfileNudgeBannerProps) {
   return (
-    <Flex
+    <div
       role="status"
-      align="center"
-      gap={3}
-      bg="primary.25"
-      borderWidth="1px"
-      borderColor="primary.100"
-      rounded="md"
-      pl={3}
-      pr={1}
-      py={1.5}
+      className="flex items-center gap-3 rounded-md border border-[var(--zeno-primary-100)] bg-[var(--zeno-primary-25)] py-1.5 pr-1 pl-3"
     >
-      <Text fontSize="sm" flex="1" minW={0}>
+      <p className="min-w-0 flex-1 text-sm">
         Add a few details so Global Nature Watch can tailor answers to your
         work.
-      </Text>
-      <Button
-        size="xs"
-        colorPalette="primary"
-        variant="outline"
-        onClick={onOpen}
-      >
+      </p>
+      <Button size="xs" variant="outline" onClick={onOpen}>
         Add details
       </Button>
-      <IconButton
-        size="xs"
+      <Button
+        size="icon-xs"
         variant="ghost"
         aria-label="Not now"
         onClick={onDismiss}
       >
         <XIcon />
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 }

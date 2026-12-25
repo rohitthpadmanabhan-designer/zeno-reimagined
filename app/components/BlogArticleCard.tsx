@@ -1,4 +1,3 @@
-import { Box, Flex, Image, Text, chakra } from "@chakra-ui/react";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { format } from "date-fns";
 import type { BlogArticle } from "@/app/schemas/api/blogs/get";
@@ -33,45 +32,38 @@ function ArticleImage({
 }) {
   if (article.image) {
     return (
-      <Box h={height} overflow="hidden" bg="bg.muted" flexShrink={0}>
-        <Image
+      <div className="shrink-0 overflow-hidden bg-muted" style={{ height }}>
+        <img
           src={article.image}
           alt={article.image_alt || article.title}
-          w="100%"
-          h="100%"
-          objectFit="cover"
+          className="h-full w-full object-cover"
         />
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Flex
-      h={height}
-      align="center"
-      justify="center"
-      bg={
-        source === "other"
-          ? "linear-gradient(135deg, #F4F5F7 0%, #FAFBFC 100%)"
-          : "linear-gradient(135deg, #E8F0FC 0%, #F4F7FB 100%)"
-      }
-      flexShrink={0}
+    <div
+      className="flex shrink-0 items-center justify-center"
+      style={{
+        height,
+        background:
+          source === "other"
+            ? "linear-gradient(135deg, #F4F5F7 0%, #FAFBFC 100%)"
+            : "linear-gradient(135deg, #E8F0FC 0%, #F4F7FB 100%)",
+      }}
     >
       <BlogSourceIcon
         source={source}
-        // The LCL wordmark is sized by width and is ~2.26:1, so at width 80 it
-        // renders ~35px tall. Size the square WRI/other glyph to match that
-        // rendered height so both sources read at the same visual weight.
         size={source === "lcl" ? 80 : 36}
         wordmark={source === "lcl"}
       />
-    </Flex>
+    </div>
   );
 }
 
 /**
  * Brand-tinted badge naming the article's source (WRI gold / LCL green).
- * Matches the Figma "source-pill" component.
  */
 export function SourcePill({
   source,
@@ -83,31 +75,21 @@ export function SourcePill({
   const branding = blogSourceBranding(source);
 
   return (
-    <Flex
-      align="center"
-      justify="center"
-      gap="4px"
-      px="4px"
-      py="2px"
-      borderRadius="4px"
-      border="1px solid"
-      bg={branding.pillBg}
-      borderColor={branding.pillBorder}
-      flexShrink={0}
+    <div
+      className="flex shrink-0 items-center justify-center gap-1 rounded-[4px] border px-1 py-0.5"
+      style={{
+        backgroundColor: branding.pillBg,
+        borderColor: branding.pillBorder,
+      }}
     >
       <BlogSourceIcon source={source} size={iconSize} />
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="1"
-        letterSpacing="0.9px"
-        textTransform="uppercase"
-        whiteSpace="nowrap"
-        color={branding.pillText}
+      <span
+        className="font-mono text-[10px] leading-none tracking-[0.9px] whitespace-nowrap uppercase"
+        style={{ color: branding.pillText }}
       >
         {branding.label}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }
 
@@ -119,22 +101,14 @@ function SourceLabel({
   source: ReturnType<typeof inferBlogSource>;
 }) {
   return (
-    <Flex align="center" justify="space-between" gap="8px" w="100%">
+    <div className="flex w-full items-center justify-between gap-2">
       <SourcePill source={source} />
       {date && (
-        <Text
-          fontFamily="mono"
-          fontSize="10px"
-          letterSpacing="0.5px"
-          lineHeight="16px"
-          whiteSpace="nowrap"
-          flexShrink={0}
-          color="fg.subtle"
-        >
+        <span className="shrink-0 font-mono text-[10px] leading-4 tracking-[0.5px] whitespace-nowrap text-muted-foreground">
           {date}
-        </Text>
+        </span>
       )}
-    </Flex>
+    </div>
   );
 }
 
@@ -154,90 +128,56 @@ export function BlogArticleCard({
 
   if (variant === "compact") {
     return (
-      <chakra.a
+      <a
         href={link}
         target="_blank"
         rel="noopener noreferrer"
-        display="flex"
-        alignItems="stretch"
-        overflow="hidden"
-        borderRadius="md"
-        border="1px solid"
-        borderColor="border"
-        bg="bg.panel"
-        transition="border-color 0.16s ease, box-shadow 0.16s ease"
-        _hover={{
-          borderColor: "primary.200",
-          boxShadow: "sm",
-          textDecoration: "none",
-        }}
+        className="flex items-stretch overflow-hidden rounded-md border border-border bg-card no-underline transition-[border-color,box-shadow] duration-150 hover:border-[var(--zeno-primary-200)] hover:no-underline hover:shadow-sm"
       >
-        <Box w="96px" minW="96px" alignSelf="stretch">
+        <div className="w-24 min-w-24 self-stretch">
           <ArticleImage article={article} height="96px" source={source} />
-        </Box>
-        <Flex direction="column" gap="4px" p="10px 12px" minW={0} flex="1">
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
           <SourceLabel date={date} source={source} />
-          <Text
-            fontSize="sm"
-            fontWeight="600"
-            lineHeight="1.35"
-            lineClamp={2}
-            color="fg"
-          >
+          <p className="line-clamp-2 text-sm leading-[1.35] font-semibold text-foreground">
             {article.title}
-          </Text>
+          </p>
           {summary && (
-            <Text
-              fontSize="xs"
-              color="fg.muted"
-              lineHeight="1.45"
-              lineClamp={2}
-            >
+            <p className="line-clamp-2 text-xs leading-[1.45] text-muted-foreground">
               {summary}
-            </Text>
+            </p>
           )}
-        </Flex>
-      </chakra.a>
+        </div>
+      </a>
     );
   }
 
   return (
-    <Box>
+    <div>
       <ArticleImage article={article} height="80px" source={source} />
-      <Flex direction="column" gap="12px" p="16px">
-        <Flex direction="column" gap="16px">
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-col gap-4">
           <SourceLabel date={date} source={source} />
-          <Flex direction="column" gap="4px">
-            <Text
-              fontSize="sm"
-              fontWeight="600"
-              lineHeight="20px"
-              lineClamp={3}
-              color="fg"
-            >
+          <div className="flex flex-col gap-1">
+            <p className="line-clamp-3 text-sm leading-5 font-semibold text-foreground">
               {article.title}
-            </Text>
+            </p>
             {summary && (
-              <Text
-                fontSize="sm"
-                color="fg.muted"
-                lineHeight="20px"
-                lineClamp={3}
-              >
+              <p className="line-clamp-3 text-sm leading-5 text-muted-foreground">
                 {summary}
-              </Text>
+              </p>
             )}
-          </Flex>
-        </Flex>
-        <Flex direction="column" gap="4px">
-          <Box h="1px" w="100%" bg="border.emphasized" />
-          <Flex align="center" gap="4px" color="fg.link" fontSize="xs">
+          </div>
+        </div>
+        <div className="flex flex-col gap-1">
+          <div className="h-px w-full bg-border" />
+          <div className="flex items-center gap-1 text-xs text-[var(--zeno-fg-link)]">
             {branding.readOn ? `Read on ${branding.readOn}` : "Read article"}{" "}
             <ArrowSquareOutIcon size={16} />
-          </Flex>
-        </Flex>
-      </Flex>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

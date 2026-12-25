@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { Box, Button, Stack, Text } from "@chakra-ui/react";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
 import { CatalogCard } from "@/src/shared/ui/catalog-card/CatalogCard";
+import { Button } from "@/src/shared/ui/coss/button";
 import { CATALOG_CARD_WIDTH_PX } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { useEnabledFlags } from "@/src/shared/lib/feature-flags";
 import {
@@ -156,7 +156,10 @@ function CuratedInsightCard({
   };
 
   return (
-    <Box w={`${CATALOG_CARD_WIDTH_PX}px`} maxW="100%" flexShrink={0}>
+    <div
+      className="max-w-full shrink-0"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
+    >
       <CatalogCard
         thumbnail={<InsightThumbnail type={group?.widgets[0]?.type ?? "bar"} />}
         typeLabel="ANALYSIS"
@@ -189,11 +192,9 @@ function CuratedInsightCard({
         titleActions={
           showRetry ? (
             <Button
-              size="2xs"
+              size="xs"
               variant="ghost"
-              fontSize="10px"
-              px={1}
-              color="fg.link"
+              className="h-5 px-1 text-[10px] text-[var(--zeno-fg-link)]"
               aria-label={`Try ${title} again`}
               onClick={() => void curated.retry()}
             >
@@ -208,7 +209,7 @@ function CuratedInsightCard({
         customized
         onConfirm={curated.remove}
       />
-    </Box>
+    </div>
   );
 }
 
@@ -247,28 +248,27 @@ function CuratedInsightDetail({
         : null;
 
   return (
-    <Box w={`${CATALOG_CARD_WIDTH_PX}px`} maxW="100%" flexShrink={0}>
+    <div
+      className="max-w-full shrink-0"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
+    >
       <Button
         variant="ghost"
         size="xs"
-        px={1}
-        mb={2}
-        color="#656E7B"
+        className="mb-2 px-1 text-[#656E7B]"
         onClick={onBack}
       >
         <CaretLeftIcon size={14} />
         Back to analyses
       </Button>
-      <Stack gap={2} px={1}>
-        <Text fontSize="sm" fontWeight="semibold" color="#3A4048">
-          {title}
-        </Text>
-        <Text fontSize="sm" color="fg.muted" aria-live="polite">
+      <div className="flex flex-col gap-2 px-1">
+        <p className="text-sm font-semibold text-[#3A4048]">{title}</p>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
           {message}
-        </Text>
+        </p>
         {retryVariant && (
           <Button
-            alignSelf="flex-start"
+            className="self-start"
             size="xs"
             variant={retryVariant}
             onClick={() => void curated.retry()}
@@ -276,7 +276,7 @@ function CuratedInsightDetail({
             Try again
           </Button>
         )}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

@@ -1,16 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
-import { Box, Center, Spinner } from "@chakra-ui/react";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 
 function Loading() {
   return (
-    <Box minH="100vh" bg="bg" py={24}>
-      <Center>
-        <Spinner size="xl" />
-      </Center>
-    </Box>
+    <div className="flex min-h-screen justify-center bg-background py-24">
+      <Spinner className="size-8" />
+    </div>
   );
 }
 

@@ -109,7 +109,7 @@ function ImageryStatusMarkers() {
           latitude={(south + north) / 2}
           anchor="center"
         >
-          <ImageryStatusLabel status={status} maxW="240px" />
+          <ImageryStatusLabel status={status} className="max-w-[240px]" />
         </Marker>
       ))}
     </>

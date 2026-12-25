@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "@chakra-ui/react";
 import {
   ArrowArcLeftIcon,
   ArrowArcRightIcon,
@@ -645,15 +644,14 @@ export function createFirstRunTour(): UiTour {
             <Tip>
               If something does not work, click{" "}
               <InlineIcon icon={ThumbsDownIcon} /> on the answer, or{" "}
-              <Link
+              <a
                 href={PREVIEW_FEEDBACK_FORM}
                 target="_blank"
                 rel="noopener noreferrer"
-                color="fg.link"
-                textDecoration="underline"
+                className="text-[var(--zeno-fg-link)] underline"
               >
                 send us feedback
-              </Link>
+              </a>
               . {TAKE_THE_TOUR_LATER}
             </Tip>
           </>

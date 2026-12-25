@@ -1,4 +1,3 @@
-import { Image } from "@chakra-ui/react";
 import { useMemo } from "react";
 
 import { useAreaThumbnail } from "@/app/hooks/useAreaThumbnail";
@@ -22,12 +21,10 @@ export function UserAoiThumbnail({ userAoi }: { userAoi: UserAoi }) {
     return <AreaThumbnail aoiSelection={aoiSelection} alt={userAoi.name} />;
   }
   return (
-    <Image
+    <img
       src={outlineUrl}
       alt={userAoi.name}
-      w="100%"
-      h="100%"
-      objectFit="cover"
+      className="h-full w-full object-cover"
     />
   );
 }

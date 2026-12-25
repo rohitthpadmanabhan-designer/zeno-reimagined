@@ -1,5 +1,4 @@
 import { useRef, useState, useLayoutEffect } from "react";
-import { Box, Flex, Text } from "@chakra-ui/react";
 
 import ChartWidget from "@/app/components/widgets/ChartWidget";
 import type { InsightWidget } from "@/src/entities/insight";
@@ -58,51 +57,33 @@ function TimeSeriesHeader({
   const { negative, positive } = variant.divergentColors;
   const tint = (value: number) => (value < 0 ? negative : positive);
   return (
-    <Box>
-      <Text
-        fontFamily="body"
-        fontWeight="normal"
-        color="#172B7A"
-        fontSize="15px"
-        lineHeight="normal"
-      >
+    <div>
+      <p className="font-sans text-[15px] leading-normal font-normal text-[#172B7A]">
         {t("analysis.flux.net.headline")}{" "}
-        <Text as="span" color={tint(first.value)}>
+        <span style={{ color: tint(first.value) }}>
           {formatSigned(first.value)}
-        </Text>{" "}
-        <Text as="span" fontSize="12px" color="#565E7B">
-          ({first.year})
-        </Text>{" "}
-        →{" "}
-        <Text as="span" color={tint(last.value)}>
+        </span>{" "}
+        <span className="text-[12px] text-[#565E7B]">({first.year})</span> →{" "}
+        <span style={{ color: tint(last.value) }}>
           {formatSigned(last.value)}
-        </Text>{" "}
-        <Text as="span" fontSize="12px" color="#565E7B">
-          ({last.year})
-        </Text>{" "}
-        <Text as="span" fontSize="14px" color="#565E7B">
+        </span>{" "}
+        <span className="text-[12px] text-[#565E7B]">({last.year})</span>{" "}
+        <span className="text-[14px] text-[#565E7B]">
           {t("analysis.flux.unit")}
-        </Text>
-      </Text>
-      <Text fontFamily="body" fontSize="13px" color="neutral.700" mt="2px">
+        </span>
+      </p>
+      <p className="mt-0.5 font-sans text-[13px] text-neutral-700">
         {t("analysis.flux.note.overTime")}
-      </Text>
-    </Box>
+      </p>
+    </div>
   );
 }
 
-// ponytail: no design spec gives an exact breakpoint for the 20XX→'XX switch,
-// just "when the container width reduces beyond a point" — 450px is picked as
-// the point below which the default in-card width (~388-420px) falls but the
-// fullscreen/dashboard-fullWidth views don't. Revisit against the real design
-// once it specifies one.
 const NARROW_X_AXIS_WIDTH = 450;
 
 /**
  * Net-flux chart body — the design's own composition of a stat header, the
- * stacked/line plot, and a grouped Emissions/Removals legend. Swapped in by
- * `WidgetMessage` for this chart type in place of a bare `ChartWidget`; the
- * chart's built-in legend is suppressed in favour of the grouped one.
+ * stacked/line plot, and a grouped Emissions/Removals legend.
  */
 export function NetFluxChartBody({
   widget,
@@ -126,7 +107,7 @@ export function NetFluxChartBody({
   }, []);
 
   return (
-    <Flex direction="column" gap="16px" w="full">
+    <div className="flex w-full flex-col gap-4">
       <NetFluxHatchDefs />
       <TimeSeriesHeader variant={variant} xAxis={widget.xAxis} />
       <div ref={containerRef}>
@@ -154,6 +135,6 @@ export function NetFluxChartBody({
         />
       </div>
       <NetFluxLegend legend={variant.legend} />
-    </Flex>
+    </div>
   );
 }

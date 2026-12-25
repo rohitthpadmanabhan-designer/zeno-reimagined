@@ -1,6 +1,9 @@
 "use client";
 
-import { Checkbox, Field, Grid, Input, Stack, Text } from "@chakra-ui/react";
+import { useId } from "react";
+import { Checkbox } from "@/src/shared/ui/coss/checkbox";
+import { Field, FieldLabel } from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
 import { TopicPills, toggleTopic } from "@/src/shared/ui/TopicPills";
 import type { ProfileCardOptions, ProfileDraft } from "../model/profile-card";
 
@@ -24,17 +27,19 @@ function OptInCheckbox({
   onChange: (checked: boolean) => void;
   children: string;
 }) {
+  const id = useId();
   return (
-    <Checkbox.Root
-      size="sm"
-      alignItems="flex-start"
-      checked={checked}
-      onCheckedChange={(e) => onChange(Boolean(e.checked))}
-    >
-      <Checkbox.HiddenInput />
-      <Checkbox.Control mt="0.5" bg={checked ? undefined : "bg"} />
-      <Checkbox.Label fontWeight="normal">{children}</Checkbox.Label>
-    </Checkbox.Root>
+    <div className="flex items-start gap-2 text-sm font-normal">
+      <Checkbox
+        id={id}
+        className="mt-0.5 bg-background"
+        checked={checked}
+        onCheckedChange={(val) => onChange(Boolean(val))}
+      />
+      <label htmlFor={id} className="cursor-pointer">
+        {children}
+      </label>
+    </div>
   );
 }
 
@@ -52,26 +57,34 @@ function NameField({
   onChange: (value: string) => void;
 }) {
   return (
-    <Field.Root id={id} required>
-      <Field.Label>{label}</Field.Label>
+    <Field>
+      <FieldLabel htmlFor={id}>
+        {label} <span aria-hidden="true">*</span>
+      </FieldLabel>
       <Input
+        id={id}
         size="sm"
-        bg="bg"
+        required
+        className="bg-background"
         value={value}
         autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
       />
-    </Field.Root>
+    </Field>
   );
 }
 
 function TopicPicker({ options, draft, onChange }: OptInsProps) {
   if (Object.keys(options.topics ?? {}).length === 0) return null;
   return (
-    <Stack gap={1.5} role="group" aria-labelledby="profile-card-topics-label">
-      <Text id="profile-card-topics-label" fontSize="sm" fontWeight="medium">
+    <div
+      className="flex flex-col gap-1.5"
+      role="group"
+      aria-labelledby="profile-card-topics-label"
+    >
+      <p id="profile-card-topics-label" className="text-sm font-medium">
         Topics you are interested in
-      </Text>
+      </p>
       <TopicPills
         className="gap-1.5"
         topics={options.topics}
@@ -80,7 +93,7 @@ function TopicPicker({ options, draft, onChange }: OptInsProps) {
           onChange((d) => ({ ...d, topics: toggleTopic(d.topics, code) }))
         }
       />
-    </Stack>
+    </div>
   );
 }
 
@@ -90,7 +103,7 @@ function TopicPicker({ options, draft, onChange }: OptInsProps) {
  */
 export function ProfileCardOptIns({ options, draft, onChange }: OptInsProps) {
   return (
-    <Stack gap={3}>
+    <div className="flex flex-col gap-3">
       <OptInCheckbox
         checked={draft.helpTestFeatures}
         onChange={(helpTestFeatures) =>
@@ -109,8 +122,8 @@ export function ProfileCardOptIns({ options, draft, onChange }: OptInsProps) {
         Watch.
       </OptInCheckbox>
       {draft.receiveNewsEmails && (
-        <Stack gap={3}>
-          <Grid templateColumns="repeat(auto-fit, minmax(9rem, 1fr))" gap={3}>
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
             <NameField
               id="profile-card-first"
               label="First name"
@@ -125,10 +138,10 @@ export function ProfileCardOptIns({ options, draft, onChange }: OptInsProps) {
               value={draft.lastName}
               onChange={(lastName) => onChange((d) => ({ ...d, lastName }))}
             />
-          </Grid>
+          </div>
           <TopicPicker options={options} draft={draft} onChange={onChange} />
-        </Stack>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }

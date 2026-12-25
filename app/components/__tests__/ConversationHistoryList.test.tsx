@@ -94,10 +94,12 @@ async function click(el: Element) {
 // The menu's positioner has no layout in happy-dom, so role queries treat
 // its items as hidden; find them inside the open menu by text instead.
 function menuItem(label: string) {
-  const menu = document.querySelector("[role='menu'][data-state='open']");
+  const menu =
+    document.querySelector("[role='menu'][data-open]") ??
+    document.querySelector("[role='menu'][data-state='open']");
   const item = Array.from(
     menu?.querySelectorAll("[role='menuitem']") ?? []
-  ).find((el) => el.textContent === label);
+  ).find((el) => el.textContent?.trim() === label);
   if (!item) throw new Error(`No "${label}" item in the open menu`);
   return item;
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
 import {
   ChatCircleDotsIcon,
   CheckCircleIcon,
@@ -14,6 +13,7 @@ import {
   type IconWeight,
 } from "@phosphor-icons/react";
 
+import { cn } from "@/src/shared/lib/cn";
 import type { StepStatusTone } from "../model/step-policy";
 
 /** A step's status, or the note that the tour skipped a step. */
@@ -26,27 +26,50 @@ export interface StatusLine {
 }
 
 interface Look {
-  /** A colour palette with `subtle`, `muted` and `fg` tokens. */
-  readonly palette: string;
+  readonly className: string;
   readonly icon: Icon;
   readonly weight?: IconWeight;
   readonly spin?: boolean;
 }
 
 const LOOKS: Record<StatusBarTone, Look> = {
-  turn: { palette: "secondary", icon: HandPointingIcon },
-  wait: { palette: "primary", icon: CircleNotchIcon, spin: true },
-  slow: { palette: "orange", icon: HourglassIcon },
-  done: { palette: "green", icon: CheckCircleIcon, weight: "fill" },
-  failed: { palette: "red", icon: WarningCircleIcon, weight: "fill" },
-  asked: { palette: "primary", icon: ChatCircleDotsIcon },
-  blocked: { palette: "gray", icon: ProhibitIcon },
-  skipped: { palette: "gray", icon: SkipForwardIcon },
-};
-
-const SPIN_CSS = {
-  animation: "spin 1s linear infinite",
-  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+  turn: {
+    className: "bg-lime-50 border-lime-200 text-lime-800",
+    icon: HandPointingIcon,
+  },
+  wait: {
+    className:
+      "bg-[var(--zeno-primary-50)] border-[var(--zeno-primary-200)] text-[var(--zeno-primary-700)]",
+    icon: CircleNotchIcon,
+    spin: true,
+  },
+  slow: {
+    className: "bg-orange-50 border-orange-200 text-orange-800",
+    icon: HourglassIcon,
+  },
+  done: {
+    className: "bg-green-50 border-green-200 text-green-800",
+    icon: CheckCircleIcon,
+    weight: "fill",
+  },
+  failed: {
+    className: "bg-red-50 border-red-200 text-red-800",
+    icon: WarningCircleIcon,
+    weight: "fill",
+  },
+  asked: {
+    className:
+      "bg-[var(--zeno-primary-50)] border-[var(--zeno-primary-200)] text-[var(--zeno-primary-700)]",
+    icon: ChatCircleDotsIcon,
+  },
+  blocked: {
+    className: "bg-neutral-100 border-neutral-300 text-neutral-700",
+    icon: ProhibitIcon,
+  },
+  skipped: {
+    className: "bg-neutral-100 border-neutral-300 text-neutral-700",
+    icon: SkipForwardIcon,
+  },
 };
 
 /**
@@ -55,35 +78,25 @@ const SPIN_CSS = {
  * overlay announces status changes in its own.
  */
 export function StepStatusBar({ tone, text }: StatusLine) {
-  const { palette, icon: StatusIcon, weight, spin } = LOOKS[tone];
+  const { className, icon: StatusIcon, weight, spin } = LOOKS[tone];
   return (
-    <Flex
-      align="flex-start"
-      gap="2"
-      px="2.5"
-      py="1.5"
-      rounded="md"
-      borderWidth="1px"
-      colorPalette={palette}
-      bg="colorPalette.subtle"
-      borderColor="colorPalette.muted"
-      color="colorPalette.fg"
-      fontSize="xs"
-      lineHeight="1.45"
+    <div
+      className={cn(
+        "flex items-start gap-2 rounded-md border px-2.5 py-1.5 text-xs leading-[1.45]",
+        className
+      )}
       data-status={tone}
     >
-      <Box
-        as="span"
-        display="inline-flex"
-        flexShrink={0}
-        mt="1px"
-        fontSize="14px"
-        css={spin ? SPIN_CSS : undefined}
+      <span
+        className={cn(
+          "mt-px inline-flex shrink-0 text-[14px]",
+          spin && "animate-spin motion-reduce:animate-none"
+        )}
         aria-hidden
       >
         <StatusIcon weight={weight} />
-      </Box>
-      <Text fontWeight="medium">{text}</Text>
-    </Flex>
+      </span>
+      <span className="font-medium">{text}</span>
+    </div>
   );
 }

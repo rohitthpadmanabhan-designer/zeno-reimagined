@@ -1,21 +1,24 @@
 "use client";
 
-import { useMemo, useRef, useState, type RefObject } from "react";
-import {
-  Combobox,
-  Field,
-  Portal,
-  Select,
-  createListCollection,
-  useFilter,
-} from "@chakra-ui/react";
+import { useMemo, useRef, useState } from "react";
+import { CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import { OptionalMarker } from "@/app/components/RequirementHint";
-
-/**
- * The profile card's pickers: a Select for short lists (sector) and a
- * type-to-search Combobox for long ones (country, language). Both portal
- * their lists and keep them inside the chat thread.
- */
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Field, FieldLabel } from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/shared/ui/coss/select";
 
 interface OptionFieldProps {
   id: string;
@@ -43,36 +46,13 @@ function useSortedItems(options: Record<string, string>): OptionItem[] {
   );
 }
 
-/** The nearest scrolling ancestor: in the app, the chat thread. */
-function scrollParent(el: HTMLElement | null): HTMLElement | undefined {
-  for (let node = el?.parentElement; node; node = node.parentElement) {
-    const { overflowY } = getComputedStyle(node);
-    if (overflowY === "auto" || overflowY === "scroll") return node;
-  }
-  return undefined;
-}
-
-/**
- * Where an open list goes. The lists are portalled, so nothing in the card
- * contains them: they take the field's width, and flip above the field when
- * the chat thread has no room below, instead of hanging out of the card
- * over the chat input.
- */
-function useListPositioning(field: RefObject<HTMLElement | null>) {
-  return useMemo(
-    () => ({
-      sameWidth: true,
-      boundary: () => scrollParent(field.current) ?? "clippingAncestors",
-    }),
-    [field]
-  );
-}
-
-/** ~6 options; never taller than the room the list has. */
-const LIST_MAX_H = "min(15rem, var(--available-height))";
-
 /** Contains, ignoring case and accents: "portu" and "Portugues" find "Português". */
-const FILTER_OPTIONS = { sensitivity: "base" } as const;
+function foldText(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
 
 function FieldLabelText({
   label,
@@ -100,58 +80,45 @@ export function OptionSelect({
   disabled = false,
   onChange,
 }: OptionFieldProps) {
-  const field = useRef<HTMLDivElement>(null);
-  const positioning = useListPositioning(field);
   const items = useSortedItems(options);
-  const collection = useMemo(() => createListCollection({ items }), [items]);
+  const labelId = `${id}-label`;
 
   return (
-    <Field.Root id={id} ref={field} required={!optional}>
-      <Select.Root
-        collection={collection}
-        size="sm"
-        lazyMount
-        unmountOnExit
-        positioning={positioning}
+    <Field>
+      <FieldLabel id={labelId} htmlFor={id}>
+        <FieldLabelText label={label} optional={optional} />
+      </FieldLabel>
+      <Select
+        value={value || null}
         disabled={disabled}
-        value={value ? [value] : []}
-        onValueChange={(d: { value: string[] }) => onChange(d.value[0] ?? "")}
+        onValueChange={(next) => onChange(next ?? "")}
       >
-        <Select.HiddenSelect />
-        <Select.Label>
-          <FieldLabelText label={label} optional={optional} />
-        </Select.Label>
-        <Select.Control _disabled={{ bg: "bg.subtle" }} bg="bg">
-          <Select.Trigger>
-            <Select.ValueText placeholder={placeholder} />
-          </Select.Trigger>
-          <Select.IndicatorGroup>
-            <Select.Indicator />
-          </Select.IndicatorGroup>
-        </Select.Control>
-        <Portal>
-          <Select.Positioner>
-            <Select.Content maxH={LIST_MAX_H}>
-              {collection.items.map((item) => (
-                <Select.Item key={item.value} item={item}>
-                  {item.label}
-                  <Select.ItemIndicator />
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select.Positioner>
-        </Portal>
-      </Select.Root>
-    </Field.Root>
+        <SelectTrigger
+          id={id}
+          size="sm"
+          aria-labelledby={labelId}
+          className="w-full bg-background disabled:bg-muted"
+        >
+          <SelectValue placeholder={placeholder}>
+            {(val) =>
+              val ? (options[String(val)] ?? String(val)) : placeholder
+            }
+          </SelectValue>
+        </SelectTrigger>
+        <SelectPopup className="max-h-60">
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+    </Field>
   );
 }
 
 /**
  * A long list (≈250 countries, the languages): type to narrow it, then pick.
- * The draft only changes when an option is picked (or cleared with the ×);
- * text typed and abandoned goes back to the picked option's label when the
- * field loses focus, so the field never shows something other than what
- * Save would send.
  */
 export function OptionCombobox({
   id,
@@ -162,80 +129,177 @@ export function OptionCombobox({
   value,
   onChange,
 }: Omit<OptionFieldProps, "disabled">) {
-  const field = useRef<HTMLDivElement>(null);
-  const positioning = useListPositioning(field);
   const items = useSortedItems(options);
-  const { contains } = useFilter(FILTER_OPTIONS);
   const picked = value ? (options[value] ?? "") : "";
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState(picked);
   const [query, setQuery] = useState("");
-  const collection = useMemo(
-    () =>
-      createListCollection({
-        items: query
-          ? items.filter((item) => contains(item.label, query))
-          : items,
-      }),
-    [items, query, contains]
-  );
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync displayed text when external value changes while closed.
+  const [prevPicked, setPrevPicked] = useState(picked);
+  if (picked !== prevPicked) {
+    setPrevPicked(picked);
+    setText(picked);
+  }
+
+  const filteredItems = useMemo(() => {
+    if (!query) return items;
+    const needle = foldText(query);
+    return items.filter((item) => foldText(item.label).includes(needle));
+  }, [items, query]);
+
+  const selectItem = (item: OptionItem) => {
+    onChange(item.value);
+    setText(item.label);
+    setQuery("");
+    setOpen(false);
+  };
 
   return (
-    <Field.Root id={id} ref={field} required={!optional}>
-      <Combobox.Root
-        collection={collection}
-        size="sm"
-        // Render the options only while open.
-        lazyMount
-        unmountOnExit
-        openOnClick
-        // Enter picks the first match.
-        inputBehavior="autohighlight"
-        positioning={positioning}
-        value={value ? [value] : []}
-        onValueChange={(d: { value: string[] }) => onChange(d.value[0] ?? "")}
-        inputValue={text}
-        onInputValueChange={(d) => {
-          setText(d.inputValue);
-          // Filter by what the person types only: after a pick or a clear,
-          // the input holds a label, not a search.
-          setQuery(d.reason === "input-change" ? d.inputValue : "");
-        }}
-        onOpenChange={(d) => {
-          if (!d.open) setQuery("");
+    <Field>
+      <FieldLabel htmlFor={id}>
+        <FieldLabelText label={label} optional={optional} />
+      </FieldLabel>
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) {
+            setQuery("");
+            setText(picked);
+          }
         }}
       >
-        <Combobox.Label>
-          <FieldLabelText label={label} optional={optional} />
-        </Combobox.Label>
-        <Combobox.Control>
-          <Combobox.Input
-            placeholder={placeholder}
-            bg="bg"
-            // Typing replaces the picked label rather than appending to it.
-            onFocus={(e) => e.currentTarget.select()}
-            onBlur={() => setText(picked)}
+        <div className="relative flex w-full items-center">
+          <PopoverTrigger
+            nativeButton={false}
+            render={
+              <div className="w-full">
+                <Input
+                  ref={inputRef}
+                  id={id}
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={open}
+                  size="sm"
+                  className={cn(
+                    "w-full bg-background",
+                    optional ? "pr-14" : "pr-8"
+                  )}
+                  placeholder={placeholder}
+                  value={text}
+                  onFocus={(e) => {
+                    e.currentTarget.select();
+                  }}
+                  onClick={() => setOpen(true)}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setText(nextVal);
+                    setQuery(nextVal);
+                    setHighlightedIndex(0);
+                    if (!open) setOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      if (!open) setOpen(true);
+                      setHighlightedIndex((i) =>
+                        Math.min(i + 1, Math.max(filteredItems.length - 1, 0))
+                      );
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setHighlightedIndex((i) => Math.max(i - 1, 0));
+                    } else if (
+                      e.key === "Enter" &&
+                      open &&
+                      filteredItems[highlightedIndex]
+                    ) {
+                      e.preventDefault();
+                      selectItem(filteredItems[highlightedIndex]);
+                    } else if (e.key === "Escape") {
+                      setOpen(false);
+                      setQuery("");
+                      setText(picked);
+                    }
+                  }}
+                  onBlur={() => {
+                    setText(picked);
+                  }}
+                />
+              </div>
+            }
           />
-          <Combobox.IndicatorGroup>
-            {optional && (
-              <Combobox.ClearTrigger aria-label={`Clear ${label}`} />
+          <div className="absolute right-1.5 flex items-center gap-0.5">
+            {optional && value && (
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                className="h-5 min-h-5 w-5 min-w-5 p-0 text-muted-foreground"
+                aria-label={`Clear ${label}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onChange("");
+                  setText("");
+                  setQuery("");
+                }}
+              >
+                <XIcon size={12} />
+              </Button>
             )}
-            <Combobox.Trigger />
-          </Combobox.IndicatorGroup>
-        </Combobox.Control>
-        <Portal>
-          <Combobox.Positioner>
-            <Combobox.Content maxH={LIST_MAX_H}>
-              <Combobox.Empty>No matches</Combobox.Empty>
-              {collection.items.map((item) => (
-                <Combobox.Item key={item.value} item={item}>
-                  {item.label}
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
-            </Combobox.Content>
-          </Combobox.Positioner>
-        </Portal>
-      </Combobox.Root>
-    </Field.Root>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              className="h-5 min-h-5 w-5 min-w-5 p-0 text-muted-foreground"
+              aria-label={`Toggle ${label}`}
+              tabIndex={-1}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setOpen((prev) => !prev)}
+            >
+              <CaretDownIcon size={12} />
+            </Button>
+          </div>
+        </div>
+        <PopoverPopup
+          align="start"
+          className="max-h-60 w-[var(--anchor-width)] overflow-y-auto p-1"
+        >
+          {filteredItems.length === 0 ? (
+            <div className="px-2 py-1.5 text-xs text-muted-foreground">
+              No matches
+            </div>
+          ) : (
+            <div role="listbox" aria-label={label}>
+              {filteredItems.map((item, idx) => {
+                const selected = item.value === value;
+                const highlighted = idx === highlightedIndex;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-left text-sm",
+                      highlighted && "bg-accent text-accent-foreground",
+                      selected && "font-medium"
+                    )}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                    }}
+                    onClick={() => selectItem(item)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </PopoverPopup>
+      </Popover>
+    </Field>
   );
 }

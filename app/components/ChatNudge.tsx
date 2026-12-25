@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Flex, Text } from "@chakra-ui/react";
 import { CheckIcon } from "@phosphor-icons/react";
 import { Nudge } from "@/src/entities/chat";
 import useChatStore from "@/app/store/chatStore";
+import { cn } from "@/src/shared/lib/cn";
 import { trackEvent } from "@/src/shared/lib/analytics/track-event";
 import {
   addSuggestedDatasetToMap,
@@ -12,15 +12,6 @@ import {
 
 /**
  * Renders a nudge — the agent asking the user to pick one of several options.
- * The accompanying question text arrives as a normal assistant message; this
- * is only the option row under it. Clicking an option submits that exact
- * string as the user's next chat message.
- *
- * Any nudge type renders as a vertical stack of option buttons. dataset_choice
- * options backed by a valid `data` entry additionally show the dataset's
- * reason and a recommended highlight (the top-ranked index-0 option, or the
- * explicitly flagged entry on replayed legacy nudges) — and, on pick,
- * optimistically add the dataset's layers to the map.
  */
 export default function ChatNudge({ nudge }: { nudge: Nudge }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -43,78 +34,66 @@ export default function ChatNudge({ nudge }: { nudge: Nudge }) {
   };
 
   return (
-    <Flex direction="column" gap={3} w="full">
+    <div className="flex w-full flex-col gap-3">
       {nudge.type === "dataset_choice" && (
-        <Text fontSize="xs" color="fg.muted" lineHeight="18px">
+        <p className="text-xs leading-[18px] text-muted-foreground">
           Pick one to continue and I&apos;ll run the analysis:
-        </Text>
+        </p>
       )}
-      <Flex direction="column" gap={3}>
+      <div className="flex flex-col gap-3">
         {nudge.options.map((option, index) => {
           const dataset = datasetChoiceEntry(nudge, index);
           const isRecommended = !!dataset && index === recommendedIndex;
           const isPicked = selectedIndex === index;
           const isDisabled = selectedIndex !== null && !isPicked;
           return (
-            <Flex
+            <div
               key={`${index}-${option}`}
-              align="center"
-              gap={2}
-              w="full"
-              px={3}
-              py={2}
-              bg={isPicked ? "primary.500" : "bg.panel"}
-              border="1px solid"
-              borderColor={
+              className={cn(
+                "flex w-full items-center gap-2 rounded-lg border px-3 py-2 transition-[border-color] duration-150 ease-in-out",
                 isPicked
-                  ? "primary.500"
+                  ? "border-[var(--zeno-primary-500)] bg-[var(--zeno-primary-500)]"
                   : isRecommended
-                    ? "primary.emphasized"
-                    : "neutral.400"
-              }
-              borderRadius="lg"
-              cursor={isDisabled ? "default" : "pointer"}
-              opacity={isDisabled ? 0.4 : 1}
-              pointerEvents={isDisabled ? "none" : "auto"}
-              transition="border-color 0.15s ease"
-              _hover={
-                !isDisabled && !isPicked
-                  ? { borderColor: "primary.emphasized" }
-                  : undefined
-              }
+                    ? "border-primary bg-card"
+                    : "border-neutral-400 bg-card",
+                isDisabled
+                  ? "pointer-events-none cursor-default opacity-40"
+                  : "cursor-pointer",
+                !isDisabled && !isPicked && "hover:border-primary"
+              )}
               onClick={() => handlePick(index)}
             >
-              <Flex direction="column" gap={1} flex={1} minW={0}>
-                <Text
-                  fontSize="xs"
-                  fontWeight="semibold"
-                  color={isPicked ? "primary.contrast" : "fg"}
-                  lineHeight="16px"
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <p
+                  className={cn(
+                    "text-xs leading-4 font-semibold",
+                    isPicked ? "text-primary-foreground" : "text-foreground"
+                  )}
                 >
                   {option}
-                </Text>
+                </p>
                 {dataset?.reason && (
-                  <Text
-                    fontSize="xs"
-                    color={isPicked ? "primary.contrast" : "fg"}
-                    lineHeight="16px"
+                  <p
+                    className={cn(
+                      "text-xs leading-4",
+                      isPicked ? "text-primary-foreground" : "text-foreground"
+                    )}
                   >
                     {dataset.reason}
-                  </Text>
+                  </p>
                 )}
-              </Flex>
+              </div>
               {isPicked && (
                 <CheckIcon
                   size={16}
                   weight="bold"
-                  color="var(--chakra-colors-primary-contrast)"
-                  style={{ flexShrink: 0 }}
+                  className="shrink-0 text-primary-foreground"
                 />
               )}
-            </Flex>
+            </div>
           );
         })}
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

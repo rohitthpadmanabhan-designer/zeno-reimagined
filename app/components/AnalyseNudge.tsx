@@ -1,10 +1,11 @@
-import { Button } from "@chakra-ui/react";
 import { CheckIcon, SparkleIcon } from "@phosphor-icons/react";
 import { AnalyseSuggestion } from "@/src/entities/chat";
 import useChatStore from "@/app/store/chatStore";
+import { cn } from "@/src/shared/lib/cn";
 import { trackEvent } from "@/src/shared/lib/analytics/track-event";
 import { runAnalysis } from "@/app/lib/analysis/runAnalysis";
 import { analyseNudgeLabel } from "@/src/shared/config/ui-labels";
+import { Button } from "@/src/shared/ui/coss/button";
 
 export default function AnalyseNudge({
   messageId,
@@ -35,32 +36,20 @@ export default function AnalyseNudge({
 
   return (
     <Button
-      w="full"
       variant="outline"
-      justifyContent="flex-start"
-      gap={2}
-      px={3}
-      py={2}
-      h="auto"
-      minH={10}
-      fontSize="xs"
-      fontWeight="light"
-      textAlign="left"
-      whiteSpace="normal"
-      rounded="lg"
-      borderColor={accepted ? "primary.500" : "border.emphasized"}
-      _hover={
+      className={cn(
+        "h-auto min-h-10 w-full justify-start gap-2 rounded-lg px-3 py-2 text-left text-xs font-light whitespace-normal",
         accepted
-          ? undefined
-          : { bg: "primary.50", borderColor: "primary.emphasized" }
-      }
+          ? "border-[var(--zeno-primary-500)]"
+          : "border-border hover:border-primary hover:bg-[var(--zeno-primary-50)]"
+      )}
       onClick={handleAnalyse}
       disabled={accepted}
     >
       {accepted ? (
-        <CheckIcon weight="bold" color="var(--chakra-colors-primary-solid)" />
+        <CheckIcon weight="bold" color="var(--primary)" />
       ) : (
-        <SparkleIcon weight="thin" color="var(--chakra-colors-primary-solid)" />
+        <SparkleIcon weight="thin" color="var(--primary)" />
       )}
       {label}
     </Button>

@@ -233,19 +233,20 @@ const LGMS_RESULT: AnalysisResult = {
 };
 
 /** The card's footer switch: the Switch.Root label carries the aria-label. */
-function switchFor(ariaLabel: string): HTMLInputElement {
-  const root = screen.getByLabelText(ariaLabel);
-  return within(root).getByRole("checkbox") as HTMLInputElement;
+function switchFor(ariaLabel: string): HTMLElement {
+  return screen.getByRole("switch", { name: ariaLabel });
 }
 
-/**
- * The switch's controlled on/off state, read from Zag's `data-state` on the
- * root. The hidden input's native `checked` is not reliable here: happy-dom's
- * click activation toggles it after dispatch, outside React's controlled
- * restore, so it can read true while the component holds false.
- */
-function switchState(ariaLabel: string): string | null {
-  return screen.getByLabelText(ariaLabel).getAttribute("data-state");
+function isSwitchDisabled(ariaLabel: string): boolean {
+  return switchFor(ariaLabel).getAttribute("aria-disabled") === "true";
+}
+
+function switchState(ariaLabel: string): "checked" | "unchecked" {
+  return screen
+    .getByRole("switch", { name: ariaLabel })
+    .getAttribute("aria-checked") === "true"
+    ? "checked"
+    : "unchecked";
 }
 
 describe("CuratedInsightsList", () => {
@@ -362,7 +363,7 @@ describe("CuratedInsightsList", () => {
     expect(switchState(`Cancel adding ${TCL_TITLE} to dashboard`)).toBe(
       "checked"
     );
-    expect(switchFor(`Cancel adding ${TCL_TITLE} to dashboard`).disabled).toBe(
+    expect(isSwitchDisabled(`Cancel adding ${TCL_TITLE} to dashboard`)).toBe(
       false
     );
     expect(addInsightWidget).not.toHaveBeenCalled();
@@ -392,7 +393,7 @@ describe("CuratedInsightsList", () => {
     // stuck in "Running..." and the toggle is usable again, still off.
     await waitFor(() => expect(screen.queryByText("Running...")).toBeNull());
     expect(switchState(`Add ${TCL_TITLE} to dashboard`)).toBe("unchecked");
-    expect(switchFor(`Add ${TCL_TITLE} to dashboard`).disabled).toBe(false);
+    expect(isSwitchDisabled(`Add ${TCL_TITLE} to dashboard`)).toBe(false);
     expect(addInsightWidget).not.toHaveBeenCalled();
   });
 
@@ -411,7 +412,7 @@ describe("CuratedInsightsList", () => {
 
     expect(await screen.findByText("No data for this area")).toBeTruthy();
     expect(screen.queryByText("Running...")).toBeNull();
-    expect(switchFor(`Add ${TCL_TITLE} to dashboard`).disabled).toBe(true);
+    expect(isSwitchDisabled(`Add ${TCL_TITLE} to dashboard`)).toBe(true);
     expect(addInsightWidget).not.toHaveBeenCalled();
   });
 
@@ -473,7 +474,7 @@ describe("CuratedInsightsList", () => {
     const service = fakeService(() => Promise.resolve(RESULT));
     renderList(service);
 
-    expect(switchFor(`Add ${TCL_TITLE} to dashboard`).disabled).toBe(true);
+    expect(isSwitchDisabled(`Add ${TCL_TITLE} to dashboard`)).toBe(true);
 
     fireEvent.click(
       screen.getByRole("button", { name: `Show ${TCL_TITLE} info` })

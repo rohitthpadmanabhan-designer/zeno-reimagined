@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Box, IconButton } from "@chakra-ui/react";
 import { QuestionIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import { GNW_AI_PRIVACY_POLICY, WRI_PRIVACY_POLICY } from "../model/terms";
 import { TermsAnchor } from "./TermsConsentLabel";
 
@@ -16,33 +16,28 @@ export function usePrivacyTip() {
   const id = useId();
 
   const button = (
-    <IconButton
-      size="2xs"
-      variant={open ? "solid" : "ghost"}
-      rounded="full"
+    <Button
+      size="icon-xs"
+      variant={open ? "default" : "ghost"}
+      className="h-5 w-5 rounded-full"
       aria-label="How we use your data"
       aria-expanded={open}
       aria-controls={id}
       onClick={() => setOpen((o) => !o)}
     >
       <QuestionIcon />
-    </IconButton>
+    </Button>
   );
 
   const tip = open ? (
-    <Box
+    <div
       id={id}
-      bg="bg.inverted"
-      color="fg.inverted"
-      fontSize="xs"
-      rounded="md"
-      px={2.5}
-      py={2}
+      className="rounded-md bg-foreground px-2.5 py-2 text-xs text-background"
     >
       How we store and use your data:{" "}
-      <TermsAnchor link={WRI_PRIVACY_POLICY} color="fg.inverted" /> ·{" "}
-      <TermsAnchor link={GNW_AI_PRIVACY_POLICY} color="fg.inverted" />
-    </Box>
+      <TermsAnchor link={WRI_PRIVACY_POLICY} className="text-background" /> ·{" "}
+      <TermsAnchor link={GNW_AI_PRIVACY_POLICY} className="text-background" />
+    </div>
   ) : null;
 
   return { button, tip };

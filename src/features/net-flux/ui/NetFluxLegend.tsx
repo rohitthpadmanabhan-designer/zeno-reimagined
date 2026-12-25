@@ -1,5 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 import { LgmsClassInfo } from "@/src/shared/ui/LgmsClassInfo";
 import { Swatch } from "@/src/shared/ui/Swatch";
 import { useTranslation } from "@/src/shared/lib/i18n";
@@ -21,10 +19,6 @@ const LEGEND_INFO_ICON_SIZE = 12;
  * Hatch patterns for the fixed-2020 agriculture series. Rendered once per
  * chart into a zero-size SVG; `url(#…)` paint references resolve document-wide,
  * so both the Recharts bars and the legend swatches below can use them.
- *
- * Only two patterns: the summary roll-up's "agriculture" bucket reuses the
- * livestock pattern (see `HATCH_AGRICULTURE` in net-flux-variants.ts) rather
- * than getting an identical one of its own.
  */
 export function NetFluxHatchDefs() {
   return (
@@ -77,22 +71,17 @@ export function NetFluxHatchDefs() {
 
 function LegendEntry({ item }: { item: NetFluxLegendItem }) {
   return (
-    <Flex align="center" gap="5px">
+    <div className="flex items-center gap-[5px]">
       <Swatch color={item.color} />
-      <Text
-        fontFamily="body"
-        fontSize="9.5px"
-        fontWeight="normal"
-        color="#3A4048"
-      >
+      <span className="font-sans text-[9.5px] font-normal text-[#3A4048]">
         {item.label}
-      </Text>
+      </span>
       <LgmsClassInfo
         classId={item.classId}
         label={item.label}
         size={LEGEND_INFO_ICON_SIZE}
       />
-    </Flex>
+    </div>
   );
 }
 
@@ -100,32 +89,23 @@ function LegendEntry({ item }: { item: NetFluxLegendItem }) {
 function NetFluxLineEntry() {
   const { t } = useTranslation();
   return (
-    <Flex align="center" gap="5px">
-      <Box w="16px" h="2px" bg={NET_FLUX_LINE_COLOR} flexShrink={0} />
-      <Text
-        fontFamily="body"
-        fontSize="9.5px"
-        fontWeight="normal"
-        color="#3A4048"
-      >
+    <div className="flex items-center gap-[5px]">
+      <div
+        className="h-[2px] w-4 shrink-0"
+        style={{ backgroundColor: NET_FLUX_LINE_COLOR }}
+      />
+      <span className="font-sans text-[9.5px] font-normal text-[#3A4048]">
         {t("analysis.flux.net")}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }
 
 function GroupHeading({ children }: { children: string }) {
   return (
-    <Text
-      fontFamily="mono"
-      fontSize="8px"
-      fontWeight="normal"
-      lineHeight="16px"
-      textTransform="capitalize"
-      color="#737C94"
-    >
+    <span className="font-mono text-[8px] leading-4 font-normal text-[#737C94] capitalize">
       {children}
-    </Text>
+    </span>
   );
 }
 
@@ -138,37 +118,37 @@ function GroupHeading({ children }: { children: string }) {
 export function NetFluxLegend({ legend }: { legend: NetFluxLegendSpec }) {
   const { t } = useTranslation();
   return (
-    <Box bg="#F6F6F6" rounded="4px" p="8px" w="full">
+    <div className="w-full rounded-[4px] bg-[#F6F6F6] p-2">
       {legend.layout === "flat" ? (
-        <Flex wrap="wrap" gap="6px 10px">
+        <div className="flex flex-wrap gap-x-2.5 gap-y-1.5">
           {legend.emissions.map((item) => (
             <LegendEntry key={item.label} item={item} />
           ))}
           <NetFluxLineEntry />
-        </Flex>
+        </div>
       ) : (
-        <Flex gap="20px" align="stretch" wrap="wrap">
-          <Flex direction="column" gap="4px">
+        <div className="flex flex-wrap items-stretch gap-5">
+          <div className="flex flex-col gap-1">
             <GroupHeading>{t("analysis.flux.emissions")}</GroupHeading>
-            <Flex direction="column" gap="4px">
+            <div className="flex flex-col gap-1">
               {legend.emissions.map((item) => (
                 <LegendEntry key={item.label} item={item} />
               ))}
-            </Flex>
-          </Flex>
-          <Flex direction="column" justify="space-between" gap="20px">
-            <Flex direction="column" gap="4px">
+            </div>
+          </div>
+          <div className="flex flex-col justify-between gap-5">
+            <div className="flex flex-col gap-1">
               <GroupHeading>{t("analysis.flux.removals")}</GroupHeading>
-              <Flex direction="column" gap="4px">
+              <div className="flex flex-col gap-1">
                 {legend.removals.map((item) => (
                   <LegendEntry key={item.label} item={item} />
                 ))}
-              </Flex>
-            </Flex>
+              </div>
+            </div>
             <NetFluxLineEntry />
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

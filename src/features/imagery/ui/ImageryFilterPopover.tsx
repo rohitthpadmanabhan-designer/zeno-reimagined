@@ -1,15 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Button,
-  ButtonGroup,
-  Flex,
-  Input,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
 import { todayIso } from "@/src/shared/lib/iso-date";
 import { i18n, messageText, useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import {
   CLOUD_OPTIONS,
   FIRST_SCENE_DATE,
@@ -23,8 +19,8 @@ import { SCENE_LIMITS } from "../model/scenes";
 import { CAPTURE_STATUS_COPY } from "../model/status-copy";
 import {
   EditCapturePopover,
-  FIELD_LABEL_PROPS,
-  PRESSED_OPTION_PROPS,
+  FIELD_LABEL_CLASS,
+  PRESSED_OPTION_CLASS,
 } from "./EditCapturePopover";
 import { droppedByLimits, type SceneSearchResult } from "../api/find-scenes";
 
@@ -51,7 +47,7 @@ function previewText(result: SceneSearchResult): string {
 
 /** Mono label above a control, as on the legend chips. */
 function FieldLabel({ children }: { children: ReactNode }) {
-  return <Text {...FIELD_LABEL_PROPS}>{children}</Text>;
+  return <p className={FIELD_LABEL_CLASS}>{children}</p>;
 }
 
 function Segmented<T extends string | number>(props: {
@@ -65,22 +61,27 @@ function Segmented<T extends string | number>(props: {
 }) {
   const { label, options, value, format, onChange } = props;
   return (
-    <ButtonGroup size="xs" attached variant="outline" w="100%" role="group">
+    <div
+      className="inline-flex w-full -space-x-px [&>button:not(:first-child)]:rounded-l-none [&>button:not(:last-child)]:rounded-r-none"
+      role="group"
+    >
       {options.map((option) => (
         <Button
           key={option}
-          flex={1}
-          fontFamily="mono"
-          fontSize="11px"
+          size="xs"
+          variant="outline"
+          className={cn(
+            "flex-1 font-mono text-[11px]",
+            option === value && PRESSED_OPTION_CLASS
+          )}
           aria-pressed={option === value}
           aria-label={`${label} ${format(option)}`}
-          {...(option === value ? PRESSED_OPTION_PROPS : {})}
           onClick={() => onChange(option)}
         >
           {format(option)}
         </Button>
       ))}
-    </ButtonGroup>
+    </div>
   );
 }
 
@@ -150,11 +151,11 @@ export function ImageryFilterPopover(props: {
     >
       <div>
         <FieldLabel>{t("legend.imagery.edit.date")}</FieldLabel>
-        <Flex gap={2}>
+        <div className="flex gap-2">
           <Input
             type="date"
-            size="xs"
-            flex={1}
+            size="sm"
+            className="h-6 flex-1 text-xs"
             aria-label={t("legend.imagery.edit.dateInput")}
             min={FIRST_SCENE_DATE}
             max={today}
@@ -168,11 +169,11 @@ export function ImageryFilterPopover(props: {
           >
             {t("legend.imagery.edit.latest")}
           </Button>
-        </Flex>
+        </div>
         {!dateValid && (
-          <Text fontSize="10px" color="fg.error" mt={1}>
+          <p className="mt-1 text-[10px] text-destructive">
             {t("legend.imagery.edit.dateRange", { first: FIRST_SCENE_DATE })}
-          </Text>
+          </p>
         )}
       </div>
       <div>
@@ -205,34 +206,30 @@ export function ImageryFilterPopover(props: {
           onChange={(sort) => set({ sort })}
         />
       </div>
-      <Flex
-        alignItems="center"
-        gap={1.5}
-        minH="18px"
-        fontSize="xs"
-        color="fg.muted"
+      <div
+        className="flex min-h-[18px] items-center gap-1.5 text-xs text-muted-foreground"
         aria-live="polite"
       >
         {!result ? (
           <>
-            <Spinner size="xs" />
-            <Text>{messageText(CAPTURE_STATUS_COPY.searching.card)}</Text>
+            <Spinner className="size-3" />
+            <span>{messageText(CAPTURE_STATUS_COPY.searching.card)}</span>
           </>
         ) : (
           <>
             <MagnifyingGlassIcon />
-            <Text>{previewText(result)}</Text>
+            <span>{previewText(result)}</span>
           </>
         )}
-      </Flex>
-      <Text fontSize="10px" color="fg.muted" mt={-2}>
+      </div>
+      <p className="-mt-2 text-[10px] text-muted-foreground">
         {t(
           draft.sort === "cloud"
             ? "legend.imagery.edit.limit.cloud"
             : "legend.imagery.edit.limit.date",
           { max: SCENE_LIMITS.maxScenes }
         )}
-      </Text>
+      </p>
     </EditCapturePopover>
   );
 }

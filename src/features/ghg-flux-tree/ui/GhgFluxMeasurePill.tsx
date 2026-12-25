@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Flex } from "@chakra-ui/react";
 
 import type { InsightWidget } from "@/src/entities/insight";
 import { MeasurePill } from "@/src/shared/ui/MeasurePill";
@@ -33,15 +32,15 @@ export function GhgFluxMeasurePill({
   const { measure, setMeasure } = useTreeView(treeViewKey(widget), nodes);
 
   return (
-    <Flex direction="column" gap="8px">
-      {showDivider && <Box borderTop="1px solid" borderColor="#DDE2F5" />}
-      <Flex>
+    <div className="flex flex-col gap-2">
+      {showDivider && <div className="border-t border-[#DDE2F5]" />}
+      <div className="flex">
         <MeasurePill
           value={measure}
           options={MEASURE_OPTIONS}
           onSelect={setMeasure}
         />
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

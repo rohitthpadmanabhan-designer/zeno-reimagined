@@ -1,22 +1,21 @@
-import type { ReactNode } from "react";
-import { Button, Flex, Popover, Text } from "@chakra-ui/react";
+import { isValidElement, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
 
 /** Mono label above a control, as on the legend chips. */
-export const FIELD_LABEL_PROPS = {
-  fontFamily: "mono",
-  fontSize: "10px",
-  color: "#737C94",
-  mb: "6px",
-  textTransform: "uppercase" as const,
-};
+export const FIELD_LABEL_CLASS =
+  "mb-1.5 font-mono text-[10px] uppercase text-[#737C94]";
 
 /** The pressed look of an option button in the Edit popovers. */
-export const PRESSED_OPTION_PROPS = {
-  bg: "primary.50",
-  color: "primary.700",
-  borderColor: "primary.300",
-};
+export const PRESSED_OPTION_CLASS =
+  "bg-[var(--zeno-primary-50)] text-[var(--zeno-primary-700)] border-[var(--zeno-primary-300)]";
 
 /**
  * The frame of the legend's imagery Edit popovers. "Show imagery" adds a new
@@ -28,7 +27,7 @@ export function EditCapturePopover(props: {
   onOpenChange: (open: boolean) => void;
   /** The aria-label of the popover's content. */
   label: string;
-  /** The Edit button, passed to Popover.Trigger asChild. */
+  /** The Edit button, passed to PopoverTrigger. */
   trigger: ReactNode;
   /** The controls, above the note and the buttons. */
   children: ReactNode;
@@ -48,50 +47,37 @@ export function EditCapturePopover(props: {
   } = props;
   const { t } = useTranslation();
   return (
-    <Popover.Root
-      open={open}
-      onOpenChange={(e) => onOpenChange(e.open)}
-      positioning={{
-        placement: "top",
-        strategy: "fixed",
-        hideWhenDetached: true,
-      }}
-      size="xs"
-      lazyMount
-      unmountOnExit
-    >
-      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content w="290px" aria-label={label}>
-          <Popover.Arrow>
-            <Popover.ArrowTip />
-          </Popover.Arrow>
-          <Popover.Body display="flex" flexDir="column" gap={3} p={3}>
-            {children}
-            <Text fontSize="xs" color="fg.muted">
-              {t("legend.imagery.edit.note")}
-            </Text>
-            <Flex justifyContent="flex-end" gap={2}>
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
-                {t("legend.imagery.edit.cancel")}
-              </Button>
-              <Button
-                size="xs"
-                colorPalette="primary"
-                loading={applyLoading}
-                disabled={applyDisabled}
-                onClick={onApply}
-              >
-                {t("legend.imagery.edit.apply")}
-              </Button>
-            </Flex>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+    <Popover open={open} onOpenChange={onOpenChange}>
+      {isValidElement(trigger) ? (
+        <PopoverTrigger render={trigger} />
+      ) : (
+        <PopoverTrigger>{trigger}</PopoverTrigger>
+      )}
+      <PopoverPopup side="top" className="w-[290px] p-0" aria-label={label}>
+        <div className="flex flex-col gap-3 p-3">
+          {children}
+          <p className="text-xs text-muted-foreground">
+            {t("legend.imagery.edit.note")}
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("legend.imagery.edit.cancel")}
+            </Button>
+            <Button
+              size="xs"
+              disabled={applyDisabled || applyLoading}
+              onClick={onApply}
+            >
+              {applyLoading && <Loader2 className="size-3 animate-spin" />}
+              {t("legend.imagery.edit.apply")}
+            </Button>
+          </div>
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }

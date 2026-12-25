@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Box,
-  Button,
-  CloseButton,
-  Flex,
-  IconButton,
-  Text,
-} from "@chakra-ui/react";
-import { MinusIcon } from "@phosphor-icons/react";
+import { MinusIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode, type Ref } from "react";
 
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
 import type { PopoverPlacement } from "../lib/geometry";
 import { StepStatusBar, type StatusLine } from "./StepStatusBar";
 
@@ -25,41 +19,29 @@ export const SHOW_GUIDE_LABEL = "Show the guide";
 /** Beside Close: docks the step, as a press in its target does. */
 export const MINIMIZE_LABEL = "Minimize";
 
-/**
- * Where the user is in the tour: done steps tinted, the current one a pill,
- * the rest grey. Gives a sense of how much is left at a glance. Every dot has
- * at least 3:1 contrast on the popover.
- */
 function ProgressDots({ current, total }: { current: number; total: number }) {
   return (
-    <Flex align="center" gap="1" aria-hidden>
+    <div className="flex items-center gap-1" aria-hidden>
       {Array.from({ length: total }, (_, i) => (
-        <Box
+        <div
           key={i}
-          h="6px"
-          w={i === current ? "16px" : "6px"}
-          rounded="full"
-          bg={
+          className={cn(
+            "h-1.5 rounded-full transition-[width,background] duration-200",
             i === current
-              ? "primary.solid"
+              ? "w-4 bg-primary"
               : i < current
-                ? "primary.400"
-                : "neutral.500"
-          }
-          transition="width 0.2s, background 0.2s"
+                ? "w-1.5 bg-[var(--zeno-primary-400)]"
+                : "w-1.5 bg-neutral-500"
+          )}
         />
       ))}
-    </Flex>
+    </div>
   );
 }
 
 const FADE = "opacity 0.2s ease, visibility 0.2s";
 const GLIDE = "left 0.35s ease, top 0.35s ease";
 
-/**
- * Follow a moving target smoothly, but only from the frame after the popover
- * appears: it fades in at its place instead of sliding there.
- */
 function useGlideOnceVisible(visible: boolean): boolean {
   const [glide, setGlide] = useState(false);
   useEffect(() => {
@@ -75,43 +57,27 @@ function useGlideOnceVisible(visible: boolean): boolean {
 
 export interface TourPopoverProps {
   ref?: Ref<HTMLDivElement>;
-  /**
-   * Shown: the step's target is measured (see `popoverReady`) and so is the
-   * popover. Hidden, it still lays out, so it can be measured.
-   */
   visible: boolean;
   placement: PopoverPlacement;
   wide: boolean;
-  /**
-   * Moved aside while the user works in the target: title, status and
-   * buttons only, plus Show the guide.
-   */
   docked: boolean;
   eyebrow?: string;
   title: string;
   body: ReactNode;
   stepNumber: number;
   stepCount: number;
-  /** Waiting before the step can move on (no Next button). */
   awaitingAction: boolean;
-  /** The step's status, on its own row above the buttons. */
   status: StatusLine | null;
-  /** For a few seconds after the tour skipped a step: that it did, and why. */
   notice: string | null;
   ctaLabel: string;
   secondaryLabel?: string;
   showBack: boolean;
   showSkipStep: boolean;
   onNext: () => void;
-  /** Skip step: move on without the action (the tour may do it instead). */
   onSkipStep: () => void;
   onBack: () => void;
   onSecondary?: () => void;
   onShowGuide: () => void;
-  /**
-   * Moves the step aside (docks it), for a user who wants the page clear.
-   * Shown while not docked, on steps that light something.
-   */
   onMinimize?: () => void;
   onClose: () => void;
 }
@@ -130,13 +96,9 @@ function Arrow({ placement }: { placement: PopoverPlacement }) {
           ? { top: `-${half}px`, left: `${along}px` }
           : { bottom: `-${half}px`, left: `${along}px` };
   return (
-    <Box
-      position="absolute"
-      w="14px"
-      h="14px"
-      bg="bg"
-      transform="rotate(45deg)"
-      {...pos}
+    <div
+      className="absolute h-[14px] w-[14px] rotate-45 bg-background"
+      style={pos}
     />
   );
 }
@@ -172,103 +134,72 @@ export function TourPopover(props: TourPopoverProps) {
   const showMinimize = !!onMinimize && !docked;
 
   return (
-    <Box
+    <div
       ref={ref}
       role="dialog"
       aria-modal="false"
       aria-labelledby="onboarding-step-title"
-      // Takes focus when a step opens (the overlay calls focus()).
       tabIndex={-1}
-      outline="none"
-      position="fixed"
-      left={`${placement.x}px`}
-      top={`${placement.y}px`}
-      w={`${wide ? POPOVER_WIDE_WIDTH_PX : POPOVER_WIDTH_PX}px`}
-      maxW="calc(100vw - 24px)"
-      // The footer stays on screen on short windows; the body scrolls.
-      maxH="calc(100dvh - 24px)"
-      display="flex"
-      flexDirection="column"
-      bg="bg"
-      rounded="lg"
-      boxShadow="lg"
-      pointerEvents="auto"
-      opacity={visible ? 1 : 0}
-      visibility={visible ? "visible" : "hidden"}
-      css={{
+      className={cn(
+        "pointer-events-auto fixed flex max-h-[calc(100dvh-24px)] max-w-[calc(100vw-24px)] flex-col rounded-lg bg-background shadow-lg outline-none motion-reduce:transition-none",
+        visible ? "visible opacity-100" : "invisible opacity-0"
+      )}
+      style={{
+        left: `${placement.x}px`,
+        top: `${placement.y}px`,
+        width: `${wide ? POPOVER_WIDE_WIDTH_PX : POPOVER_WIDTH_PX}px`,
         transition: glide ? `${FADE}, ${GLIDE}` : FADE,
-        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       }}
     >
       <Arrow placement={placement} />
-      <Box position="relative" flexShrink={0} px="5" pt="4">
+      <div className="relative shrink-0 px-5 pt-4">
         {showMinimize && (
-          <IconButton
-            size="xs"
+          <Button
+            size="icon-xs"
             variant="ghost"
-            position="absolute"
-            top="2"
-            right="9"
+            className="absolute top-2 right-9"
             aria-label={MINIMIZE_LABEL}
             onClick={onMinimize}
           >
             <MinusIcon />
-          </IconButton>
+          </Button>
         )}
-        <CloseButton
-          size="xs"
-          position="absolute"
-          top="2"
-          right="2"
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="absolute top-2 right-2"
           aria-label="Close tour"
           onClick={onClose}
-        />
+        >
+          <XIcon />
+        </Button>
         {eyebrow && !docked && (
-          <Text
-            mb="1"
-            fontFamily="mono"
-            fontSize="10px"
-            letterSpacing="0.06em"
-            textTransform="uppercase"
-            color="primary.solid"
-          >
+          <p className="mb-1 font-mono text-[10px] tracking-[0.06em] text-primary uppercase">
             {eyebrow}
-          </Text>
+          </p>
         )}
-        <Text
+        <p
           id="onboarding-step-title"
-          fontSize="md"
-          fontWeight="semibold"
-          lineHeight="1.3"
-          mb="1.5"
-          // Clear of Close, and of Minimize beside it.
-          pr={showMinimize ? "11" : "6"}
+          className={cn(
+            "mb-1.5 text-base leading-[1.3] font-semibold",
+            showMinimize ? "pr-11" : "pr-6"
+          )}
         >
           {title}
-        </Text>
-      </Box>
+        </p>
+      </div>
       {!docked && (
-        <Box px="5" pb="3" minH={0} overflowY="auto">
-          <Box
-            fontSize="sm"
-            lineHeight="1.55"
-            css={{
-              "& p": { marginBottom: "8px" },
-              "& p:last-child": { marginBottom: 0 },
-              "& ul, & ol": { paddingLeft: "18px", marginBottom: "8px" },
-              "& ul li": { listStyle: "disc", margin: "2px 0" },
-              "& ol li": { listStyle: "decimal", margin: "2px 0" },
-            }}
-          >
+        <div className="min-h-0 overflow-y-auto px-5 pb-3">
+          <div className="text-sm leading-[1.55] [&_ol]:mb-2 [&_ol]:pl-[18px] [&_ol_li]:my-0.5 [&_ol_li]:list-decimal [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:mb-2 [&_ul]:pl-[18px] [&_ul_li]:my-0.5 [&_ul_li]:list-disc">
             {body}
-          </Box>
-        </Box>
+          </div>
+        </div>
       )}
-      <Flex direction="column" gap="2.5" flexShrink={0} px="5" pb="4" pt="1">
+      <div className="flex shrink-0 flex-col gap-2.5 px-5 pt-1 pb-4">
         {notice && <StepStatusBar tone="skipped" text={notice} />}
         {status && <StepStatusBar tone={status.tone} text={status.text} />}
-        <Flex align="center" gap="2" flexWrap="wrap">
-          <Flex flex="1" align="center" gap="2" minW={0}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             {docked && (
               <Button size="xs" variant="ghost" onClick={onShowGuide}>
                 {SHOW_GUIDE_LABEL}
@@ -277,15 +208,15 @@ export function TourPopover(props: TourPopoverProps) {
             {!docked && (
               <>
                 <ProgressDots current={stepNumber - 1} total={stepCount} />
-                <Text fontSize="xs" color="fg.muted" aria-hidden>
+                <span className="text-xs text-muted-foreground" aria-hidden>
                   {stepNumber} of {stepCount}
-                </Text>
-                <Text srOnly>
+                </span>
+                <span className="sr-only">
                   Step {stepNumber} of {stepCount}
-                </Text>
+                </span>
               </>
             )}
-          </Flex>
+          </div>
           {secondaryLabel && onSecondary && (
             <Button size="xs" variant="ghost" onClick={onSecondary}>
               {secondaryLabel}
@@ -303,12 +234,12 @@ export function TourPopover(props: TourPopoverProps) {
               </Button>
             )
           ) : (
-            <Button size="xs" colorPalette="primary" onClick={onNext}>
+            <Button size="xs" onClick={onNext}>
               {ctaLabel}
             </Button>
           )}
-        </Flex>
-      </Flex>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -77,24 +77,17 @@ describe.each([
     it("keeps the full prompt but cuts it at two lines with an ellipsis", () => {
       const { text } = renderPinned(prompt);
       expect(text.textContent).toBe(prompt);
-      // -webkit-line-clamp draws the ellipsis itself on the last visible line.
-      expect(ownStyle(text)).toMatchObject({
-        "-webkit-line-clamp": "2",
-        "-webkit-box-orient": "vertical",
-        overflow: "hidden",
-      });
+      expect(text.className).toContain("line-clamp-2");
     });
 
     it("uses 13px text", () => {
       const { text } = renderPinned(prompt);
-      expect(ownStyle(text)["font-size"]).toBe("13px");
+      expect(text.className).toContain("text-[13px]");
     });
 
     it("sits on a Primary/100 background", () => {
       const { card } = renderPinned(prompt);
-      expect(ownStyle(card).background).toBe(
-        "var(--chakra-colors-primary-100)"
-      );
+      expect(card.className).toContain("bg-[var(--zeno-primary-100)]");
     });
 
     it("scrolls back to the original prompt when clicked", () => {
@@ -111,12 +104,10 @@ describe.each([
           <MessageBubble message={userMessage(prompt)} />
         </ChakraProvider>
       );
-      const bubble = screen.getByText(prompt).closest("[class*='css-']");
-      let node: Element | null = bubble;
-      while (node && !ownStyle(node).background) node = node.parentElement;
-      expect(node && ownStyle(node).background).toBe(
-        "var(--chakra-colors-primary-100)"
-      );
+      const bubble = screen
+        .getByText(prompt)
+        .closest("[class*='bg-[var(--zeno-primary-100)]']");
+      expect(bubble).toBeTruthy();
     });
   });
 });

@@ -132,9 +132,8 @@ function renderList(service: AnalysisService) {
   });
 }
 
-function switchFor(ariaLabel: string): HTMLInputElement {
-  const root = screen.getByLabelText(ariaLabel);
-  return within(root).getByRole("checkbox") as HTMLInputElement;
+function switchFor(ariaLabel: string): HTMLElement {
+  return screen.getByRole("switch", { name: ariaLabel });
 }
 
 const pendingEntries = () => usePendingInsightWidgetsStore.getState().entries;
@@ -226,14 +225,16 @@ describe("CuratedInsightsList pending dashboard module", () => {
     await waitFor(() => expect(pendingEntries()).toHaveLength(1));
 
     fireEvent.click(
-      within(
-        await screen.findByLabelText(`Cancel adding ${TCL_TITLE} to dashboard`)
-      ).getByRole("checkbox")
+      await screen.findByRole("switch", {
+        name: `Cancel adding ${TCL_TITLE} to dashboard`,
+      })
     );
     await waitFor(() => expect(pendingEntries()).toEqual([]));
     // Back to a plain, enabled "Add" while the run carries on.
     await waitFor(() =>
-      expect(switchFor(`Add ${TCL_TITLE} to dashboard`).disabled).toBe(false)
+      expect(
+        switchFor(`Add ${TCL_TITLE} to dashboard`).getAttribute("aria-disabled")
+      ).not.toBe("true")
     );
 
     d.resolve(RESULT);

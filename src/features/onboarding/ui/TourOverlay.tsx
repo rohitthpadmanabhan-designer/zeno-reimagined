@@ -1,6 +1,5 @@
 "use client";
 
-import { Box, Portal } from "@chakra-ui/react";
 import {
   useCallback,
   useEffect,
@@ -8,7 +7,9 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 
+import { cn } from "@/src/shared/lib/cn";
 import {
   dockPlacement,
   intersectRect,
@@ -55,7 +56,7 @@ import { useAppValue } from "./use-app-value";
 import { useKeyboardReach } from "./use-keyboard-reach";
 import { useTargetRect } from "./use-target-rect";
 
-/** Above the chat panel (1100) and Chakra overlays used inside the app. */
+/** Above the chat panel (1100) and overlays used inside the app. */
 const OVERLAY_Z_INDEX = 2100;
 const WAIT_POLL_MS = 250;
 const DEFAULT_PADDING_PX = 6;
@@ -73,45 +74,16 @@ const SHAKE_KEYFRAMES: Keyframe[] = [
 
 const SPOTLIGHT_EASE = "0.4s cubic-bezier(.3,.7,.2,1)";
 
-/**
- * One dimmed layer with the spotlight cut out by `clip-path`, so the hole
- * moves as a single shape: no seams, gaps or doubled-up darkness. No blur:
- * what the copy names just outside the cut-out stays readable. Without the
- * blur the dimming alone sets the target apart, so it is darker than it was
- * with blur: white outside reads 4.1:1 against white inside, and body text
- * outside keeps 4.2:1 on its dimmed page. The cut-out lets presses through
- * to the target; the rest of the veil catches them (and nudges the popover)
- * until the step is docked.
- */
-const VEIL_CSS = {
-  position: "fixed" as const,
-  inset: 0,
+const VEIL_STYLE = {
   background: "rgba(15, 20, 32, 0.55)",
-  pointerEvents: "auto" as const,
   transition: `clip-path ${SPOTLIGHT_EASE}, opacity 0.2s`,
   animation: "onboardingVeilIn 0.25s ease-out",
-  "@media (prefers-reduced-motion: reduce)": {
-    transition: "none",
-    animation: "none",
-  },
-};
+} as const;
 
 const RING_SHADOW = "0 0 0 2px white, 0 0 0 5px rgba(227,243,127,0.9)";
-
-/**
- * The inner ring sits inside the cut-out, on the app's own (mostly white)
- * surface, not on the veil: white and lime vanish there (lime is 1.2:1 on
- * white). A solid primary line instead (8.8:1 on white), which never fades;
- * only the halo around it pulses. A CSS variable, as the keyframes below are
- * plain CSS.
- */
-const INNER = "var(--chakra-colors-primary-solid)";
+const INNER = "var(--primary)";
 const INNER_RING_SHADOW = `0 0 0 2px ${INNER}`;
 
-/**
- * Plain CSS keyframes. Kept out of Chakra's `css` prop, which breaks when a
- * nested `@keyframes` block shares a property name with a top-level style.
- */
 const KEYFRAMES = `
 @keyframes onboardingVeilIn { from { opacity: 0 } to { opacity: 1 } }
 @keyframes onboardingPulse {
@@ -122,40 +94,11 @@ const KEYFRAMES = `
   0% { box-shadow: ${INNER_RING_SHADOW}, 0 0 0 3px color-mix(in srgb, ${INNER} 45%, transparent) }
   100% { box-shadow: ${INNER_RING_SHADOW}, 0 0 0 11px color-mix(in srgb, ${INNER} 0%, transparent) }
 }`;
-const RING_CSS = {
-  position: "fixed" as const,
-  borderRadius: "8px",
-  pointerEvents: "none" as const,
-  boxShadow: RING_SHADOW,
-  transition: `left ${SPOTLIGHT_EASE}, top ${SPOTLIGHT_EASE}, width ${SPOTLIGHT_EASE}, height ${SPOTLIGHT_EASE}, opacity 0.2s`,
-  "@media (prefers-reduced-motion: reduce)": {
-    transition: "none",
-    animation: "none",
-  },
-};
-/**
- * In the css prop, not inline: an inline `animation` would beat the
- * reduced-motion query above.
- */
+
+const RING_BASE_CLASS =
+  "pointer-events-none fixed rounded-[8px] motion-reduce:transition-none motion-reduce:animate-none";
+const RING_TRANSITION = `left ${SPOTLIGHT_EASE}, top ${SPOTLIGHT_EASE}, width ${SPOTLIGHT_EASE}, height ${SPOTLIGHT_EASE}, opacity 0.2s`;
 const PULSE = "onboardingPulse 1.4s ease-out infinite";
-const RING_PULSE_CSS = { ...RING_CSS, animation: PULSE };
-/**
- * Around the whole target when the step points at a control inside it
- * (`focus`): a thin edge, so the inner ring is the one the eye goes to.
- */
-const RING_THIN_CSS = {
-  ...RING_CSS,
-  boxShadow: "0 0 0 1px rgba(255,255,255,0.85)",
-};
-const INNER_RING_CSS = {
-  ...RING_CSS,
-  borderRadius: "6px",
-  boxShadow: INNER_RING_SHADOW,
-};
-const INNER_RING_PULSE_CSS = {
-  ...INNER_RING_CSS,
-  animation: "onboardingInnerPulse 1.4s ease-out infinite",
-};
 const INNER_PADDING_PX = 4;
 
 /** Placement size until the popover has measured itself (it is hidden). */
@@ -191,10 +134,10 @@ export function TourOverlay() {
   const tour = useOnboardingStore((s) => s.tour) as UiTour | null;
   const stepIndex = useOnboardingStore((s) => s.stepIndex);
   if (!tour?.steps[stepIndex]) return null;
-  return (
-    <Portal>
-      <ActiveTour key={tour.id} tour={tour} stepIndex={stepIndex} />
-    </Portal>
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <ActiveTour key={tour.id} tour={tour} stepIndex={stepIndex} />,
+    document.body
   );
 }
 
@@ -263,45 +206,57 @@ function ActiveTour({ tour, stepIndex }: { tour: UiTour; stepIndex: number }) {
   // Only for "Your turn", and only on this step's own target: not on the
   // previous one, during the hold. On the inner ring when there is one.
   const pulse = target.found && userTurn && !docked && !reduceMotion;
-  const outerCss = inner ? RING_THIN_CSS : pulse ? RING_PULSE_CSS : RING_CSS;
+  const outerBoxShadow = inner
+    ? "0 0 0 1px rgba(255,255,255,0.85)"
+    : RING_SHADOW;
 
   return (
-    <Box
-      position="fixed"
-      inset="0"
-      zIndex={OVERLAY_Z_INDEX}
-      pointerEvents="none"
-      display={hidden ? "none" : undefined}
+    <div
+      className={cn("pointer-events-none fixed inset-0", hidden && "hidden")}
+      style={{ zIndex: OVERLAY_Z_INDEX }}
     >
       <style>{KEYFRAMES}</style>
-      <Box
-        css={VEIL_CSS}
+      <div
+        className="pointer-events-auto fixed inset-0 motion-reduce:transition-none motion-reduce:animate-none"
         style={{
+          ...VEIL_STYLE,
           clipPath: veilClipPath(hole, viewport),
           // Docked, or unlit in review: gone, and the whole app takes clicks.
           opacity: veilLifted ? 0 : 1,
-          pointerEvents: veilLifted ? "none" : undefined,
+          pointerEvents: veilLifted ? "none" : "auto",
         }}
         onClick={shakePopover}
         aria-hidden
       />
-      <Box
-        css={outerCss}
-        style={{ ...rectStyle(ringRect), opacity: hole && !docked ? 1 : 0 }}
+      <div
+        className={RING_BASE_CLASS}
+        style={{
+          ...rectStyle(ringRect),
+          boxShadow: outerBoxShadow,
+          transition: RING_TRANSITION,
+          animation: !inner && pulse ? PULSE : undefined,
+          opacity: hole && !docked ? 1 : 0,
+        }}
         aria-hidden
       />
-      <Box
-        css={pulse && inner ? INNER_RING_PULSE_CSS : INNER_RING_CSS}
-        // With nothing to ring it sits on the outer ring, so it shrinks in.
+      <div
+        className={cn(RING_BASE_CLASS, "rounded-[6px]")}
         style={{
+          // With nothing to ring it sits on the outer ring, so it shrinks in.
           ...rectStyle(inner ?? ringRect),
+          boxShadow: INNER_RING_SHADOW,
+          transition: RING_TRANSITION,
+          animation:
+            pulse && inner
+              ? "onboardingInnerPulse 1.4s ease-out infinite"
+              : undefined,
           opacity: inner && !docked ? 1 : 0,
         }}
         aria-hidden
       />
-      <Box role="status" aria-live="polite" srOnly>
+      <div role="status" aria-live="polite" className="sr-only">
         {announcement.text}
-      </Box>
+      </div>
       <StepView
         key={stepKey}
         stepKey={stepKey}
@@ -319,7 +274,7 @@ function ActiveTour({ tour, stepIndex }: { tour: UiTour; stepIndex: number }) {
         onTurnChange={setUserTurn}
         onAnnounce={announce}
       />
-    </Box>
+    </div>
   );
 }
 

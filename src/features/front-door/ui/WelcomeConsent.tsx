@@ -1,8 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { Box, Button, Checkbox, Heading, Stack, Text } from "@chakra-ui/react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Checkbox } from "@/src/shared/ui/coss/checkbox";
 import { personNames } from "../lib/person-names";
 import { TermsConsentLabel } from "./TermsConsentLabel";
 
@@ -15,13 +18,9 @@ export interface WelcomeConsentProps {
   onContinue: () => void;
 }
 
-const CLAMPED_LINES = 3;
-
 /**
  * The waiting question, clamped to three lines so the consent checkbox and
  * Continue stay in view; the toggle shows only when the clamp hides text.
- * Styled like the chat's floating recap of an earlier prompt (PinnedPrompt),
- * so the question looks like it does once it runs.
  */
 function PendingPrompt({ prompt }: { prompt: string }) {
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -35,34 +34,22 @@ function PendingPrompt({ prompt }: { prompt: string }) {
   }, [prompt]);
 
   return (
-    <Box
-      bg="primary.100"
-      color="fg"
-      p={3}
-      rounded="lg"
-      boxShadow="lg"
-      fontSize="sm"
-      lineHeight="1.5"
-    >
-      <Text ref={textRef} lineClamp={expanded ? undefined : CLAMPED_LINES}>
+    <div className="rounded-lg bg-[var(--zeno-primary-100)] p-3 text-sm leading-normal text-foreground shadow-lg">
+      <p ref={textRef} className={cn(!expanded && "line-clamp-3")}>
         {prompt}
-      </Text>
+      </p>
       {overflows && (
         <Button
-          variant="plain"
+          variant="link"
           size="xs"
-          px={0}
-          mt={1}
-          h="auto"
-          colorPalette="primary"
-          textDecoration="underline"
+          className="mt-1 h-auto px-0 text-primary underline"
           aria-expanded={expanded}
           onClick={() => setExpanded((open) => !open)}
         >
           {expanded ? "Show less" : "Show full question"}
         </Button>
       )}
-    </Box>
+    </div>
   );
 }
 
@@ -77,82 +64,66 @@ export function WelcomeConsent({
   onContinue,
 }: WelcomeConsentProps) {
   const [accepted, setAccepted] = useState(false);
+  const consentId = useId();
   const { firstName } = personNames({}, name);
 
   return (
-    <Box
-      bg="bg"
-      borderWidth="1px"
-      borderColor="border"
-      rounded="lg"
-      p={{ base: 6, md: 8 }}
-      maxW="lg"
-      w="full"
-      mx="auto"
-    >
-      <Stack gap={5}>
-        <Stack gap={2}>
-          <Heading as="h1" size="2xl" fontWeight="normal">
+    <div className="mx-auto w-full max-w-lg rounded-lg border border-border bg-background p-6 md:p-8">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-normal">
             {firstName ? (
               <>
-                Welcome,{" "}
-                <Text as="span" fontWeight="bold">
-                  {firstName}
-                </Text>
+                Welcome, <span className="font-bold">{firstName}</span>
               </>
             ) : (
               "Welcome to Global Nature Watch"
             )}
-          </Heading>
+          </h1>
           {pendingPrompt ? (
-            <Text color="fg.muted">Your question is ready to run:</Text>
+            <p className="text-muted-foreground">
+              Your question is ready to run:
+            </p>
           ) : (
-            <Text color="fg.muted">One step before you start exploring.</Text>
+            <p className="text-muted-foreground">
+              One step before you start exploring.
+            </p>
           )}
-        </Stack>
+        </div>
 
         {pendingPrompt && <PendingPrompt prompt={pendingPrompt} />}
 
-        <Checkbox.Root
-          alignItems="flex-start"
-          checked={accepted}
-          onCheckedChange={(e) => setAccepted(Boolean(e.checked))}
-        >
-          <Checkbox.HiddenInput />
-          <Checkbox.Control mt="0.5" />
-          <Checkbox.Label fontWeight="normal" fontSize="sm">
+        <div className="flex items-start gap-2.5 text-sm font-normal">
+          <Checkbox
+            id={consentId}
+            className="mt-0.5"
+            checked={accepted}
+            onCheckedChange={(checked) => setAccepted(Boolean(checked))}
+          />
+          <label htmlFor={consentId} className="cursor-pointer">
             <TermsConsentLabel />
-          </Checkbox.Label>
-        </Checkbox.Root>
+          </label>
+        </div>
 
-        <Stack gap={3}>
+        <div className="flex flex-col gap-3">
           <Button
-            colorPalette="primary"
             size="lg"
             disabled={!accepted || isSubmitting}
-            loading={isSubmitting}
             onClick={onContinue}
           >
+            {isSubmitting && <Loader2 className="size-4 animate-spin" />}
             {pendingPrompt ? "Continue to your answer" : "Continue to Horizon"}
             <ArrowRightIcon />
           </Button>
-          <Text fontSize="xs" color="fg.muted" textAlign="center">
+          <p className="text-center text-xs text-muted-foreground">
             You can tell us about yourself later. It takes about 30 seconds.
-          </Text>
-          <Text
-            fontSize="xs"
-            color="fg.muted"
-            textAlign="center"
-            bg="yellow.50"
-            rounded="sm"
-            px={2}
-            py={1.5}
-          >
+          </p>
+          <p className="rounded-sm bg-yellow-50 px-2 py-1.5 text-center text-xs text-muted-foreground">
             By creating an account, you agree to receive periodic account and
             system-related email updates related to Global Nature Watch.
-          </Text>
-        </Stack>
-      </Stack>
-    </Box>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

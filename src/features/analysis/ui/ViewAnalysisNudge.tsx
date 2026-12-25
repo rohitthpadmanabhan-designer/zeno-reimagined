@@ -1,10 +1,11 @@
-import { Button, Text } from "@chakra-ui/react";
 import { CheckIcon, ChartLineIcon } from "@phosphor-icons/react";
 
 import useChatStore from "@/app/store/chatStore";
 import { trackEvent } from "@/src/shared/lib/analytics/track-event";
 import type { ViewAnalysisSuggestion } from "@/src/entities/chat";
 import { useTranslation } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 
 import { analysisErrorKey } from "../model/analysis-error";
 import { useAnalysis } from "./use-analysis";
@@ -14,8 +15,6 @@ import { useAnalysis } from "./use-analysis";
  * map popup (AnalysisCTA). Accepting it runs the analysis straight against the
  * analytics API (useAnalysis) and renders the result in the insight workspace,
  * rather than sending a generative prompt to the agent like AnalyseNudge.
- *
- * Styled to match AnalyseNudge so the two cards read as a pair in the thread.
  */
 export default function ViewAnalysisNudge({
   messageId,
@@ -26,8 +25,6 @@ export default function ViewAnalysisNudge({
 }) {
   const { t } = useTranslation();
   const { status, error, run } = useAnalysis();
-  // Accepted state lives on the message so the card survives re-mounts and
-  // accepted nudges persist in the thread when a new selection is made.
   const accepted = suggestion.accepted ?? false;
   const running = status === "running";
 
@@ -57,44 +54,29 @@ export default function ViewAnalysisNudge({
   return (
     <>
       <Button
-        w="full"
         variant="outline"
-        justifyContent="flex-start"
-        gap={2}
-        px={3}
-        py={2}
-        h="auto"
-        minH={10}
-        fontSize="xs"
-        fontWeight="light"
-        textAlign="left"
-        whiteSpace="normal"
-        rounded="lg"
-        borderColor={accepted ? "primary.500" : "border.emphasized"}
-        _hover={
+        className={cn(
+          "h-auto min-h-10 w-full justify-start gap-2 rounded-lg px-3 py-2 text-left text-xs font-light whitespace-normal",
           accepted
-            ? undefined
-            : { bg: "primary.50", borderColor: "primary.emphasized" }
-        }
+            ? "border-[var(--zeno-primary-500)]"
+            : "border-border hover:border-primary/50 hover:bg-[var(--zeno-primary-50)]"
+        )}
         onClick={handleViewAnalysis}
         disabled={accepted}
       >
         {accepted ? (
-          <CheckIcon weight="bold" color="var(--chakra-colors-primary-solid)" />
+          <CheckIcon weight="bold" className="text-primary" />
         ) : (
-          <ChartLineIcon
-            weight="regular"
-            color="var(--chakra-colors-primary-solid)"
-          />
+          <ChartLineIcon weight="regular" className="text-primary" />
         )}
         {running
           ? t("analysis.nudge.loading", { area: suggestion.area.name })
           : label}
       </Button>
       {status === "error" && error && (
-        <Text color="red.500" fontSize="xs" mt={1}>
+        <p className="mt-1 text-xs text-red-500">
           {t(analysisErrorKey(error))}
-        </Text>
+        </p>
       )}
     </>
   );

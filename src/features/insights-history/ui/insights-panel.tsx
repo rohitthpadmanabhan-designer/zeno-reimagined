@@ -1,26 +1,19 @@
 import { useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  Flex,
-  IconButton,
-  Stack,
-  Switch,
-  Text,
-  Wrap,
-} from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChartLineIcon, XIcon } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
 
+import { cn } from "@/src/shared/lib/cn";
 import {
   getCatalogColumnMotionStyle,
-  getCatalogColumnPanelFlexProps,
+  getCatalogColumnPanelClassName,
 } from "@/src/shared/ui/exploration-panel/chat-panel-shared";
 import {
   CATALOG_CARD_WIDTH_PX,
   getCatalogLeftPx,
 } from "@/src/shared/lib/exploration-layout/exploration-layout";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Switch } from "@/src/shared/ui/coss/switch";
 import {
   chartsToWidgets,
   resolveInsightTitle,
@@ -69,14 +62,6 @@ const insightsPanelSlideTransition = {
   ease: "easeInOut",
 } as const;
 
-/** Scrollable list chrome: vertical scroll without visible scrollbars. */
-const insightsListScrollStyle = {
-  overflowY: "auto",
-  overflowX: "hidden",
-  scrollbarWidth: "none",
-  "&::-webkit-scrollbar": { display: "none" },
-} as const;
-
 type InsightFilter = "conversation" | "verified" | "ai" | "templates";
 /** The tabs that list analyses; Templates renders its own cards. */
 type ListFilter = Exclude<InsightFilter, "templates">;
@@ -93,13 +78,6 @@ const INSIGHT_FILTERS: {
   { id: "conversation", label: "In this conversation" },
 ];
 
-/**
- * One card in the panel = one chart, enriched with its insight's card-level
- * metadata (source, timestamp). The map surface's shape —
- * mirrors how the on-map `InsightWorkspace` treats each widget as one
- * "analysis". The dashboard surface groups per insight instead
- * (`InsightGroupItem`).
- */
 interface InsightCardItem {
   widget: InsightWidget;
   source: string;
@@ -173,12 +151,7 @@ function groupDescription(group: InsightGroupItem): string {
  * `InsightWorkspace` overlay.
  */
 export function InsightsPanel() {
-  // Null until the viewer picks a tab, and the pane shows the first tab this
-  // surface offers. Derived rather than seeded: the view context that decides
-  // whether Templates is offered is set after the pane mounts.
   const [picked, setPicked] = useState<InsightFilter | null>(null);
-  // On a dashboard the AI list scopes to the dashboard's area by default; the
-  // "This area" toggle broadens it to every AI analysis the user owns.
   const [areaScoped, setAreaScoped] = useState(true);
   const { insightsPanelOpen, setInsightsPanelOpen, isChatFullSize } =
     useSidebarStore();
@@ -189,11 +162,6 @@ export function InsightsPanel() {
     (f) => isDashboard || !f.dashboardOnly
   );
   const filter = filters.find((f) => f.id === picked)?.id ?? filters[0].id;
-  // The AI list can only actually scope once the dashboard's AOI is known
-  // (detail query resolved). Until then the switch is disabled and reads
-  // unchecked so its "This area only" label never overstates a scope the list
-  // isn't applying — `InsightsList` falls back to the unscoped query the same
-  // way (aiScope = areaScoped && dashboardArea).
   const dashboardArea = useCurrentDashboardArea();
   const areaScopeReady = !!dashboardArea;
 
@@ -212,91 +180,53 @@ export function InsightsPanel() {
           transition={insightsPanelSlideTransition}
           style={getCatalogColumnMotionStyle(leftPx)}
         >
-          <Flex {...getCatalogColumnPanelFlexProps(isChatFullSize)}>
+          <div className={getCatalogColumnPanelClassName(isChatFullSize)}>
             <InsightsPanelHeader onClose={() => setInsightsPanelOpen(false)} />
-            <Flex
-              flex={1}
-              minH={0}
-              minW={0}
-              flexDirection="column"
-              gap={4}
-              pt={4}
-              px={3}
-              pb={6}
-              overflow="hidden"
-            >
-              <Wrap gap={1} flexShrink={0} overflow="hidden">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden px-3 pt-4 pb-6">
+              <div className="flex shrink-0 flex-wrap gap-1 overflow-hidden">
                 {filters.map((f) => {
                   const isActive = filter === f.id;
                   return (
                     <Button
                       key={f.id}
-                      h="24px"
-                      minH="24px"
-                      py="4px"
-                      px="8px"
-                      borderRadius="full"
-                      fontSize="12px"
-                      fontWeight="400"
-                      lineHeight="16px"
-                      bg={isActive ? "fg.link" : "neutral.300"}
-                      color={isActive ? "white" : "fg"}
-                      border="1px solid"
-                      borderColor={isActive ? "fg.link" : "neutral.300"}
-                      _hover={{ bg: isActive ? "fg.link" : "neutral.400" }}
+                      variant="ghost"
+                      className={cn(
+                        "h-6 min-h-6 rounded-full border px-2 py-1 text-xs leading-4 font-normal",
+                        isActive
+                          ? "border-[var(--zeno-fg-link)] bg-[var(--zeno-fg-link)] text-white hover:bg-[var(--zeno-fg-link)]"
+                          : "border-neutral-300 bg-neutral-300 text-foreground hover:bg-neutral-400"
+                      )}
                       onClick={() => setPicked(f.id)}
                     >
                       {f.label}
                     </Button>
                   );
                 })}
-              </Wrap>
+              </div>
               {showAreaToggle && (
-                <Switch.Root
-                  size="sm"
-                  checked={areaScoped && areaScopeReady}
-                  disabled={!areaScopeReady}
-                  onCheckedChange={(e: { checked: boolean }) =>
-                    setAreaScoped(e.checked)
-                  }
-                  colorPalette="primary"
-                  flexShrink={0}
-                  display="flex"
-                  alignItems="center"
-                  gap="8px"
+                <label
+                  className="flex shrink-0 cursor-pointer items-center gap-2"
                   data-panel="analyses"
                 >
-                  <Switch.HiddenInput />
-                  <Switch.Control>
-                    <Switch.Thumb bg="white" />
-                  </Switch.Control>
-                  <Switch.Label
-                    fontFamily="body"
-                    fontSize="12px"
-                    color="#656E7B"
-                  >
+                  <Switch
+                    checked={areaScoped && areaScopeReady}
+                    disabled={!areaScopeReady}
+                    onCheckedChange={(checked) => setAreaScoped(checked)}
+                  />
+                  <span className="font-sans text-xs text-[#656E7B]">
                     This area only
-                  </Switch.Label>
-                </Switch.Root>
+                  </span>
+                </label>
               )}
-              <Stack
-                gap={4}
-                flex={1}
-                minH={0}
-                minW={0}
-                pb={2}
-                css={insightsListScrollStyle}
-              >
-                {/* Templates is not a list of analyses, so it skips the
-                    insight queries InsightsList makes. */}
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {filter === "templates" ? (
                   <CurrentDashboardAnalysisTemplates />
                 ) : (
                   <InsightsList filter={filter} areaScoped={areaScoped} />
                 )}
-              </Stack>
-            </Flex>
-          </Flex>
+              </div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -305,49 +235,23 @@ export function InsightsPanel() {
 
 function InsightsPanelHeader({ onClose }: { onClose: () => void }) {
   return (
-    <Flex
-      position="relative"
-      zIndex={10}
-      flexShrink={0}
-      h="40px"
-      py="4px"
-      px={3}
-      justifyContent="space-between"
-      alignItems="center"
-      borderBottom="1px solid"
-      borderColor="#E0E2E5"
-      overflow="hidden"
-      minW={0}
-    >
-      <Flex alignItems="center" gap="8px" minW={0} flex="1" overflow="hidden">
+    <div className="relative z-10 flex h-10 min-w-0 shrink-0 items-center justify-between overflow-hidden border-b border-[#E0E2E5] px-3 py-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
         <ChartLineIcon size={16} color={INSIGHT_LABEL_COLOR} />
-        <Text
-          fontSize="10px"
-          fontWeight="400"
-          fontFamily="mono"
-          lineHeight="16px"
-          letterSpacing="0.03em"
-          textTransform="uppercase"
-          color="#656E7B"
-          m={0}
-        >
+        <span className="m-0 font-mono text-[10px] leading-4 font-normal tracking-[0.03em] text-[#656E7B] uppercase">
           Analyses
-        </Text>
-      </Flex>
-      <IconButton
+        </span>
+      </div>
+      <Button
         aria-label="Close insights panel"
         variant="ghost"
-        size="2xs"
-        p={0}
-        minW="16px"
-        h="16px"
-        w="16px"
-        color="#656E7B"
+        size="icon-xs"
+        className="h-4 min-h-4 w-4 min-w-4 p-0 text-[#656E7B]"
         onClick={onClose}
       >
         <XIcon size={12} />
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 }
 
@@ -364,27 +268,16 @@ function InsightsList({
     (s) => s.viewContext?.page === "dashboard"
   );
   const dashboardArea = useCurrentDashboardArea();
-  // On a dashboard, scope the AI list to its area (both aoi params travel
-  // together). Off a dashboard, or when the "This area" toggle is off, the query
-  // is unscoped. Each scope caches under its own key, so toggling is instant.
   const aiScope = areaScoped && dashboardArea ? dashboardArea : undefined;
-  // Both queries are cached separately by scope key; when there is no thread the
-  // scoped query collapses onto the unscoped one (same key) and is ignored below.
   const { insights: threadInsights } = useUserInsights({
     threadId: currentThreadId,
   });
   const { insights: allInsights } = useUserInsights(aiScope);
-  // Stored insights split by how they were produced, so the Source data and
-  // AI-assisted filters never list the same record.
   const { curated: curatedInsights, aiGenerated: aiInsights } = useMemo(
     () => partitionByVerification(allInsights),
     [allInsights]
   );
 
-  // Dashboard surface: one card per analysis, added/removed whole — per-chart
-  // visibility lives in the module's Customize menu on the grid. The Source
-  // data filter is not a list of records here but the run-on-demand catalogue
-  // (`CuratedInsightsList`), rendered below.
   const groups = useMemo<InsightGroupItem[]>(() => {
     if (!isDashboard || filter === "verified") return [];
     if (filter === "ai") return aiInsights.map(recordToGroup);
@@ -401,10 +294,6 @@ function InsightsList({
     currentThreadId,
   ]);
 
-  // Map surface: one card per chart — each chart toggles onto the map
-  // independently via the InsightWorkspace overlay. Curated here means the
-  // user's persisted curated insights (run from a dashboard or the View
-  // Analysis nudge); the map has no single AOI to run a catalogue against.
   const items = useMemo<InsightCardItem[]>(() => {
     if (isDashboard) return [];
     if (filter === "verified") return curatedInsights.flatMap(recordToItems);
@@ -427,14 +316,12 @@ function InsightsList({
 
   if (isDashboard) {
     if (filter === "verified") {
-      // The catalogue needs the dashboard's AOI; until the detail query
-      // resolves there is nothing to scope the cards to.
       return dashboardArea ? (
         <CuratedInsightsList area={dashboardArea} />
       ) : (
-        <Text fontSize="sm" color="fg.muted" mt={4}>
+        <p className="mt-4 text-sm text-muted-foreground">
           Loading this dashboard&apos;s area...
-        </Text>
+        </p>
       );
     }
     if (groups.length === 0) return <EmptyState filter={filter} />;
@@ -499,18 +386,9 @@ function EmptyState({ filter }: { filter: ListFilter }) {
       : filter === "ai"
         ? "No AI-assisted analyses yet. Ask the assistant to analyse an area."
         : "No analyses in this conversation yet. Ask the assistant to analyse an area, or generate one from a dataset and area.";
-  return (
-    <Text fontSize="sm" color="fg.muted" mt={4}>
-      {message}
-    </Text>
-  );
+  return <p className="mt-4 text-sm text-muted-foreground">{message}</p>;
 }
 
-/**
- * Dashboard-surface card: one analysis, added to / removed from the dashboard
- * whole. Per-chart visibility is the grid module's Customize menu, not the
- * panel's job.
- */
 function InsightGroupCard({
   group,
   onOpen,
@@ -523,7 +401,10 @@ function InsightGroupCard({
   const title = group.title;
 
   return (
-    <Box w={`${CATALOG_CARD_WIDTH_PX}px`} maxW="100%" flexShrink={0}>
+    <div
+      className="max-w-full shrink-0"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
+    >
       <CatalogCard
         thumbnail={<InsightThumbnail type={group.widgets[0]?.type ?? "bar"} />}
         typeLabel="ANALYSIS"
@@ -533,8 +414,6 @@ function InsightGroupCard({
         selected={insight.added}
         selectedBg={INSIGHT_SELECTED_BG}
         showOnMap={insight.added}
-        // Removing discards the module's arrangement, so confirm first when
-        // there is any — adding, and undoing a plain add, stay one click.
         onShowOnMapChange={() =>
           insight.removeNeedsConfirm ? setConfirmOpen(true) : insight.toggle()
         }
@@ -556,7 +435,7 @@ function InsightGroupCard({
         customized
         onConfirm={insight.toggle}
       />
-    </Box>
+    </div>
   );
 }
 
@@ -583,7 +462,10 @@ function InsightCard({
   };
 
   return (
-    <Box w={`${CATALOG_CARD_WIDTH_PX}px`} maxW="100%" flexShrink={0}>
+    <div
+      className="max-w-full shrink-0"
+      style={{ width: `${CATALOG_CARD_WIDTH_PX}px` }}
+    >
       <CatalogCard
         thumbnail={<InsightThumbnail type={item.widget.type} />}
         typeLabel="ANALYSIS"
@@ -601,6 +483,6 @@ function InsightCard({
           <VerificationBadge verification={widgetVerification(item.widget)} />
         }
       />
-    </Box>
+    </div>
   );
 }

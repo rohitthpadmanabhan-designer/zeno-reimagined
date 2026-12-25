@@ -1,6 +1,10 @@
-import { Popover, Portal, Text } from "@chakra-ui/react";
 import { InfoIcon } from "@phosphor-icons/react";
 import { InfoCard } from "@/src/shared/ui/InfoCard";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
 import { useLocale } from "@/src/shared/lib/i18n";
 import { SceneThumbnail } from "@/src/features/imagery";
 import useMapStore from "@/app/store/mapStore";
@@ -20,16 +24,7 @@ export type ImageryCardProps = {
 };
 
 /**
- * Chat data card for a show_imagery capture (Figma node 1473:8992): scene
- * thumbnail, green DATA label, "Satellite Imagery" title with an info
- * popover, and a "Jun 12–16 · cloud <50% · Sentinel-2" caption.
- *
- * A Sentinel-2 capture is searched in the browser after the card is added,
- * so the card follows its map layer: "Searching scenes…", then the acquired
- * dates and the best scene's preview, or "No scenes found". If its search
- * found nothing and the user then made a newer capture of the same area in
- * the legend, the card shows that one. When the layer is gone (removed from
- * the map), it shows the request it was made for.
+ * Chat data card for a show_imagery capture.
  */
 export function ImageryCard({ imagery }: ImageryCardProps) {
   // Re-renders on a locale change, so the status caption is worded anew.
@@ -53,24 +48,23 @@ export function ImageryCard({ imagery }: ImageryCardProps) {
   );
 
   const infoAction = (
-    <Popover.Root>
-      <Popover.Trigger asChild>
-        <InfoIcon cursor="pointer" size={16} color="#656E7B" />
-      </Popover.Trigger>
-      <Portal>
-        <Popover.Positioner>
-          <Popover.Content>
-            <Popover.Arrow />
-            <Popover.Body>
-              <Popover.Title fontWeight="medium">
-                Satellite imagery
-              </Popover.Title>
-              <Text my="4">{imageryLegendInfo(meta)}</Text>
-            </Popover.Body>
-          </Popover.Content>
-        </Popover.Positioner>
-      </Portal>
-    </Popover.Root>
+    <Popover>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className="cursor-pointer text-[#656E7B]"
+            aria-label="Satellite imagery info"
+          >
+            <InfoIcon size={16} />
+          </button>
+        }
+      />
+      <PopoverPopup className="max-w-xs p-3 text-sm">
+        <p className="font-medium">Satellite imagery</p>
+        <p className="my-4 text-muted-foreground">{imageryLegendInfo(meta)}</p>
+      </PopoverPopup>
+    </Popover>
   );
 
   return (

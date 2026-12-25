@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Button,
-  Fieldset,
-  Flex,
-  Grid,
-  IconButton,
-  Text,
-} from "@chakra-ui/react";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { format } from "date-fns";
+import { cn } from "@/src/shared/lib/cn";
 import { todayIso } from "@/src/shared/lib/iso-date";
 import { useTranslation, type MessageKey } from "@/src/shared/lib/i18n";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Fieldset, FieldsetLegend } from "@/src/shared/ui/coss/fieldset";
 import {
   PLANET_FIRST_MONTH,
   PLANET_STATUS_COPY,
@@ -22,8 +17,8 @@ import {
 import { fetchPlanetStatus } from "../api/planet-status";
 import {
   EditCapturePopover,
-  FIELD_LABEL_PROPS,
-  PRESSED_OPTION_PROPS,
+  FIELD_LABEL_CLASS,
+  PRESSED_OPTION_CLASS,
 } from "./EditCapturePopover";
 
 const yearOf = (month: string) => Number(month.slice(0, 4));
@@ -124,39 +119,37 @@ export function PlanetMonthPopover(props: {
       onApply={() => void confirm()}
     >
       {/* Disabled while checking, so the month cannot change under it. */}
-      <Fieldset.Root disabled={checking}>
-        <Fieldset.Legend {...FIELD_LABEL_PROPS} fontWeight="normal">
+      <Fieldset disabled={checking} className="max-w-none gap-0">
+        <FieldsetLegend className={cn(FIELD_LABEL_CLASS, "font-normal")}>
           {t("legend.imagery.edit.month")}
-        </Fieldset.Legend>
-        <Flex flexDir="column" gap={2}>
-          <Flex alignItems="center" justifyContent="space-between">
-            <IconButton
-              size="xs"
+        </FieldsetLegend>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <Button
+              size="icon-xs"
               variant="outline"
-              minW={7}
-              h={7}
+              className="h-7 min-w-7"
               aria-label={t("legend.imagery.edit.previousYear")}
               disabled={year <= FIRST_YEAR}
               onClick={() => setYear((y) => y - 1)}
             >
               <CaretLeftIcon />
-            </IconButton>
-            <Text fontSize="sm" fontWeight="semibold" aria-live="polite">
+            </Button>
+            <span className="text-sm font-semibold" aria-live="polite">
               {year}
-            </Text>
-            <IconButton
-              size="xs"
+            </span>
+            <Button
+              size="icon-xs"
               variant="outline"
-              minW={7}
-              h={7}
+              className="h-7 min-w-7"
               aria-label={t("legend.imagery.edit.nextYear")}
               disabled={year >= lastYear}
               onClick={() => setYear((y) => y + 1)}
             >
               <CaretRightIcon />
-            </IconButton>
-          </Flex>
-          <Grid templateColumns="repeat(4, minmax(0, 1fr))" gap={1}>
+            </Button>
+          </div>
+          <div className="grid grid-cols-4 gap-1">
             {monthsOf(year).map((option) => {
               const state = planetMonthState(option.month, today);
               const pressed = option.month === draft;
@@ -165,8 +158,10 @@ export function PlanetMonthPopover(props: {
                   key={option.month}
                   size="xs"
                   variant="outline"
-                  fontFamily="mono"
-                  fontSize="11px"
+                  className={cn(
+                    "font-mono text-[11px]",
+                    pressed && PRESSED_OPTION_CLASS
+                  )}
                   aria-pressed={pressed}
                   aria-label={
                     state === "ok"
@@ -174,20 +169,19 @@ export function PlanetMonthPopover(props: {
                       : t(UNAVAILABLE_LABEL[state], { month: option.name })
                   }
                   disabled={state !== "ok"}
-                  {...(pressed ? PRESSED_OPTION_PROPS : {})}
                   onClick={() => setDraft(option.month)}
                 >
                   {option.label}
                 </Button>
               );
             })}
-          </Grid>
-        </Flex>
-      </Fieldset.Root>
+          </div>
+        </div>
+      </Fieldset>
       {failure && (
-        <Text fontSize="xs" color="fg.error" role="alert">
+        <p className="text-xs text-destructive" role="alert">
           {t(PLANET_STATUS_COPY[failure])}
-        </Text>
+        </p>
       )}
     </EditCapturePopover>
   );

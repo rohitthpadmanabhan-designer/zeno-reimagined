@@ -1,4 +1,3 @@
-import { Box } from "@chakra-ui/react";
 import { useState } from "react";
 import { SAMPLE_PROMPT_KEYS } from "../constants/sample-prompts";
 import useChatStore from "../store/chatStore";
@@ -44,27 +43,16 @@ export default function SamplePrompts() {
   };
 
   return (
-    <Box display="flex" flexDir="column" gap={2} mt={4} mb={2}>
+    <div className="mt-4 mb-2 flex flex-col gap-2">
       {prompts.map((prompt) => (
-        <Box
+        <div
           key={prompt}
-          p={2}
-          rounded="md"
-          border="1px solid"
-          borderColor="border.emphasized"
-          fontSize="xs"
-          bg="bg"
-          transition="all 0.24s ease"
-          _hover={{
-            cursor: "pointer",
-            bg: "bg.subtle",
-            borderColor: "primary.solid",
-          }}
+          className="rounded-md border border-border bg-background p-2 text-xs transition-all duration-[240ms] ease-in-out hover:cursor-pointer hover:border-primary hover:bg-muted"
           onClick={() => submitPrompt(prompt)}
         >
           {prompt}
-        </Box>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }

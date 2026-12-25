@@ -77,14 +77,24 @@
 - `app/app/(chat)/layout.tsx`, `app/app/classic/layout.tsx`
 - `app/components/map/{ScaleBar,BasemapSelector,AoiActionsMenu,ImageryZoomHint}.tsx`
 - `app/components/legend/{LegendCategorical,LegendDivergent,LegendSequential,LegendSymbolList,ImageryInfoDialog,LegendInfoButton,LayerEntry,ImageryLegendEntry,Legend,useLegendHook}.tsx`
-- `src/features/front-door/ui/CompleteProfileMenuItem.tsx`
+- `src/features/front-door/ui/{CompleteProfileMenuItem,WelcomeHeader,ProfileIncompleteDot,TermsConsentLabel,PrivacyTip,WelcomePageShell,WelcomePage,WelcomeConsent,ProfileNudgeBanner,ProfileCardOptIns,ProfileCardOptionFields,ProfilePromptCard}.tsx`
+- `src/features/analysis/ui/ViewAnalysisNudge.tsx`
+- `src/features/locale-switcher/ui/LocaleSwitcher.tsx`
+- `src/features/area-upload/ui/{AreaUploadDialog,AreaUploadDropzone}.tsx`
+- `src/features/imagery/ui/{ImageryZoomPill,EditCapturePopover,ImageryStatusLabel,ImageryFilterPopover,PlanetMonthPopover}.tsx`
+- `src/features/insights-history/ui/{curated-insights-list,insight-card-parts,insights-panel}.tsx`
+- `src/features/ghg-flux-tree/ui/{GhgFluxMeasurePill,GhgFluxTreeBody,GhgFluxTreeChart}.tsx`
+- `src/features/net-flux/ui/{NetFluxChartBody,NetFluxLegend,NetFluxToolbar}.tsx`
+- `src/features/onboarding/ui/{StepStatusBar,tour-content,TourPopover,TourOverlay,tours/first-run-tour}.tsx`
+- `app/components/{PinnedPrompt,SamplePrompts,AnalysisCard,ImageryCard,AnalyseNudge,RequirementHint,AreaThumbnail,UserAoiThumbnail,ConversationHistoryList,InsightCaption,Reasoning,ChatNudge,BlogSourceIcon,BlogArticleCard,BlogCitationsList,BlogCitation}.tsx`
+- `app/components/ui/AreaTooltip.tsx`, `app/components/map/layers/GeoJsonLayers.tsx`
 - `app/{not-found,maintenance/page,unauthorized/page}.tsx`
 
 ---
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~324 files remaining)
+- `@chakra-ui/react`: `^3.31.0` (~275 files remaining)
 - `@chakra-ui/charts`: `^3.22.0` (0 consumers remaining — ready for removal in Step 14)
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
@@ -106,9 +116,16 @@
 - Checkpoint 4 (`5afd7a2` — Chat Shell, Layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace, ProvenanceDrawer):
   - `pnpm typecheck` PASS
   - `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (2/2 files, 12/12 tests)
-- Checkpoint 5 (WidgetMessage, TableWidget, ChartWidget, AnalysisParameters):
+- Checkpoint 5 (`d952640` — WidgetMessage, TableWidget, ChartWidget, AnalysisParameters):
   - `pnpm typecheck` PASS
   - `WidgetMessage.print.test.tsx`, `TableWidget.test.ts`, `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (6/6 files, 46/46 tests)
+- Checkpoint 6 (Feature slices: `analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`, plus `app/components/`):
+  - `pnpm typecheck` PASS
+  - `analysis` + `locale-switcher` + `area-upload`: PASS (16/16 files, 168/168 tests)
+  - `insights-history` + `net-flux` + `imagery` + `ghg-flux-tree`: PASS
+  - `onboarding`: PASS (17/17 files, 302/302 tests)
+  - `front-door`: PASS (15/15 files, 136/136 tests)
+  - `PinnedPrompt`, `AnalysisCard`, `ImageryCard`, `ConversationHistoryList`, `UserAoiThumbnail`, `AreaDetailsCard`: PASS (6/6 files, 29/29 tests)
 
 ---
 
@@ -125,11 +142,13 @@
 - `421f8b4` — Checkpoint 2: Map, MapAreaControls, CookiePreferencesDrawer, ThreadShareDialog, WhatsNewModal
 - `cf01e9f` — Checkpoint 3: Legend components, LayerInfoButton, AreasPanel, CatalogPanel & DatasetInfoModal
 - `5afd7a2` — Checkpoint 4: Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
-- Checkpoint 5 — WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
+- `d952640` — Checkpoint 5: WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
+- Checkpoint 6 — Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & remaining `app/components/`
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate `src/features/*` slices (`front-door`, `onboarding`, `analysis`, `area-upload`, `imagery`, `insights-history`, `locale-switcher`, `dashboards`, `alert-subscribers`, `manage-users`, `evals`, `trace-analytics`, `ai-accuracy-scorecards`, `ghg-flux-tree`, `net-flux`).
-2. Migrate remaining `app/components/` and `app/` pages, then execute Step 14 (remove `ChakraProvider`, legacy theme, and `@chakra-ui/*` / `@ark-ui/react` dependencies).
+1. Migrate `app/(home)/sections/*`, `app/amazonia/sections/*`, `src/shared/ui/{carousel,DatePicker}.tsx`, and `app/components/{ContextMenu,DebugToastsPanel}.tsx`.
+2. Migrate `src/features/{dashboards,alert-subscribers,manage-users,evals,trace-analytics,ai-accuracy-scorecards}/ui/*` and remaining `app/` routes.
+3. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.

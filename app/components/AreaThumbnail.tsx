@@ -1,4 +1,3 @@
-import { Flex, Image } from "@chakra-ui/react";
 import { PolygonIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
@@ -42,15 +41,12 @@ function resolveGeometry(
 
 function AreaThumbnailFallback() {
   return (
-    <Flex
-      w="100%"
-      h="100%"
-      bg={ENTITY_KINDS.area.tint}
-      alignItems="center"
-      justifyContent="center"
+    <div
+      className="flex h-full w-full items-center justify-center"
+      style={{ backgroundColor: ENTITY_KINDS.area.tint }}
     >
       <PolygonIcon size={32} color={ENTITY_KINDS.area.color} />
-    </Flex>
+    </div>
   );
 }
 
@@ -79,12 +75,10 @@ export function AreaThumbnail({
   }
 
   return (
-    <Image
+    <img
       src={staticMapUrl}
       alt={alt}
-      w="100%"
-      h="100%"
-      objectFit="cover"
+      className="h-full w-full object-cover"
       onError={() => setImgError(true)}
     />
   );

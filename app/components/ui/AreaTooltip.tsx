@@ -1,4 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { Popup, useMap } from "react-map-gl/maplibre";
 
 import type { BoundaryFeatureDetails } from "@/app/utils/boundaryFeatureDetails";
@@ -30,9 +29,6 @@ const TOOLTIP = {
 
 const CARD_WIDTH = 264;
 
-// Where the card's corner sits relative to the cursor, per anchor. The card
-// prefers below-right ("top-left" anchor), clear of the pointer hand. Not
-// `as const`: Popup's `offset` prop does not accept readonly tuples.
 const CURSOR_OFFSET = {
   "top-left": [20, 24],
   "top-right": [-20, 24],
@@ -42,9 +38,6 @@ const CURSOR_OFFSET = {
 
 type TooltipAnchor = keyof typeof CURSOR_OFFSET;
 
-// The anchor is chosen before the card renders, so it works from the
-// card's expected size. The details card's height depends on the rows, so
-// this errs tall.
 const EXPECTED_SIZE = {
   details: { width: CARD_WIDTH, height: 280 },
   hint: { width: 200, height: 40 },
@@ -55,10 +48,6 @@ interface Size {
   height: number;
 }
 
-/**
- * Below-right of the cursor by default; flips to the left near the right
- * edge and above near the bottom edge, so the card stays inside the map.
- */
 export function pickTooltipAnchor(
   cursor: { x: number; y: number },
   map: Size,
@@ -75,10 +64,6 @@ function AreaTooltip({ hoverInfo }: AreaTooltipProps) {
 
   if (!hoverInfo) return null;
 
-  // The area name is resolved synchronously from vector-tile properties, but a
-  // feature's name props aren't always populated the instant it's hovered.
-  // Treat an empty name as "still resolving" and show a placeholder rather
-  // than a blank or generic label, swapping in the real name once available.
   const resolvedName = hoverInfo.name?.trim();
   const { details } = hoverInfo;
 
@@ -113,9 +98,7 @@ function AreaTooltip({ hoverInfo }: AreaTooltipProps) {
 }
 
 /**
- * Hover card for a boundary feature, loosely following the Figma area detail
- * card: "AREA · kind" eyebrow, title, status pill, label/value rows and a
- * source footer. Read-only (it follows the cursor), so no close button.
+ * Hover card for a boundary feature.
  */
 export function AreaDetailsCard({
   details,
@@ -125,93 +108,74 @@ export function AreaDetailsCard({
   const { kind, title, status, rows, source } = details;
 
   return (
-    <Flex
-      direction="column"
-      gap="10px"
-      w={`${CARD_WIDTH}px`}
-      px="16px"
-      py="12px"
-      bg="white"
-      borderRadius="12px"
-      boxShadow="0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1)"
-      fontFamily="body"
+    <div
+      className="flex flex-col gap-2.5 rounded-[12px] bg-white px-4 py-3 font-sans shadow-[0_2px_4px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)]"
+      style={{ width: `${CARD_WIDTH}px` }}
       data-testid="area-details-card"
     >
-      <Box>
-        <Text
-          fontFamily="mono"
-          fontSize="10px"
-          lineHeight="14px"
-          color={TOOLTIP.text}
-          truncate
+      <div>
+        <p
+          className="truncate font-mono text-[10px] leading-[14px]"
+          style={{ color: TOOLTIP.text }}
         >
-          <Text as="span" color={TOOLTIP.eyebrow} letterSpacing="0.6px">
+          <span className="tracking-[0.6px]" style={{ color: TOOLTIP.eyebrow }}>
             AREA
-          </Text>{" "}
+          </span>{" "}
           · {kind}
-        </Text>
-        <Text
-          mt="4px"
-          fontSize="16px"
-          fontWeight="semibold"
-          lineHeight="20px"
-          color={TOOLTIP.title}
-          lineClamp={2}
+        </p>
+        <p
+          className="mt-1 line-clamp-2 text-base leading-5 font-semibold"
+          style={{ color: TOOLTIP.title }}
         >
           {title}
-        </Text>
-      </Box>
+        </p>
+      </div>
 
       {(status || rows.length > 0) && (
-        <Flex direction="column">
+        <div className="flex flex-col">
           {status && (
             <DetailRow label="Status">
-              <Text
-                as="span"
-                px="6px"
-                py="1px"
-                bg={TOOLTIP.pillBg}
-                border="1px solid"
-                borderColor={TOOLTIP.pillBorder}
-                borderRadius="4px"
-                fontFamily="mono"
-                fontSize="9px"
-                lineHeight="12px"
-                letterSpacing="0.06em"
-                color={TOOLTIP.pillText}
-                truncate
+              <span
+                className="truncate rounded-[4px] border px-1.5 py-px font-mono text-[9px] leading-3 tracking-[0.06em]"
+                style={{
+                  backgroundColor: TOOLTIP.pillBg,
+                  borderColor: TOOLTIP.pillBorder,
+                  color: TOOLTIP.pillText,
+                }}
               >
                 {status}
-              </Text>
+              </span>
             </DetailRow>
           )}
           {rows.map(({ label, value }) => (
             <DetailRow key={label} label={label}>
-              <Text
-                fontSize="12px"
-                fontWeight="medium"
-                lineHeight="16px"
-                color={TOOLTIP.title}
-                textAlign="right"
-                lineClamp={2}
+              <p
+                className="line-clamp-2 text-right text-xs leading-4 font-medium"
+                style={{ color: TOOLTIP.title }}
               >
                 {value}
-              </Text>
+              </p>
             </DetailRow>
           ))}
-        </Flex>
+        </div>
       )}
 
-      <Box px="8px" py="6px" bg={TOOLTIP.sourceBg} borderRadius="4px">
-        <Text fontSize="11px" lineHeight="16px" color={TOOLTIP.text}>
+      <div
+        className="rounded-[4px] px-2 py-1.5"
+        style={{ backgroundColor: TOOLTIP.sourceBg }}
+      >
+        <p className="text-[11px] leading-4" style={{ color: TOOLTIP.text }}>
           Source: {source}
-        </Text>
-      </Box>
+        </p>
+      </div>
 
-      <Text fontSize="11px" lineHeight="14px" color={TOOLTIP.label}>
+      <p
+        className="text-[11px] leading-[14px]"
+        style={{ color: TOOLTIP.label }}
+      >
         Click to select this area
-      </Text>
-    </Flex>
+      </p>
+    </div>
   );
 }
 
@@ -223,27 +187,18 @@ function DetailRow({
   children: React.ReactNode;
 }) {
   return (
-    <Flex
-      justify="space-between"
-      align="center"
-      gap="12px"
-      py="6px"
-      borderBottom="1px solid"
-      borderColor={TOOLTIP.divider}
-      _last={{ borderBottom: "none" }}
+    <div
+      className="flex items-center justify-between gap-3 border-b py-1.5 last:border-b-0"
+      style={{ borderColor: TOOLTIP.divider }}
     >
-      <Text
-        fontSize="11px"
-        lineHeight="16px"
-        color={TOOLTIP.label}
-        flexShrink={0}
+      <span
+        className="shrink-0 text-[11px] leading-4"
+        style={{ color: TOOLTIP.label }}
       >
         {label}
-      </Text>
-      <Flex minW={0} justify="flex-end">
-        {children}
-      </Flex>
-    </Flex>
+      </span>
+      <div className="flex min-w-0 justify-end">{children}</div>
+    </div>
   );
 }
 

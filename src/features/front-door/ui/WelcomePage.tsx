@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Box, Container } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "@/src/shared/lib/router";
 import { showApiError } from "@/src/shared/lib/notify/error-handler";
@@ -55,8 +54,8 @@ function WelcomeContent() {
   };
 
   return (
-    <Box minH="100vh" bg="bg" py={24}>
-      <Container maxW="3xl">
+    <div className="min-h-screen bg-background py-24">
+      <div className="mx-auto max-w-3xl px-4">
         <WelcomeHeader />
         <WelcomeConsent
           name={name}
@@ -64,8 +63,8 @@ function WelcomeContent() {
           isSubmitting={isSubmitting}
           onContinue={accept}
         />
-      </Container>
-    </Box>
+      </div>
+    </div>
   );
 }
 

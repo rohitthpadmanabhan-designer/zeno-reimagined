@@ -1,4 +1,3 @@
-import { Flex, Text } from "@chakra-ui/react";
 import {
   insightTitle,
   widgetVerification,
@@ -38,7 +37,7 @@ export function AnalysisCard({
   const relativeTime = timestamp ? formatRelativeTime(timestamp, locale) : null;
 
   return (
-    <Flex direction="column" gap="4px" w="100%">
+    <div className="flex w-full flex-col gap-1">
       <InfoCard
         thumbnail={<Icon size={32} color="#0049AA" />}
         thumbnailBg="#F7F9FF"
@@ -59,20 +58,12 @@ export function AnalysisCard({
         selected={selected}
       />
       {widget.datasetName && (
-        <Flex align="center" px="12px" py="8px" bg="lime.100" rounded="8px">
-          <Text
-            fontFamily="body"
-            fontSize="10px"
-            lineHeight="150%"
-            color="#23271A"
-            whiteSpace="nowrap"
-            overflow="hidden"
-            textOverflow="ellipsis"
-          >
+        <div className="flex items-center rounded-lg bg-lime-100 px-3 py-2">
+          <span className="truncate font-sans text-[10px] leading-[150%] text-[#23271A]">
             {t("analysis.card.source", { dataset: widget.datasetName })}
-          </Text>
-        </Flex>
+          </span>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link, type LinkProps } from "@chakra-ui/react";
+import { cn } from "@/src/shared/lib/cn";
 import {
   GNW_AI_PRIVACY_POLICY,
   GNW_AI_TERMS_OF_USE,
@@ -12,21 +12,20 @@ import {
 /** One of the policy documents, opened in a new tab. */
 export function TermsAnchor({
   link,
-  color,
+  className,
 }: {
   link: TermsLink;
-  color?: LinkProps["color"];
+  className?: string;
 }) {
   return (
-    <Link
+    <a
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"
-      textDecoration="underline"
-      color={color}
+      className={cn("underline", className)}
     >
       {link.label}
-    </Link>
+    </a>
   );
 }
 

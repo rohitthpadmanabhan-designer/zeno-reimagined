@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Flex, Text } from "@chakra-ui/react";
 
 import type { InsightWidget } from "@/src/entities/insight";
 import { useTranslation } from "@/src/shared/lib/i18n";
@@ -21,12 +20,10 @@ import { useTreeView } from "./use-tree-view";
 
 function LegendEntry({ color, label }: { color: string; label: string }) {
   return (
-    <Flex align="center" gap="6px">
+    <div className="flex items-center gap-1.5">
       <Swatch color={color} width={12} height={12} />
-      <Text fontFamily="body" fontSize="11px" color="#3A4048">
-        {label}
-      </Text>
-    </Flex>
+      <span className="font-sans text-[11px] text-[#3A4048]">{label}</span>
+    </div>
   );
 }
 
@@ -34,7 +31,10 @@ function LegendEntry({ color, label }: { color: string; label: string }) {
 function TreeLegend({ measure }: { measure: FluxMeasure }) {
   const { t } = useTranslation();
   return (
-    <Flex bg={LEGEND_BG} rounded="4px" p="10px" gap="20px" wrap="wrap" w="full">
+    <div
+      className="flex w-full flex-wrap gap-5 rounded-[4px] p-2.5"
+      style={{ backgroundColor: LEGEND_BG }}
+    >
       <LegendEntry
         color={REMOVALS_COLOR}
         label={t("analysis.flux.legend.removals")}
@@ -44,14 +44,17 @@ function TreeLegend({ measure }: { measure: FluxMeasure }) {
         label={t("analysis.flux.legend.emissions")}
       />
       {measure === "gross" && (
-        <Flex align="center" gap="6px">
-          <Box w="3px" h="12px" bg={NET_TICK_COLOR} flexShrink={0} />
-          <Text fontFamily="body" fontSize="11px" color="#3A4048">
+        <div className="flex items-center gap-1.5">
+          <div
+            className="h-3 w-[3px] shrink-0"
+            style={{ backgroundColor: NET_TICK_COLOR }}
+          />
+          <span className="font-sans text-[11px] text-[#3A4048]">
             {t("analysis.flux.measure.net")}
-          </Text>
-        </Flex>
+          </span>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }
 
@@ -75,50 +78,36 @@ export function GhgFluxTreeBody({ widget }: { widget: InsightWidget }) {
 
   if (nodes.length === 0) {
     return (
-      <Flex
-        align="center"
-        justify="center"
-        minH="120px"
-        border="1px dashed"
-        borderColor="border"
-        rounded="md"
-        p={4}
-      >
-        <Text fontSize="sm" color="fg.muted">
+      <div className="flex min-h-[120px] items-center justify-center rounded-md border border-dashed border-border p-4">
+        <p className="text-sm text-muted-foreground">
           {t("analysis.flux.noHierarchy")}
-        </Text>
-      </Flex>
+        </p>
+      </div>
     );
   }
 
   return (
-    <Flex direction="column" gap="16px" w="full">
-      <Box>
-        <Text
-          fontFamily="body"
-          fontWeight="normal"
-          color="#172B7A"
-          fontSize="15px"
-          lineHeight="normal"
-        >
+    <div className="flex w-full flex-col gap-4">
+      <div>
+        <p className="font-sans text-[15px] leading-normal font-normal text-[#172B7A]">
           {t("analysis.flux.net.headline")}{" "}
-          <Text as="span" color={headlineColor}>
+          <span style={{ color: headlineColor }}>
             {rootNet == null ? "—" : formatSigned(rootNet)}
-          </Text>{" "}
-          <Text as="span" fontSize="14px" color="#565E7B">
+          </span>{" "}
+          <span className="text-[14px] text-[#565E7B]">
             {t("analysis.flux.unit")}
-          </Text>
-        </Text>
-        <Text fontFamily="body" fontSize="13px" color="neutral.700" mt="2px">
+          </span>
+        </p>
+        <p className="mt-0.5 font-sans text-[13px] text-neutral-700">
           {t("analysis.flux.note.average")}
-        </Text>
-      </Box>
+        </p>
+      </div>
 
-      <Box overflowX="auto">
+      <div className="overflow-x-auto">
         <GhgFluxTreeChart rows={rows} measure={measure} onToggle={toggleNode} />
-      </Box>
+      </div>
 
       <TreeLegend measure={measure} />
-    </Flex>
+    </div>
   );
 }
