@@ -1,16 +1,27 @@
-import { Badge, Table } from "@chakra-ui/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { BUCKETS } from "../../model/config";
 import { matrixCategory, ROBUST_FLOOR } from "../../lib/matrix";
 import type { MatrixCategory, MatrixRow } from "../../lib/matrix";
 
 const CATEGORY_STYLE: Record<
   MatrixCategory,
-  { label: string; palette: string; variant: "subtle" | "outline" }
+  {
+    label: string;
+    variant: "success" | "warning" | "error" | "outline";
+  }
 > = {
-  robust: { label: "ROBUST", palette: "green", variant: "subtle" },
-  thin: { label: "THIN", palette: "yellow", variant: "subtle" },
-  gap: { label: "GAP", palette: "red", variant: "subtle" },
-  none: { label: "n/a", palette: "gray", variant: "outline" },
+  robust: { label: "ROBUST", variant: "success" },
+  thin: { label: "THIN", variant: "warning" },
+  gap: { label: "GAP", variant: "error" },
+  none: { label: "n/a", variant: "outline" },
 };
 
 /** Categorical count badge (the coverage language used across the tabs). */
@@ -28,9 +39,9 @@ export function CategoryBadge({
     count !== undefined && (category === "robust" || category === "thin");
   return (
     <Badge
-      colorPalette={style.palette}
       variant={style.variant}
-      fontSize="2xs"
+      size="sm"
+      className="text-[10px]"
       title={title}
     >
       {style.label}
@@ -49,37 +60,33 @@ export function CategoryBadge({
  */
 export function CoverageMatrixGrid({ rows }: { readonly rows: MatrixRow[] }) {
   return (
-    <Table.Root size="sm">
-      <Table.Header>
-        <Table.Row>
-          <Table.ColumnHeader>type</Table.ColumnHeader>
-          <Table.ColumnHeader textAlign="end">cases</Table.ColumnHeader>
+    <Table className="text-sm">
+      <TableHeader>
+        <TableRow>
+          <TableHead>type</TableHead>
+          <TableHead className="text-right">cases</TableHead>
           {BUCKETS.map((bucket) => (
-            <Table.ColumnHeader key={bucket} textAlign="center">
+            <TableHead key={bucket} className="text-center">
               {bucket}
-            </Table.ColumnHeader>
+            </TableHead>
           ))}
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((row) => (
-          <Table.Row key={row.label} opacity={row.n === 0 ? 0.5 : 1}>
-            <Table.Cell fontSize="xs">{row.label}</Table.Cell>
-            <Table.Cell
-              textAlign="end"
-              fontSize="xs"
-              style={{ fontVariantNumeric: "tabular-nums" }}
-            >
+          <TableRow key={row.label} className={row.n === 0 ? "opacity-50" : ""}>
+            <TableCell className="text-xs">{row.label}</TableCell>
+            <TableCell className="text-right text-xs tabular-nums">
               {row.n === 0 ? "–" : row.n}
-            </Table.Cell>
+            </TableCell>
             {BUCKETS.map((bucket) => {
               const cell = row.cells[bucket];
               const category = matrixCategory(cell, row.n);
               const style = CATEGORY_STYLE[category];
               return (
-                <Table.Cell
+                <TableCell
                   key={bucket}
-                  textAlign="center"
+                  className="text-center"
                   title={
                     row.n === 0
                       ? "no cases"
@@ -87,21 +94,21 @@ export function CoverageMatrixGrid({ rows }: { readonly rows: MatrixRow[] }) {
                   }
                 >
                   <Badge
-                    colorPalette={style.palette}
                     variant={style.variant}
-                    fontSize="2xs"
+                    size="sm"
+                    className="text-[10px]"
                   >
                     {style.label}
                     {category === "robust" || category === "thin"
                       ? ` · ${cell.dedicated + cell.sharedOnly}`
                       : ""}
                   </Badge>
-                </Table.Cell>
+                </TableCell>
               );
             })}
-          </Table.Row>
+          </TableRow>
         ))}
-      </Table.Body>
-    </Table.Root>
+      </TableBody>
+    </Table>
   );
 }

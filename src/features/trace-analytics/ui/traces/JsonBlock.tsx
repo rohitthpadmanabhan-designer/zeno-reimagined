@@ -1,5 +1,3 @@
-import { Box } from "@chakra-ui/react";
-
 interface JsonBlockProps {
   readonly value: unknown;
   readonly maxHeight?: string;
@@ -14,19 +12,11 @@ export function JsonBlock({ value, maxHeight = "400px" }: JsonBlockProps) {
     text = String(value);
   }
   return (
-    <Box
-      as="pre"
-      fontFamily="mono"
-      fontSize="xs"
-      bg="bg.subtle"
-      borderRadius="md"
-      p={3}
-      overflow="auto"
-      maxH={maxHeight}
-      whiteSpace="pre-wrap"
-      wordBreak="break-word"
+    <pre
+      className="overflow-auto rounded-md bg-muted/40 p-3 font-mono text-xs break-words whitespace-pre-wrap"
+      style={{ maxHeight }}
     >
       {text}
-    </Box>
+    </pre>
   );
 }

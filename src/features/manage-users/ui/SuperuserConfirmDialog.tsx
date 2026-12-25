@@ -1,6 +1,15 @@
 import { useRef, useState } from "react";
-import { Button, Dialog, Portal, Text } from "@chakra-ui/react";
 import { toSentenceCase } from "@/src/shared/lib/format-text/format-text";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
 import type { TypeChange } from "../lib/type-changes";
 
 export function SuperuserConfirmDialog({
@@ -23,45 +32,38 @@ export function SuperuserConfirmDialog({
   const newType = toSentenceCase(shown.to);
 
   return (
-    <Dialog.Root
-      role="alertdialog"
+    <AlertDialog
       open={change !== null}
-      onOpenChange={({ open }) => {
+      onOpenChange={(open) => {
         if (!open) onCancel();
       }}
-      initialFocusEl={() => cancelRef.current}
     >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>
-                {promote
-                  ? `Make ${email} a superuser?`
-                  : `Remove superuser from ${email}?`}
-              </Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text color="fg.muted">
-                {promote
-                  ? "Superusers can see every user, change anyone's type and download the full user list."
-                  : `They lose access to Manage Users, Trace Analytics and Evals and become ${newType}.`}
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button ref={cancelRef} variant="outline">
-                  Cancel
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button colorPalette="primary" onClick={onConfirm}>
-                {promote ? "Make superuser" : `Change to ${newType}`}
+      <AlertDialogPopup initialFocus={cancelRef}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {promote
+              ? `Make ${email} a superuser?`
+              : `Remove superuser from ${email}?`}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {promote
+              ? "Superusers can see every user, change anyone's type and download the full user list."
+              : `They lose access to Manage Users, Trace Analytics and Evals and become ${newType}.`}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose
+            render={
+              <Button ref={cancelRef} variant="outline">
+                Cancel
               </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+            }
+          />
+          <Button variant="default" onClick={onConfirm}>
+            {promote ? "Make superuser" : `Change to ${newType}`}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }

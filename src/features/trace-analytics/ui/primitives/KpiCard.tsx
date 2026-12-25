@@ -1,9 +1,10 @@
-import { Badge, Box, Flex, Text } from "@chakra-ui/react";
 import {
   ArrowDownRightIcon,
   ArrowUpRightIcon,
   MinusIcon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
+import { Badge } from "@/src/shared/ui/coss/badge";
 import type { KpiDelta } from "../../lib/analytics/compare";
 import { Sparkline } from "./Sparkline";
 
@@ -20,51 +21,33 @@ interface KpiCardProps {
 /** Headline KPI tile: mono eyebrow, tabular value, delta chip, sparkline. */
 export function KpiCard({ label, value, delta, hint, spark }: KpiCardProps) {
   return (
-    <Flex
-      direction="column"
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="sm"
-      px={4}
-      pt={3}
-      pb={spark?.length ? 0 : 3}
-      minW={0}
-      overflow="hidden"
+    <div
+      className={cn(
+        "flex min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-card px-4 pt-3",
+        spark?.length ? "pb-0" : "pb-3"
+      )}
     >
-      <Text
-        fontSize="2xs"
-        fontFamily="mono"
-        textTransform="uppercase"
-        letterSpacing="0.05em"
-        color="fg.subtle"
-        mb={1}
-        lineClamp={1}
+      <p
+        className="mb-1 line-clamp-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70"
         title={label}
       >
         {label}
-      </Text>
-      <Flex align="baseline" gap={2} wrap="wrap">
-        <Text
-          fontSize="2xl"
-          fontWeight="semibold"
-          lineHeight="short"
-          color="neutral.900"
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
+      </p>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <p className="text-2xl font-semibold leading-tight text-foreground tabular-nums">
           {value}
-        </Text>
+        </p>
         {delta ? (
           <Badge
-            colorPalette={
+            variant={
               delta.direction === "flat"
-                ? "gray"
+                ? "secondary"
                 : delta.positive
-                  ? "green"
-                  : "red"
+                  ? "success"
+                  : "error"
             }
-            variant="subtle"
-            fontSize="2xs"
+            size="sm"
+            className="text-[10px]"
           >
             {delta.direction === "up" ? (
               <ArrowUpRightIcon />
@@ -76,17 +59,20 @@ export function KpiCard({ label, value, delta, hint, spark }: KpiCardProps) {
             {delta.text}
           </Badge>
         ) : null}
-      </Flex>
+      </div>
       {hint ? (
-        <Text fontSize="xs" color="fg.subtle" mt={1} lineClamp={1} title={hint}>
+        <p
+          className="mt-1 line-clamp-1 text-xs text-muted-foreground/70"
+          title={hint}
+        >
           {hint}
-        </Text>
+        </p>
       ) : null}
       {spark?.length ? (
-        <Box mt={2} mx={-4}>
+        <div className="-mx-4 mt-2">
           <Sparkline values={spark} />
-        </Box>
+        </div>
       ) : null}
-    </Flex>
+    </div>
   );
 }

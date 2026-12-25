@@ -1,16 +1,15 @@
 import { useState } from "react";
-import {
-  Button,
-  Field,
-  Flex,
-  Input,
-  NativeSelect,
-  Portal,
-  Select,
-  Text,
-  createListCollection,
-} from "@chakra-ui/react";
 import { ListChecksIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Field, FieldLabel } from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/shared/ui/coss/select";
 import {
   AUDIENCE_OPTIONS,
   PROFILE_OPTIONS,
@@ -22,8 +21,6 @@ import {
 import { countLabel } from "../lib/format";
 import { EmailListForm } from "./EmailListForm";
 import { FormDialog } from "./FormDialog";
-
-const userTypes = createListCollection({ items: USER_TYPE_OPTIONS });
 
 function FilterSelect<T extends string>({
   id,
@@ -41,27 +38,28 @@ function FilterSelect<T extends string>({
   onChange: (value: T | null) => void;
 }) {
   return (
-    <Field.Root id={id} width="auto">
-      <Field.Label fontSize="xs">{label}</Field.Label>
-      <NativeSelect.Root size="sm" width="auto">
-        <NativeSelect.Field
-          value={value ?? ""}
-          onChange={(e) =>
-            onChange(
-              options.find((o) => o.value === e.target.value)?.value ?? null
-            )
-          }
-        >
-          <option value="">{anyLabel}</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </NativeSelect.Field>
-        <NativeSelect.Indicator />
-      </NativeSelect.Root>
-    </Field.Root>
+    <Field className="w-auto">
+      <FieldLabel htmlFor={id} className="text-xs">
+        {label}
+      </FieldLabel>
+      <select
+        id={id}
+        className="h-8 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+        value={value ?? ""}
+        onChange={(e) =>
+          onChange(
+            options.find((o) => o.value === e.target.value)?.value ?? null
+          )
+        }
+      >
+        <option value="">{anyLabel}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
@@ -81,67 +79,59 @@ export function UserFiltersBar({
   const listed = filters.emails.length;
 
   return (
-    <Flex direction="column" gap={3} role="search">
-      <Flex gap={3} wrap="wrap" alignItems="flex-end">
-        <Field.Root id="search" width="64">
-          <Field.Label fontSize="xs">Search</Field.Label>
+    <div className="flex flex-col gap-3" role="search">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field className="w-64">
+          <FieldLabel htmlFor="search" className="text-xs">
+            Search
+          </FieldLabel>
           <Input
+            id="search"
             size="sm"
             type="search"
             placeholder="Email, name or organization"
             value={filters.query}
             onChange={(e) => onChange({ query: e.target.value })}
           />
-        </Field.Root>
-        {/* Plain text, not Field.Label: a label would name the button
+        </Field>
+        {/* Plain text, not FieldLabel: a label would name the button
             "Email list" and hide its count from screen readers. */}
-        <Field.Root width="auto">
-          <Text fontSize="xs" fontWeight="medium">
-            Email list
-          </Text>
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-medium">Email list</span>
           <Button
             size="sm"
-            variant={listed > 0 ? "subtle" : "outline"}
-            colorPalette={listed > 0 ? "primary" : undefined}
+            variant={listed > 0 ? "secondary" : "outline"}
             onClick={() => setListOpen(true)}
           >
             <ListChecksIcon />
             {listed > 0 ? countLabel(listed, "email") : "Paste emails"}
           </Button>
-        </Field.Root>
-        <Select.Root
-          multiple
-          collection={userTypes}
-          size="sm"
-          width="44"
-          value={filters.userTypes}
-          onValueChange={(d) =>
-            onChange({ userTypes: d.items.map((item) => item.value) })
-          }
-        >
-          <Select.HiddenSelect />
-          <Select.Label fontSize="xs">User type</Select.Label>
-          <Select.Control>
-            <Select.Trigger>
-              <Select.ValueText placeholder="All types" />
-            </Select.Trigger>
-            <Select.IndicatorGroup>
-              <Select.Indicator />
-            </Select.IndicatorGroup>
-          </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content>
-                {userTypes.items.map((item) => (
-                  <Select.Item item={item} key={item.value}>
-                    {item.label}
-                    <Select.ItemIndicator />
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
-        </Select.Root>
+        </div>
+        <div className="flex w-44 flex-col gap-1">
+          <span className="text-xs font-medium">User type</span>
+          <Select
+            multiple
+            value={filters.userTypes}
+            onValueChange={(value) =>
+              onChange({
+                userTypes: Array.isArray(value)
+                  ? (value as UserFilters["userTypes"])
+                  : [],
+              })
+            }
+          >
+            <SelectTrigger size="sm" aria-label="User type">
+              <SelectValue placeholder="All types" />
+            </SelectTrigger>
+            <SelectPopup>
+              {USER_TYPE_OPTIONS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
         <FilterSelect
           id="audience"
           label="Internal or external"
@@ -182,41 +172,41 @@ export function UserFiltersBar({
           value={filters.signupSource}
           onChange={(signupSource) => onChange({ signupSource })}
         />
-      </Flex>
-      <Flex gap={3} wrap="wrap" alignItems="flex-end">
-        <Field.Root id="joined-from" width="auto">
-          <Field.Label fontSize="xs">Joined from</Field.Label>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field className="w-auto">
+          <FieldLabel htmlFor="joined-from" className="text-xs">
+            Joined from
+          </FieldLabel>
           <Input
+            id="joined-from"
             size="sm"
             type="date"
             max={filters.joinedTo ?? undefined}
             value={filters.joinedFrom ?? ""}
             onChange={(e) => onChange({ joinedFrom: e.target.value || null })}
           />
-        </Field.Root>
-        <Field.Root id="joined-to" width="auto">
-          <Field.Label fontSize="xs">Joined to</Field.Label>
+        </Field>
+        <Field className="w-auto">
+          <FieldLabel htmlFor="joined-to" className="text-xs">
+            Joined to
+          </FieldLabel>
           <Input
+            id="joined-to"
             size="sm"
             type="date"
             min={filters.joinedFrom ?? undefined}
             value={filters.joinedTo ?? ""}
             onChange={(e) => onChange({ joinedTo: e.target.value || null })}
           />
-        </Field.Root>
+        </Field>
         {byJoinDate && (
           // Level with the inputs, beside the dates it explains.
-          <Text
-            h="9"
-            display="flex"
-            alignItems="center"
-            fontSize="xs"
-            color="fg.muted"
-          >
+          <p className="flex h-9 items-center text-xs text-muted-foreground">
             Users with no join date are left out while a join date is set.
-          </Text>
+          </p>
         )}
-      </Flex>
+      </div>
       <FormDialog
         open={listOpen}
         title="Find users by email"
@@ -230,6 +220,6 @@ export function UserFiltersBar({
           }}
         />
       </FormDialog>
-    </Flex>
+    </div>
   );
 }

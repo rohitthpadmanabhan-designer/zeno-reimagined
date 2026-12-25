@@ -1,4 +1,5 @@
-import { Button, ButtonGroup } from "@chakra-ui/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { cn } from "@/src/shared/lib/cn";
 import type { EvalSet } from "../../model/types";
 
 const LABELS: Record<EvalSet, string> = {
@@ -14,18 +15,23 @@ export function SetSwitcher({
   readonly value: EvalSet;
   readonly onChange: (set: EvalSet) => void;
 }) {
+  const keys = Object.keys(LABELS) as EvalSet[];
   return (
-    <ButtonGroup size="xs" variant="outline" attached>
-      {(Object.keys(LABELS) as EvalSet[]).map((set) => (
+    <div className="inline-flex -space-x-px">
+      {keys.map((set, idx) => (
         <Button
           key={set}
+          size="xs"
+          variant="outline"
           onClick={() => onChange(set)}
-          bg={value === set ? "bg.muted" : undefined}
-          fontWeight={value === set ? "semibold" : "normal"}
+          className={cn(
+            idx === 0 ? "rounded-r-none" : "rounded-l-none",
+            value === set ? "bg-muted font-semibold" : "font-normal"
+          )}
         >
           {LABELS[set]}
         </Button>
       ))}
-    </ButtonGroup>
+    </div>
   );
 }

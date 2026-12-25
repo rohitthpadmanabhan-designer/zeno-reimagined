@@ -1,12 +1,6 @@
-import {
-  Badge,
-  Box,
-  Flex,
-  Grid,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
+import { cn } from "@/src/shared/lib/cn";
+import { Badge } from "@/src/shared/ui/coss/badge";
 import type { BenchmarkPage, GroupStats, TrendPoint } from "../../model/types";
 import { formatDay, pct } from "../../lib/format";
 import {
@@ -19,7 +13,7 @@ import {
 import { TIER_COLORS } from "../palette";
 import {
   FADE,
-  MOTION_SAFE,
+  MOTION_SAFE_CLASS,
   TipKey,
   TipNote,
   TipRule,
@@ -81,37 +75,27 @@ export function Hero({
   const tiers = tiersOf(summary);
   const hover = useChartHover<TierKey>();
   return (
-    <Grid
-      as="section"
+    <section
       id="headline"
       aria-label="Reliable AI accuracy on priority use cases"
-      templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) minmax(0, 1.1fr)" }}
-      gap={{ base: 8, lg: 12 }}
-      py={{ base: 8, md: 12 }}
-      alignItems="start"
+      className="grid grid-cols-1 items-start gap-8 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12"
     >
-      <Box minW={0}>
+      <div className="min-w-0">
         <Eyebrow>Reliable AI accuracy on priority use cases</Eyebrow>
-        <Text
-          as="p"
-          fontSize={{ base: "6xl", md: "7xl" }}
-          fontWeight="semibold"
-          lineHeight="1"
-          mt={3}
-          letterSpacing="-0.02em"
-          fontVariantNumeric="tabular-nums"
-        >
+        <p className="mt-3 text-6xl font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-7xl">
           {pct(summary.everyTime, 1).replace("%", "")}
-          <Text as="span" fontSize="0.45em" ml={1} color="fg.muted">
-            %
-          </Text>
-        </Text>
-        <Text mt={3} fontSize="lg" maxW="34ch">
+          <span className="ml-1 text-[0.45em] text-muted-foreground">%</span>
+        </p>
+        <p className="mt-3 max-w-[34ch] text-lg">
           For {pct(summary.everyTime, 1)} of questions across priority use
           cases, users can expect an accurate answer every time they ask.
-        </Text>
+        </p>
 
-        <Box mt={6} role="group" aria-label="How often answers were accurate">
+        <div
+          className="mt-6"
+          role="group"
+          aria-label="How often answers were accurate"
+        >
           <TierSegments
             stats={summary}
             height="14px"
@@ -119,123 +103,89 @@ export function Hero({
             tip={(t) => <TierTip tier={t} stats={summary} />}
           />
           {hover.tooltip}
-          <Box as="ul" listStyleType="none" mt={3} display="grid" gap={1.5}>
+          <ul className="mt-3 grid list-none gap-1.5 ps-0">
             {tiers.map((t) => (
-              <Grid
-                as="li"
+              <li
                 key={t.key}
-                templateColumns="12px 52px minmax(0, 1fr)"
-                gap={2.5}
-                alignItems="baseline"
-                fontSize="sm"
-                color="fg.muted"
-                px={1.5}
-                mx={-1.5}
-                py={0.5}
-                borderRadius="sm"
-                bg={hover.active === t.key ? "bg.muted" : undefined}
-                opacity={hover.dimmed(t.key) ? 0.45 : 1}
-                transition={`${FADE}, background 140ms`}
-                css={MOTION_SAFE}
+                className={cn(
+                  "-mx-1.5 grid grid-cols-[12px_52px_minmax(0,1fr)] items-baseline gap-2.5 rounded-sm px-1.5 py-0.5 text-sm text-muted-foreground",
+                  hover.active === t.key && "bg-muted",
+                  MOTION_SAFE_CLASS
+                )}
+                style={{
+                  opacity: hover.dimmed(t.key) ? 0.45 : 1,
+                  transition: `${FADE}, background 140ms`,
+                }}
                 {...hover.target(t.key)}
               >
-                <Box
-                  w="12px"
-                  h="12px"
-                  borderRadius="3px"
-                  alignSelf="start"
-                  mt="3px"
-                  {...tierSwatchStyle(t.key)}
+                <span
+                  className="mt-[3px] h-3 w-3 self-start rounded-[3px]"
+                  style={tierSwatchStyle(t.key)}
                 />
-                <Text
-                  as="span"
-                  fontWeight="semibold"
-                  color="fg"
-                  textAlign="right"
-                  fontVariantNumeric="tabular-nums"
-                >
+                <span className="text-right font-semibold text-foreground tabular-nums">
                   {pct(t.share, 1)}
-                </Text>
-                <Text as="span">
-                  <Text as="b" color="fg">
-                    {t.label}
-                  </Text>{" "}
-                  <Text
-                    as="span"
-                    display="block"
-                    fontSize="xs"
-                    color="fg.subtle"
-                  >
+                </span>
+                <span>
+                  <b className="text-foreground">{t.label}</b>{" "}
+                  <span className="block text-xs text-muted-foreground/70">
                     {t.attempts} · {t.count} questions
-                  </Text>
-                </Text>
-              </Grid>
+                  </span>
+                </span>
+              </li>
             ))}
-          </Box>
-          <Text mt={3} fontSize="sm" color="fg.muted">
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">
             Together, {pct(summary.majority, 1)} of questions get an accurate
             answer at least most of the time.
-          </Text>
-        </Box>
+          </p>
+        </div>
 
-        <Text mt={5} fontSize="sm" color="fg.muted" maxW="60ch">
+        <p className="mt-5 max-w-[60ch] text-sm text-muted-foreground">
           We ask Horizon each question 3 times. An answer is accurate only if it
           passes every check; one miss and it counts as wrong.{" "}
-          <ChakraLink asChild color="primary.solid">
-            <Link href={methodologyHref}>How we score this →</Link>
-          </ChakraLink>
-        </Text>
+          <Link href={methodologyHref} className="text-primary hover:underline">
+            How we score this →
+          </Link>
+        </p>
 
-        <Flex as="dl" mt={6} gap={{ base: 5, md: 8 }} wrap="wrap" fontSize="sm">
-          <Box>
-            <Text as="dt" color="fg.subtle" fontSize="xs">
-              Benchmark Set
-            </Text>
-            <Text as="dd" fontWeight="semibold">
+        <dl className="mt-6 flex flex-wrap gap-5 text-sm md:gap-8">
+          <div>
+            <dt className="text-xs text-muted-foreground/70">Benchmark Set</dt>
+            <dd className="font-semibold">
               v{benchmark.set}{" "}
               {draft ? (
-                <Badge size="sm" colorPalette="yellow" variant="subtle">
+                <Badge size="sm" variant="warning">
                   Draft
                 </Badge>
               ) : null}
-            </Text>
-          </Box>
-          <Box>
-            <Text as="dt" color="fg.subtle" fontSize="xs">
-              Questions
-            </Text>
-            <Text as="dd" fontWeight="semibold">
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground/70">Questions</dt>
+            <dd className="font-semibold">
               {benchmark.members}, asked {page.run.numTrials} times
-            </Text>
-          </Box>
-          <Box>
-            <Text as="dt" color="fg.subtle" fontSize="xs">
-              Last run
-            </Text>
-            <Text as="dd" fontWeight="semibold">
-              {formatDay(page.run.started)}
-            </Text>
-          </Box>
-        </Flex>
-      </Box>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground/70">Last run</dt>
+            <dd className="font-semibold">{formatDay(page.run.started)}</dd>
+          </div>
+        </dl>
+      </div>
 
-      <Panel minW={0}>
-        <Text fontWeight="semibold" mb={2}>
-          Accuracy over time
-        </Text>
+      <Panel className="min-w-0">
+        <p className="mb-2 font-semibold">Accuracy over time</p>
         <TrendChart points={trend} />
-        <Box mt={2}>
+        <div className="mt-2">
           <Legend
             items={[
               {
                 key: "every",
                 label: TIER_COPY.every.label,
                 swatch: (
-                  <Box
-                    w="10px"
-                    h="10px"
-                    borderRadius="full"
-                    {...tierSwatchStyle("every")}
+                  <span
+                    className="inline-block h-[10px] w-[10px] rounded-full"
+                    style={tierSwatchStyle("every")}
                   />
                 ),
               },
@@ -244,25 +194,23 @@ export function Hero({
                   key: t.key,
                   label: `+ ${t.label.toLowerCase()}`,
                   swatch: (
-                    <Box
-                      w="10px"
-                      h="10px"
-                      borderRadius="2px"
-                      {...tierSwatchStyle(t.key)}
+                    <span
+                      className="inline-block h-[10px] w-[10px] rounded-[2px]"
+                      style={tierSwatchStyle(t.key)}
                     />
                   ),
                 })
               ),
             ]}
           />
-        </Box>
+        </div>
         {draft ? (
-          <Text fontSize="xs" color="fg.muted" mt={2}>
+          <p className="mt-2 text-xs text-muted-foreground">
             <b>Draft run:</b> expected answers for new questions are still under
             review.
-          </Text>
+          </p>
         ) : null}
       </Panel>
-    </Grid>
+    </section>
   );
 }

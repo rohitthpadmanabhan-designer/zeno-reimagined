@@ -1,7 +1,6 @@
 /** Overview tab — headline KPIs with period-over-period deltas and trends. */
 
 import { useMemo } from "react";
-import { Flex, SimpleGrid, Text } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import type { AnalysisGrain } from "../../model/filtersStore";
 import type { DailyMetrics } from "../../lib/analytics/daily";
@@ -204,20 +203,20 @@ export function OverviewTab({
   ];
 
   return (
-    <Flex direction="column" gap={4}>
-      <SimpleGrid columns={{ base: 2, md: 3, xl: 5 }} gap={3}>
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {kpis.map((kpi) => (
           <KpiCard key={kpi.label} {...kpi} />
         ))}
-      </SimpleGrid>
+      </div>
       {prevStats ? (
-        <Text fontSize="xs" color="fg.muted" mt={-2}>
+        <p className="-mt-2 text-xs text-muted-foreground">
           Deltas compare against the previous period ({prevRangeLabel});
           sparklines show the daily trend inside the current window.
-        </Text>
+        </p>
       ) : null}
 
-      <SimpleGrid columns={{ base: 1, xl: 2 }} gap={4}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {daily.length ? (
           <ChartCard
             title="Daily volume"
@@ -312,7 +311,7 @@ export function OverviewTab({
             />
           </ChartCard>
         ) : null}
-      </SimpleGrid>
+      </div>
 
       <SummarySection
         context={reportContext}
@@ -320,6 +319,6 @@ export function OverviewTab({
         baseThreadUrl={baseThreadUrl}
         heading={`Report (${formatReportDate(reportContext.startDate)} → ${formatReportDate(reportContext.endDate)})`}
       />
-    </Flex>
+    </div>
   );
 }

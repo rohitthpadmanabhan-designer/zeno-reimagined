@@ -1,5 +1,3 @@
-import { Flex, Text } from "@chakra-ui/react";
-
 interface KpiCardProps {
   readonly label: string;
   readonly value: string;
@@ -12,43 +10,27 @@ interface KpiCardProps {
  * trace-analytics without the delta/sparkline machinery). */
 export function KpiCard({ label, value, hint, valueColor }: KpiCardProps) {
   return (
-    <Flex
-      direction="column"
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="sm"
-      px={4}
-      py={3}
-      minW={0}
-      overflow="hidden"
-    >
-      <Text
-        fontSize="2xs"
-        fontFamily="mono"
-        textTransform="uppercase"
-        letterSpacing="0.05em"
-        color="fg.subtle"
-        mb={1}
-        lineClamp={1}
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-card px-4 py-3">
+      <p
+        className="mb-1 line-clamp-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70"
         title={label}
       >
         {label}
-      </Text>
-      <Text
-        fontSize="2xl"
-        fontWeight="semibold"
-        lineHeight="short"
-        color={valueColor}
-        style={{ fontVariantNumeric: "tabular-nums" }}
+      </p>
+      <p
+        className="text-2xl font-semibold leading-tight tabular-nums"
+        style={valueColor ? { color: valueColor } : undefined}
       >
         {value}
-      </Text>
+      </p>
       {hint ? (
-        <Text fontSize="xs" color="fg.subtle" mt={1} lineClamp={2} title={hint}>
+        <p
+          className="mt-1 line-clamp-2 text-xs text-muted-foreground/70"
+          title={hint}
+        >
           {hint}
-        </Text>
+        </p>
       ) : null}
-    </Flex>
+    </div>
   );
 }

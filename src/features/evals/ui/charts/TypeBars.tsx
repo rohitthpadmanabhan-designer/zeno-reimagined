@@ -1,4 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { PRIMARY_DIMENSIONS } from "../../lib/attribution";
 import type { TypeBreakdownRow } from "../../lib/matrix";
 import { fmtPct } from "../../lib/format";
@@ -11,8 +10,8 @@ import { DIMENSION_COLORS, PASS_COLOR } from "./palette";
  */
 export function TypeBars({ rows }: { readonly rows: TypeBreakdownRow[] }) {
   return (
-    <Flex direction="column" gap={2}>
-      <Flex gap={3} wrap="wrap" mb={1}>
+    <div className="flex flex-col gap-2">
+      <div className="mb-1 flex flex-wrap gap-3">
         <LegendSwatch color={PASS_COLOR} label="pass" />
         {PRIMARY_DIMENSIONS.map((dimension) => (
           <LegendSwatch
@@ -21,69 +20,62 @@ export function TypeBars({ rows }: { readonly rows: TypeBreakdownRow[] }) {
             label={dimension}
           />
         ))}
-      </Flex>
+      </div>
       {rows.map((row) => (
-        <Flex
+        <div
           key={row.label}
-          align="center"
-          gap={3}
+          className="flex items-center gap-3"
           title={row.runId ? `from run ${row.runId}` : undefined}
         >
-          <Text
-            fontSize="xs"
-            w="7.5rem"
-            flexShrink={0}
-            textAlign="right"
-            color={row.n === 0 ? "fg.subtle" : undefined}
+          <span
+            className={`w-[7.5rem] shrink-0 text-right text-xs ${
+              row.n === 0 ? "text-muted-foreground/70" : ""
+            }`}
           >
             {row.label}
-          </Text>
-          <Flex
-            flex="1"
-            h="14px"
-            bg="bg.muted"
-            borderRadius="sm"
-            overflow="hidden"
-          >
+          </span>
+          <div className="flex h-[14px] flex-1 overflow-hidden rounded-sm bg-muted">
             {row.n === 0 ? (
-              <Box h="full" w="full" bg="bg.muted" opacity={0.5} />
+              <div className="h-full w-full bg-muted opacity-50" />
             ) : (
               <>
-                <Box
-                  h="full"
-                  w={`${(100 * row.pass) / row.n}%`}
-                  bg={PASS_COLOR}
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${(100 * row.pass) / row.n}%`,
+                    backgroundColor: PASS_COLOR,
+                  }}
                 />
                 {PRIMARY_DIMENSIONS.map((dimension) =>
                   row.byDimension[dimension] > 0 ? (
-                    <Box
+                    <div
                       key={dimension}
-                      h="full"
-                      w={`${(100 * row.byDimension[dimension]) / row.n}%`}
-                      bg={DIMENSION_COLORS[dimension]}
+                      className="h-full"
+                      style={{
+                        width: `${(100 * row.byDimension[dimension]) / row.n}%`,
+                        backgroundColor: DIMENSION_COLORS[dimension],
+                      }}
                       title={`${dimension}: ${row.byDimension[dimension]}`}
                     />
                   ) : null
                 )}
               </>
             )}
-          </Flex>
-          <Text
-            fontSize="xs"
-            w="7rem"
-            flexShrink={0}
-            color={row.n === 0 ? "fg.subtle" : undefined}
-            style={{ fontVariantNumeric: "tabular-nums" }}
+          </div>
+          <span
+            className={`w-28 shrink-0 text-xs tabular-nums ${
+              row.n === 0 ? "text-muted-foreground/70" : ""
+            }`}
           >
             {row.n > 0
               ? `${fmtPct(row.rate, 0)} n=${row.n}`
               : row.hasCases
                 ? "not in this run"
                 : "none · n=0"}
-          </Text>
-        </Flex>
+          </span>
+        </div>
       ))}
-    </Flex>
+    </div>
   );
 }
 
@@ -95,11 +87,12 @@ function LegendSwatch({
   readonly label: string;
 }) {
   return (
-    <Flex align="center" gap={1}>
-      <Box w="10px" h="10px" borderRadius="2px" bg={color} />
-      <Text fontSize="2xs" color="fg.subtle">
-        {label}
-      </Text>
-    </Flex>
+    <div className="flex items-center gap-1">
+      <span
+        className="h-[10px] w-[10px] rounded-[2px]"
+        style={{ backgroundColor: color }}
+      />
+      <span className="text-[10px] text-muted-foreground/70">{label}</span>
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { fmtPct } from "../../lib/format";
 import { BUCKET_BAR_COLOR, BUCKET_BAR_MUTED } from "./palette";
 
@@ -14,51 +13,38 @@ export interface BucketBarItem {
  * (never as 0% — an unmeasured bucket must look unmeasured). */
 export function BucketBar({ items }: { readonly items: BucketBarItem[] }) {
   return (
-    <Flex direction="column" gap={2}>
+    <div className="flex flex-col gap-2">
       {items.map((item) => (
-        <Flex key={item.label} align="center" gap={3}>
-          <Text
-            fontSize="xs"
-            fontFamily="mono"
-            color="fg.subtle"
-            w="6.5rem"
-            flexShrink={0}
-          >
+        <div key={item.label} className="flex items-center gap-3">
+          <span className="w-[6.5rem] shrink-0 font-mono text-xs text-muted-foreground/70">
             {item.label}
-          </Text>
-          <Box
-            flex="1"
-            h="10px"
-            bg="bg.muted"
-            borderRadius="full"
-            overflow="hidden"
-          >
+          </span>
+          <div className="h-[10px] flex-1 overflow-hidden rounded-full bg-muted">
             {item.value !== null ? (
-              <Box
-                h="full"
-                w={`${Math.round(item.value * 100)}%`}
-                bg={BUCKET_BAR_COLOR}
-                borderRadius="full"
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.round(item.value * 100)}%`,
+                  backgroundColor: BUCKET_BAR_COLOR,
+                }}
               />
             ) : (
-              <Box h="full" w="full" bg={BUCKET_BAR_MUTED} opacity={0.3} />
+              <div
+                className="h-full w-full opacity-30"
+                style={{ backgroundColor: BUCKET_BAR_MUTED }}
+              />
             )}
-          </Box>
-          <Text
-            fontSize="xs"
-            w="3.5rem"
-            textAlign="right"
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
+          </div>
+          <span className="w-14 text-right text-xs tabular-nums">
             {item.value !== null ? fmtPct(item.value, 0) : "n/a"}
-          </Text>
+          </span>
           {item.detail ? (
-            <Text fontSize="xs" color="fg.subtle" w="8rem" flexShrink={0}>
+            <span className="w-32 shrink-0 text-xs text-muted-foreground/70">
               {item.detail}
-            </Text>
+            </span>
           ) : null}
-        </Flex>
+        </div>
       ))}
-    </Flex>
+    </div>
   );
 }

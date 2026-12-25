@@ -1,4 +1,11 @@
-import { Box, Flex, Table, Text } from "@chakra-ui/react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import type { RetentionResult } from "../../lib/analytics/retention";
 import { ChartCard } from "../charts/ChartCard";
 import { SEQUENTIAL_BLUE, sequentialBlue } from "../charts/palette";
@@ -25,10 +32,10 @@ export function RetentionGrid({ retention }: RetentionGridProps) {
         title="Weekly retention cohorts"
         help="Share of each week's new users who come back in later weeks."
       >
-        <Text fontSize="sm" color="fg.muted">
+        <p className="text-sm text-muted-foreground">
           Retention needs at least two calendar weeks of data — widen the date
           range (e.g. “Last month”) to populate the cohort grid.
-        </Text>
+        </p>
       </ChartCard>
     );
   }
@@ -54,105 +61,76 @@ export function RetentionGrid({ retention }: RetentionGridProps) {
         </>
       }
     >
-      <Box overflowX="auto">
-        <Table.Root size="sm">
-          <Table.Header>
-            <Table.Row>
-              <Table.ColumnHeader
-                fontSize="2xs"
-                fontFamily="mono"
-                textTransform="uppercase"
-                letterSpacing="0.05em"
-                color="fg.subtle"
-              >
+      <div className="overflow-x-auto">
+        <Table className="text-sm">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
                 Cohort week
-              </Table.ColumnHeader>
-              <Table.ColumnHeader
-                textAlign="right"
-                fontSize="2xs"
-                fontFamily="mono"
-                textTransform="uppercase"
-                letterSpacing="0.05em"
-                color="fg.subtle"
-              >
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
                 Users
-              </Table.ColumnHeader>
+              </TableHead>
               {offsets.map((offset) => (
-                <Table.ColumnHeader
+                <TableHead
                   key={offset}
-                  textAlign="center"
-                  fontSize="2xs"
-                  fontFamily="mono"
-                  color="fg.subtle"
+                  className="text-center font-mono text-[10px] text-muted-foreground/70"
                 >
                   W{offset}
-                </Table.ColumnHeader>
+                </TableHead>
               ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {cohorts.map((cohort) => (
-              <Table.Row key={cohort.cohortWeek}>
-                <Table.Cell fontFamily="mono" fontSize="xs" whiteSpace="nowrap">
+              <TableRow key={cohort.cohortWeek}>
+                <TableCell className="font-mono text-xs whitespace-nowrap">
                   {cohort.cohortWeek}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="right"
-                  fontFamily="mono"
-                  fontSize="xs"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
-                >
+                </TableCell>
+                <TableCell className="text-right font-mono text-xs tabular-nums">
                   {formatCount(cohort.size)}
-                </Table.Cell>
+                </TableCell>
                 {offsets.map((offset) => {
                   const cell = cohort.cells[offset];
                   if (!cell || !cell.observed) {
-                    return <Table.Cell key={offset} />;
+                    return <TableCell key={offset} />;
                   }
                   return (
-                    <Table.Cell
+                    <TableCell
                       key={offset}
-                      textAlign="center"
-                      fontSize="xs"
-                      fontFamily="mono"
-                      minW="44px"
+                      className="min-w-[44px] text-center font-mono text-xs tabular-nums"
                       style={{
                         backgroundColor: sequentialBlue(cell.rate),
                         color: cell.rate > 0.5 ? "white" : undefined,
-                        fontVariantNumeric: "tabular-nums",
                       }}
                       title={`${cell.activeUsers} of ${cohort.size} users active ${offset === 0 ? "in their joining week" : `${offset} week${offset > 1 ? "s" : ""} later`}`}
                     >
                       {(cell.rate * 100).toFixed(0)}%
-                    </Table.Cell>
+                    </TableCell>
                   );
                 })}
-              </Table.Row>
+              </TableRow>
             ))}
-          </Table.Body>
-        </Table.Root>
-      </Box>
-      <Flex align="center" gap={2} mt={3}>
-        <Text fontSize="2xs" color="fg.subtle">
-          0%
-        </Text>
-        <Box
-          h="8px"
-          w="120px"
-          borderRadius="full"
+          </TableBody>
+        </Table>
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        <span className="text-[10px] text-muted-foreground/70">0%</span>
+        <div
+          className="h-2 w-[120px] rounded-full"
           style={{
             background: `linear-gradient(90deg, ${SEQUENTIAL_BLUE.from}, ${SEQUENTIAL_BLUE.to})`,
           }}
         />
-        <Text fontSize="2xs" color="fg.subtle">
+        <span className="text-[10px] text-muted-foreground/70">
           100% retained
-        </Text>
+        </span>
         {truncated ? (
-          <Text fontSize="2xs" color="fg.subtle" ml={2}>
+          <span className="ml-2 text-[10px] text-muted-foreground/70">
             · showing the first {MAX_OFFSET_COLUMNS} weeks of each cohort
-          </Text>
+          </span>
         ) : null}
-      </Flex>
+      </div>
     </ChartCard>
   );
 }

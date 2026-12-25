@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Flex, Heading, SimpleGrid, Text } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import type { DailyMetrics } from "../../lib/analytics/daily";
 import type { SummaryStats } from "../../lib/analytics/aggregations";
@@ -45,12 +44,10 @@ export function CostLatencySection({
   const tokenBins = useMemo(() => binValues(tokens, 30), [tokens]);
 
   return (
-    <Flex direction="column" gap={6}>
-      <Box>
-        <Heading as="h3" size="md" mb={3}>
-          Cost
-        </Heading>
-        <Flex direction="column" gap={3}>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h3 className="mb-3 text-base font-semibold">Cost</h3>
+        <div className="flex flex-col gap-3">
           <InfoCallout title="How is cost calculated?">
             Cost is the total LLM spend per trace as reported by Langfuse
             (totalCost). It includes all generation steps within the trace
@@ -58,7 +55,7 @@ export function CostLatencySection({
             shows the worst-case for most users; median is less sensitive to
             outlier-heavy traces.
           </InfoCallout>
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Cost distribution"
               help="Per-trace LLM cost across the window."
@@ -68,7 +65,7 @@ export function CostLatencySection({
                 worth opening in the Trace Explorer."
             >
               {stats.costCount ? (
-                <Flex direction="column" gap={3}>
+                <div className="flex flex-col gap-3">
                   <StatCards
                     items={[
                       {
@@ -88,11 +85,11 @@ export function CostLatencySection({
                     bins={costBins}
                     edgeFormatter={(v) => `$${v.toFixed(4)}`}
                   />
-                </Flex>
+                </div>
               ) : (
-                <Text fontSize="sm" color="fg.muted">
+                <p className="text-sm text-muted-foreground">
                   No cost data available.
-                </Text>
+                </p>
               )}
             </ChartCard>
             {daily.length ? (
@@ -122,22 +119,20 @@ export function CostLatencySection({
                 />
               </ChartCard>
             ) : null}
-          </SimpleGrid>
-        </Flex>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      <Box>
-        <Heading as="h3" size="md" mb={3}>
-          Latency
-        </Heading>
-        <Flex direction="column" gap={3}>
+      <div>
+        <h3 className="mb-3 text-base font-semibold">Latency</h3>
+        <div className="flex flex-col gap-3">
           <InfoCallout title="What does latency measure?">
             Latency is the wall-clock time from request receipt to final
             response, as recorded by Langfuse. It includes LLM inference, tool
             execution, retries, and any network overhead. p95 is a good proxy
             for worst-case user experience.
           </InfoCallout>
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Latency distribution"
               help="Per-trace response time across the window."
@@ -146,7 +141,7 @@ export function CostLatencySection({
                 retry loop) rather than general slowness."
             >
               {stats.latencyCount ? (
-                <Flex direction="column" gap={3}>
+                <div className="flex flex-col gap-3">
                   <StatCards
                     items={[
                       {
@@ -175,11 +170,11 @@ export function CostLatencySection({
                     bins={latencyBins}
                     edgeFormatter={(v) => `${v.toFixed(1)}s`}
                   />
-                </Flex>
+                </div>
               ) : (
-                <Text fontSize="sm" color="fg.muted">
+                <p className="text-sm text-muted-foreground">
                   No latency data available.
-                </Text>
+                </p>
               )}
             </ChartCard>
             {daily.length ? (
@@ -209,15 +204,13 @@ export function CostLatencySection({
                 />
               </ChartCard>
             ) : null}
-          </SimpleGrid>
-        </Flex>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      <Box>
-        <Heading as="h3" size="md" mb={3}>
-          Tokens
-        </Heading>
-        <Flex direction="column" gap={3}>
+      <div>
+        <h3 className="mb-3 text-base font-semibold">Tokens</h3>
+        <div className="flex flex-col gap-3">
           <InfoCallout title="What do token counts include?">
             Tokens are the per-turn total (input + output) summed across every
             LLM call in the turn, as reported in the model&apos;s usage
@@ -225,7 +218,7 @@ export function CostLatencySection({
             they surface prompt bloat that cost alone can hide when model prices
             change. Traces without usage metadata are excluded.
           </InfoCallout>
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Tokens per trace"
               help="Total LLM tokens consumed by each turn."
@@ -235,7 +228,7 @@ export function CostLatencySection({
                 tail rather than retry loops."
             >
               {tokens.length ? (
-                <Flex direction="column" gap={3}>
+                <div className="flex flex-col gap-3">
                   <StatCards
                     items={[
                       {
@@ -258,11 +251,11 @@ export function CostLatencySection({
                     bins={tokenBins}
                     edgeFormatter={(v) => formatCompact(v)}
                   />
-                </Flex>
+                </div>
               ) : (
-                <Text fontSize="sm" color="fg.muted">
+                <p className="text-sm text-muted-foreground">
                   No token data available.
-                </Text>
+                </p>
               )}
             </ChartCard>
             {daily.length && tokens.length ? (
@@ -293,9 +286,9 @@ export function CostLatencySection({
                 />
               </ChartCard>
             ) : null}
-          </SimpleGrid>
-        </Flex>
-      </Box>
-    </Flex>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

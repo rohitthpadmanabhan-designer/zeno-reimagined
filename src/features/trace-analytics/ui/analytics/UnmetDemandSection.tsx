@@ -6,7 +6,14 @@
 
 import { useMemo } from "react";
 import { Link } from "@/src/shared/lib/router";
-import { Box, Flex, Table, Text } from "@chakra-ui/react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { ChartCard } from "../charts/ChartCard";
 import { OUTCOME_COLORS, OUTCOME_LABELS } from "../charts/palette";
 import { StatCards } from "../primitives/StatCards";
@@ -23,7 +30,7 @@ export function UnmetDemandSection({ rows }: UnmetDemandSectionProps) {
   const demand = useMemo(() => computeUnmetDemand(rows), [rows]);
 
   return (
-    <Flex direction="column" gap={4}>
+    <div className="flex flex-col gap-4">
       <StatCards
         items={[
           {
@@ -67,91 +74,80 @@ export function UnmetDemandSection({ rows }: UnmetDemandSectionProps) {
         }
       >
         {demand.topPrompts.length === 0 ? (
-          <Text fontSize="sm" color="fg.subtle" py={4}>
+          <p className="py-4 text-sm text-muted-foreground/70">
             Nothing unserved in this window — every turn ended in an answer.
-          </Text>
+          </p>
         ) : (
-          <Box overflowX="auto">
-            <Table.Root size="sm" striped>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+          <div className="overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Prompt
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    color="fg.subtle"
-                    fontWeight="normal"
-                    textAlign="right"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Turns
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    color="fg.subtle"
-                    fontWeight="normal"
-                    textAlign="right"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Users
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Top outcome
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Open
-                  </Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {demand.topPrompts.map((item) => (
-                  <Table.Row key={item.normalized}>
-                    <Table.Cell maxW="480px">
-                      <Text fontSize="sm" lineClamp={2} title={item.prompt}>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {demand.topPrompts.map((item, idx) => (
+                  <TableRow
+                    key={item.normalized}
+                    className={idx % 2 === 1 ? "bg-muted/20" : undefined}
+                  >
+                    <TableCell className="max-w-[480px]">
+                      <p className="line-clamp-2 text-sm" title={item.prompt}>
                         {snippet(item.prompt, 160)}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell
-                      textAlign="right"
-                      style={{ fontVariantNumeric: "tabular-nums" }}
-                    >
+                      </p>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
                       {formatCount(item.count)}
-                    </Table.Cell>
-                    <Table.Cell
-                      textAlign="right"
-                      style={{ fontVariantNumeric: "tabular-nums" }}
-                    >
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
                       {formatCount(item.userCount)}
-                    </Table.Cell>
-                    <Table.Cell whiteSpace="nowrap">
-                      <Flex align="center" gap={1.5}>
-                        <Box
-                          w="8px"
-                          h="8px"
-                          borderRadius="2px"
-                          flexShrink={0}
-                          bg={
-                            OUTCOME_COLORS[
-                              OUTCOME_LABELS[item.topOutcome] ?? item.topOutcome
-                            ] ?? "border"
-                          }
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-[2px]"
+                          style={{
+                            backgroundColor:
+                              OUTCOME_COLORS[
+                                OUTCOME_LABELS[item.topOutcome] ??
+                                  item.topOutcome
+                              ] ?? "var(--color-border)",
+                          }}
                         />
-                        <Text fontSize="xs">
+                        <span className="text-xs">
                           {OUTCOME_LABELS[item.topOutcome] ?? item.topOutcome}
-                        </Text>
-                      </Flex>
-                    </Table.Cell>
-                    <Table.Cell whiteSpace="nowrap">
-                      <Link href={tabHref("traces", { prompt: item.prompt })}>
-                        <Text fontSize="sm" color="fg.link">
-                          Traces
-                        </Text>
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Link
+                        href={tabHref("traces", { prompt: item.prompt })}
+                        className="text-sm text-primary hover:underline"
+                      >
+                        Traces
                       </Link>
-                    </Table.Cell>
-                  </Table.Row>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </Table.Body>
-            </Table.Root>
-          </Box>
+              </TableBody>
+            </Table>
+          </div>
         )}
       </ChartCard>
-    </Flex>
+    </div>
   );
 }

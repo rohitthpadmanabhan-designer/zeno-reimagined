@@ -1,4 +1,9 @@
-import { Alert, Center, Spinner, Text, VStack } from "@chakra-ui/react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/src/shared/ui/coss/alert";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 
 /** Loading and error rendering for the page's queries; null once loaded. */
 export function QueryState({
@@ -10,27 +15,22 @@ export function QueryState({
 }) {
   if (error) {
     return (
-      <Alert.Root status="error" borderRadius="md" my={6}>
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>Could not load the benchmark results</Alert.Title>
-          <Alert.Description whiteSpace="pre-wrap">
-            {error.message}
-          </Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
+      <Alert variant="error" className="my-6 rounded-md">
+        <AlertTitle>Could not load the benchmark results</AlertTitle>
+        <AlertDescription className="whitespace-pre-wrap">
+          {error.message}
+        </AlertDescription>
+      </Alert>
     );
   }
   if (isLoading) {
     return (
-      <Center py={16}>
-        <VStack gap={2}>
-          <Spinner size="sm" />
-          <Text fontSize="sm" color="fg.subtle">
-            Loading the benchmark results…
-          </Text>
-        </VStack>
-      </Center>
+      <div className="flex flex-col items-center justify-center gap-2 py-16">
+        <Spinner className="size-4" />
+        <p className="text-sm text-muted-foreground">
+          Loading the benchmark results…
+        </p>
+      </div>
     );
   }
   return null;

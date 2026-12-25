@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { Box, Flex, Heading, Text } from "@chakra-ui/react";
 
 interface PageHeaderProps {
   /** Mono uppercase eyebrow, e.g. "Zeno API · per-turn aggregates". */
@@ -18,26 +17,15 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <Flex align="flex-start" justify="space-between" gap={4} wrap="wrap">
-      <Box maxW="3xl">
-        <Text
-          fontSize="2xs"
-          fontFamily="mono"
-          textTransform="uppercase"
-          letterSpacing="0.08em"
-          color="fg.subtle"
-          mb={1}
-        >
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="max-w-3xl">
+        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground/70">
           {eyebrow}
-        </Text>
-        <Heading size="lg" lineHeight="shorter">
-          {title}
-        </Heading>
-        <Text color="fg.muted" fontSize="sm" mt={1}>
-          {description}
-        </Text>
-      </Box>
-      {actions ? <Box flexShrink={0}>{actions}</Box> : null}
-    </Flex>
+        </p>
+        <h2 className="text-lg font-semibold leading-snug">{title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      </div>
+      {actions ? <div className="shrink-0">{actions}</div> : null}
+    </div>
   );
 }

@@ -12,7 +12,6 @@
  */
 
 import { useEffect, useMemo, useRef } from "react";
-import { Box, Button, Flex, Spinner, Tabs, Text } from "@chakra-ui/react";
 import {
   ArrowsClockwiseIcon,
   ArticleIcon,
@@ -22,6 +21,9 @@ import {
   TimerIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/src/shared/ui/coss/tabs";
 import { FiltersBar } from "./FiltersBar";
 import { InlineAlert } from "./primitives/InlineAlert";
 import { PageHeader } from "./primitives/PageHeader";
@@ -253,7 +255,7 @@ export function AnalyticsView() {
   const isLoading = analytics.status === "loading";
 
   return (
-    <Flex direction="column" gap={5}>
+    <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow={
           conversationGrain
@@ -266,35 +268,22 @@ export function AnalyticsView() {
           against the previous period of equal length."
       />
 
-      <Box
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="sm"
-        p={4}
-      >
+      <div className="rounded-sm border border-border bg-card p-4">
         <FiltersBar showGrain />
-        <Flex
-          gap={3}
-          mt={3}
-          align="center"
-          wrap="wrap"
-          fontSize="xs"
-          color="fg.muted"
-        >
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           {isLoading ? (
-            <Flex align="center" gap={2}>
-              <Spinner size="xs" color="primary.solid" />
-              <Text>
+            <div className="flex items-center gap-2">
+              <Spinner className="size-3.5 text-primary" />
+              <span>
                 Fetching traces… {formatCount(analytics.progress)} loaded
                 {users.status === "loading"
                   ? ` · users ${formatCount(users.progress)}`
                   : ""}
-              </Text>
-            </Flex>
+              </span>
+            </div>
           ) : analytics.fetchedAt ? (
             <>
-              <Text>
+              <span>
                 Data as of {new Date(analytics.fetchedAt).toLocaleTimeString()}{" "}
                 ·{" "}
                 {conversationGrain
@@ -304,7 +293,7 @@ export function AnalyticsView() {
                   ? ` (${formatCount(excludedCount)} internal/machine excluded)`
                   : ""}
                 {hasPrev ? "" : " · comparison window unavailable"}
-              </Text>
+              </span>
               <Button
                 size="xs"
                 variant="ghost"
@@ -315,8 +304,8 @@ export function AnalyticsView() {
               </Button>
             </>
           ) : null}
-        </Flex>
-      </Box>
+        </div>
+      </div>
 
       {!validRange ? (
         <InlineAlert
@@ -363,35 +352,35 @@ export function AnalyticsView() {
       ) : null}
 
       {rows.length > 0 ? (
-        <Tabs.Root defaultValue="overview" lazyMount>
-          <Tabs.List>
-            <Tabs.Trigger value="overview">
+        <Tabs defaultValue="overview">
+          <TabsList>
+            <TabsTab value="overview">
               <GaugeIcon size={16} />
               Overview
-            </Tabs.Trigger>
-            <Tabs.Trigger value="users">
+            </TabsTab>
+            <TabsTab value="users">
               <UsersThreeIcon size={16} />
               Users
-            </Tabs.Trigger>
-            <Tabs.Trigger value="signals">
+            </TabsTab>
+            <TabsTab value="signals">
               <PulseIcon size={16} />
               Signals
-            </Tabs.Trigger>
-            <Tabs.Trigger value="quality">
+            </TabsTab>
+            <TabsTab value="quality">
               <SealCheckIcon size={16} />
               Quality
-            </Tabs.Trigger>
-            <Tabs.Trigger value="performance">
+            </TabsTab>
+            <TabsTab value="performance">
               <TimerIcon size={16} />
               Performance
-            </Tabs.Trigger>
-            <Tabs.Trigger value="content">
+            </TabsTab>
+            <TabsTab value="content">
               <ArticleIcon size={16} />
               Content
-            </Tabs.Trigger>
-          </Tabs.List>
+            </TabsTab>
+          </TabsList>
 
-          <Tabs.Content value="overview">
+          <TabsPanel value="overview">
             <OverviewTab
               rows={rows}
               daily={daily}
@@ -406,11 +395,11 @@ export function AnalyticsView() {
               prevRangeLabel={`${formatReportDate(prevRange.startDate)} → ${formatReportDate(prevRange.endDate)}`}
               grain={grain}
             />
-          </Tabs.Content>
+          </TabsPanel>
 
           {/* Users and Signals always analyse turns: their metrics are defined
               on turns within conversations (see the module docstring). */}
-          <Tabs.Content value="users">
+          <TabsPanel value="users">
             <UsersTab
               rows={turnRows}
               segments={segments}
@@ -418,17 +407,17 @@ export function AnalyticsView() {
               emailByUserId={users.emailByUserId}
               firstSeenByUser={users.firstSeenByUser}
             />
-          </Tabs.Content>
+          </TabsPanel>
 
-          <Tabs.Content value="signals">
-            <Flex direction="column" gap={6}>
+          <TabsPanel value="signals">
+            <div className="flex flex-col gap-6">
               <JourneyFunnelSection rows={turnRows} />
               <UnmetDemandSection rows={turnRows} />
-            </Flex>
-          </Tabs.Content>
+            </div>
+          </TabsPanel>
 
-          <Tabs.Content value="quality">
-            <Flex direction="column" gap={6}>
+          <TabsPanel value="quality">
+            <div className="flex flex-col gap-6">
               <OutcomesSection
                 rows={rows}
                 prevRows={hasPrev ? prevRows : null}
@@ -436,25 +425,25 @@ export function AnalyticsView() {
                 turnRows={turnRows}
               />
               <ToolUsageSection rows={rows} />
-            </Flex>
-          </Tabs.Content>
+            </div>
+          </TabsPanel>
 
-          <Tabs.Content value="performance">
+          <TabsPanel value="performance">
             <CostLatencySection rows={rows} daily={daily} stats={stats} />
-          </Tabs.Content>
+          </TabsPanel>
 
-          <Tabs.Content value="content">
-            <Flex direction="column" gap={6}>
+          <TabsPanel value="content">
+            <div className="flex flex-col gap-6">
               <PromptSection rows={rows} />
               {/* Taxonomy tags from the pre-merge rows so the language axis can
                   compare the raw API value against independent detection. */}
               <TaxonomySection rows={taxonomyRows} />
               <StarterMixSection rows={rows} />
               <GnwUsageSection rows={rows} />
-            </Flex>
-          </Tabs.Content>
-        </Tabs.Root>
+            </div>
+          </TabsPanel>
+        </Tabs>
       ) : null}
-    </Flex>
+    </div>
   );
 }

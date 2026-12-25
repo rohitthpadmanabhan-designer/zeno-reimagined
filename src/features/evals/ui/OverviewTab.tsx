@@ -10,7 +10,6 @@
  */
 
 import { useMemo } from "react";
-import { Flex, Grid, SimpleGrid, Text } from "@chakra-ui/react";
 import { accuracyBreakdown, PRIMARY_DIMENSIONS } from "../lib/attribution";
 import { bucketRates } from "../lib/buckets";
 import { isInfoOnly } from "../lib/checks";
@@ -139,27 +138,21 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
   );
 
   return (
-    <Flex direction="column" gap={4}>
-      <Text
-        fontSize="2xs"
-        fontFamily="mono"
-        textTransform="uppercase"
-        letterSpacing="0.14em"
-        color="#0F766E"
-      >
+    <div className="flex flex-col gap-4">
+      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0F766E]">
         Offline eval · attempted-answer accuracy ·{" "}
         {set === "gold" ? "GOLD regression set" : "CHALLENGE quality set"}
-      </Text>
-      <Flex gap={3} align="center" wrap="wrap">
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
         <SetSwitcher value={set} onChange={onSetChange} />
         {headlineRun ? <RunTierBadge run={headlineRun} /> : null}
         {headlineRun ? (
-          <Text fontSize="xs" color="fg.subtle">
+          <span className="text-xs text-muted-foreground/70">
             {headlineRun.runId} — {fmtRunDate(headlineRun.started)} · build
             &quot;{headlineRun.build}&quot; · {seriesLabel(headlineRun)}
-          </Text>
+          </span>
         ) : null}
-      </Flex>
+      </div>
 
       <QueryState
         isLoading={
@@ -185,7 +178,7 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
 
       {breakdown ? (
         <>
-          <SimpleGrid columns={{ base: 2, md: 4, lg: 7 }} gap={3}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
             <KpiCard
               label="Pass rate"
               value={fmtPct(
@@ -214,13 +207,13 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
                 hint={`${breakdown.byDimension[dimension]} cases`}
               />
             ))}
-          </SimpleGrid>
+          </div>
           {breakdown.error || breakdown.uncovered ? (
-            <Text fontSize="xs" color="fg.subtle">
+            <p className="text-xs text-muted-foreground/70">
               Excluded from the flow: {breakdown.error} errored,{" "}
               {breakdown.uncovered} uncovered rows (still in the headline
               denominator, matching the HTML reports).
-            </Text>
+            </p>
           ) : null}
 
           {set === "gold" ? (
@@ -228,14 +221,10 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
               title="Overall outcome by failure dimension"
               description="Every scored case either passes — clearing every check that applied to it — or is attributed to the first stage it failed, in scope-first order. The green body is the cases still passing so far; each stage's failures peel off in sequence, and what survives every stage is the pass rate. Categories are mutually exclusive, so the segments sum to all scored cases."
             >
-              <Grid
-                templateColumns={{ base: "1fr", xl: "minmax(0, 1fr) 24rem" }}
-                gap={8}
-                alignItems="start"
-              >
+              <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
                 <DimensionSankey breakdown={breakdown} />
                 <DefinitionsList rows={dimensionKey} />
-              </Grid>
+              </div>
             </ChartCard>
           ) : null}
         </>
@@ -268,14 +257,10 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
           }
         >
           {set === "challenge" ? (
-            <Grid
-              templateColumns={{ base: "1fr", xl: "minmax(0, 1fr) 24rem" }}
-              gap={8}
-              alignItems="start"
-            >
+            <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
               <TypeBars rows={byType} />
               <DefinitionsList rows={dimensionKey} />
-            </Grid>
+            </div>
           ) : (
             <TypeBars rows={byType} />
           )}
@@ -287,16 +272,12 @@ export function OverviewTab({ set, onSetChange }: OverviewTabProps) {
           title="Coverage matrix (type × dimension)"
           description="Whether each query type can be MEASURED in each failure dimension at all, from the harness's own implied-check logic — independent of any run. A rate is only as trustworthy as this matrix says: a GAP cell means failures of that kind would go unseen for that type. Hover a cell for the raw counts."
         >
-          <Grid
-            templateColumns={{ base: "1fr", xl: "minmax(0, 1fr) 24rem" }}
-            gap={8}
-            alignItems="start"
-          >
+          <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <CoverageMatrixGrid rows={matrix} />
             <DefinitionsList title="How to read it" rows={matrixKey} />
-          </Grid>
+          </div>
         </ChartCard>
       ) : null}
-    </Flex>
+    </div>
   );
 }

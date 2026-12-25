@@ -6,7 +6,6 @@
  * the public gnw-gold-evals repo, fetched straight from GitHub raw.
  */
 
-import { Box, Tabs } from "@chakra-ui/react";
 import {
   ChartLineUpIcon,
   ExamIcon,
@@ -14,6 +13,7 @@ import {
   TargetIcon,
 } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "@/src/shared/lib/router";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/src/shared/ui/coss/tabs";
 import type { EvalSet } from "../model/types";
 import { EVALS_DATA_BRANCH } from "../api/github";
 import { CoverageTab } from "./CoverageTab";
@@ -40,54 +40,49 @@ export function EvalsScreen() {
     router.replace(tabHref(tab, params), { scroll: false });
   }
 
-  function handleTabChange(details: { value: string }) {
-    if (!isEvalsTab(details.value)) return;
+  function handleTabChange(value: string) {
+    if (!isEvalsTab(value)) return;
     // Keep the set selection across tabs; drop the run deep link.
-    navigate(details.value, { set: setParam ?? undefined });
+    navigate(value, { set: setParam ?? undefined });
   }
 
   return (
-    <Box p={{ base: 4, lg: 6 }} maxW="1560px">
-      <Box mb={4}>
+    <div className="max-w-[1560px] p-4 lg:p-6">
+      <div className="mb-4">
         <InlineAlert
           status="info"
           title="Reads the public gnw-gold-evals ledger"
           message={`Data comes from committed artefacts on branch "${EVALS_DATA_BRANCH}" of github.com/wri/gnw-gold-evals, cached ~5 minutes by GitHub raw. New runs appear once they are pushed.`}
         />
-      </Box>
+      </div>
 
-      <Tabs.Root
-        value={activeTab}
-        onValueChange={handleTabChange}
-        lazyMount
-        variant="enclosed"
-      >
-        <Tabs.List mb={4}>
-          <Tabs.Trigger value="overview">
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <TabsList className="mb-4">
+          <TabsTab value="overview">
             <ExamIcon size={16} />
             Overview
-          </Tabs.Trigger>
-          <Tabs.Trigger value="trends">
+          </TabsTab>
+          <TabsTab value="trends">
             <ChartLineUpIcon size={16} />
             Trends
-          </Tabs.Trigger>
-          <Tabs.Trigger value="runs">
+          </TabsTab>
+          <TabsTab value="runs">
             <ListChecksIcon size={16} />
             Runs
-          </Tabs.Trigger>
-          <Tabs.Trigger value="coverage">
+          </TabsTab>
+          <TabsTab value="coverage">
             <TargetIcon size={16} />
             Coverage
-          </Tabs.Trigger>
-        </Tabs.List>
+          </TabsTab>
+        </TabsList>
 
-        <Tabs.Content value="overview">
+        <TabsPanel value="overview">
           <OverviewTab
             set={activeSet}
             onSetChange={(nextSet) => navigate("overview", { set: nextSet })}
           />
-        </Tabs.Content>
-        <Tabs.Content value="trends">
+        </TabsPanel>
+        <TabsPanel value="trends">
           <TrendsTab
             set={activeSet}
             onSetChange={(set) => navigate("trends", { set })}
@@ -95,8 +90,8 @@ export function EvalsScreen() {
               navigate("runs", { set: activeSet, run: runId })
             }
           />
-        </Tabs.Content>
-        <Tabs.Content value="runs">
+        </TabsPanel>
+        <TabsPanel value="runs">
           <RunsTab
             set={activeSet}
             onSetChange={(set) => navigate("runs", { set })}
@@ -105,14 +100,14 @@ export function EvalsScreen() {
               navigate("runs", { set: activeSet, run: runId })
             }
           />
-        </Tabs.Content>
-        <Tabs.Content value="coverage">
+        </TabsPanel>
+        <TabsPanel value="coverage">
           <CoverageTab
             set={activeSet}
             onSetChange={(set) => navigate("coverage", { set })}
           />
-        </Tabs.Content>
-      </Tabs.Root>
-    </Box>
+        </TabsPanel>
+      </Tabs>
+    </div>
   );
 }

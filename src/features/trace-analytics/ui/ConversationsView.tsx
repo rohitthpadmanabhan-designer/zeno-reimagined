@@ -4,19 +4,6 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@/src/shared/lib/router";
-import { useRouter, useSearchParams } from "@/src/shared/lib/router";
-import {
-  Box,
-  Button,
-  Flex,
-  Input,
-  Link as ChakraLink,
-  Spinner,
-  Table,
-  Tag,
-  Text,
-} from "@chakra-ui/react";
 import {
   ArrowsClockwiseIcon,
   ArrowSquareOutIcon,
@@ -25,6 +12,20 @@ import {
   DownloadSimpleIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
+import { Link, useRouter, useSearchParams } from "@/src/shared/lib/router";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { FiltersBar } from "./FiltersBar";
 import { tabHref } from "./links";
 import { InlineAlert } from "./primitives/InlineAlert";
@@ -197,7 +198,7 @@ export function ConversationsView() {
   const filterEmail = userFilter ? users.emailByUserId?.get(userFilter) : null;
 
   return (
-    <Flex direction="column" gap={5}>
+    <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow="Zeno API · session threads"
         title="Conversation Browser"
@@ -206,18 +207,12 @@ export function ConversationsView() {
           Threads UI or straight into the Trace Explorer."
       />
 
-      <Box
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="sm"
-        p={4}
-      >
+      <div className="rounded-sm border border-border bg-card p-4">
         <FiltersBar />
-        <Flex gap={3} mt={4} wrap="wrap" align="center">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <Input
             size="sm"
-            width="280px"
+            className="w-[280px]"
             placeholder="Search first prompts…"
             value={search}
             onChange={(e) => {
@@ -226,16 +221,17 @@ export function ConversationsView() {
             }}
           />
           {userFilter ? (
-            <Tag.Root size="md" colorPalette="primary" variant="subtle">
-              <Tag.Label>User: {filterEmail ?? userFilter}</Tag.Label>
-              <Tag.EndElement>
-                <Tag.CloseTrigger
-                  onClick={() => router.replace(tabHref("conversations"))}
-                >
-                  <XIcon />
-                </Tag.CloseTrigger>
-              </Tag.EndElement>
-            </Tag.Root>
+            <Badge variant="info" className="gap-1.5">
+              <span>User: {filterEmail ?? userFilter}</span>
+              <button
+                type="button"
+                aria-label="Clear user filter"
+                onClick={() => router.replace(tabHref("conversations"))}
+                className="cursor-pointer rounded-xs hover:opacity-75"
+              >
+                <XIcon size={12} />
+              </button>
+            </Badge>
           ) : null}
           {rows.length ? (
             <Button size="sm" variant="outline" onClick={handleDownloadCsv}>
@@ -243,17 +239,17 @@ export function ConversationsView() {
               CSV ({formatCount(rows.length)})
             </Button>
           ) : null}
-          <Box flex="1" />
+          <div className="flex-1" />
           {store.status === "loading" ? (
-            <Flex align="center" gap={2} fontSize="xs" color="fg.muted">
-              <Spinner size="xs" color="primary.solid" />
-              <Text>Fetching… {formatCount(store.progress)} sessions</Text>
-            </Flex>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Spinner className="size-3.5 text-primary" />
+              <span>Fetching… {formatCount(store.progress)} sessions</span>
+            </div>
           ) : store.fetchedAt ? (
-            <Flex align="center" gap={1} fontSize="xs" color="fg.muted">
-              <Text>
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span>
                 Data as of {new Date(store.fetchedAt).toLocaleTimeString()}
-              </Text>
+              </span>
               <Button
                 size="xs"
                 variant="ghost"
@@ -262,10 +258,10 @@ export function ConversationsView() {
                 <ArrowsClockwiseIcon />
                 Refresh
               </Button>
-            </Flex>
+            </div>
           ) : null}
-        </Flex>
-      </Box>
+        </div>
+      </div>
 
       {store.status === "error" && store.error ? (
         <InlineAlert
@@ -281,13 +277,13 @@ export function ConversationsView() {
           message="No sessions found for the selected window/filters."
         />
       ) : rows.length > 0 ? (
-        <Box>
-          <Flex justify="space-between" align="center" mb={2}>
-            <Text fontWeight="semibold">
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-semibold">
               {formatCount(rows.length)} conversation threads
-            </Text>
+            </p>
             {pageCount > 1 ? (
-              <Flex gap={2} align="center" fontSize="sm">
+              <div className="flex items-center gap-2 text-sm">
                 <Button
                   size="xs"
                   variant="outline"
@@ -296,9 +292,9 @@ export function ConversationsView() {
                 >
                   Prev
                 </Button>
-                <Text color="fg.muted">
+                <span className="text-muted-foreground">
                   Page {safePage + 1} / {pageCount}
-                </Text>
+                </span>
                 <Button
                   size="xs"
                   variant="outline"
@@ -307,131 +303,116 @@ export function ConversationsView() {
                 >
                   Next
                 </Button>
-              </Flex>
+              </div>
             ) : null}
-          </Flex>
-          <Box
-            bg="bg.panel"
-            borderWidth="1px"
-            borderColor="border"
-            borderRadius="sm"
-            overflowX="auto"
-          >
-            <Table.Root size="sm" striped>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader
-                    cursor="pointer"
+          </div>
+          <div className="overflow-x-auto rounded-sm border border-border bg-card">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead
+                    className="cursor-pointer font-normal text-muted-foreground/70"
                     onClick={() => toggleSort("first")}
-                    color="fg.subtle"
-                    fontWeight="normal"
                   >
-                    <Flex align="center" gap={1}>
+                    <div className="flex items-center gap-1">
                       Started {sortIndicator("first")}
-                    </Flex>
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    cursor="pointer"
+                    </div>
+                  </TableHead>
+                  <TableHead
+                    className="cursor-pointer font-normal text-muted-foreground/70"
                     onClick={() => toggleSort("last")}
-                    color="fg.subtle"
-                    fontWeight="normal"
                   >
-                    <Flex align="center" gap={1}>
+                    <div className="flex items-center gap-1">
                       Last activity {sortIndicator("last")}
-                    </Flex>
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    cursor="pointer"
-                    textAlign="right"
+                    </div>
+                  </TableHead>
+                  <TableHead
+                    className="cursor-pointer text-right font-normal text-muted-foreground/70"
                     onClick={() => toggleSort("turns")}
-                    color="fg.subtle"
-                    fontWeight="normal"
                   >
-                    <Flex align="center" gap={1} justify="flex-end">
+                    <div className="flex items-center justify-end gap-1">
                       Turns {sortIndicator("turns")}
-                    </Flex>
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                    </div>
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     User
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     First prompt
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Open
-                  </Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {pageRows.map((row) => {
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageRows.map((row, idx) => {
                   const email = users.emailByUserId?.get(row.userId);
                   return (
-                    <Table.Row key={row.sessionId}>
-                      <Table.Cell
-                        fontFamily="mono"
-                        fontSize="xs"
-                        whiteSpace="nowrap"
-                      >
+                    <TableRow
+                      key={row.sessionId}
+                      className={idx % 2 === 1 ? "bg-muted/20" : undefined}
+                    >
+                      <TableCell className="font-mono text-xs whitespace-nowrap">
                         {formatTimestamp(row.firstTimestamp)}
-                      </Table.Cell>
-                      <Table.Cell
-                        fontFamily="mono"
-                        fontSize="xs"
-                        whiteSpace="nowrap"
-                      >
+                      </TableCell>
+                      <TableCell className="font-mono text-xs whitespace-nowrap">
                         {formatTimestamp(row.lastTimestamp)}
-                      </Table.Cell>
-                      <Table.Cell textAlign="right">{row.turnCount}</Table.Cell>
-                      <Table.Cell maxW="200px">
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {row.turnCount}
+                      </TableCell>
+                      <TableCell className="max-w-[200px]">
                         <Link
                           href={tabHref("conversations", { user: row.userId })}
                           title={email ?? row.userId}
                         >
-                          <Text
-                            fontSize="xs"
-                            color="fg.link"
-                            lineClamp={1}
-                            fontFamily={email ? undefined : "mono"}
+                          <span
+                            className={cn(
+                              "line-clamp-1 text-xs text-primary hover:underline",
+                              !email && "font-mono"
+                            )}
                           >
                             {email ?? row.userId}
-                          </Text>
+                          </span>
                         </Link>
-                      </Table.Cell>
-                      <Table.Cell maxW="420px">
-                        <Text fontSize="sm" lineClamp={2}>
+                      </TableCell>
+                      <TableCell className="max-w-[420px]">
+                        <p className="line-clamp-2 text-sm">
                           {snippet(row.firstPrompt, 160)}
-                        </Text>
-                      </Table.Cell>
-                      <Table.Cell whiteSpace="nowrap">
-                        <Flex gap={3} fontSize="sm">
-                          <ChakraLink
+                        </p>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <div className="flex gap-3 text-sm">
+                          <a
                             href={`${threadUrlFor(row.environment)}/${row.sessionId}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            color="fg.link"
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
                           >
                             GNW <ArrowSquareOutIcon />
-                          </ChakraLink>
+                          </a>
                           <Link
                             href={tabHref("traces", { session: row.sessionId })}
+                            className="text-primary hover:underline"
                           >
-                            <Text color="fg.link">Traces</Text>
+                            Traces
                           </Link>
-                        </Flex>
-                      </Table.Cell>
-                    </Table.Row>
+                        </div>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </Table.Body>
-            </Table.Root>
-          </Box>
-        </Box>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
       ) : store.status === "loading" ? null : (
         <InlineAlert
           status="info"
           message="Sessions load automatically for the selected window — adjust the filters above."
         />
       )}
-    </Flex>
+    </div>
   );
 }

@@ -1,14 +1,4 @@
 import type { ReactNode, Ref } from "react";
-import {
-  chakra,
-  Box,
-  Flex,
-  Grid,
-  HStack,
-  Link as ChakraLink,
-  NativeSelect,
-  Text,
-} from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
 import type { BenchmarkPage, Count, UseCaseResult } from "../../model/types";
 import { failureBreakdown, failurePhrase } from "../../lib/failures";
@@ -49,37 +39,31 @@ function CountBars({
   readonly total: number;
 }) {
   return (
-    <Box minW={0}>
-      <Flex mb={2} gap={2} justify="space-between" align="baseline" wrap="wrap">
+    <div className="min-w-0">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <Caption>{title}</Caption>
         {aside}
-      </Flex>
-      <Box display="grid" gap={1.5}>
+      </div>
+      <div className="grid gap-1.5">
         {counts.map((c) => (
-          <Grid
+          <div
             key={c.key}
-            templateColumns="minmax(0, 9rem) minmax(0, 1fr) 2.5rem"
-            gap={2}
-            alignItems="center"
-            fontSize="xs"
+            className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs"
           >
-            <Text truncate title={c.label}>
+            <span className="truncate" title={c.label}>
               {c.label}
-            </Text>
-            <Box h="6px" bg="bg.muted" borderRadius="full" overflow="hidden">
-              <Box
-                h="100%"
-                bg="primary.solid"
-                w={pct(share(c.count, total) ?? 0)}
+            </span>
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full bg-primary"
+                style={{ width: pct(share(c.count, total) ?? 0) }}
               />
-            </Box>
-            <Text textAlign="right" fontVariantNumeric="tabular-nums">
-              {c.count}
-            </Text>
-          </Grid>
+            </div>
+            <span className="text-right tabular-nums">{c.count}</span>
+          </div>
         ))}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -90,22 +74,16 @@ function MixChips({ uc }: { readonly uc: UseCaseResult }) {
     ...uc.composition.places.slice(0, 2),
   ];
   return (
-    <HStack gap={1.5} wrap="wrap">
+    <div className="flex flex-wrap items-center gap-1.5">
       {chips.map((c) => (
-        <Text
-          as="span"
+        <span
           key={c.key}
-          fontSize="2xs"
-          px={1.5}
-          py={0.5}
-          borderRadius="sm"
-          bg="bg.muted"
-          color="fg.muted"
+          className="rounded-sm bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
         >
           {c.label} <b>{pct(share(c.count, uc.stats.total))}</b>
-        </Text>
+        </span>
       ))}
-    </HStack>
+    </div>
   );
 }
 
@@ -127,44 +105,41 @@ function UseCaseDetail({
   const { total } = uc.stats;
   return (
     <DetailPanel ref={detailRef}>
-      <Flex align="center" gap={3} wrap="wrap" mb={3}>
-        <chakra.label htmlFor="uc-pick" fontSize="sm" color="fg.muted">
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <label htmlFor="uc-pick" className="text-sm text-muted-foreground">
           Showing
-        </chakra.label>
-        <NativeSelect.Root size="sm" width="auto" minW="16rem">
-          <NativeSelect.Field
-            id="uc-pick"
-            value={uc.key}
-            onChange={(e) => onPick(e.target.value)}
-          >
-            {all.map((u) => (
-              <option key={u.key} value={u.key}>
-                {u.key}: {u.label}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-        <Text fontSize="sm" color="fg.subtle">
+        </label>
+        <select
+          id="uc-pick"
+          className="h-8 min-w-64 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          value={uc.key}
+          onChange={(e) => onPick(e.target.value)}
+        >
+          {all.map((u) => (
+            <option key={u.key} value={u.key}>
+              {u.key}: {u.label}
+            </option>
+          ))}
+        </select>
+        <span className="text-sm text-muted-foreground/70">
           {total} questions
-        </Text>
-      </Flex>
+        </span>
+      </div>
       <ReliabilitySentence subject={<b>{uc.label}</b>} stats={uc.stats} />
-      <Text fontSize="sm" color="fg.muted" mt={1}>
+      <p className="mt-1 text-sm text-muted-foreground">
         {mixSentence(uc)}
         {wrongAnswers(uc)}
-      </Text>
-      <Grid
-        mt={4}
-        gap={5}
-        templateColumns={{ base: "1fr", md: "repeat(3, minmax(0, 1fr))" }}
-      >
+      </p>
+      <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
         <CountBars
           title="Question types"
           aside={
-            <ChakraLink asChild color="primary.solid" fontSize="xs">
-              <Link href={methodologyHref}>Why question types? →</Link>
-            </ChakraLink>
+            <Link
+              href={methodologyHref}
+              className="text-xs text-primary hover:underline"
+            >
+              Why question types? →
+            </Link>
           }
           counts={uc.composition.types}
           total={total}
@@ -179,25 +154,26 @@ function UseCaseDetail({
           counts={uc.composition.datasets}
           total={total}
         />
-      </Grid>
-      <Flex mt={4} gap={4} wrap="wrap" fontSize="xs" color="fg.muted">
+      </div>
+      <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
         <TierFacts stats={uc.stats} />
         {uc.composition.synthetic ? (
-          <Text as="span">
+          <span>
             Synthetic (from user stories) <b>{uc.composition.synthetic}</b>
-          </Text>
+          </span>
         ) : null}
         {uc.stats.errors ? (
-          <Text as="span">
+          <span>
             Errored <b>{uc.stats.errors}</b>
-          </Text>
+          </span>
         ) : null}
-        <ChakraLink asChild color="primary.solid">
-          <Link href={questionsHref(uc.key)}>
-            See these {total} questions in All questions →
-          </Link>
-        </ChakraLink>
-      </Flex>
+        <Link
+          href={questionsHref(uc.key)}
+          className="text-primary hover:underline"
+        >
+          See these {total} questions in All questions →
+        </Link>
+      </div>
     </DetailPanel>
   );
 }
@@ -239,10 +215,10 @@ export function UseCasesSection({
         methodologyHref={methodologyHref}
         detailRef={detailRef}
       />
-      <Box mt={4} mb={2}>
+      <div className="mt-4 mb-2">
         <TierLegend />
-      </Box>
-      <Box display="grid" gap={2}>
+      </div>
+      <div className="grid gap-2">
         {ordered.map((uc) => {
           const isSelected = uc.key === selected.key;
           return (
@@ -256,24 +232,25 @@ export function UseCasesSection({
               value={pct(uc.stats.everyTime)}
               caption="every time"
             >
-              <Box display="grid" gap={2}>
+              <div className="grid gap-2">
                 <TierBar group={uc} hover={hover} />
-                <Flex justify="space-between" align="center" gap={3}>
+                <div className="flex items-center justify-between gap-3">
                   <MixChips uc={uc} />
-                  <Text
-                    as="span"
-                    fontSize="xs"
-                    color={isSelected ? "fg.muted" : "primary.solid"}
-                    flexShrink={0}
+                  <span
+                    className={
+                      isSelected
+                        ? "shrink-0 text-xs text-muted-foreground"
+                        : "shrink-0 text-xs text-primary"
+                    }
                   >
                     {isSelected ? "Showing above" : "View details ›"}
-                  </Text>
-                </Flex>
-              </Box>
+                  </span>
+                </div>
+              </div>
             </SelectableRow>
           );
         })}
-      </Box>
+      </div>
       {hover.tooltip}
     </Section>
   );

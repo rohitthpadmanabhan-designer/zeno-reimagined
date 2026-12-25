@@ -8,16 +8,9 @@
  * plots them all. Open to everyone, signed in or not (AJ, 2026-10-29).
  */
 
-import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  HStack,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
 import { Link, useRouter, useSearchParams } from "@/src/shared/lib/router";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
 import { RELEASES } from "../model/releases";
 import type { BenchmarkPage } from "../model/types";
 import { resultsUrl } from "../api/github";
@@ -60,23 +53,20 @@ function Dashboard({ page }: { readonly page: BenchmarkPage }) {
         })}
       />
       <QuestionTypesSection page={page} />
-      <Panel
-        my={8}
-        display="flex"
-        gap={4}
-        alignItems="center"
-        justifyContent="space-between"
-        flexWrap="wrap"
-      >
-        <Text color="fg.muted" fontSize="sm" maxW="60ch">
+      <Panel className="my-8 flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-[60ch] text-sm text-muted-foreground">
           How the questions were chosen, what an answer has to get right, and
           how the score is calculated.
-        </Text>
-        <Button asChild size="sm" colorPalette="primary">
-          <Link href={pageHref({ view: "methodology" })}>
-            Read the methodology →
-          </Link>
-        </Button>
+        </p>
+        <Button
+          render={
+            <Link href={pageHref({ view: "methodology" })}>
+              Read the methodology →
+            </Link>
+          }
+          size="sm"
+          variant="default"
+        />
       </Panel>
     </>
   );
@@ -98,40 +88,30 @@ export function AiAccuracyScorecardsScreen() {
 
   const data = page.data;
   return (
-    <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} pb={12}>
-      <Flex
-        as="header"
-        py={4}
-        gap={4}
-        align="center"
-        justify="space-between"
-        wrap="wrap"
-        borderBottomWidth="1px"
-        borderColor="border"
-      >
-        <HStack gap={3} wrap="wrap">
+    <div className="mx-auto max-w-[1200px] px-4 pb-12 md:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">
+        <div className="flex flex-wrap items-center gap-3">
           <HomeLink />
-          <Text color="fg.muted">AI accuracy: priority use cases</Text>
+          <span className="text-muted-foreground">
+            AI accuracy: priority use cases
+          </span>
           {data ? (
-            <Badge
-              colorPalette={data.run.draft ? "yellow" : "green"}
-              variant="subtle"
-            >
+            <Badge variant={data.run.draft ? "warning" : "success"}>
               {data.run.draft ? "Draft · " : ""}Benchmark Set v
               {data.benchmark.set}
             </Badge>
           ) : null}
-        </HStack>
-        <HStack gap={3} wrap="wrap">
-          <Text fontSize="sm" color="fg.muted">
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted-foreground">
             {formatReleaseName(RUN.name)}
-          </Text>
-          <HStack as="nav" aria-label="Views" gap={1}>
+          </span>
+          <nav aria-label="Views" className="flex items-center gap-1">
             {VIEWS.map((v) => (
               <Button
                 key={v}
                 size="sm"
-                variant={v === view ? "subtle" : "ghost"}
+                variant={v === view ? "secondary" : "ghost"}
                 aria-current={v === view ? "page" : undefined}
                 onClick={() =>
                   router.replace(pageHref({ view: v }), { scroll: v !== view })
@@ -140,9 +120,9 @@ export function AiAccuracyScorecardsScreen() {
                 {VIEW_LABELS[v]}
               </Button>
             ))}
-          </HStack>
-        </HStack>
-      </Flex>
+          </nav>
+        </div>
+      </header>
 
       <QueryState isLoading={page.isLoading} error={page.error} />
 
@@ -163,31 +143,25 @@ export function AiAccuracyScorecardsScreen() {
               openChecks={legacyChecks}
             />
           ) : null}
-          <Text
-            as="footer"
-            fontSize="xs"
-            color="fg.subtle"
-            pt={6}
-            borderTopWidth="1px"
-            borderColor="border"
-          >
+          <footer className="border-t border-border pt-6 text-xs text-muted-foreground">
             Benchmark Set v{data.benchmark.set}
             {data.run.draft ? ", draft" : ""} ({data.benchmark.members}{" "}
             questions). Run {data.run.runId} on production, default tools,{" "}
             {data.run.numTrials} attempts per question
             {data.run.harnessSha ? `, harness ${data.run.harnessSha}` : ""}.
             Source:{" "}
-            <ChakraLink
+            <a
               href={resultsUrl(RUN.ref)}
               target="_blank"
               rel="noopener noreferrer"
+              className="underline hover:text-foreground"
             >
               gnw-gold-evals results
-            </ChakraLink>
+            </a>
             .
-          </Text>
+          </footer>
         </>
       ) : null}
-    </Box>
+    </div>
   );
 }

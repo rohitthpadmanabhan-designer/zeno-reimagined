@@ -5,18 +5,12 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "@/src/shared/lib/router";
-import {
-  Box,
-  Button,
-  Checkbox,
-  Flex,
-  Input,
-  NativeSelect,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { useSearchParams } from "@/src/shared/lib/router";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Checkbox } from "@/src/shared/ui/coss/checkbox";
+import { Input } from "@/src/shared/ui/coss/input";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { FiltersBar } from "./FiltersBar";
 import { InlineAlert } from "./primitives/InlineAlert";
 import { PageHeader } from "./primitives/PageHeader";
@@ -151,7 +145,7 @@ export function TracesView() {
   }, [selectedId]);
 
   return (
-    <Flex direction="column" gap={5}>
+    <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow={`Zeno API · ${formatReportDate(startDate)} → ${formatReportDate(endDate)}`}
         title="Trace Explorer"
@@ -160,84 +154,65 @@ export function TracesView() {
           API; the full conversation comes live from Langfuse."
       />
 
-      <Box
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="sm"
-        p={4}
-      >
+      <div className="rounded-sm border border-border bg-card p-4">
         <FiltersBar showExcludeInternal={false} />
-        <Flex gap={4} mt={4} wrap="wrap" align="flex-end">
-          <Box>
-            <Text
-              fontSize="2xs"
-              fontFamily="mono"
-              textTransform="uppercase"
-              letterSpacing="0.05em"
-              color="fg.subtle"
-              mb={1}
-            >
+        <div className="mt-4 flex flex-wrap items-end gap-4">
+          <div>
+            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
               Session id
-            </Text>
+            </p>
             <Input
               size="sm"
-              width="220px"
+              className="w-[220px]"
               placeholder="exact session id"
               value={sessionIdFilter}
               onChange={(e) => setSessionIdFilter(e.currentTarget.value)}
             />
-          </Box>
-          <Box>
-            <Text
-              fontSize="2xs"
-              fontFamily="mono"
-              textTransform="uppercase"
-              letterSpacing="0.05em"
-              color="fg.subtle"
-              mb={1}
-            >
+          </div>
+          <div>
+            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
               Trace id
-            </Text>
+            </p>
             <Input
               size="sm"
-              width="220px"
+              className="w-[220px]"
               placeholder="exact trace id (fetches directly)"
               value={traceIdFilter}
               onChange={(e) => setTraceIdFilter(e.currentTarget.value)}
             />
-          </Box>
-          <Box>
-            <Text
-              fontSize="2xs"
-              fontFamily="mono"
-              textTransform="uppercase"
-              letterSpacing="0.05em"
-              color="fg.subtle"
-              mb={1}
-            >
+          </div>
+          <div>
+            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
               Prompt contains
-            </Text>
+            </p>
             <Input
               size="sm"
-              width="220px"
+              className="w-[220px]"
               placeholder="substring…"
               value={promptFilter}
               onChange={(e) => setPromptFilter(e.currentTarget.value)}
             />
-          </Box>
+          </div>
           <Button
             size="sm"
-            colorPalette="primary"
+            variant="default"
             onClick={() => handleFetch()}
-            loading={store.status === "loading"}
-            loadingText={`Fetching… ${formatCount(store.progress)}`}
+            disabled={store.status === "loading"}
           >
-            <MagnifyingGlassIcon />
-            Fetch matching traces
+            {store.status === "loading" ? (
+              <>
+                <Spinner className="size-3.5" />
+                {`Fetching… ${formatCount(store.progress)}`}
+              </>
+            ) : (
+              <>
+                <MagnifyingGlassIcon />
+                Fetch matching traces
+              </>
+            )}
           </Button>
-        </Flex>
-      </Box>
+        </div>
+      </div>
 
       {store.status === "error" && store.error ? (
         <InlineAlert
@@ -248,27 +223,17 @@ export function TracesView() {
       ) : null}
 
       {store.selectionLabel ? (
-        <Flex
-          align="center"
-          gap={3}
-          wrap="wrap"
-          bg="bg.info"
-          borderWidth="1px"
-          borderColor="border.info"
-          borderRadius="sm"
-          px={3}
-          py={2}
-        >
-          <Text fontSize="sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-sm border border-info/30 bg-info/10 px-3 py-2">
+          <p className="text-sm">
             Showing <b>{formatCount(store.entries.length)}</b> trace
             {store.entries.length === 1 ? "" : "s"} from Analytics:{" "}
             <b>{store.selectionLabel}</b>. Running a fetch above replaces this
             selection.
-          </Text>
+          </p>
           <Button size="xs" variant="outline" onClick={store.clearSelection}>
             Clear selection
           </Button>
-        </Flex>
+        </div>
       ) : null}
 
       {store.status !== "loaded" ? (
@@ -283,59 +248,58 @@ export function TracesView() {
         />
       ) : (
         <>
-          <Flex gap={4} wrap="wrap" align="flex-end">
-            <Box flex="1" minW="320px">
-              <Text
-                fontSize="2xs"
-                fontFamily="mono"
-                textTransform="uppercase"
-                letterSpacing="0.05em"
-                color="fg.subtle"
-                mb={1}
-              >
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="min-w-[320px] flex-1">
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground/70">
                 Select trace ({formatCount(store.entries.length)} matching)
-              </Text>
-              <NativeSelect.Root size="sm">
-                <NativeSelect.Field
-                  value={selectedId ?? ""}
-                  onChange={(e) => store.select(e.currentTarget.value || null)}
-                >
-                  {store.entries.map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entryLabel(entry)}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
-            </Box>
-            <Checkbox.Root
-              size="sm"
-              checked={hideEmpty}
-              onCheckedChange={(e) => setHideEmpty(!!e.checked)}
-              pb={1}
-            >
-              <Checkbox.HiddenInput />
-              <Checkbox.Control />
-              <Checkbox.Label>Hide empty messages</Checkbox.Label>
-            </Checkbox.Root>
-            <Checkbox.Root
-              size="sm"
-              checked={showRaw}
-              onCheckedChange={(e) => setShowRaw(!!e.checked)}
-              pb={1}
-            >
-              <Checkbox.HiddenInput />
-              <Checkbox.Control />
-              <Checkbox.Label>Show raw JSON</Checkbox.Label>
-            </Checkbox.Root>
-          </Flex>
+              </p>
+              <select
+                className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                value={selectedId ?? ""}
+                onChange={(e) => store.select(e.currentTarget.value || null)}
+              >
+                {store.entries.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entryLabel(entry)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-2 pb-1">
+              <Checkbox
+                id="trace-hide-empty"
+                checked={hideEmpty}
+                onCheckedChange={(checked) => setHideEmpty(Boolean(checked))}
+              />
+              <label
+                htmlFor="trace-hide-empty"
+                className="cursor-pointer text-xs"
+              >
+                Hide empty messages
+              </label>
+            </div>
+            <div className="flex items-center gap-2 pb-1">
+              <Checkbox
+                id="trace-show-raw"
+                checked={showRaw}
+                onCheckedChange={(checked) => setShowRaw(Boolean(checked))}
+              />
+              <label
+                htmlFor="trace-show-raw"
+                className="cursor-pointer text-xs"
+              >
+                Show raw JSON
+              </label>
+            </div>
+          </div>
 
           {store.detailStatus === "loading" ? (
-            <Flex align="center" gap={2} py={8} justify="center">
-              <Spinner size="sm" color="primary.solid" />
-              <Text color="fg.muted">Fetching trace detail…</Text>
-            </Flex>
+            <div className="flex items-center justify-center gap-2 py-8">
+              <Spinner className="size-4 text-primary" />
+              <span className="text-muted-foreground">
+                Fetching trace detail…
+              </span>
+            </div>
           ) : store.detailStatus === "error" && store.detailError ? (
             <InlineAlert
               status="error"
@@ -352,6 +316,6 @@ export function TracesView() {
           ) : null}
         </>
       )}
-    </Flex>
+    </div>
   );
 }

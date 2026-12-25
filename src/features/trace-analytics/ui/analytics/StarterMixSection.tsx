@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Heading, SimpleGrid } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import { computeStarterPromptMix } from "../../lib/analytics/aggregations";
 import {
@@ -45,11 +44,9 @@ export function StarterMixSection({ rows }: StarterMixSectionProps) {
   if (starterMix.starterCount + starterMix.otherCount === 0) return null;
 
   return (
-    <Box>
-      <Heading as="h4" size="sm" mb={3}>
-        Starter prompt mix
-      </Heading>
-      <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+    <div>
+      <h4 className="mb-3 text-sm font-semibold">Starter prompt mix</h4>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard
           title="Starter vs other prompts"
           help="Share of prompts matching the pre-defined starter library. Click a slice to open those traces."
@@ -108,7 +105,7 @@ export function StarterMixSection({ rows }: StarterMixSectionProps) {
             />
           </ChartCard>
         ) : null}
-      </SimpleGrid>
-    </Box>
+      </div>
+    </div>
   );
 }

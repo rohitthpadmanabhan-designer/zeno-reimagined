@@ -1,4 +1,3 @@
-import { Flex, Text } from "@chakra-ui/react";
 import type { AgentMessage } from "../../model/types";
 import { contentText, messageType, stripNoise } from "../../lib/parsing";
 import { Expander } from "../primitives/Expander";
@@ -31,41 +30,27 @@ export function MessagesView({
     });
 
   if (!visible.length) {
-    return (
-      <Text fontSize="sm" color="fg.muted">
-        {emptyMessage}
-      </Text>
-    );
+    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>;
   }
 
   return (
-    <Flex direction="column" gap={2}>
+    <div className="flex flex-col gap-2">
       {visible.map(({ message, index, type, text }) => {
         const name = String(message.name ?? "");
         const label = `${index}: ${type || "message"}${name ? ` (${name})` : ""}`;
         return (
           <Expander key={index} title={label}>
-            <Flex direction="column" gap={2}>
+            <div className="flex flex-col gap-2">
               {text.trim() ? (
-                <Text
-                  as="pre"
-                  fontFamily="mono"
-                  fontSize="xs"
-                  bg="bg.subtle"
-                  borderRadius="md"
-                  p={3}
-                  overflow="auto"
-                  maxH="240px"
-                  whiteSpace="pre-wrap"
-                >
+                <pre className="max-h-[240px] overflow-auto rounded-md bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap">
                   {text}
-                </Text>
+                </pre>
               ) : null}
               <JsonBlock value={stripNoise(message)} maxHeight="240px" />
-            </Flex>
+            </div>
           </Expander>
         );
       })}
-    </Flex>
+    </div>
   );
 }

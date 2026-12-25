@@ -1,17 +1,14 @@
 import { memo, useCallback, useDeferredValue, useState } from "react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Input } from "@/src/shared/ui/coss/input";
 import {
-  Badge,
-  Box,
-  Flex,
-  Grid,
-  Heading,
-  HStack,
-  Input,
-  Link,
-  NativeSelect,
   Table,
-  Text,
-} from "@chakra-ui/react";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { checkLabel } from "../model/checks";
 import { STAGE_LABELS } from "../model/config";
 import type {
@@ -36,34 +33,40 @@ const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
   ["inconsistent", "Inconsistent passes"],
 ];
 
-const STATUS_BADGE: Readonly<Record<QuestionStatus, [string, string]>> = {
-  pass: ["Passed", "green"],
-  inconsistent: ["Inconsistent", "yellow"],
-  fail: ["Failed", "red"],
-  error: ["Error", "red"],
-  uncovered: ["Unchecked", "gray"],
+const STATUS_BADGE: Readonly<
+  Record<
+    QuestionStatus,
+    [string, "success" | "warning" | "error" | "secondary"]
+  >
+> = {
+  pass: ["Passed", "success"],
+  inconsistent: ["Inconsistent", "warning"],
+  fail: ["Failed", "error"],
+  error: ["Error", "error"],
+  uncovered: ["Unchecked", "secondary"],
 };
 
 function AttemptMarks({ trials }: { readonly trials: readonly boolean[] }) {
   return (
-    <HStack
-      gap={0.5}
-      fontFamily="mono"
+    <div
+      className="flex items-center gap-0.5 font-mono"
       aria-label={trials
         .map((ok, i) => `attempt ${i + 1} ${ok ? "right" : "wrong"}`)
         .join(", ")}
     >
       {trials.map((ok, i) => (
-        <Text
-          as="span"
+        <span
           key={i}
-          color={ok ? "fg.success" : "fg.error"}
-          fontWeight="bold"
+          className={
+            ok
+              ? "font-bold text-emerald-600 dark:text-emerald-400"
+              : "font-bold text-destructive"
+          }
         >
           {ok ? "✓" : "✗"}
-        </Text>
+        </span>
       ))}
-    </HStack>
+    </div>
   );
 }
 
@@ -93,9 +96,9 @@ function AttemptDetail({
   const note = error ? `${ATTEMPT_ERRORS[error.kind]} (${error.reason})` : null;
   if (!attempt) {
     return (
-      <Box fontSize="xs">
+      <div className="text-xs">
         <b>Attempt {index + 1}</b>: {note ?? "no record"}
-      </Box>
+      </div>
     );
   }
   const bits = [
@@ -116,93 +119,81 @@ function AttemptDetail({
   if (attempt.charts)
     bits.push(`${attempt.charts} chart${attempt.charts > 1 ? "s" : ""}`);
   return (
-    <Box fontSize="xs" borderLeftWidth="2px" borderColor="border" pl={3}>
-      <Text fontWeight="semibold">Attempt {index + 1}</Text>
-      {note ? <Text color="fg.error">{note}</Text> : null}
-      <Text color="fg.muted" fontFamily="mono" wordBreak="break-word">
+    <div className="border-l-2 border-border pl-3 text-xs">
+      <p className="font-semibold">Attempt {index + 1}</p>
+      {note ? <p className="text-destructive">{note}</p> : null}
+      <p className="font-mono break-words text-muted-foreground">
         {bits.join(" · ")}
-      </Text>
+      </p>
       {attempt.answerExcerpt ? (
-        <Text mt={1}>&ldquo;{attempt.answerExcerpt}&hellip;&rdquo;</Text>
+        <p className="mt-1">&ldquo;{attempt.answerExcerpt}&hellip;&rdquo;</p>
       ) : null}
-    </Box>
+    </div>
   );
 }
 
 function QuestionDetail({ q }: { readonly q: Question }) {
   return (
-    <Grid
-      templateColumns={{ base: "1fr", lg: "repeat(2, minmax(0, 1fr))" }}
-      gap={6}
-      py={2}
-    >
-      <Box minW={0}>
-        <Heading as="h4" size="xs" mb={2}>
-          Checks failed
-        </Heading>
+    <div className="grid grid-cols-1 gap-6 py-2 lg:grid-cols-2">
+      <div className="min-w-0">
+        <h4 className="mb-2 text-xs font-semibold">Checks failed</h4>
         {q.failedChecks.length ? (
-          <Box display="grid" gap={2}>
+          <div className="grid gap-2">
             {q.failedChecks.map((f) => (
-              <Box key={f.check} fontSize="xs">
-                <Text fontWeight="semibold">
+              <div key={f.check} className="text-xs">
+                <p className="font-semibold">
                   {f.check}{" "}
-                  <Text as="span" fontWeight="normal" color="fg.subtle">
+                  <span className="font-normal text-muted-foreground/70">
                     · {STAGE_LABELS[f.stage]}
-                  </Text>
-                </Text>
-                <Text>
+                  </span>
+                </p>
+                <p>
                   {checkLabel(f.check)}:{" "}
                   {f.verdict === "fail" ? (
                     <b>failed on at least 2 of 3 attempts</b>
                   ) : (
                     "passed overall, failed on 1 attempt"
                   )}
-                </Text>
-                <Text color="fg.subtle">
+                </p>
+                <p className="text-muted-foreground/70">
                   {patternText(f.perTrial)}
                   {f.actual ? ` · got ${f.actual}` : ""}
-                </Text>
-                {f.reason ? <Text color="fg.subtle">{f.reason}</Text> : null}
-              </Box>
+                </p>
+                {f.reason ? (
+                  <p className="text-muted-foreground/70">{f.reason}</p>
+                ) : null}
+              </div>
             ))}
-          </Box>
+          </div>
         ) : (
-          <Text fontSize="xs">Every check passed on every attempt.</Text>
+          <p className="text-xs">Every check passed on every attempt.</p>
         )}
-        <Heading as="h4" size="xs" mt={4} mb={2}>
+        <h4 className="mt-4 mb-2 text-xs font-semibold">
           Expected answer{q.drafted ? " (drafted, not yet reviewed)" : ""}
-        </Heading>
-        <Box
-          fontSize="xs"
-          fontFamily="mono"
-          color="fg.muted"
-          wordBreak="break-word"
-        >
+        </h4>
+        <div className="font-mono text-xs break-words text-muted-foreground">
           {Object.entries(q.expected).map(([k, v]) => (
-            <Text key={k}>
+            <p key={k}>
               {k} = {v}
-            </Text>
+            </p>
           ))}
-        </Box>
+        </div>
         {q.traceUrl ? (
-          <Link
+          <a
             href={q.traceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            fontSize="xs"
-            color="primary.solid"
-            mt={3}
-            display="inline-block"
+            className="mt-3 inline-block text-xs text-primary hover:underline"
           >
             Open the trace (team access) →
-          </Link>
+          </a>
         ) : null}
-      </Box>
-      <Box minW={0}>
-        <Heading as="h4" size="xs" mb={2}>
+      </div>
+      <div className="min-w-0">
+        <h4 className="mb-2 text-xs font-semibold">
           What it did on each attempt
-        </Heading>
-        <Box display="grid" gap={3}>
+        </h4>
+        <div className="grid gap-3">
           {q.attempts.map((a, i) => (
             <AttemptDetail
               key={i}
@@ -211,9 +202,9 @@ function QuestionDetail({ q }: { readonly q: Question }) {
               index={i}
             />
           ))}
-        </Box>
-      </Box>
-    </Grid>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -228,19 +219,13 @@ const QuestionRow = memo(function QuestionRow({
   readonly isOpen: boolean;
   readonly onToggle: (id: string) => void;
 }) {
-  const [badgeLabel, badgeColor] = STATUS_BADGE[q.status];
+  const [badgeLabel, badgeVariant] = STATUS_BADGE[q.status];
   return (
     <>
-      <Table.Row
+      <TableRow
         tabIndex={0}
         aria-expanded={isOpen}
-        cursor="pointer"
-        _hover={{ bg: "bg.subtle" }}
-        _focusVisible={{
-          outline: "2px solid",
-          outlineColor: "primary.solid",
-          outlineOffset: "-2px",
-        }}
+        className="cursor-pointer hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         onClick={() => onToggle(q.id)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -249,68 +234,66 @@ const QuestionRow = memo(function QuestionRow({
           }
         }}
       >
-        <Table.Cell maxW="28rem" whiteSpace="normal">
-          <Text>
+        <TableCell className="max-w-[28rem] whitespace-normal">
+          <p>
             {q.query}
             {q.drafted ? (
               <Badge
-                ml={2}
-                size="xs"
-                colorPalette="yellow"
+                className="ml-2"
+                size="sm"
+                variant="warning"
                 title="Expected answer drafted, not yet reviewed"
               >
                 DRAFT
               </Badge>
             ) : null}
-          </Text>
-          <Text fontFamily="mono" fontSize="2xs" color="fg.subtle" mt={0.5}>
+          </p>
+          <p className="mt-0.5 font-mono text-[10px] text-muted-foreground/70">
             {q.id} · {q.place}
             {q.synthetic ? " · synthetic" : ""}
-          </Text>
-        </Table.Cell>
-        <Table.Cell>{q.typeLabel}</Table.Cell>
-        <Table.Cell>
-          <Badge colorPalette={badgeColor} size="sm">
+          </p>
+        </TableCell>
+        <TableCell>{q.typeLabel}</TableCell>
+        <TableCell>
+          <Badge variant={badgeVariant} size="sm">
             {badgeLabel}
           </Badge>
-        </Table.Cell>
-        <Table.Cell>
+        </TableCell>
+        <TableCell>
           <AttemptMarks trials={q.trialsRight} />
-        </Table.Cell>
-        <Table.Cell>
+        </TableCell>
+        <TableCell>
           {q.primaryFailure ? (
-            <HStack gap={1.5}>
-              <Box
-                w="8px"
-                h="8px"
-                borderRadius="full"
-                bg={STAGE_COLORS[q.primaryFailure]}
+            <div className="flex items-center gap-1.5">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: STAGE_COLORS[q.primaryFailure] }}
               />
               <span>{STAGE_LABELS[q.primaryFailure]}</span>
-            </HStack>
+            </div>
           ) : (
-            <Text color="fg.subtle">–</Text>
+            <span className="text-muted-foreground/70">–</span>
           )}
-        </Table.Cell>
-        <Table.Cell whiteSpace="normal" fontSize="xs">
+        </TableCell>
+        <TableCell className="whitespace-normal text-xs">
           {q.failedChecks.length ? (
             q.failedChecks.map((f) => (
-              <Text key={f.check}>
+              <p key={f.check}>
                 {checkLabel(f.check)}
                 {f.verdict === "pass" ? " (1 attempt)" : ""}
-              </Text>
+              </p>
             ))
           ) : (
-            <Text color="fg.subtle">none</Text>
+            <span className="text-muted-foreground/70">none</span>
           )}
-        </Table.Cell>
-      </Table.Row>
+        </TableCell>
+      </TableRow>
       {isOpen ? (
-        <Table.Row bg="bg.subtle">
-          <Table.Cell colSpan={6} whiteSpace="normal">
+        <TableRow className="bg-muted/40">
+          <TableCell colSpan={6} className="whitespace-normal">
             <QuestionDetail q={q} />
-          </Table.Cell>
-        </Table.Row>
+          </TableCell>
+        </TableRow>
       ) : null}
     </>
   );
@@ -345,93 +328,85 @@ export function QuestionsView({
   }, []);
 
   return (
-    <Box
-      as="section"
-      aria-labelledby="questions-title"
-      py={{ base: 6, md: 10 }}
-    >
+    <section aria-labelledby="questions-title" className="py-6 md:py-10">
       <Eyebrow>All questions</Eyebrow>
-      <Heading as="h1" id="questions-title" size="2xl" mt={1}>
+      <h1 id="questions-title" className="mt-1 text-2xl font-semibold">
         All {page.questions.length} benchmark questions
-      </Heading>
-      <Text mt={2} color="fg.muted" fontSize="sm" maxW="70ch">
+      </h1>
+      <p className="mt-2 max-w-[70ch] text-sm text-muted-foreground">
         Each question, its result over three attempts, and which checks it
         failed. Select a row to see what the assistant did on each attempt.
-      </Text>
+      </p>
 
-      <Flex mt={5} gap={3} wrap="wrap" align="center">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <Segmented
           label="Show"
           options={STATUS_FILTERS}
           value={filter.status}
           onChange={(status) => update({ status })}
         />
-        <NativeSelect.Root size="sm" width="auto">
-          <NativeSelect.Field
-            id="questions-type"
-            aria-label="Question type"
-            value={filter.type}
-            onChange={(e) => update({ type: e.target.value })}
-          >
-            <option value="">All types</option>
-            {page.types.map((t) => (
-              <option key={t.key} value={t.key}>
-                {t.label}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-        <NativeSelect.Root size="sm" width="auto">
-          <NativeSelect.Field
-            id="questions-use-case"
-            aria-label="Use case"
-            value={filter.useCase}
-            onChange={(e) => update({ useCase: e.target.value })}
-          >
-            <option value="">All use cases</option>
-            {page.useCases.map((u) => (
-              <option key={u.key} value={u.key}>
-                {u.key}: {u.label}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <select
+          id="questions-type"
+          aria-label="Question type"
+          className="h-8 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          value={filter.type}
+          onChange={(e) => update({ type: e.target.value })}
+        >
+          <option value="">All types</option>
+          {page.types.map((t) => (
+            <option key={t.key} value={t.key}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        <select
+          id="questions-use-case"
+          aria-label="Use case"
+          className="h-8 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          value={filter.useCase}
+          onChange={(e) => update({ useCase: e.target.value })}
+        >
+          <option value="">All use cases</option>
+          {page.useCases.map((u) => (
+            <option key={u.key} value={u.key}>
+              {u.key}: {u.label}
+            </option>
+          ))}
+        </select>
         <Input
           id="questions-search"
           size="sm"
           type="search"
-          maxW="18rem"
+          className="max-w-72"
           placeholder="Search questions or checks"
           aria-label="Search questions or checks"
           value={filter.search}
           onChange={(e) => update({ search: e.target.value })}
         />
-        <Text fontSize="sm" color="fg.subtle" aria-live="polite">
+        <span className="text-sm text-muted-foreground/70" aria-live="polite">
           {rows.length} of {page.questions.length} questions
-        </Text>
-      </Flex>
+        </span>
+      </div>
 
-      <Panel mt={4} p={0} overflowX="auto">
-        <Table.Root size="sm" minW="860px">
-          <Table.Header>
-            <Table.Row>
-              <Table.ColumnHeader>Question</Table.ColumnHeader>
-              <Table.ColumnHeader>Type</Table.ColumnHeader>
-              <Table.ColumnHeader>Result</Table.ColumnHeader>
-              <Table.ColumnHeader>Attempts</Table.ColumnHeader>
-              <Table.ColumnHeader>First failed check</Table.ColumnHeader>
-              <Table.ColumnHeader>Checks failed</Table.ColumnHeader>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
+      <Panel className="mt-4 overflow-x-auto p-0">
+        <Table className="min-w-[860px] text-sm">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Question</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Result</TableHead>
+              <TableHead>Attempts</TableHead>
+              <TableHead>First failed check</TableHead>
+              <TableHead>Checks failed</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.length === 0 ? (
-              <Table.Row>
-                <Table.Cell colSpan={6} color="fg.subtle">
+              <TableRow>
+                <TableCell colSpan={6} className="text-muted-foreground/70">
                   No questions match these filters.
-                </Table.Cell>
-              </Table.Row>
+                </TableCell>
+              </TableRow>
             ) : null}
             {rows.map((q) => (
               <QuestionRow
@@ -441,9 +416,9 @@ export function QuestionsView({
                 onToggle={toggle}
               />
             ))}
-          </Table.Body>
-        </Table.Root>
+          </TableBody>
+        </Table>
       </Panel>
-    </Box>
+    </section>
   );
 }

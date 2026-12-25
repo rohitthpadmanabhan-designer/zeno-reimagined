@@ -1,4 +1,3 @@
-import { Box } from "@chakra-ui/react";
 import { PRIMARY_DIMENSIONS } from "../../lib/attribution";
 import type { AccuracyBreakdown } from "../../lib/attribution";
 import { fmtPct } from "../../lib/format";
@@ -98,11 +97,12 @@ export function DimensionSankey({
     segmentStart = peelX;
   });
   segments.push({ x0: segmentStart, x1: passX, h: remaining * scale });
+
   // all leaves terminate in one column aligned with the Pass node
   const leafX = passX;
 
   return (
-    <Box overflowX="auto">
+    <div className="overflow-x-auto">
       <svg
         width="100%"
         viewBox={`0 0 ${width} ${height}`}
@@ -197,6 +197,6 @@ export function DimensionSankey({
           </text>
         ))}
       </svg>
-    </Box>
+    </div>
   );
 }

@@ -1,22 +1,26 @@
 import type { ReactNode } from "react";
-import { Badge, Box, Flex, Table, Text, chakra } from "@chakra-ui/react";
 import {
   CaretDownIcon,
   CaretUpDownIcon,
   CaretUpIcon,
   CheckIcon,
 } from "@phosphor-icons/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import type { ProfileLabels } from "../api/profile-labels";
 import { codeLabel } from "../lib/filter-users";
 import { formatDay } from "../lib/format";
 import { SIGNUP_SOURCE_COPY, type ManagedUser } from "../lib/managed-user";
 import type { SortKey, UserSort } from "../lib/sort-users";
 
-const NONE = (
-  <Text as="span" color="fg.subtle">
-    —
-  </Text>
-);
+const NONE = <span className="text-muted-foreground/70">—</span>;
 
 function SortHeader({
   label,
@@ -32,24 +36,12 @@ function SortHeader({
   const active = sort.key === sortKey;
   const ascending = sort.direction === "asc";
   return (
-    <Table.ColumnHeader
+    <TableHead
       aria-sort={active ? (ascending ? "ascending" : "descending") : "none"}
     >
-      <chakra.button
+      <button
         type="button"
-        display="inline-flex"
-        alignItems="center"
-        gap={1}
-        cursor="pointer"
-        color="inherit"
-        fontWeight="inherit"
-        _hover={{ color: "fg" }}
-        _focusVisible={{
-          outline: "2px solid",
-          outlineColor: "primary.focusRing",
-          outlineOffset: "1px",
-          borderRadius: "xs",
-        }}
+        className="inline-flex cursor-pointer items-center gap-1 font-inherit text-inherit hover:text-foreground focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
         onClick={() => onSort(sortKey)}
       >
         {label}
@@ -60,12 +52,12 @@ function SortHeader({
             <CaretDownIcon size={12} />
           )
         ) : (
-          <Box as="span" color="fg.subtle" aria-hidden="true">
+          <span className="text-muted-foreground/70" aria-hidden="true">
             <CaretUpDownIcon size={12} />
-          </Box>
+          </span>
         )}
-      </chakra.button>
-    </Table.ColumnHeader>
+      </button>
+    </TableHead>
   );
 }
 
@@ -80,9 +72,9 @@ function CodeCell({
   if (code === null) return NONE;
   const label = codeLabel(labels, code);
   return (
-    <Text truncate maxW="32" title={label}>
+    <span className="block max-w-32 truncate" title={label}>
       {label}
-    </Text>
+    </span>
   );
 }
 
@@ -102,108 +94,105 @@ export function UsersTable({
   typeCell: (user: ManagedUser) => ReactNode;
 }) {
   return (
-    <Table.ScrollArea borderWidth="1px" borderColor="border" rounded="md">
-      <Table.Root
+    <div className="overflow-x-auto rounded-md border border-border">
+      <Table
         aria-label="Users"
-        size="sm"
-        interactive
-        minW="3xl"
-        css={{ "& th, & td": { whiteSpace: "nowrap" } }}
+        className="min-w-3xl text-sm [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap"
       >
-        <Table.Header bg="bg.subtle">
-          <Table.Row>
+        <TableHeader className="bg-muted/40">
+          <TableRow>
             <SortHeader
               label="User"
               sortKey="email"
               sort={sort}
               onSort={onSort}
             />
-            <Table.ColumnHeader>Country</Table.ColumnHeader>
-            <Table.ColumnHeader>Sector</Table.ColumnHeader>
-            <Table.ColumnHeader>Language</Table.ColumnHeader>
+            <TableHead>Country</TableHead>
+            <TableHead>Sector</TableHead>
+            <TableHead>Language</TableHead>
             <SortHeader
               label="Joined"
               sortKey="joined"
               sort={sort}
               onSort={onSort}
             />
-            <Table.ColumnHeader>Profile</Table.ColumnHeader>
-            <Table.ColumnHeader>Source</Table.ColumnHeader>
+            <TableHead>Profile</TableHead>
+            <TableHead>Source</TableHead>
             <SortHeader
               label="Type"
               sortKey="type"
               sort={sort}
               onSort={onSort}
             />
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {users.map((user) => {
             const details = [user.name, user.organization]
               .filter(Boolean)
               .join(" · ");
             return (
-              <Table.Row key={user.id}>
+              <TableRow key={user.id}>
                 {/* Takes the width the other columns leave, and truncates. */}
-                <Table.Cell w="full" maxW="0">
-                  <Flex alignItems="center" gap={1.5}>
-                    <Text fontWeight="medium" truncate title={user.email}>
+                <TableCell className="w-full max-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate font-medium" title={user.email}>
                       {user.email}
-                    </Text>
+                    </span>
                     {user.audience === "internal" && (
-                      <Badge size="sm" colorPalette="primary" flexShrink={0}>
+                      <Badge size="sm" variant="secondary" className="shrink-0">
                         Internal
                       </Badge>
                     )}
                     {user.id === selfId && (
-                      <Badge size="sm" flexShrink={0}>
+                      <Badge size="sm" variant="outline" className="shrink-0">
                         You
                       </Badge>
                     )}
-                  </Flex>
+                  </div>
                   {details && (
-                    <Text fontSize="xs" color="fg.muted" truncate>
+                    <p className="truncate text-xs text-muted-foreground">
                       {details}
-                    </Text>
+                    </p>
                   )}
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   <CodeCell
                     labels={labels?.countries}
                     code={user.countryCode}
                   />
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   <CodeCell labels={labels?.sectors} code={user.sectorCode} />
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   <CodeCell
                     labels={labels?.languages}
                     code={user.languageCode}
                   />
-                </Table.Cell>
-                <Table.Cell fontVariantNumeric="tabular-nums">
+                </TableCell>
+                <TableCell className="tabular-nums">
                   {user.joinedOn ? formatDay(user.joinedOn) : NONE}
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   {user.hasProfile ? (
-                    <Flex alignItems="center" gap={1} color="fg.success">
+                    <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                       <CheckIcon size={14} aria-hidden="true" />
                       Completed
-                    </Flex>
+                    </span>
                   ) : (
                     NONE
                   )}
-                </Table.Cell>
-                <Table.Cell>
+                </TableCell>
+                <TableCell>
                   {SIGNUP_SOURCE_COPY[user.signupSource].column ?? NONE}
-                </Table.Cell>
-                <Table.Cell>{typeCell(user)}</Table.Cell>
-              </Table.Row>
+                </TableCell>
+                <TableCell>{typeCell(user)}</TableCell>
+              </TableRow>
             );
           })}
-        </Table.Body>
-      </Table.Root>
-    </Table.ScrollArea>
+        </TableBody>
+      </Table>
+    </div>
   );
 }

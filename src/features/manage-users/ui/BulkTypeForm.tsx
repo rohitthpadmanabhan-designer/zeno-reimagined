@@ -1,13 +1,14 @@
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  Field,
-  Flex,
-  NativeSelect,
-  Text,
-} from "@chakra-ui/react";
 import { toSentenceCase } from "@/src/shared/lib/format-text/format-text";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  DialogClose,
+  DialogFooter,
+  DialogPanel,
+} from "@/src/shared/ui/coss/dialog";
+import { Field, FieldLabel } from "@/src/shared/ui/coss/field";
+import { Select } from "@/src/shared/ui/coss/select";
+import { cn } from "@/src/shared/lib/cn";
 import { countLabel, formatCount, usersLabel } from "../lib/format";
 import type { ManagedUser } from "../lib/managed-user";
 import {
@@ -32,71 +33,72 @@ export function BulkTypeForm({
 
   return (
     <>
-      <Dialog.Body display="flex" flexDirection="column" gap={4}>
-        <Field.Root id="bulk-user-type">
-          <Field.Label>New type</Field.Label>
-          <NativeSelect.Root size="sm" width="44">
-            <NativeSelect.Field
-              value={to ?? ""}
-              onChange={(e) =>
-                setTo(BULK_USER_TYPES.find((t) => t === e.target.value) ?? null)
-              }
-            >
-              <option value="" disabled>
-                Choose a type
+      <DialogPanel className="flex flex-col gap-4">
+        <Field>
+          <FieldLabel htmlFor="bulk-user-type">New type</FieldLabel>
+          <select
+            id="bulk-user-type"
+            aria-label="New type"
+            className="h-8 w-44 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+            value={to ?? ""}
+            onChange={(e) =>
+              setTo(BULK_USER_TYPES.find((t) => t === e.target.value) ?? null)
+            }
+          >
+            <option value="" disabled>
+              Choose a type
+            </option>
+            {BULK_USER_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {toSentenceCase(t)}
               </option>
-              {BULK_USER_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {toSentenceCase(t)}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
-        </Field.Root>
+            ))}
+          </select>
+        </Field>
         {plan && (
-          <Flex direction="column" gap={1} fontSize="sm" aria-live="polite">
+          <div className="flex flex-col gap-1 text-sm" aria-live="polite">
             {changeGroups(plan).map(({ from, count, demotes }) => (
-              <Text key={from} color={demotes ? "fg.warning" : undefined}>
+              <p
+                key={from}
+                className={cn(demotes && "text-amber-600 dark:text-amber-400")}
+              >
                 {formatCount(count)} {toSentenceCase(from)} →{" "}
                 {toSentenceCase(plan.to)}
                 {demotes && ` (loses ${from} access)`}
-              </Text>
+              </p>
             ))}
-            {n === 0 && <Text>Nobody here needs this change.</Text>}
+            {n === 0 && <p>Nobody here needs this change.</p>}
             {plan.unchanged > 0 && (
-              <Text color="fg.muted">
+              <p className="text-muted-foreground">
                 {formatCount(plan.unchanged)} already {toSentenceCase(plan.to)},
                 left as they are.
-              </Text>
+              </p>
             )}
             {plan.leftOut.superuser > 0 && (
-              <Text color="fg.muted">
+              <p className="text-muted-foreground">
                 {countLabel(plan.leftOut.superuser, "superuser")} left out:
                 change superusers one at a time.
-              </Text>
+              </p>
             )}
             {plan.leftOut.machine > 0 && (
-              <Text color="fg.muted">
+              <p className="text-muted-foreground">
                 {countLabel(plan.leftOut.machine, "machine account")} left out:
                 they can&apos;t be changed here.
-              </Text>
+              </p>
             )}
-          </Flex>
+          </div>
         )}
-      </Dialog.Body>
-      <Dialog.Footer>
-        <Dialog.ActionTrigger asChild>
-          <Button variant="outline">Cancel</Button>
-        </Dialog.ActionTrigger>
+      </DialogPanel>
+      <DialogFooter>
+        <DialogClose render={<Button variant="outline">Cancel</Button>} />
         <Button
-          colorPalette="primary"
+          variant="default"
           disabled={n === 0}
           onClick={() => plan && onConfirm(plan.changes)}
         >
           {n > 0 ? `Change ${usersLabel(n)}` : "Change users"}
         </Button>
-      </Dialog.Footer>
+      </DialogFooter>
     </>
   );
 }

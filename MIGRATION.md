@@ -89,12 +89,17 @@
 - `app/components/{PinnedPrompt,SamplePrompts,AnalysisCard,ImageryCard,AnalyseNudge,RequirementHint,AreaThumbnail,UserAoiThumbnail,ConversationHistoryList,InsightCaption,Reasoning,ChatNudge,BlogSourceIcon,BlogArticleCard,BlogCitationsList,BlogCitation}.tsx`
 - `app/components/ui/AreaTooltip.tsx`, `app/components/map/layers/GeoJsonLayers.tsx`
 - `app/{not-found,maintenance/page,unauthorized/page}.tsx`
+- `src/features/alert-subscribers/ui/*` (all 5 files, incl. `NewSubscriptionsChart` off `@chakra-ui/charts`)
+- `src/features/manage-users/ui/*` (all 10 files)
+- `src/features/ai-accuracy-scorecards/ui/*` (all 10 files)
+- `src/features/evals/ui/*` (all 15 files)
+- `src/features/trace-analytics/ui/*` (all 28 UI files + 2 test files)
 
 ---
 
 ## Remaining Legacy Dependencies
 
-- `@chakra-ui/react`: `^3.31.0` (~275 files remaining)
+- `@chakra-ui/react`: `^3.31.0` (`src/features/dashboards/*`, remaining `app/` route pages, `src/shared/ui/theme/*`, `app/components/providers/index.tsx`)
 - `@chakra-ui/charts`: `^3.22.0` (0 consumers remaining — ready for removal in Step 14)
 - `@ark-ui/react`: `^5.18.3`
 - Astryx: `0` references found in `app/` or `src/`
@@ -119,18 +124,24 @@
 - Checkpoint 5 (`d952640` — WidgetMessage, TableWidget, ChartWidget, AnalysisParameters):
   - `pnpm typecheck` PASS
   - `WidgetMessage.print.test.tsx`, `TableWidget.test.ts`, `InsightWorkspace.test.tsx`, `InsightWorkspace.i18n.test.tsx` PASS (6/6 files, 46/46 tests)
-- Checkpoint 6 (Feature slices: `analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`, plus `app/components/`):
+- Checkpoint 6 (`745274c` — Feature slices: `analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`, plus `app/components/`):
   - `pnpm typecheck` PASS
   - `analysis` + `locale-switcher` + `area-upload`: PASS (16/16 files, 168/168 tests)
   - `insights-history` + `net-flux` + `imagery` + `ghg-flux-tree`: PASS
   - `onboarding`: PASS (17/17 files, 302/302 tests)
   - `front-door`: PASS (15/15 files, 136/136 tests)
   - `PinnedPrompt`, `AnalysisCard`, `ImageryCard`, `ConversationHistoryList`, `UserAoiThumbnail`, `AreaDetailsCard`: PASS (6/6 files, 29/29 tests)
-
-- Checkpoint 7 (`(home)`, `amazonia`, `carousel`, `DatePicker`, `ContextMenu`):
+- Checkpoint 7 (`9e89804` — `(home)`, `amazonia`, `carousel`, `DatePicker`, `ContextMenu`):
   - `pnpm typecheck` PASS
   - `pnpm test:arch` PASS (7/7 files, 71/71 tests)
   - `pnpm test src/app/__tests__/prerender.test.tsx` PASS (1/1 file, 2/2 tests)
+- Checkpoint 8 (`alert-subscribers`, `manage-users`, `ai-accuracy-scorecards`, `evals`, `trace-analytics`):
+  - `pnpm typecheck` PASS
+  - `pnpm test src/features/alert-subscribers/`: PASS (7/7 files, 88/88 tests)
+  - `pnpm test src/features/manage-users/`: PASS
+  - `pnpm test src/features/ai-accuracy-scorecards/`: PASS
+  - `pnpm test src/features/evals/`: PASS (9/9 files, 69/69 tests)
+  - `pnpm test src/features/trace-analytics/`: PASS (24/24 files, 148/148 tests)
 
 ---
 
@@ -149,11 +160,12 @@
 - `5afd7a2` — Checkpoint 4: Chat shell layouts, ChatInput, ChatMessages, MessageBubble, Voice, InsightWorkspace & ProvenanceDrawer
 - `d952640` — Checkpoint 5: WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
 - `745274c` — Checkpoint 6: Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & `app/components/`
-- Checkpoint 7 — `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
+- `9e89804` — Checkpoint 7: `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
+- Checkpoint 8 — `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics}/ui/*`
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics,dashboards}/ui/*` and remaining `app/` routes.
+1. Migrate `src/features/dashboards/ui/*` and remaining `app/` routes.
 2. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.

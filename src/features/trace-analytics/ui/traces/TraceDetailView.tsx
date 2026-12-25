@@ -1,13 +1,5 @@
 import { useMemo } from "react";
 import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
-import {
   ArrowSquareOutIcon,
   BroomIcon,
   ChatsCircleIcon,
@@ -15,6 +7,7 @@ import {
   DownloadSimpleIcon,
   WrenchIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import type { TraceDetail } from "../../model/types";
 import {
   currentUserPrompt,
@@ -78,7 +71,7 @@ export function TraceDetailView({
   }
 
   return (
-    <Flex direction="column" gap={4}>
+    <div className="flex flex-col gap-4">
       {!detail.rawAvailable ? (
         <InlineAlert
           status="warning"
@@ -87,23 +80,20 @@ export function TraceDetailView({
       ) : null}
 
       {detail.sessionId ? (
-        <Box>
-          <ChakraLink
+        <div>
+          <a
             href={`${baseThreadUrl}/${detail.sessionId}`}
             target="_blank"
             rel="noopener noreferrer"
-            color="fg.link"
-            fontSize="sm"
+            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
           >
             Open session in GNW <ArrowSquareOutIcon />
-          </ChakraLink>
-        </Box>
+          </a>
+        </div>
       ) : null}
 
-      <Box>
-        <Heading as="h4" size="sm" mb={2}>
-          Summary
-        </Heading>
+      <div>
+        <h4 className="mb-2 text-sm font-semibold">Summary</h4>
         <StatCards
           items={[
             { label: "Environment", value: detail.environment ?? "" },
@@ -128,33 +118,21 @@ export function TraceDetailView({
           ]}
           columns={4}
         />
-      </Box>
+      </div>
 
-      <Box>
-        <Heading as="h4" size="sm" mb={2}>
-          Input messages
-        </Heading>
+      <div>
+        <h4 className="mb-2 text-sm font-semibold">Input messages</h4>
         {prompt ? (
-          <Box
-            as="pre"
-            fontFamily="mono"
-            fontSize="sm"
-            bg="bg.subtle"
-            borderRadius="md"
-            p={3}
-            whiteSpace="pre-wrap"
-          >
+          <pre className="rounded-md bg-muted/40 p-3 font-mono text-sm whitespace-pre-wrap">
             {prompt}
-          </Box>
+          </pre>
         ) : (
-          <Text fontSize="sm" color="fg.muted">
-            No input.messages
-          </Text>
+          <p className="text-sm text-muted-foreground">No input.messages</p>
         )}
-      </Box>
+      </div>
 
       <Expander title="Tool calls" icon={<WrenchIcon size={16} />}>
-        <Flex direction="column" gap={3}>
+        <div className="flex flex-col gap-3">
           {hasHistory ? (
             <Expander title={`History (tool calls before the active turn)`}>
               <ToolCallsView
@@ -167,11 +145,11 @@ export function TraceDetailView({
             calls={activeToolCalls}
             emptyMessage="No tool calls found in output.messages"
           />
-        </Flex>
+        </div>
       </Expander>
 
       <Expander title="Output messages" icon={<ChatsCircleIcon size={16} />}>
-        <Flex direction="column" gap={3}>
+        <div className="flex flex-col gap-3">
           {hasHistory ? (
             <Expander title="History (messages before the active turn)">
               <MessagesView
@@ -182,22 +160,16 @@ export function TraceDetailView({
               />
             </Expander>
           ) : null}
-          <Text
-            fontSize="2xs"
-            fontFamily="mono"
-            textTransform="uppercase"
-            letterSpacing="0.08em"
-            color="fg.subtle"
-          >
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground/70">
             Active window start
-          </Text>
+          </p>
           <MessagesView
             messages={outputMessages.slice(activeStart)}
             indexOffset={activeStart}
             hideEmpty={hideEmpty}
             emptyMessage="No output.messages"
           />
-        </Flex>
+        </div>
       </Expander>
 
       <Expander
@@ -217,12 +189,12 @@ export function TraceDetailView({
         </Expander>
       ) : null}
 
-      <Box>
+      <div>
         <Button size="sm" variant="outline" onClick={handleDownload}>
           <DownloadSimpleIcon />
           Download trace JSON
         </Button>
-      </Box>
-    </Flex>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Flex, NativeSelect, Text, chakra } from "@chakra-ui/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import { formatCount } from "../lib/format";
 import { PAGE_SIZES, type PageSize } from "../lib/paging";
 
@@ -22,36 +22,27 @@ export function UsersPager({
   onPageSize: (size: PageSize) => void;
 }) {
   return (
-    <Flex
-      alignItems="center"
-      justifyContent="space-between"
-      gap={4}
-      wrap="wrap"
-      fontSize="sm"
-      color="fg.muted"
-    >
-      <Text fontVariantNumeric="tabular-nums">
+    <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+      <p className="tabular-nums">
         {formatCount(first)}–{formatCount(last)} of {formatCount(total)}
-      </Text>
-      <Flex alignItems="center" gap={2}>
-        <chakra.label htmlFor="rows-per-page">Rows per page</chakra.label>
-        <NativeSelect.Root size="xs" width="auto">
-          <NativeSelect.Field
-            id="rows-per-page"
-            value={pageSize}
-            onChange={(e) => {
-              const size = PAGE_SIZES.find((n) => `${n}` === e.target.value);
-              if (size) onPageSize(size);
-            }}
-          >
-            {PAGE_SIZES.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+      </p>
+      <div className="flex items-center gap-2">
+        <label htmlFor="rows-per-page">Rows per page</label>
+        <select
+          id="rows-per-page"
+          className="h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          value={pageSize}
+          onChange={(e) => {
+            const size = PAGE_SIZES.find((n) => `${n}` === e.target.value);
+            if (size) onPageSize(size);
+          }}
+        >
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
         <Button
           size="xs"
           variant="outline"
@@ -68,7 +59,7 @@ export function UsersPager({
         >
           Next
         </Button>
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

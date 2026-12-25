@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { Button, Dialog, Field, Text, Textarea } from "@chakra-ui/react";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  DialogClose,
+  DialogFooter,
+  DialogPanel,
+} from "@/src/shared/ui/coss/dialog";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/src/shared/ui/coss/field";
+import { Textarea } from "@/src/shared/ui/coss/textarea";
 import { countLabel } from "../lib/format";
 import { parseEmailList } from "../lib/email-list";
 
@@ -17,52 +28,52 @@ export function EmailListForm({
 
   return (
     <>
-      <Dialog.Body display="flex" flexDirection="column" gap={3}>
-        <Field.Root id="email-list-text">
-          <Field.Label>Emails</Field.Label>
+      <DialogPanel className="flex flex-col gap-3">
+        <Field>
+          <FieldLabel htmlFor="email-list-text">Emails</FieldLabel>
           <Textarea
+            id="email-list-text"
             autoFocus
             rows={10}
-            fontFamily="mono"
-            fontSize="sm"
+            className="font-mono text-sm"
             placeholder={"ana@example.org\nbo@example.org"}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <Field.HelperText>
+          <FieldDescription>
             One per line, or separated by commas, semicolons or spaces.
-          </Field.HelperText>
-        </Field.Root>
-        <Text fontSize="sm" aria-live="polite">
+          </FieldDescription>
+        </Field>
+        <p className="text-sm" aria-live="polite">
           {countLabel(count, "email")} found
-        </Text>
+        </p>
         {parsed.glued.length > 0 && (
-          <Text fontSize="sm" color="fg.warning">
+          <p className="text-sm text-amber-600 dark:text-amber-400">
             {countLabel(parsed.glued.length, "piece has", "pieces have")}{" "}
             several emails run together. Put each email on its own line:{" "}
-            <Text as="span" fontFamily="mono" wordBreak="break-all">
-              {parsed.glued[0]}
-            </Text>
-          </Text>
+            <span className="font-mono break-all">{parsed.glued[0]}</span>
+          </p>
         )}
-      </Dialog.Body>
-      <Dialog.Footer>
+      </DialogPanel>
+      <DialogFooter>
         {emails.length > 0 && (
-          <Button variant="ghost" mr="auto" onClick={() => onApply([])}>
+          <Button
+            variant="ghost"
+            className="mr-auto"
+            onClick={() => onApply([])}
+          >
             Clear list
           </Button>
         )}
-        <Dialog.ActionTrigger asChild>
-          <Button variant="outline">Cancel</Button>
-        </Dialog.ActionTrigger>
+        <DialogClose render={<Button variant="outline">Cancel</Button>} />
         <Button
-          colorPalette="primary"
+          variant="default"
           disabled={count === 0}
           onClick={() => onApply(parsed.emails)}
         >
           Filter by {countLabel(count, "email")}
         </Button>
-      </Dialog.Footer>
+      </DialogFooter>
     </>
   );
 }

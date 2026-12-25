@@ -4,7 +4,14 @@
  * table below the charts deep-links into the Runs tab.
  */
 
-import { Flex, Link as ChakraLink, Table, Text } from "@chakra-ui/react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { buildTrendSeries } from "../lib/trends";
 import { fmtPct, fmtRunDate } from "../lib/format";
 import type { EvalSet } from "../model/types";
@@ -27,7 +34,7 @@ export function TrendsTab({ set, onSetChange, onOpenRun }: TrendsTabProps) {
   const series = buildTrendSeries(runs);
 
   return (
-    <Flex direction="column" gap={4}>
+    <div className="flex flex-col gap-4">
       <SetSwitcher value={set} onChange={onSetChange} />
       <QueryState
         isLoading={index.isLoading}
@@ -55,20 +62,18 @@ export function TrendsTab({ set, onSetChange, onOpenRun }: TrendsTabProps) {
             <TrendLineChart series={series} metric="availability" />
           </ChartCard>
           <ChartCard title="Runs" description="Newest first.">
-            <Table.Root size="sm">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>date</Table.ColumnHeader>
-                  <Table.ColumnHeader>build</Table.ColumnHeader>
-                  <Table.ColumnHeader>profile</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">
-                    pass rate
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">rows</Table.ColumnHeader>
-                  <Table.ColumnHeader />
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>date</TableHead>
+                  <TableHead>build</TableHead>
+                  <TableHead>profile</TableHead>
+                  <TableHead className="text-right">pass rate</TableHead>
+                  <TableHead className="text-right">rows</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {[...runs]
                   .sort((a, b) => b.started.localeCompare(a.started))
                   .map((run) => {
@@ -77,43 +82,44 @@ export function TrendsTab({ set, onSetChange, onOpenRun }: TrendsTabProps) {
                       ? verdicts.pass + verdicts.fail
                       : 0;
                     return (
-                      <Table.Row key={run.runId}>
-                        <Table.Cell>{fmtRunDate(run.started)}</Table.Cell>
-                        <Table.Cell>
-                          <Text lineClamp={1} title={run.build}>
+                      <TableRow key={run.runId}>
+                        <TableCell>{fmtRunDate(run.started)}</TableCell>
+                        <TableCell>
+                          <span className="line-clamp-1" title={run.build}>
                             {run.build}
-                          </Text>
-                        </Table.Cell>
-                        <Table.Cell>
+                          </span>
+                        </TableCell>
+                        <TableCell>
                           {run.environment} · {run.ff ?? "default"} ·{" "}
                           {run.numTrials}t
-                        </Table.Cell>
-                        <Table.Cell textAlign="end">
+                        </TableCell>
+                        <TableCell className="text-right">
                           {fmtPct(
                             verdicts && measured
                               ? verdicts.pass / measured
                               : null
                           )}
-                        </Table.Cell>
-                        <Table.Cell textAlign="end">
+                        </TableCell>
+                        <TableCell className="text-right">
                           {run.buckets?.rowsTotal ?? "–"}
-                        </Table.Cell>
-                        <Table.Cell textAlign="end">
-                          <ChakraLink
-                            fontSize="xs"
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <button
+                            type="button"
+                            className="cursor-pointer text-xs text-primary hover:underline"
                             onClick={() => onOpenRun(run.runId)}
                           >
                             inspect
-                          </ChakraLink>
-                        </Table.Cell>
-                      </Table.Row>
+                          </button>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-              </Table.Body>
-            </Table.Root>
+              </TableBody>
+            </Table>
           </ChartCard>
         </>
       ) : null}
-    </Flex>
+    </div>
   );
 }

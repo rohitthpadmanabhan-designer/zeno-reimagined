@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Box, HStack, Portal, Text } from "@chakra-ui/react";
+import { createPortal } from "react-dom";
 
 /**
  * The hover layer every chart on the page shares: hovering (or focusing) a
@@ -22,12 +22,8 @@ import { Box, HStack, Portal, Text } from "@chakra-ui/react";
 export const DIMMED = 0.18;
 /** The fade between hover states; reduced motion turns it off. */
 export const FADE = "opacity 140ms cubic-bezier(.2,.7,.2,1)";
-/** Put on a chart's wrapper so its transitions respect reduced motion. */
-export const MOTION_SAFE = {
-  "@media (prefers-reduced-motion: reduce)": {
-    "& *": { transition: "none !important" },
-  },
-} as const;
+/** Class for a chart's wrapper so its transitions respect reduced motion. */
+export const MOTION_SAFE_CLASS = "motion-reduce:[&_*]:!transition-none";
 
 const OFFSET = 14;
 const EDGE = 12;
@@ -150,59 +146,39 @@ function ChartTooltip({
   readonly ref: Ref<HTMLDivElement>;
   readonly content: ReactNode;
 }) {
-  return (
-    <Portal>
-      <Box
-        ref={ref}
-        role="tooltip"
-        aria-hidden
-        position="fixed"
-        top={0}
-        left={0}
-        zIndex="tooltip"
-        pointerEvents="none"
-        maxW="300px"
-        bg="fg"
-        color="bg"
-        borderRadius="md"
-        px={3}
-        py={2.5}
-        fontSize="xs"
-        lineHeight="1.4"
-        boxShadow="lg"
-        opacity={content ? 1 : 0}
-        transition="opacity 110ms ease-out"
-        css={MOTION_SAFE}
-      >
-        {content}
-      </Box>
-    </Portal>
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      ref={ref}
+      role="tooltip"
+      aria-hidden
+      className="pointer-events-none fixed top-0 left-0 z-50 max-w-[300px] rounded-md bg-foreground px-3 py-2.5 text-xs leading-[1.4] text-background shadow-lg transition-opacity duration-[110ms] ease-out motion-reduce:transition-none"
+      style={{ opacity: content ? 1 : 0 }}
+    >
+      {content}
+    </div>,
+    document.body
   );
 }
 
 /** The tooltip's lead: the number the reader came for. */
 export function TipValue({ children }: { readonly children: ReactNode }) {
-  return (
-    <Text fontSize="md" fontWeight="semibold" fontVariantNumeric="tabular-nums">
-      {children}
-    </Text>
-  );
+  return <p className="text-base font-semibold tabular-nums">{children}</p>;
 }
 
 /** A secondary line, muted against the tooltip's ground. */
 export function TipNote({ children }: { readonly children: ReactNode }) {
-  return (
-    <Text mt={1} opacity={0.72}>
-      {children}
-    </Text>
-  );
+  return <p className="mt-1 opacity-[0.72]">{children}</p>;
 }
 
 /** A series key. It takes no opacity: a faded colour darkens over the
  * tooltip's dark ground, so pass an opaque tint (palette `tint`) instead. */
 function KeyLine({ color }: { readonly color: string }) {
   return (
-    <Box as="span" flex="none" w="12px" h="3px" borderRadius="2px" bg={color} />
+    <span
+      className="h-[3px] w-3 shrink-0 rounded-[2px]"
+      style={{ backgroundColor: color }}
+    />
   );
 }
 
@@ -216,17 +192,15 @@ export function TipKey({
   readonly children: ReactNode;
 }) {
   return (
-    <HStack gap={2}>
+    <div className="flex items-center gap-2">
       <KeyLine color={color} />
-      <Text as="span" opacity={0.85}>
-        {children}
-      </Text>
-    </HStack>
+      <span className="opacity-85">{children}</span>
+    </div>
   );
 }
 
 export function TipRule() {
-  return <Box borderTopWidth="1px" borderColor="bg/30" my={2} />;
+  return <div className="my-2 border-t border-background/30" />;
 }
 
 /** One keyed row per series: label, then the value right-aligned. */
@@ -241,14 +215,14 @@ export function TipRows({
   }[];
 }) {
   return (
-    <Box display="grid" gap={1} mt={1.5}>
+    <div className="mt-1.5 grid gap-1">
       {rows.map((r) => (
-        <HStack key={r.key} gap={2} fontVariantNumeric="tabular-nums">
+        <div key={r.key} className="flex items-center gap-2 tabular-nums">
           <KeyLine color={r.color} />
-          <Text flex="1">{r.label}</Text>
-          <Text fontWeight="semibold">{r.value}</Text>
-        </HStack>
+          <span className="flex-1">{r.label}</span>
+          <span className="font-semibold">{r.value}</span>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }

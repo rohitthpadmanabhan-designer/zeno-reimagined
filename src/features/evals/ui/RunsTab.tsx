@@ -5,19 +5,18 @@
  * (a run's caseset_version can lag the current store).
  */
 
-import { useMemo, useState } from "react";
-import {
-  Badge,
-  Box,
-  Flex,
-  Input,
-  Link as ChakraLink,
-  NativeSelect,
-  SimpleGrid,
-  Table,
-  Text,
-} from "@chakra-ui/react";
+import { Fragment, useMemo, useState } from "react";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { isInfoOnly } from "../lib/checks";
 import { fmtCI, fmtLatency, fmtPct, fmtRunDate } from "../lib/format";
 import { rollupRun } from "../lib/rollup";
@@ -63,55 +62,54 @@ function RowDetail({
 }) {
   const query = caseQueryText(caseEntry);
   return (
-    <Box bg="bg.subtle" borderRadius="sm" p={3} fontSize="xs">
-      <Text fontWeight="semibold" mb={1}>
+    <div className="rounded-sm bg-muted/40 p-3 text-xs">
+      <p className="mb-1 font-semibold">
         {query ?? "Case no longer in the current store (stale uid)."}
-      </Text>
+      </p>
       {row.turnsDetail.length > 0 ? (
-        <Flex direction="column" gap={1} mb={2}>
+        <div className="mb-2 flex flex-col gap-1">
           {row.turnsDetail.map((turn, index) => (
-            <Flex key={index} gap={2} align="baseline" wrap="wrap">
-              <Badge variant="outline" colorPalette="gray">
+            <div key={index} className="flex flex-wrap items-baseline gap-2">
+              <Badge variant="outline" size="sm">
                 t{index + 1}
               </Badge>
-              <Text>{turn.query}</Text>
-              <Text color="fg.subtle">{fmtLatency(turn.latencyS)}</Text>
+              <span>{turn.query}</span>
+              <span className="text-muted-foreground/70">
+                {fmtLatency(turn.latencyS)}
+              </span>
               {turn.traceUrl ? (
-                <ChakraLink
+                <a
                   href={turn.traceUrl}
                   target="_blank"
                   rel="noreferrer"
+                  className="inline-flex items-center gap-0.5 text-primary hover:underline"
                 >
                   trace <ArrowSquareOutIcon size={12} />
-                </ChakraLink>
+                </a>
               ) : null}
-            </Flex>
+            </div>
           ))}
-        </Flex>
+        </div>
       ) : null}
       {row.error ? (
-        <Text color="red.fg" mb={1}>
-          error: {row.error}
-        </Text>
+        <p className="mb-1 text-destructive">error: {row.error}</p>
       ) : null}
       {Object.entries(row.reasons).map(([check, reason]) => (
-        <Text key={check} mb={1}>
-          <Text as="span" fontFamily="mono" color="fg.subtle">
-            {check}:
-          </Text>{" "}
+        <p key={check} className="mb-1">
+          <span className="font-mono text-muted-foreground/70">{check}:</span>{" "}
           {reason}
-        </Text>
+        </p>
       ))}
       {Object.keys(row.actuals).length > 0 ? (
-        <Text color="fg.subtle">
+        <p className="text-muted-foreground/70">
           actuals:{" "}
           {Object.entries(row.actuals)
             .map(([check, actual]) => `${check} = ${actual}`)
             .join(" · ")}
-        </Text>
+        </p>
       ) : null}
       {row.trials.length > 0 ? (
-        <Flex gap={1} mt={2} wrap="wrap">
+        <div className="mt-2 flex flex-wrap gap-1">
           {row.trials.map((trial, index) => {
             const failures = Object.entries(trial.checks).filter(
               ([name, value]) => value === 0 && !isInfoOnly(name)
@@ -119,16 +117,16 @@ function RowDetail({
             return (
               <Badge
                 key={index}
-                colorPalette={failures ? "red" : "green"}
-                variant="subtle"
+                variant={failures ? "error" : "success"}
+                size="sm"
               >
                 trial {index + 1}: {failures ? `${failures} failing` : "clean"}
               </Badge>
             );
           })}
-        </Flex>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }
 
@@ -193,25 +191,22 @@ export function RunsTab({
   }, [run.data, cases.data, verdictFilter, search]);
 
   return (
-    <Flex direction="column" gap={4}>
-      <Flex gap={3} align="center" wrap="wrap">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <SetSwitcher value={set} onChange={onSetChange} />
-        <NativeSelect.Root size="sm" width="30rem" maxW="100%">
-          <NativeSelect.Field
-            value={selected?.runId ?? ""}
-            onChange={(event) => onRunChange(event.currentTarget.value)}
-          >
-            {runs.map((entry) => (
-              <option key={entry.runId} value={entry.runId}>
-                {fmtRunDate(entry.started)} · {entry.build} ·{" "}
-                {seriesLabel(entry)}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <select
+          className="h-8 w-[30rem] max-w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          value={selected?.runId ?? ""}
+          onChange={(event) => onRunChange(event.currentTarget.value)}
+        >
+          {runs.map((entry) => (
+            <option key={entry.runId} value={entry.runId}>
+              {fmtRunDate(entry.started)} · {entry.build} · {seriesLabel(entry)}
+            </option>
+          ))}
+        </select>
         {selected ? <RunTierBadge run={selected} /> : null}
-      </Flex>
+      </div>
 
       <QueryState
         isLoading={index.isLoading || run.isLoading || cases.isLoading}
@@ -226,7 +221,7 @@ export function RunsTab({
       ) : null}
 
       {rollup && selected ? (
-        <SimpleGrid columns={{ base: 2, md: 5 }} gap={3}>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <KpiCard
             label="Quality rate"
             value={fmtPct(rollup.overall.rate)}
@@ -252,7 +247,7 @@ export function RunsTab({
             value={`${rollup.verdicts.pass}✓ ${rollup.verdicts.fail}✗`}
             hint={`${rollup.verdicts.error} error · ${rollup.verdicts.uncovered} uncovered`}
           />
-        </SimpleGrid>
+        </div>
       ) : null}
 
       {run.data ? (
@@ -260,130 +255,132 @@ export function RunsTab({
           title="Cases"
           description="Failing first. Click a row for the prompt, reasons, actuals and per-trial verdicts."
         >
-          <Flex gap={3} mb={3} wrap="wrap">
-            <NativeSelect.Root size="xs" width="10rem">
-              <NativeSelect.Field
-                value={verdictFilter}
-                onChange={(event) =>
-                  setVerdictFilter(
-                    event.currentTarget
-                      .value as (typeof VERDICT_FILTERS)[number]
-                  )
-                }
-              >
-                {VERDICT_FILTERS.map((filter) => (
-                  <option key={filter} value={filter}>
-                    {filter === "all" ? "all verdicts" : filter}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <select
+              className="h-7 w-40 rounded-md border border-input bg-background px-2 text-xs shadow-xs focus:outline-none focus:ring-2 focus:ring-ring"
+              value={verdictFilter}
+              onChange={(event) =>
+                setVerdictFilter(
+                  event.currentTarget.value as (typeof VERDICT_FILTERS)[number]
+                )
+              }
+            >
+              {VERDICT_FILTERS.map((filter) => (
+                <option key={filter} value={filter}>
+                  {filter === "all" ? "all verdicts" : filter}
+                </option>
+              ))}
+            </select>
             <Input
-              size="xs"
-              width="18rem"
-              maxW="100%"
+              size="sm"
+              className="w-72 max-w-full"
               placeholder="Filter by case id or prompt text"
               value={search}
               onChange={(event) => setSearch(event.currentTarget.value)}
             />
-            <Text fontSize="xs" color="fg.subtle" alignSelf="center">
+            <span className="text-xs text-muted-foreground/70">
               {rows.length} of {run.data.rows.length} rows
-            </Text>
-          </Flex>
-          <Table.Root size="sm" interactive>
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>case</Table.ColumnHeader>
-                <Table.ColumnHeader>cohort</Table.ColumnHeader>
-                <Table.ColumnHeader>verdict</Table.ColumnHeader>
-                <Table.ColumnHeader>failing checks</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign="end">latency</Table.ColumnHeader>
-                <Table.ColumnHeader>trace</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
+            </span>
+          </div>
+          <Table className="text-sm">
+            <TableHeader>
+              <TableRow>
+                <TableHead>case</TableHead>
+                <TableHead>cohort</TableHead>
+                <TableHead>verdict</TableHead>
+                <TableHead>failing checks</TableHead>
+                <TableHead className="text-right">latency</TableHead>
+                <TableHead>trace</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map(({ row, verdict, caseEntry }) => {
                 const failures = failedChecks(row);
                 const expanded = expandedUid === row.uid;
-                return [
-                  <Table.Row
-                    key={row.uid}
-                    onClick={() => setExpandedUid(expanded ? null : row.uid)}
-                    cursor="pointer"
-                    bg={expanded ? "bg.subtle" : undefined}
-                  >
-                    <Table.Cell fontFamily="mono" fontSize="xs">
-                      {row.id}
-                      {row.slow ? (
-                        <Badge ml={1} colorPalette="yellow" variant="subtle">
-                          slow
-                        </Badge>
-                      ) : null}
-                    </Table.Cell>
-                    <Table.Cell fontSize="xs" color="fg.subtle">
-                      {caseEntry
-                        ? [caseEntry.set, caseEntry.group, caseEntry.difficulty]
-                            .filter(Boolean)
-                            .join(" · ")
-                        : "stale"}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <VerdictChip verdict={verdict} />
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Flex gap={1} wrap="wrap">
-                        {failures.slice(0, 4).map((check) => (
-                          <Badge
-                            key={check}
-                            colorPalette="red"
-                            variant="outline"
-                            fontSize="2xs"
-                          >
-                            {check}
-                          </Badge>
-                        ))}
-                        {failures.length > 4 ? (
-                          <Badge
-                            colorPalette="red"
-                            variant="subtle"
-                            fontSize="2xs"
-                          >
-                            +{failures.length - 4}
+                return (
+                  <Fragment key={row.uid}>
+                    <TableRow
+                      onClick={() => setExpandedUid(expanded ? null : row.uid)}
+                      className={`cursor-pointer hover:bg-muted/40 ${
+                        expanded ? "bg-muted/40" : ""
+                      }`}
+                    >
+                      <TableCell className="font-mono text-xs">
+                        {row.id}
+                        {row.slow ? (
+                          <Badge className="ml-1" variant="warning" size="sm">
+                            slow
                           </Badge>
                         ) : null}
-                      </Flex>
-                    </Table.Cell>
-                    <Table.Cell textAlign="end" fontSize="xs">
-                      {fmtLatency(row.latencyS)}
-                    </Table.Cell>
-                    <Table.Cell>
-                      {row.traceUrl ? (
-                        <ChakraLink
-                          href={row.traceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          fontSize="xs"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          open <ArrowSquareOutIcon size={12} />
-                        </ChakraLink>
-                      ) : null}
-                    </Table.Cell>
-                  </Table.Row>,
-                  expanded ? (
-                    <Table.Row key={`${row.uid}-detail`}>
-                      <Table.Cell colSpan={6} p={2}>
-                        <RowDetail row={row} caseEntry={caseEntry} />
-                      </Table.Cell>
-                    </Table.Row>
-                  ) : null,
-                ];
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground/70">
+                        {caseEntry
+                          ? [
+                              caseEntry.set,
+                              caseEntry.group,
+                              caseEntry.difficulty,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : "stale"}
+                      </TableCell>
+                      <TableCell>
+                        <VerdictChip verdict={verdict} />
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {failures.slice(0, 4).map((check) => (
+                            <Badge
+                              key={check}
+                              variant="error"
+                              size="sm"
+                              className="text-[10px]"
+                            >
+                              {check}
+                            </Badge>
+                          ))}
+                          {failures.length > 4 ? (
+                            <Badge
+                              variant="error"
+                              size="sm"
+                              className="text-[10px]"
+                            >
+                              +{failures.length - 4}
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right text-xs">
+                        {fmtLatency(row.latencyS)}
+                      </TableCell>
+                      <TableCell>
+                        {row.traceUrl ? (
+                          <a
+                            href={row.traceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            open <ArrowSquareOutIcon size={12} />
+                          </a>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                    {expanded ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="p-2">
+                          <RowDetail row={row} caseEntry={caseEntry} />
+                        </TableCell>
+                      </TableRow>
+                    ) : null}
+                  </Fragment>
+                );
               })}
-            </Table.Body>
-          </Table.Root>
+            </TableBody>
+          </Table>
         </ChartCard>
       ) : null}
-    </Flex>
+    </div>
   );
 }

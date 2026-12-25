@@ -1,15 +1,7 @@
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
-import {
-  Box,
-  Button,
-  chakra,
-  Flex,
-  Heading,
-  HStack,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
 import { Link } from "@/src/shared/lib/router";
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
 import type { GroupStats } from "../model/types";
 import { pct } from "../lib/format";
 import {
@@ -23,7 +15,7 @@ import { TIER_COLORS } from "./palette";
 import {
   DIMMED,
   FADE,
-  MOTION_SAFE,
+  MOTION_SAFE_CLASS,
   TipNote,
   TipRows,
   type ChartHover,
@@ -34,43 +26,29 @@ const SCROLL_MARGIN = "16px";
 
 export function Eyebrow({ children }: { readonly children: ReactNode }) {
   return (
-    <Text
-      fontFamily="mono"
-      fontSize="xs"
-      fontWeight="semibold"
-      letterSpacing="0.08em"
-      textTransform="uppercase"
-      color="primary.solid"
-    >
+    <p className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-primary">
       {children}
-    </Text>
+    </p>
   );
 }
 
 /** A small muted label over a block, e.g. "Got right". */
 export function Caption({ children }: { readonly children: ReactNode }) {
   return (
-    <Text
-      fontFamily="mono"
-      fontSize="xs"
-      color="fg.subtle"
-      textTransform="uppercase"
-      letterSpacing="0.06em"
-    >
+    <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
       {children}
-    </Text>
+    </p>
   );
 }
 
 /** The bordered card every block of the page sits in. */
-export function Panel(props: ComponentProps<typeof Box>) {
+export function Panel({ className, ...props }: ComponentProps<"div">) {
   return (
-    <Box
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="lg"
-      bg="bg.panel"
-      p={{ base: 4, md: 5 }}
+    <div
+      className={cn(
+        "rounded-lg border border-border bg-card p-4 md:p-5",
+        className
+      )}
       {...props}
     />
   );
@@ -91,25 +69,18 @@ export function Section({
   readonly children: ReactNode;
 }) {
   return (
-    <Box
-      as="section"
-      id={id}
-      aria-labelledby={`${id}-title`}
-      py={{ base: 8, md: 12 }}
-    >
-      <Flex mb={5} gap={4} align="flex-end" justify="space-between" wrap="wrap">
-        <Box maxW="760px">
-          <Heading as="h2" id={`${id}-title`} size="xl" textWrap="balance">
+    <section id={id} aria-labelledby={`${id}-title`} className="py-8 md:py-12">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-[760px]">
+          <h2 id={`${id}-title`} className="text-xl font-semibold text-balance">
             {title}
-          </Heading>
-          <Text mt={2} color="fg.muted" fontSize="sm">
-            {sub}
-          </Text>
-        </Box>
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">{sub}</p>
+        </div>
         {action}
-      </Flex>
+      </div>
       {children}
-    </Box>
+    </section>
   );
 }
 
@@ -129,50 +100,51 @@ export function Block({
 }) {
   const section = level === "h2";
   return (
-    <Box
-      as="section"
+    <section
       id={id}
-      py={6}
-      borderTopWidth={section ? "2px" : "1px"}
-      borderColor={section ? "border.emphasized" : "border"}
-      scrollMarginTop={SCROLL_MARGIN}
+      className={cn(
+        "py-6",
+        section ? "border-t-2 border-border" : "border-t border-border"
+      )}
+      style={{ scrollMarginTop: SCROLL_MARGIN }}
     >
-      <Heading as={level} size={section ? "xl" : "lg"} mb={3}>
+      <h2 className={cn("mb-3 font-semibold", section ? "text-xl" : "text-lg")}>
         {title}
-      </Heading>
+      </h2>
       {lead ? (
-        <Text color="fg.muted" mb={4} maxW="72ch">
-          {lead}
-        </Text>
+        <p className="mb-4 max-w-[72ch] text-muted-foreground">{lead}</p>
       ) : null}
       {children}
-    </Box>
+    </section>
   );
 }
 
 /** The standalone page's way back to the app. */
 export function HomeLink() {
   return (
-    <ChakraLink asChild color="primary.solid" fontWeight="semibold">
-      <Link href="/">← GNW Horizon</Link>
-    </ChakraLink>
+    <Link href="/" className="font-semibold text-primary hover:underline">
+      ← GNW Horizon
+    </Link>
   );
 }
 
 export function BackLink({ href }: { readonly href: string }) {
   return (
-    <ChakraLink asChild color="primary.solid" fontSize="sm">
-      <Link href={href}>← Back to the dashboard</Link>
-    </ChakraLink>
+    <Link href={href} className="text-sm text-primary hover:underline">
+      ← Back to the dashboard
+    </Link>
   );
 }
 
 export function tierSwatchStyle(key: TierKey) {
-  const bg = TIER_COLORS[key];
+  const backgroundColor = TIER_COLORS[key];
   // The empty "never" swatch needs an outline to show against the page.
   return key === "never"
-    ? { bg, boxShadow: "inset 0 0 0 1px var(--chakra-colors-border)" }
-    : { bg };
+    ? {
+        backgroundColor,
+        boxShadow: "inset 0 0 0 1px var(--color-border)",
+      }
+    : { backgroundColor };
 }
 
 /** A legend; with a hover, pointing at an item highlights its marks. */
@@ -188,21 +160,25 @@ export function Legend<K extends string>({
   readonly hover?: ChartHover<K>;
 }) {
   return (
-    <HStack gap={4} wrap="wrap" fontSize="xs" color="fg.muted">
+    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
       {items.map((item) => (
-        <HStack
+        <div
           key={item.key}
-          gap={1.5}
-          opacity={hover?.dimmed(item.key) ? 0.45 : 1}
-          color={hover?.active === item.key ? "fg" : undefined}
-          transition={FADE}
+          className={cn(
+            "flex items-center gap-1.5",
+            hover?.active === item.key && "text-foreground"
+          )}
+          style={{
+            opacity: hover?.dimmed(item.key) ? 0.45 : 1,
+            transition: FADE,
+          }}
           {...hover?.target(item.key)}
         >
           {item.swatch}
           <span>{item.label}</span>
-        </HStack>
+        </div>
       ))}
-    </HStack>
+    </div>
   );
 }
 
@@ -213,11 +189,9 @@ export function TierLegend() {
         key: t.key,
         label: t.label,
         swatch: (
-          <Box
-            w="10px"
-            h="10px"
-            borderRadius="2px"
-            {...tierSwatchStyle(t.key)}
+          <span
+            className="inline-block h-[10px] w-[10px] rounded-[2px]"
+            style={tierSwatchStyle(t.key)}
           />
         ),
       }))}
@@ -241,30 +215,31 @@ export function TierSegments({
   readonly tip?: (tier: Tier) => ReactNode;
 }) {
   return (
-    <Flex
-      gap="2px"
-      h={height}
-      borderRadius="4px"
-      overflow="hidden"
-      w="100%"
+    <div
+      className={cn(
+        "flex w-full gap-[2px] overflow-hidden rounded-[4px]",
+        MOTION_SAFE_CLASS
+      )}
+      style={{ height }}
       aria-hidden
-      css={MOTION_SAFE}
     >
       {tiersOf(stats).map((t) => {
         if (!t.count) return null;
         return (
-          <Box
+          <div
             key={t.key}
-            flex={`${t.count} 1 0`}
-            minW="2px"
-            {...tierSwatchStyle(t.key)}
-            opacity={hover?.dimmed(t.key) ? DIMMED : 1}
-            transition={FADE}
+            className="min-w-[2px]"
+            style={{
+              flex: `${t.count} 1 0`,
+              ...tierSwatchStyle(t.key),
+              opacity: hover?.dimmed(t.key) ? DIMMED : 1,
+              transition: FADE,
+            }}
             {...hover?.target(t.key, tip?.(t))}
           />
         );
       })}
-    </Flex>
+    </div>
   );
 }
 
@@ -298,9 +273,9 @@ export function TierBar({
     </>
   );
   return (
-    <Box w="100%" {...hover.target(group.key, tip)}>
+    <div className="w-full" {...hover.target(group.key, tip)}>
       <TierSegments stats={group.stats} />
-    </Box>
+    </div>
   );
 }
 
@@ -309,9 +284,9 @@ export function TierFacts({ stats }: { readonly stats: GroupStats }) {
   return (
     <>
       {tiersOf(stats).map((t) => (
-        <Text as="span" key={t.key}>
+        <span key={t.key}>
           {t.label} <b>{t.count}</b>
-        </Text>
+        </span>
       ))}
     </>
   );
@@ -326,18 +301,22 @@ export function ReliabilitySentence({
   readonly stats: GroupStats;
 }) {
   return (
-    <Text fontSize="lg">
+    <p className="text-lg">
       For {subject}, users can expect an accurate answer every time on{" "}
       <b>{pct(stats.everyTime)} of questions</b>, and at least most of the time
       on {pct(stats.majority)}.
-    </Text>
+    </p>
   );
 }
 
 /** A detail panel that a row below it can bring back into view. */
-export function DetailPanel(props: ComponentProps<typeof Panel>) {
+export function DetailPanel({ style, ...props }: ComponentProps<typeof Panel>) {
   return (
-    <Panel scrollMarginTop={SCROLL_MARGIN} aria-live="polite" {...props} />
+    <Panel
+      aria-live="polite"
+      style={{ scrollMarginTop: SCROLL_MARGIN, ...style }}
+      {...props}
+    />
   );
 }
 
@@ -386,52 +365,26 @@ export function SelectableRow({
   readonly children: ReactNode;
 }) {
   return (
-    <chakra.button
+    <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
       aria-label={ariaLabel}
-      display="grid"
-      gridTemplateColumns={{
-        base: "minmax(0, 1fr) 5rem",
-        md: "minmax(0, 16rem) 6rem minmax(0, 1fr)",
-      }}
-      gap={{ base: 2, md: 4 }}
-      alignItems="center"
-      textAlign="left"
-      cursor="pointer"
-      p={3}
-      borderWidth="1px"
-      borderColor={selected ? "primary.solid" : "border"}
-      borderRadius="md"
-      bg={selected ? "bg.subtle" : "bg.panel"}
-      _hover={{ borderColor: "primary.solid" }}
-      _focusVisible={{
-        outline: "2px solid",
-        outlineColor: "primary.solid",
-        outlineOffset: "2px",
-      }}
+      className={cn(
+        "grid cursor-pointer grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 rounded-md border p-3 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:grid-cols-[minmax(0,16rem)_6rem_minmax(0,1fr)] md:gap-4",
+        selected ? "border-primary bg-muted/40" : "border-border bg-card"
+      )}
     >
-      <Box minW={0}>
-        <Text fontWeight="semibold" truncate>
-          {title}
-        </Text>
-        <Text fontSize="xs" color="fg.subtle">
-          {sub}
-        </Text>
-      </Box>
-      <Box textAlign={{ base: "right", md: "left" }}>
-        <Text fontWeight="semibold" fontVariantNumeric="tabular-nums">
-          {value}
-        </Text>
-        <Text fontSize="xs" color="fg.subtle">
-          {caption}
-        </Text>
-      </Box>
-      <Box gridColumn={{ base: "1 / -1", md: "auto" }} minW={0}>
-        {children}
-      </Box>
-    </chakra.button>
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">{sub}</p>
+      </div>
+      <div className="text-right md:text-left">
+        <p className="font-semibold tabular-nums">{value}</p>
+        <p className="text-xs text-muted-foreground">{caption}</p>
+      </div>
+      <div className="col-span-full min-w-0 md:col-auto">{children}</div>
+    </button>
   );
 }
 
@@ -448,26 +401,22 @@ export function Segmented<T extends string>({
   readonly onChange: (value: T) => void;
 }) {
   return (
-    <HStack
-      gap={0}
+    <div
       role="group"
       aria-label={label}
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="md"
-      p="2px"
+      className="flex items-center gap-0 rounded-md border border-border p-[2px]"
     >
       {options.map(([option, text]) => (
         <Button
           key={option}
           size="xs"
-          variant={value === option ? "solid" : "ghost"}
+          variant={value === option ? "default" : "ghost"}
           aria-pressed={value === option}
           onClick={() => onChange(option)}
         >
           {text}
         </Button>
       ))}
-    </HStack>
+    </div>
   );
 }

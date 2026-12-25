@@ -7,13 +7,13 @@
  * restriction server-side on every endpoint.
  */
 
-import { Box, Tabs } from "@chakra-ui/react";
 import {
   ChartBarIcon,
   ChatsCircleIcon,
   MagnifyingGlassIcon,
 } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "@/src/shared/lib/router";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/src/shared/ui/coss/tabs";
 import { AnalyticsView } from "./AnalyticsView";
 import { ConversationsView } from "./ConversationsView";
 import { TracesView } from "./TracesView";
@@ -29,53 +29,48 @@ export function TraceAnalyticsScreen() {
     ? tabParam
     : "analytics";
 
-  function handleTabChange(details: { value: string }) {
-    if (!isTraceAnalyticsTab(details.value)) return;
+  function handleTabChange(value: string) {
+    if (!isTraceAnalyticsTab(value)) return;
     // Drop stale deep-link params (session/trace/user) when switching by hand.
-    router.replace(tabHref(details.value), { scroll: false });
+    router.replace(tabHref(value), { scroll: false });
   }
 
   return (
-    <Box p={{ base: 4, lg: 6 }} maxW="1560px">
-      <Box mb={4}>
+    <div className="max-w-[1560px] p-4 lg:p-6">
+      <div className="mb-4">
         <InlineAlert
           status="warning"
           title="Trace API under active development"
           message="Underlying data and outcome classification are still changing. Treat analytics as directional, not final, until this notice is removed."
         />
-      </Box>
+      </div>
 
-      <Tabs.Root
-        value={activeTab}
-        onValueChange={handleTabChange}
-        lazyMount
-        variant="enclosed"
-      >
-        <Tabs.List mb={4}>
-          <Tabs.Trigger value="analytics">
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <TabsList className="mb-4">
+          <TabsTab value="analytics">
             <ChartBarIcon size={16} />
             Analytics
-          </Tabs.Trigger>
-          <Tabs.Trigger value="traces">
+          </TabsTab>
+          <TabsTab value="traces">
             <MagnifyingGlassIcon size={16} />
             Trace Explorer
-          </Tabs.Trigger>
-          <Tabs.Trigger value="conversations">
+          </TabsTab>
+          <TabsTab value="conversations">
             <ChatsCircleIcon size={16} />
             Conversations
-          </Tabs.Trigger>
-        </Tabs.List>
+          </TabsTab>
+        </TabsList>
 
-        <Tabs.Content value="analytics">
+        <TabsPanel value="analytics">
           <AnalyticsView />
-        </Tabs.Content>
-        <Tabs.Content value="traces">
+        </TabsPanel>
+        <TabsPanel value="traces">
           <TracesView />
-        </Tabs.Content>
-        <Tabs.Content value="conversations">
+        </TabsPanel>
+        <TabsPanel value="conversations">
           <ConversationsView />
-        </Tabs.Content>
-      </Tabs.Root>
-    </Box>
+        </TabsPanel>
+      </Tabs>
+    </div>
   );
 }

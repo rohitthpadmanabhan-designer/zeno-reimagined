@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, Text } from "@chakra-ui/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
 import type { ToolCallView } from "../../lib/parsing";
 import { stripNoise } from "../../lib/parsing";
 import { Expander } from "../primitives/Expander";
@@ -12,70 +12,58 @@ interface ToolCallsViewProps {
 /** Expandable list of tool calls paired with their results. */
 export function ToolCallsView({ calls, emptyMessage }: ToolCallsViewProps) {
   if (!calls.length) {
-    return (
-      <Text fontSize="sm" color="fg.muted">
-        {emptyMessage}
-      </Text>
-    );
+    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>;
   }
 
   return (
-    <Flex direction="column" gap={2}>
+    <div className="flex flex-col gap-2">
       {calls.map((call) => (
         <Expander
           key={`${call.index}-${call.callId}`}
           title={`${call.index}. ${call.name || "(unnamed tool)"}${call.resultStatus ? ` (${call.resultStatus})` : ""}`}
         >
-          <Flex direction="column" gap={2}>
-            <Box>
-              <Text fontSize="xs" fontWeight="semibold" mb={1}>
+          <div className="flex flex-col gap-2">
+            <div>
+              <p className="mb-1 text-xs font-semibold">
                 Call{" "}
                 {call.callId ? (
-                  <Badge fontFamily="mono" fontSize="2xs" ml={1}>
+                  <Badge
+                    variant="secondary"
+                    size="sm"
+                    className="ml-1 font-mono text-[10px]"
+                  >
                     {call.callId}
                   </Badge>
                 ) : null}
-              </Text>
+              </p>
               <JsonBlock
                 value={stripNoise({ name: call.name, args: call.args })}
                 maxHeight="240px"
               />
-            </Box>
-            <Box>
-              <Text fontSize="xs" fontWeight="semibold" mb={1}>
-                Result
-              </Text>
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-semibold">Result</p>
               {call.result ? (
-                <Flex direction="column" gap={2}>
+                <div className="flex flex-col gap-2">
                   {call.resultText.trim() ? (
-                    <Box
-                      as="pre"
-                      fontFamily="mono"
-                      fontSize="xs"
-                      bg="bg.subtle"
-                      borderRadius="md"
-                      p={3}
-                      overflow="auto"
-                      maxH="200px"
-                      whiteSpace="pre-wrap"
-                    >
+                    <pre className="max-h-[200px] overflow-auto rounded-md bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap">
                       {call.resultText}
-                    </Box>
+                    </pre>
                   ) : null}
                   <JsonBlock
                     value={stripNoise(call.result)}
                     maxHeight="240px"
                   />
-                </Flex>
+                </div>
               ) : (
-                <Text fontSize="sm" color="fg.muted">
+                <p className="text-sm text-muted-foreground">
                   No tool result message found for this tool_call_id
-                </Text>
+                </p>
               )}
-            </Box>
-          </Flex>
+            </div>
+          </div>
         </Expander>
       ))}
-    </Flex>
+    </div>
   );
 }

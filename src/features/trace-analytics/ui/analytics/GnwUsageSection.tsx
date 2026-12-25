@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Flex, Heading, SimpleGrid } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import {
   countAoiNames,
@@ -91,18 +90,16 @@ export function GnwUsageSection({ rows }: GnwUsageSectionProps) {
   );
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={3}>
-        GNW Analysis Usage
-      </Heading>
-      <Flex direction="column" gap={3}>
+    <div>
+      <h3 className="mb-3 text-base font-semibold">GNW Analysis Usage</h3>
+      <div className="flex flex-col gap-3">
         <InfoCallout title="Where does this data come from?">
           These metrics are extracted from trace context metadata attached by
           the GNW agent. Only traces that reach the analysis stage will have
           dataset and AOI information populated — so totals here are lower than
           overall trace counts by design.
         </InfoCallout>
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {datasetCounts.length ? (
             <ChartCard
               title="Datasets analysed"
@@ -148,8 +145,8 @@ export function GnwUsageSection({ rows }: GnwUsageSectionProps) {
               />
             </ChartCard>
           ) : null}
-        </SimpleGrid>
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {insight.known ? (
             <ChartCard
               title="Insight coverage"
@@ -197,7 +194,7 @@ export function GnwUsageSection({ rows }: GnwUsageSectionProps) {
               />
             </ChartCard>
           ) : null}
-        </SimpleGrid>
+        </div>
         {datasetOutcomes.length ? (
           <ChartCard
             title="Outcome mix by dataset"
@@ -249,7 +246,7 @@ export function GnwUsageSection({ rows }: GnwUsageSectionProps) {
             />
           </ChartCard>
         ) : null}
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

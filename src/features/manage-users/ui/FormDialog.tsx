@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { Dialog, Portal } from "@chakra-ui/react";
+import {
+  Dialog,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
 
 /**
  * The dialog around a form. The form mounts on each open and unmounts on
@@ -17,25 +22,18 @@ export function FormDialog({
   children: ReactNode;
 }) {
   return (
-    <Dialog.Root
+    <Dialog
       open={open}
-      onOpenChange={({ open }) => {
-        if (!open) onClose();
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
       }}
-      lazyMount
-      unmountOnExit
     >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>{title}</Dialog.Title>
-            </Dialog.Header>
-            {children}
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+      <DialogPopup showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        {open ? children : null}
+      </DialogPopup>
+    </Dialog>
   );
 }

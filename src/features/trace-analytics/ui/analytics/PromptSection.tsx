@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Box, Flex, Heading, SimpleGrid, Text } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import {
   computePromptLengths,
@@ -53,11 +52,9 @@ export function PromptSection({ rows }: PromptSectionProps) {
   );
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={3}>
-        Prompt Analysis
-      </Heading>
-      <Flex direction="column" gap={3}>
+    <div>
+      <h3 className="mb-3 text-base font-semibold">Prompt Analysis</h3>
+      <div className="flex flex-col gap-3">
         <InfoCallout title="Prompt analysis explained">
           Length is measured on the raw prompt text: characters include spaces
           and punctuation, words are whitespace-separated tokens. Empty prompts
@@ -68,24 +65,24 @@ export function PromptSection({ rows }: PromptSectionProps) {
           deeper what-are-users-asking view (intent, topic, complexity), see the
           Prompt Taxonomy section below.
         </InfoCallout>
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Prompt length (characters)"
             help="Helps spot unusually long prompts that may increase cost/latency."
           >
             {lengths.chars.length ? (
-              <Flex direction="column" gap={3}>
+              <div className="flex flex-col gap-3">
                 <StatCards items={lengthStats(lengths.chars)} columns={6} />
                 <HistogramChart
                   bins={charBins}
                   height={180}
                   countLabel="Prompts"
                 />
-              </Flex>
+              </div>
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No non-empty prompts available to chart.
-              </Text>
+              </p>
             )}
           </ChartCard>
           <ChartCard
@@ -93,21 +90,21 @@ export function PromptSection({ rows }: PromptSectionProps) {
             help="Useful for understanding typical query complexity."
           >
             {lengths.words.length ? (
-              <Flex direction="column" gap={3}>
+              <div className="flex flex-col gap-3">
                 <StatCards items={lengthStats(lengths.words)} columns={6} />
                 <HistogramChart
                   bins={wordBins}
                   height={180}
                   countLabel="Prompts"
                 />
-              </Flex>
+              </div>
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No non-empty prompts available to chart.
-              </Text>
+              </p>
             )}
           </ChartCard>
-        </SimpleGrid>
+        </div>
         {languageCounts.length ? (
           <ChartCard
             title="Prompt language"
@@ -138,7 +135,7 @@ export function PromptSection({ rows }: PromptSectionProps) {
             />
           </ChartCard>
         ) : null}
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

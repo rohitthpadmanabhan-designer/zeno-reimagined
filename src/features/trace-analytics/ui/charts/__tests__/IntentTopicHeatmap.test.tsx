@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { IntentTopicHeatmap } from "@/src/features/trace-analytics/ui/charts/IntentTopicHeatmap";
@@ -30,11 +29,7 @@ const MATRIX: IntentTopicMatrix = {
 };
 
 function renderHeatmap(onCellClick = vi.fn()) {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <IntentTopicHeatmap matrix={MATRIX} onCellClick={onCellClick} />
-    </ChakraProvider>
-  );
+  render(<IntentTopicHeatmap matrix={MATRIX} onCellClick={onCellClick} />);
   return onCellClick;
 }
 

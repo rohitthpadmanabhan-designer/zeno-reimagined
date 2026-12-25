@@ -1,4 +1,3 @@
-import { Box, Text } from "@chakra-ui/react";
 import {
   ATTRIBUTION_ORDER,
   STAGE_COPY,
@@ -12,7 +11,7 @@ import { PASS_COLOR, STAGE_COLORS, tint } from "../palette";
 import {
   DIMMED,
   FADE,
-  MOTION_SAFE,
+  MOTION_SAFE_CLASS,
   TipKey,
   TipNote,
   TipRows,
@@ -180,7 +179,7 @@ function StageTip({
       {types.length ? (
         <>
           <TipRule />
-          <Text opacity={0.72}>Mostly from</Text>
+          <p className="opacity-[0.72]">Mostly from</p>
           <TipRows
             rows={types.map((t) => ({
               key: t.key,
@@ -254,15 +253,15 @@ export function FailureFlowChart({
   const accurateTip = <AccurateTip flow={flow} standard={standard} />;
 
   return (
-    <Box overflowX="auto" css={MOTION_SAFE}>
-      <Box minW="640px">
+    <div className={`overflow-x-auto ${MOTION_SAFE_CLASS}`}>
+      <div className="min-w-[640px]">
         <svg
           viewBox={`0 0 ${W} ${height}`}
           width="100%"
           style={{
             height: "auto",
             display: "block",
-            fontFamily: "var(--chakra-fonts-body)",
+            fontFamily: "var(--font-sans)",
           }}
           role="group"
           aria-label={`Flow of ${total} scored questions: ${flow.modes
@@ -274,7 +273,7 @@ export function FailureFlowChart({
             y={HEADER_Y}
             fontSize="12.5"
             fontWeight="600"
-            fill="var(--chakra-colors-fg)"
+            fill="var(--color-foreground)"
           >
             All questions scored
           </text>
@@ -324,9 +323,7 @@ export function FailureFlowChart({
                   y1={RULE_TOP}
                   y2={TOP + BODY + 4}
                   stroke={
-                    on
-                      ? "var(--chakra-colors-fg)"
-                      : "var(--chakra-colors-border)"
+                    on ? "var(--color-foreground)" : "var(--color-border)"
                   }
                 />
                 <text
@@ -336,8 +333,8 @@ export function FailureFlowChart({
                   fontWeight={on ? 600 : 400}
                   fill={
                     on
-                      ? "var(--chakra-colors-fg)"
-                      : "var(--chakra-colors-fg-muted)"
+                      ? "var(--color-foreground)"
+                      : "var(--color-muted-foreground)"
                   }
                 >
                   {STAGE_LABELS[b.key]}
@@ -377,7 +374,7 @@ export function FailureFlowChart({
                     x={passX + LEAF_W + 10}
                     y={b.ly + b.lh / 2 + 4}
                     fontSize="12.5"
-                    fill="var(--chakra-colors-fg)"
+                    fill="var(--color-foreground)"
                     // A leaf easing to 0 drops its label at once, before
                     // the shrinking leaf lets it overlap the next one.
                     opacity={b.visible === 1 ? 1 : 0}
@@ -417,7 +414,7 @@ export function FailureFlowChart({
               x={passX + LEAF_W + 12}
               y={TOP + accurateHeight / 2 + 5}
               fontSize="14"
-              fill="var(--chakra-colors-fg)"
+              fill="var(--color-foreground)"
             >
               Accurate on {leaf}{" "}
               <tspan fontWeight="600">
@@ -439,8 +436,8 @@ export function FailureFlowChart({
             />
           </g>
         </svg>
-      </Box>
+      </div>
       {hover.tooltip}
-    </Box>
+    </div>
   );
 }

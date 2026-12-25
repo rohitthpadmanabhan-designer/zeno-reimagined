@@ -1,4 +1,4 @@
-import { Center, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { InlineAlert } from "./InlineAlert";
 
 /** Shared loading/error rendering for the data queries; renders null when
@@ -14,14 +14,10 @@ export function QueryState({
 }) {
   if (isLoading) {
     return (
-      <Center py={12}>
-        <VStack gap={2}>
-          <Spinner size="sm" />
-          <Text fontSize="sm" color="fg.subtle">
-            Loading {what}…
-          </Text>
-        </VStack>
-      </Center>
+      <div className="flex flex-col items-center justify-center gap-2 py-12">
+        <Spinner className="size-4" />
+        <p className="text-sm text-muted-foreground/70">Loading {what}…</p>
+      </div>
     );
   }
   if (error) {

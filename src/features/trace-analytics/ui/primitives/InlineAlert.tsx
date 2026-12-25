@@ -1,4 +1,8 @@
-import { Alert } from "@chakra-ui/react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/src/shared/ui/coss/alert";
 
 interface InlineAlertProps {
   readonly status: "info" | "warning" | "error" | "success";
@@ -6,15 +10,14 @@ interface InlineAlertProps {
   readonly message: string;
 }
 
-/** Thin wrapper over Chakra's Alert for fetch status / error messaging. */
+/** Thin wrapper over Coss Alert for fetch status / error messaging. */
 export function InlineAlert({ status, title, message }: InlineAlertProps) {
   return (
-    <Alert.Root status={status} borderRadius="md">
-      <Alert.Indicator />
-      <Alert.Content>
-        {title ? <Alert.Title>{title}</Alert.Title> : null}
-        <Alert.Description whiteSpace="pre-wrap">{message}</Alert.Description>
-      </Alert.Content>
-    </Alert.Root>
+    <Alert variant={status} className="rounded-md">
+      {title ? <AlertTitle>{title}</AlertTitle> : null}
+      <AlertDescription className="whitespace-pre-wrap">
+        {message}
+      </AlertDescription>
+    </Alert>
   );
 }

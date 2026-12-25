@@ -1,7 +1,17 @@
 import { useMemo, useState } from "react";
+import { cn } from "@/src/shared/lib/cn";
 import { Link } from "@/src/shared/lib/router";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { tabHref } from "../links";
-import { Badge, Box, Button, Flex, Table, Text } from "@chakra-ui/react";
 import type { UserActivity } from "../../lib/analytics/topUsers";
 import { ChartCard } from "../charts/ChartCard";
 import { formatCount, formatPercent } from "../../lib/format";
@@ -36,125 +46,108 @@ export function TopUsersTable({
         open their conversations."
     >
       {activity.length === 0 ? (
-        <Text fontSize="sm" color="fg.muted">
+        <p className="text-sm text-muted-foreground">
           No user activity in the window.
-        </Text>
+        </p>
       ) : (
-        <Flex direction="column" gap={3}>
-          <Box overflowX="auto">
-            <Table.Root size="sm" striped>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+        <div className="flex flex-col gap-3">
+          <div className="overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     User
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    textAlign="right"
-                    color="fg.subtle"
-                    fontWeight="normal"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Prompts
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    textAlign="right"
-                    color="fg.subtle"
-                    fontWeight="normal"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Sessions
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    textAlign="right"
-                    color="fg.subtle"
-                    fontWeight="normal"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Active days
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader
-                    textAlign="right"
-                    color="fg.subtle"
-                    fontWeight="normal"
-                  >
+                  </TableHead>
+                  <TableHead className="text-right font-normal text-muted-foreground/70">
                     Success
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Since
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader color="fg.subtle" fontWeight="normal">
+                  </TableHead>
+                  <TableHead className="font-normal text-muted-foreground/70">
                     Status
-                  </Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {visible.map((user) => {
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visible.map((user, idx) => {
                   const email = emailByUserId?.get(user.userId);
                   const since =
                     firstSeenByUser?.get(user.userId) ?? user.firstActive;
                   return (
-                    <Table.Row key={user.userId}>
-                      <Table.Cell maxW="260px">
+                    <TableRow
+                      key={user.userId}
+                      className={idx % 2 === 1 ? "bg-muted/20" : undefined}
+                    >
+                      <TableCell className="max-w-[260px]">
                         <Link
                           href={tabHref("conversations", {
                             user: user.userId,
                           })}
                           title={`Open conversations for ${email ?? user.userId}`}
                         >
-                          <Text
-                            fontSize="sm"
-                            color="fg.link"
-                            lineClamp={1}
-                            fontFamily={email ? undefined : "mono"}
+                          <span
+                            className={cn(
+                              "line-clamp-1 text-sm text-primary hover:underline",
+                              !email && "font-mono"
+                            )}
                           >
                             {email ?? user.userId}
-                          </Text>
+                          </span>
                         </Link>
-                      </Table.Cell>
-                      <Table.Cell textAlign="right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {formatCount(user.prompts)}
-                      </Table.Cell>
-                      <Table.Cell textAlign="right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {formatCount(user.sessions)}
-                      </Table.Cell>
-                      <Table.Cell textAlign="right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {formatCount(user.activeDays)}
-                      </Table.Cell>
-                      <Table.Cell textAlign="right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {formatPercent(user.successRate, 0)}
-                      </Table.Cell>
-                      <Table.Cell
-                        fontFamily="mono"
-                        fontSize="xs"
-                        whiteSpace="nowrap"
-                      >
+                      </TableCell>
+                      <TableCell className="font-mono text-xs whitespace-nowrap">
                         {since ?? ""}
-                      </Table.Cell>
-                      <Table.Cell>
+                      </TableCell>
+                      <TableCell>
                         {user.engaged ? (
                           <Badge
-                            colorPalette="green"
-                            variant="subtle"
-                            fontSize="2xs"
+                            variant="success"
+                            size="sm"
+                            className="text-[10px]"
                           >
                             Engaged
                           </Badge>
                         ) : null}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </Table.Body>
-            </Table.Root>
-          </Box>
+              </TableBody>
+            </Table>
+          </div>
           {activity.length > limit ? (
             <Button
               size="xs"
               variant="outline"
-              alignSelf="center"
+              className="self-center"
               onClick={() => setLimit(limit + PAGE_SIZE)}
             >
               Show more ({formatCount(activity.length - limit)} remaining)
             </Button>
           ) : null}
-        </Flex>
+        </div>
       )}
     </ChartCard>
   );

@@ -6,7 +6,15 @@
  * coverage matrix (floor of 3, the audit coverage floor).
  */
 
-import { Badge, Flex, SimpleGrid, Table, Text } from "@chakra-ui/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { BUCKETS } from "../model/config";
 import { fmtPct } from "../lib/format";
 import { matrixCategory } from "../lib/matrix";
@@ -39,7 +47,7 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
   const doc = coverage.data;
 
   return (
-    <Flex direction="column" gap={4}>
+    <div className="flex flex-col gap-4">
       <SetSwitcher value={set} onChange={onSetChange} />
       <QueryState
         isLoading={coverage.isLoading}
@@ -52,49 +60,45 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
             title="Known gaps"
             description="What this case store cannot see today. Anything listed here is a blind spot: failures of these kinds would go unmeasured until cases are authored or checks re-admitted."
           >
-            <Flex direction="column" gap={2} fontSize="sm">
-              <Text>
-                <Text as="span" fontWeight="semibold">
-                  Unused expected fields:
-                </Text>{" "}
+            <div className="flex flex-col gap-2 text-sm">
+              <p>
+                <span className="font-semibold">Unused expected fields:</span>{" "}
                 {doc.knownGaps.unusedExpectedFields.join(", ") || "none"}
-              </Text>
-              <Text>
-                <Text as="span" fontWeight="semibold">
+              </p>
+              <p>
+                <span className="font-semibold">
                   Info-only checks (reported, never gating):
-                </Text>{" "}
+                </span>{" "}
                 {doc.knownGaps.infoOnlyChecks.join(", ") || "none"}
-              </Text>
-              <Text>
-                <Text as="span" fontWeight="semibold">
+              </p>
+              <p>
+                <span className="font-semibold">
                   Catalog datasets with no active case:
-                </Text>{" "}
+                </span>{" "}
                 {doc.knownGaps.catalogDatasetsNoCase.join(", ") || "none"}
-              </Text>
+              </p>
               {Object.keys(doc.knownGaps.uncoveredParameters).length ? (
-                <Text>
-                  <Text as="span" fontWeight="semibold">
-                    Unexercised parameters:
-                  </Text>{" "}
+                <p>
+                  <span className="font-semibold">Unexercised parameters:</span>{" "}
                   {Object.entries(doc.knownGaps.uncoveredParameters)
                     .map(([name, ids]) => `${name} (${ids.join(", ")})`)
                     .join("; ")}
-                </Text>
+                </p>
               ) : null}
               {Object.keys(doc.knownGaps.uncoveredContextLayers).length ? (
-                <Text>
-                  <Text as="span" fontWeight="semibold">
+                <p>
+                  <span className="font-semibold">
                     Unexercised context layers:
-                  </Text>{" "}
+                  </span>{" "}
                   {Object.entries(doc.knownGaps.uncoveredContextLayers)
                     .map(([name, ids]) => `${name} (${ids.join(", ")})`)
                     .join("; ")}
-                </Text>
+                </p>
               ) : null}
-            </Flex>
+            </div>
           </ChartCard>
 
-          <SimpleGrid columns={{ base: 2, md: 4 }} gap={3}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <KpiCard
               label="Cases"
               value={`${doc.caseCount}`}
@@ -113,42 +117,34 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
               value={`${doc.multiTurn.conversations}`}
               hint={`${doc.multiTurn.turns} turns`}
             />
-          </SimpleGrid>
+          </div>
 
           {doc.targets ? (
             <ChartCard
               title="Targets"
               description={`From TARGETS.yml${doc.targets.meta.status ? ` (${doc.targets.meta.status})` : ""}.`}
             >
-              <Flex gap={2} wrap="wrap">
-                <Badge colorPalette="blue" variant="subtle">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="info">
                   overall {fmtPct(doc.targets.overall, 0)}
                 </Badge>
                 {Object.entries(doc.targets.sets).flatMap(
                   ([setName, block]) => [
                     ...(block.overall !== null
                       ? [
-                          <Badge
-                            key={setName}
-                            colorPalette="blue"
-                            variant="outline"
-                          >
+                          <Badge key={setName} variant="outline">
                             {setName} {fmtPct(block.overall, 0)}
                           </Badge>,
                         ]
                       : []),
                     ...Object.entries(block.targets).map(([cohort, target]) => (
-                      <Badge
-                        key={`${setName}-${cohort}`}
-                        colorPalette="gray"
-                        variant="outline"
-                      >
+                      <Badge key={`${setName}-${cohort}`} variant="outline">
                         {setName}/{cohort} {fmtPct(target, 0)}
                       </Badge>
                     )),
                   ]
                 )}
-              </Flex>
+              </div>
             </ChartCard>
           ) : null}
 
@@ -156,32 +152,26 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
             title="Bucket coverage (active cases)"
             description="How many active cases can reach each failure dimension through a dedicated gating check. Shared-only cases can be measured but their failures cannot be attributed to the bucket."
           >
-            <Table.Root size="sm">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>bucket</Table.ColumnHeader>
-                  <Table.ColumnHeader>coverage</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">
-                    dedicated
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">
-                    shared-only
-                  </Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">
-                    of active
-                  </Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>bucket</TableHead>
+                  <TableHead>coverage</TableHead>
+                  <TableHead className="text-right">dedicated</TableHead>
+                  <TableHead className="text-right">shared-only</TableHead>
+                  <TableHead className="text-right">of active</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {BUCKETS.map((bucket) => {
                   const cov = doc.bucketCoverage[bucket];
                   const total = cov.dedicated + cov.sharedOnly;
                   return (
-                    <Table.Row key={bucket}>
-                      <Table.Cell fontFamily="mono" fontSize="xs">
+                    <TableRow key={bucket}>
+                      <TableCell className="font-mono text-xs">
                         {bucket}
-                      </Table.Cell>
-                      <Table.Cell>
+                      </TableCell>
+                      <TableCell>
                         <CategoryBadge
                           category={matrixCategory(
                             {
@@ -192,84 +182,88 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
                           )}
                           count={total}
                         />
-                      </Table.Cell>
-                      <Table.Cell textAlign="end">{cov.dedicated}</Table.Cell>
-                      <Table.Cell textAlign="end">{cov.sharedOnly}</Table.Cell>
-                      <Table.Cell textAlign="end">
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {cov.dedicated}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {cov.sharedOnly}
+                      </TableCell>
+                      <TableCell className="text-right">
                         {doc.activeCount
                           ? fmtPct(total / doc.activeCount, 0)
                           : "–"}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </Table.Body>
-            </Table.Root>
+              </TableBody>
+            </Table>
           </ChartCard>
 
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={3}>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <ChartCard
               title="Groups"
               description="Active cases per group; the badge applies the coverage floor to the group's active count."
             >
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>group</Table.ColumnHeader>
-                    <Table.ColumnHeader>active</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end">
-                      cases
-                    </Table.ColumnHeader>
-                    <Table.ColumnHeader>statuses</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
+              <Table className="text-sm">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>group</TableHead>
+                    <TableHead>active</TableHead>
+                    <TableHead className="text-right">cases</TableHead>
+                    <TableHead>statuses</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {doc.groups.map((group) => (
-                    <Table.Row key={group.group}>
-                      <Table.Cell fontFamily="mono" fontSize="xs">
+                    <TableRow key={group.group}>
+                      <TableCell className="font-mono text-xs">
                         {group.group}
-                      </Table.Cell>
-                      <Table.Cell>{countBadge(group.active)}</Table.Cell>
-                      <Table.Cell textAlign="end">{group.cases}</Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.subtle">
+                      </TableCell>
+                      <TableCell>{countBadge(group.active)}</TableCell>
+                      <TableCell className="text-right">
+                        {group.cases}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground/70">
                         {Object.entries(group.statuses)
                           .map(([status, count]) => `${status} ${count}`)
                           .join(", ")}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </Table.Body>
-              </Table.Root>
+                </TableBody>
+              </Table>
             </ChartCard>
 
             <ChartCard
               title="Expected-field census"
               description="Which expectations the active cases set, and the checks each field switches on. A GAP field means its checks can never fire."
             >
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>field</Table.ColumnHeader>
-                    <Table.ColumnHeader>cases</Table.ColumnHeader>
-                    <Table.ColumnHeader>switches on</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
+              <Table className="text-sm">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>field</TableHead>
+                    <TableHead>cases</TableHead>
+                    <TableHead>switches on</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {doc.expectedFields.map((field) => (
-                    <Table.Row key={field.field}>
-                      <Table.Cell fontFamily="mono" fontSize="xs">
+                    <TableRow key={field.field}>
+                      <TableCell className="font-mono text-xs">
                         {field.field}
-                      </Table.Cell>
-                      <Table.Cell>{countBadge(field.cases)}</Table.Cell>
-                      <Table.Cell fontSize="xs" color="fg.subtle">
+                      </TableCell>
+                      <TableCell>{countBadge(field.cases)}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground/70">
                         {field.switchesOn}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </Table.Body>
-              </Table.Root>
+                </TableBody>
+              </Table>
             </ChartCard>
-          </SimpleGrid>
+          </div>
 
           {doc.datasetCoverage ? (
             <ChartCard
@@ -281,74 +275,74 @@ export function CoverageTab({ set, onSetChange }: CoverageTabProps) {
                 "Cases per catalog dataset; answer-graded cases are the ones that exercise a dataset's prompt and presentation instructions. GAP badges and ×0 features are coverage holes."
               }
             >
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>id</Table.ColumnHeader>
-                    <Table.ColumnHeader>dataset</Table.ColumnHeader>
-                    <Table.ColumnHeader>cases</Table.ColumnHeader>
-                    <Table.ColumnHeader>answer-graded</Table.ColumnHeader>
-                    <Table.ColumnHeader>parameters</Table.ColumnHeader>
-                    <Table.ColumnHeader>context layers</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
+              <Table className="text-sm">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>id</TableHead>
+                    <TableHead>dataset</TableHead>
+                    <TableHead>cases</TableHead>
+                    <TableHead>answer-graded</TableHead>
+                    <TableHead>parameters</TableHead>
+                    <TableHead>context layers</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {doc.datasetCoverage.datasets.map((dataset) => (
-                    <Table.Row key={dataset.datasetId}>
-                      <Table.Cell>{dataset.datasetId}</Table.Cell>
-                      <Table.Cell fontSize="xs">
+                    <TableRow key={dataset.datasetId}>
+                      <TableCell>{dataset.datasetId}</TableCell>
+                      <TableCell className="text-xs">
                         {dataset.datasetName}
                         {dataset.missingInstructions.length > 0 ? (
-                          <Text as="span" color="fg.subtle">
+                          <span className="text-muted-foreground/70">
                             {" "}
                             (missing: {dataset.missingInstructions.join(", ")})
-                          </Text>
+                          </span>
                         ) : null}
-                      </Table.Cell>
-                      <Table.Cell>{countBadge(dataset.cases)}</Table.Cell>
-                      <Table.Cell>
-                        {countBadge(dataset.answerGraded)}
-                      </Table.Cell>
-                      <Table.Cell fontSize="xs">
+                      </TableCell>
+                      <TableCell>{countBadge(dataset.cases)}</TableCell>
+                      <TableCell>{countBadge(dataset.answerGraded)}</TableCell>
+                      <TableCell className="text-xs">
                         {dataset.parameters.length
                           ? dataset.parameters.map((parameter, index) => (
-                              <Text
-                                as="span"
+                              <span
                                 key={parameter.name}
-                                color={
-                                  parameter.cases === 0 ? "red.fg" : "fg.subtle"
+                                className={
+                                  parameter.cases === 0
+                                    ? "text-destructive"
+                                    : "text-muted-foreground/70"
                                 }
                               >
                                 {index > 0 ? ", " : ""}
                                 {parameter.name} ×{parameter.cases}
-                              </Text>
+                              </span>
                             ))
                           : "–"}
-                      </Table.Cell>
-                      <Table.Cell fontSize="xs">
+                      </TableCell>
+                      <TableCell className="text-xs">
                         {dataset.contextLayers.length
                           ? dataset.contextLayers.map((layer, index) => (
-                              <Text
-                                as="span"
+                              <span
                                 key={layer.name}
-                                color={
-                                  layer.cases === 0 ? "red.fg" : "fg.subtle"
+                                className={
+                                  layer.cases === 0
+                                    ? "text-destructive"
+                                    : "text-muted-foreground/70"
                                 }
                               >
                                 {index > 0 ? ", " : ""}
                                 {layer.name} ×{layer.cases}
-                              </Text>
+                              </span>
                             ))
                           : "–"}
-                      </Table.Cell>
-                    </Table.Row>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </Table.Body>
-              </Table.Root>
+                </TableBody>
+              </Table>
             </ChartCard>
           ) : null}
         </>
       ) : null}
-    </Flex>
+    </div>
   );
 }

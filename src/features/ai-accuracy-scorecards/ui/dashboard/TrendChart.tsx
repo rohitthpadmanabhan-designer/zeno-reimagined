@@ -1,5 +1,4 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { Box } from "@chakra-ui/react";
 import { formatDay, formatReleaseName, pct } from "../../lib/format";
 import { monthsSinceOrigin } from "../../lib/runs";
 import { TIER_COPY } from "../../lib/tiers";
@@ -8,7 +7,7 @@ import { PASS_COLOR, TIER_COLORS } from "../palette";
 import {
   DIMMED,
   FADE,
-  MOTION_SAFE,
+  MOTION_SAFE_CLASS,
   TipNote,
   TipRows,
   TipRule,
@@ -158,7 +157,7 @@ export function TrendChart({
   }
 
   return (
-    <Box css={MOTION_SAFE}>
+    <div className={MOTION_SAFE_CLASS}>
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
@@ -166,7 +165,7 @@ export function TrendChart({
         style={{
           height: "auto",
           display: "block",
-          fontFamily: "var(--chakra-fonts-body)",
+          fontFamily: "var(--font-sans)",
         }}
         role="group"
         aria-label={
@@ -184,7 +183,7 @@ export function TrendChart({
             y={T}
             width={W - R - last.px}
             height={B - T}
-            fill="var(--chakra-colors-bg-subtle)"
+            fill="var(--color-muted)"
             fillOpacity={0.6}
           />
         ) : null}
@@ -199,8 +198,8 @@ export function TrendChart({
               // reads slightly darker than both the panel and the grey area.
               stroke={
                 v === 0
-                  ? "var(--chakra-colors-fg-subtle)"
-                  : "var(--chakra-colors-fg)"
+                  ? "var(--color-muted-foreground)"
+                  : "var(--color-foreground)"
               }
               strokeOpacity={v === 0 ? 1 : 0.07}
               strokeWidth={1}
@@ -210,7 +209,7 @@ export function TrendChart({
               y={y(v) + 4}
               textAnchor="end"
               fontSize="11"
-              fill="var(--chakra-colors-fg-subtle)"
+              fill="var(--color-muted-foreground)"
             >
               {v === 0 ? `${v}%` : v}
             </text>
@@ -223,7 +222,7 @@ export function TrendChart({
             y={B + 18}
             textAnchor="middle"
             fontSize="11"
-            fill="var(--chakra-colors-fg-subtle)"
+            fill="var(--color-muted-foreground)"
           >
             {label}
           </text>
@@ -235,7 +234,7 @@ export function TrendChart({
               x2={W - R}
               y1={first.py}
               y2={first.py}
-              stroke="var(--chakra-colors-primary-solid)"
+              stroke="var(--color-primary)"
               strokeWidth={1.5}
               strokeDasharray="4 4"
             />
@@ -245,7 +244,7 @@ export function TrendChart({
               textAnchor="end"
               fontSize="11.5"
               fontWeight="600"
-              fill="var(--chakra-colors-fg)"
+              fill="var(--color-foreground)"
             >
               {formatReleaseName(first.name)} baseline
             </text>
@@ -274,7 +273,7 @@ export function TrendChart({
             y={((first?.py ?? T) + B) / 2 + 4}
             textAnchor="middle"
             fontSize="13"
-            fill="var(--chakra-colors-fg-subtle)"
+            fill="var(--color-muted-foreground)"
           >
             Scores from future runs will be added here
           </text>
@@ -295,7 +294,7 @@ export function TrendChart({
             cy={p.py}
             r={p.runId === hover.active ? DOT_R_ACTIVE : DOT_R}
             fill={PASS_COLOR}
-            stroke="var(--chakra-colors-bg-panel)"
+            stroke="var(--color-card)"
             strokeWidth={2}
             opacity={hover.dimmed(p.runId) ? DIMMED : 1}
             style={{ transition: FADE }}
@@ -307,7 +306,7 @@ export function TrendChart({
             x2={placed[activeIndex].px}
             y1={T}
             y2={B}
-            stroke="var(--chakra-colors-fg-subtle)"
+            stroke="var(--color-muted-foreground)"
             strokeWidth={1}
             pointerEvents="none"
           />
@@ -320,7 +319,7 @@ export function TrendChart({
               y={last.py + 18}
               fontSize="12.5"
               fontWeight="650"
-              fill="var(--chakra-colors-fg)"
+              fill="var(--color-foreground)"
             >
               {pct(last.everyTime, 1)}
             </text>
@@ -329,7 +328,7 @@ export function TrendChart({
               y={last.py + 32}
               fontSize="10.5"
               fontFamily="monospace"
-              fill="var(--chakra-colors-fg-muted)"
+              fill="var(--color-muted-foreground)"
             >
               {last.draft ? "draft · every time" : "every time"}
             </text>
@@ -355,6 +354,6 @@ export function TrendChart({
         ) : null}
       </svg>
       {hover.tooltip}
-    </Box>
+    </div>
   );
 }

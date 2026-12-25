@@ -1,5 +1,5 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { cn } from "@/src/shared/lib/cn";
 import type { LabelCount } from "../../lib/analytics/aggregations";
 import { categoryColor, CHART_CHROME } from "./palette";
 import { ChartTooltip } from "./ChartTooltip";
@@ -34,8 +34,11 @@ export function DonutChart({
     colors?.[label] ?? categoryColor(index);
 
   return (
-    <Flex align="center" gap={4} wrap="wrap">
-      <Box position="relative" flex="1" minW="180px" h={`${height}px`}>
+    <div className="flex flex-wrap items-center gap-4">
+      <div
+        className="relative min-w-[180px] flex-1"
+        style={{ height: `${height}px` }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -74,74 +77,45 @@ export function DonutChart({
             />
           </PieChart>
         </ResponsiveContainer>
-        <Flex
-          position="absolute"
-          inset={0}
-          align="center"
-          justify="center"
-          direction="column"
-          pointerEvents="none"
-        >
-          <Text
-            fontSize="xl"
-            fontWeight="semibold"
-            lineHeight="1"
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <p className="text-xl leading-none font-semibold tabular-nums">
             {formatCount(total)}
-          </Text>
-          <Text fontSize="2xs" color="fg.subtle" mt={1}>
+          </p>
+          <p className="mt-1 text-[10px] text-muted-foreground/70">
             {centerLabel}
-          </Text>
-        </Flex>
-      </Box>
+          </p>
+        </div>
+      </div>
 
-      <Flex direction="column" gap={1.5} minW="150px" maxW="55%" flex="1">
+      <div className="flex max-w-[55%] min-w-[150px] flex-1 flex-col gap-1.5">
         {visible.map((entry, i) => (
-          <Flex
+          <div
             key={entry.label}
-            align="center"
-            gap={2}
-            cursor={onSliceClick ? "pointer" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-sm",
+              onSliceClick && "cursor-pointer hover:bg-muted/40"
+            )}
             onClick={onSliceClick ? () => onSliceClick(entry.label) : undefined}
-            _hover={onSliceClick ? { bg: "bg.subtle" } : undefined}
-            borderRadius="sm"
           >
-            <Box
-              w="8px"
-              h="8px"
-              borderRadius="2px"
-              flexShrink={0}
-              bg={colorFor(entry.label, i)}
+            <span
+              className="h-2 w-2 shrink-0 rounded-[2px]"
+              style={{ backgroundColor: colorFor(entry.label, i) }}
             />
-            <Text
-              fontSize="xs"
-              color="fg.muted"
-              flex="1"
-              lineClamp={1}
+            <span
+              className="line-clamp-1 flex-1 text-xs text-muted-foreground"
               title={entry.label}
             >
               {entry.label}
-            </Text>
-            <Text
-              fontSize="xs"
-              fontFamily="mono"
-              style={{ fontVariantNumeric: "tabular-nums" }}
-            >
+            </span>
+            <span className="font-mono text-xs tabular-nums">
               {formatCount(entry.count)}
-            </Text>
-            <Text
-              fontSize="2xs"
-              color="fg.subtle"
-              w="42px"
-              textAlign="right"
-              style={{ fontVariantNumeric: "tabular-nums" }}
-            >
+            </span>
+            <span className="w-[42px] text-right text-[10px] text-muted-foreground/70 tabular-nums">
               {((entry.count / safeTotal) * 100).toFixed(1)}%
-            </Text>
-          </Flex>
+            </span>
+          </div>
         ))}
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }

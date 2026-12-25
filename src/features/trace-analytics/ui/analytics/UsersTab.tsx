@@ -1,7 +1,6 @@
 /** Users tab — acquisition, engagement, retention cohorts and top users. */
 
 import { useMemo } from "react";
-import { Flex, Heading, SimpleGrid, Text } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import type { UserSegments } from "../../lib/analytics/segments";
 import { buildDailyUserSegments } from "../../lib/analytics/segments";
@@ -69,14 +68,14 @@ export function UsersTab({
   const activity = useMemo(() => computeUserActivity(rows), [rows]);
 
   return (
-    <Flex direction="column" gap={4}>
+    <div className="flex flex-col gap-4">
       {segments && dailySegments.length > 1 ? (
         <>
-          <Heading as="h4" size="sm">
+          <h4 className="text-sm font-semibold">
             Acquisition &amp; engagement
-          </Heading>
+          </h4>
           <InfoCallout title="How are these categories defined?">
-            <Text whiteSpace="pre-wrap" fontSize="sm">
+            <p className="text-sm whitespace-pre-wrap">
               {`Users are classified along two independent dimensions:
 
 Acquisition — New: first-ever activity on or after ${startDate}; Returning: first activity before ${startDate}. On the daily chart a user is "New" only on their first-seen day; afterwards they count as "Returning".
@@ -84,10 +83,10 @@ Acquisition — New: first-ever activity on or after ${startDate}; Returning: fi
 Engagement — Engaged: ≥2 sessions each containing ≥2 prompts (applies to all users); Not Engaged: everyone else.
 
 The donuts count each user once across the whole range; the daily chart counts each user once per active day.`}
-            </Text>
+            </p>
           </InfoCallout>
 
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Daily new vs returning"
               help="Active users per day, split by whether it is their first day."
@@ -129,9 +128,9 @@ The donuts count each user once across the whole range; the daily chart counts e
                 centerLabel="users"
               />
             </ChartCard>
-          </SimpleGrid>
+          </div>
 
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard
               title="Daily engaged vs not engaged"
               help="Active users per day, split by the engagement bar."
@@ -178,13 +177,13 @@ The donuts count each user once across the whole range; the daily chart counts e
                 centerLabel="users"
               />
             </ChartCard>
-          </SimpleGrid>
+          </div>
         </>
       ) : (
-        <Text fontSize="sm" color="fg.muted">
+        <p className="text-sm text-muted-foreground">
           Acquisition charts appear once user data is loaded and the window
           spans more than one day.
-        </Text>
+        </p>
       )}
 
       <RetentionGrid retention={retention} />
@@ -195,11 +194,9 @@ The donuts count each user once across the whole range; the daily chart counts e
         firstSeenByUser={firstSeenByUser}
       />
 
-      <Heading as="h4" size="sm">
-        Prompt utilisation
-      </Heading>
+      <h4 className="text-sm font-semibold">Prompt utilisation</h4>
       {utilisation.userDays ? (
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Prompts per user per day (distribution)"
             help="How many prompts users send on a day they are active."
@@ -245,18 +242,16 @@ The donuts count each user once across the whole range; the daily chart counts e
               referenceLabel="Daily limit"
             />
           </ChartCard>
-        </SimpleGrid>
+        </div>
       ) : (
-        <Text fontSize="sm" color="fg.muted">
+        <p className="text-sm text-muted-foreground">
           No prompt utilisation data available.
-        </Text>
+        </p>
       )}
 
-      <Heading as="h4" size="sm">
-        Conversation depth
-      </Heading>
+      <h4 className="text-sm font-semibold">Conversation depth</h4>
       {depth.sessionCount ? (
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Prompts per conversation"
             help="How many prompts each conversation thread contains (within the window)."
@@ -266,7 +261,7 @@ The donuts count each user once across the whole range; the daily chart counts e
               single-prompt share over time after onboarding or starter-prompt
               changes."
           >
-            <Flex direction="column" gap={3}>
+            <div className="flex flex-col gap-3">
               <StatCards
                 items={[
                   {
@@ -290,7 +285,7 @@ The donuts count each user once across the whole range; the daily chart counts e
                 countLabel="Conversations"
                 height={200}
               />
-            </Flex>
+            </div>
           </ChartCard>
           <ChartCard
             title="Activity by hour and weekday"
@@ -302,12 +297,12 @@ The donuts count each user once across the whole range; the daily chart counts e
           >
             <ActivityHeatmap activity={hourly} />
           </ChartCard>
-        </SimpleGrid>
+        </div>
       ) : (
-        <Text fontSize="sm" color="fg.muted">
+        <p className="text-sm text-muted-foreground">
           No session data available in the window.
-        </Text>
+        </p>
       )}
-    </Flex>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Heading, Text } from "@chakra-ui/react";
+import { cn } from "@/src/shared/lib/cn";
 import { SERIF_STACK } from "../charts/palette";
 
 interface ChartCardProps {
@@ -12,28 +12,19 @@ interface ChartCardProps {
  * plain-English explainer, per the accuracy-dashboard design artefact. */
 export function ChartCard({ title, description, children }: ChartCardProps) {
   return (
-    <Box
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="sm"
-      p={5}
-      minW={0}
-    >
-      <Heading
-        size="md"
-        fontFamily={SERIF_STACK}
-        fontWeight="600"
-        mb={description ? 1 : 4}
+    <div className="min-w-0 rounded-sm border border-border bg-card p-5">
+      <h3
+        className={cn("text-base font-semibold", description ? "mb-1" : "mb-4")}
+        style={{ fontFamily: SERIF_STACK }}
       >
         {title}
-      </Heading>
+      </h3>
       {description ? (
-        <Text fontSize="sm" color="fg.muted" mb={4} maxW="52rem">
+        <p className="mb-4 max-w-[52rem] text-sm text-muted-foreground">
           {description}
-        </Text>
+        </p>
       ) : null}
       {children}
-    </Box>
+    </div>
   );
 }

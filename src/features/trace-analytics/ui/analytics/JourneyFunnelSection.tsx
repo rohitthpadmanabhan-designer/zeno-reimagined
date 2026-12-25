@@ -5,7 +5,6 @@
  */
 
 import { useMemo } from "react";
-import { Box, Flex, Link as ChakraLink, Text } from "@chakra-ui/react";
 import { ChartCard } from "../charts/ChartCard";
 import {
   computeJourneyFunnel,
@@ -59,7 +58,7 @@ export function JourneyFunnelSection({ rows }: JourneyFunnelSectionProps) {
         </>
       }
     >
-      <Flex direction="column" gap={3} py={2}>
+      <div className="flex flex-col gap-3 py-2">
         {funnel.stages.map((stage, i) => {
           const unavailable = stage.key === "insight" && !funnel.insightKnown;
           const droppedCount =
@@ -67,17 +66,13 @@ export function JourneyFunnelSection({ rows }: JourneyFunnelSectionProps) {
               ? 0
               : funnel.droppedBefore[stage.key].length;
           return (
-            <Box key={stage.key}>
-              <Flex justify="space-between" fontSize="xs" mb={1} gap={2}>
-                <Text color="fg.muted" fontWeight="medium">
+            <div key={stage.key}>
+              <div className="mb-1 flex justify-between gap-2 text-xs">
+                <span className="font-medium text-muted-foreground">
                   {stage.label}
-                </Text>
-                <Flex
-                  gap={1}
-                  align="baseline"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  <Text color="fg.subtle">
+                </span>
+                <div className="flex items-baseline gap-1 tabular-nums">
+                  <span className="text-muted-foreground/70">
                     {unavailable
                       ? "not reported"
                       : `${formatCount(stage.count)} · ${formatPercent(stage.shareOfTotal)} of conversations${
@@ -85,11 +80,11 @@ export function JourneyFunnelSection({ rows }: JourneyFunnelSectionProps) {
                             ? ` · ${formatPercent(stage.conversionFromPrev)} from previous`
                             : ""
                         }`}
-                  </Text>
+                  </span>
                   {droppedCount > 0 ? (
-                    <ChakraLink
-                      color="fg.link"
-                      fontSize="xs"
+                    <button
+                      type="button"
+                      className="cursor-pointer text-xs text-primary hover:underline"
                       onClick={() =>
                         openDropped(
                           stage.key as Exclude<FunnelStageKey, "sessions">
@@ -98,29 +93,32 @@ export function JourneyFunnelSection({ rows }: JourneyFunnelSectionProps) {
                       title="Open the traces of the conversations that stalled before this stage"
                     >
                       · view {formatCount(droppedCount)} dropped
-                    </ChakraLink>
+                    </button>
                   ) : null}
-                </Flex>
-              </Flex>
-              <Box bg="bg.subtle" borderRadius="sm" h="18px" overflow="hidden">
-                <Box
-                  bg={unavailable ? "border" : "primary.solid"}
-                  opacity={unavailable ? 0.4 : 0.85 - i * 0.12}
-                  h="100%"
-                  borderRadius="sm"
-                  width={`${Math.max(stage.shareOfTotal * 100, stage.count > 0 ? 1.5 : 0)}%`}
-                  transition="width 0.3s ease"
+                </div>
+              </div>
+              <div className="h-[18px] overflow-hidden rounded-sm bg-muted/40">
+                <div
+                  className={
+                    unavailable
+                      ? "h-full rounded-sm bg-border transition-[width] duration-300"
+                      : "h-full rounded-sm bg-primary transition-[width] duration-300"
+                  }
+                  style={{
+                    opacity: unavailable ? 0.4 : 0.85 - i * 0.12,
+                    width: `${Math.max(stage.shareOfTotal * 100, stage.count > 0 ? 1.5 : 0)}%`,
+                  }}
                 />
-              </Box>
-            </Box>
+              </div>
+            </div>
           );
         })}
         {funnel.totalSessions === 0 ? (
-          <Text fontSize="xs" color="fg.subtle">
+          <p className="text-xs text-muted-foreground/70">
             No conversations in the selected window.
-          </Text>
+          </p>
         ) : null}
-      </Flex>
+      </div>
     </ChartCard>
   );
 }

@@ -1,16 +1,14 @@
 import { ReactNode, useState } from "react";
-import {
-  Box,
-  CloseButton,
-  Dialog,
-  Flex,
-  Heading,
-  IconButton,
-  Portal,
-  Text,
-  useDisclosure,
-} from "@chakra-ui/react";
 import { ArrowsOutIcon, InfoIcon } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
 
 interface ChartCardProps {
   readonly title: string;
@@ -29,114 +27,74 @@ interface ChartCardProps {
  * get room to breathe. */
 export function ChartCard({ title, help, info, children }: ChartCardProps) {
   const [infoOpen, setInfoOpen] = useState(false);
-  const { open, onOpen, onClose } = useDisclosure();
+  const [open, setOpen] = useState(false);
 
   const infoPanel =
     info && infoOpen ? (
-      <Box
-        bg="bg.info"
-        borderWidth="1px"
-        borderColor="border.info"
-        borderRadius="sm"
-        px={3}
-        py={2}
-        mb={3}
-        fontSize="xs"
-        color="fg.muted"
-      >
+      <div className="mb-3 rounded-sm border border-info/30 bg-info/10 px-3 py-2 text-xs text-muted-foreground">
         {info}
-      </Box>
+      </div>
     ) : null;
 
   return (
-    <Box
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="sm"
-      p={4}
-      minW={0}
-    >
-      <Flex align="flex-start" justify="space-between" gap={2} mb={3}>
-        <Box minW={0}>
-          <Heading as="h4" size="sm">
-            {title}
-          </Heading>
+    <div className="min-w-0 rounded-sm border border-border bg-card p-4">
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h4 className="text-sm font-semibold">{title}</h4>
           {help ? (
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
-              {help}
-            </Text>
+            <p className="mt-0.5 text-xs text-muted-foreground">{help}</p>
           ) : null}
-        </Box>
-        <Flex gap={1} flexShrink={0}>
+        </div>
+        <div className="flex shrink-0 gap-1">
           {info ? (
-            <IconButton
+            <Button
               aria-label={
                 infoOpen ? "Hide chart explanation" : "How to read this chart"
               }
               title="How to read this chart"
-              size="xs"
+              size="icon-xs"
               variant="ghost"
-              color={infoOpen ? "primary.fg" : "fg.subtle"}
+              className={cn(
+                infoOpen ? "text-primary" : "text-muted-foreground/70"
+              )}
               onClick={() => setInfoOpen((prev) => !prev)}
             >
               <InfoIcon size={16} weight={infoOpen ? "fill" : "regular"} />
-            </IconButton>
+            </Button>
           ) : null}
-          <IconButton
+          <Button
             aria-label={`View "${title}" fullscreen`}
             title="View fullscreen"
-            size="xs"
+            size="icon-xs"
             variant="ghost"
-            color="fg.subtle"
-            onClick={onOpen}
+            className="text-muted-foreground/70"
+            onClick={() => setOpen(true)}
           >
             <ArrowsOutIcon size={16} />
-          </IconButton>
-        </Flex>
-      </Flex>
+          </Button>
+        </div>
+      </div>
       {infoPanel}
       {children}
 
-      <Dialog.Root
-        open={open}
-        onOpenChange={(e) => !e.open && onClose()}
-        size="cover"
-        lazyMount
-        unmountOnExit
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content p={4}>
-              <Dialog.Header px={0} pt={0} pb={3}>
-                <Box minW={0}>
-                  <Dialog.Title fontSize="md" fontWeight="medium">
-                    {title}
-                  </Dialog.Title>
-                  {help ? (
-                    <Text fontSize="xs" color="fg.muted" mt={0.5}>
-                      {help}
-                    </Text>
-                  ) : null}
-                </Box>
-                <Dialog.CloseTrigger
-                  asChild
-                  position="absolute"
-                  top={3}
-                  right={3}
-                >
-                  <CloseButton size="sm" />
-                </Dialog.CloseTrigger>
-              </Dialog.Header>
-              <Dialog.Body px={0} pb={0} minH={0} overflow="auto">
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogPopup className="max-h-[90vh] max-w-[95vw] p-4">
+          <DialogHeader className="px-0 pt-0 pb-3">
+            <DialogTitle className="text-base font-medium">{title}</DialogTitle>
+            {help ? (
+              <p className="mt-0.5 text-xs text-muted-foreground">{help}</p>
+            ) : null}
+          </DialogHeader>
+          <DialogPanel className="min-h-0 overflow-auto px-0 pb-0">
+            {open ? (
+              <>
                 {infoPanel}
                 {children}
-              </Dialog.Body>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    </Box>
+              </>
+            ) : null}
+          </DialogPanel>
+        </DialogPopup>
+      </Dialog>
+    </div>
   );
 }

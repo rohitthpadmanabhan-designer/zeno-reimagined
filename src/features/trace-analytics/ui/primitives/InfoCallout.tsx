@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { CaretDownIcon, CaretRightIcon, InfoIcon } from "@phosphor-icons/react";
+import { cn } from "@/src/shared/lib/cn";
 
 interface InfoCalloutProps {
   readonly title: string;
@@ -24,71 +24,45 @@ export function InfoCallout({
   const showBody = !collapsible || open;
 
   return (
-    <Box
-      bg="bg.info"
-      borderWidth="1px"
-      borderColor="border.info"
-      borderRadius="sm"
-      px={3}
-      py={collapsible ? 1.5 : 2.5}
+    <div
+      className={cn(
+        "rounded-sm border border-info/30 bg-info/10 px-3",
+        collapsible ? "py-1.5" : "py-2.5"
+      )}
     >
       {collapsible ? (
-        <Flex
-          as="button"
-          align="center"
-          gap={2}
-          width="100%"
-          py={1}
-          cursor="pointer"
+        <button
+          type="button"
+          className="flex w-full cursor-pointer items-center gap-2 py-1"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
         >
-          <InfoIcon
-            size={14}
-            weight="fill"
-            color="var(--chakra-colors-primary-400)"
-          />
-          <Text
-            fontSize="xs"
-            fontWeight="medium"
-            color="primary.fg"
-            textAlign="left"
-            flex="1"
-          >
+          <InfoIcon size={14} weight="fill" className="shrink-0 text-primary" />
+          <span className="flex-1 text-left text-xs font-medium text-foreground">
             {title}
-          </Text>
+          </span>
           {open ? (
-            <CaretDownIcon size={12} color="var(--chakra-colors-neutral-500)" />
+            <CaretDownIcon size={12} className="text-muted-foreground" />
           ) : (
-            <CaretRightIcon
-              size={12}
-              color="var(--chakra-colors-neutral-500)"
-            />
+            <CaretRightIcon size={12} className="text-muted-foreground" />
           )}
-        </Flex>
+        </button>
       ) : (
-        <Flex align="center" gap={2} mb={1}>
-          <InfoIcon
-            size={14}
-            weight="fill"
-            color="var(--chakra-colors-primary-400)"
-          />
-          <Text fontSize="xs" fontWeight="medium" color="primary.fg">
-            {title}
-          </Text>
-        </Flex>
+        <div className="mb-1 flex items-center gap-2">
+          <InfoIcon size={14} weight="fill" className="shrink-0 text-primary" />
+          <span className="text-xs font-medium text-foreground">{title}</span>
+        </div>
       )}
       {showBody ? (
-        <Box
-          fontSize="sm"
-          color="fg.muted"
-          pt={collapsible ? 1 : 0}
-          pb={1}
-          pl={collapsible ? "22px" : "22px"}
+        <div
+          className={cn(
+            "pb-1 pl-[22px] text-sm text-muted-foreground",
+            collapsible ? "pt-1" : "pt-0"
+          )}
         >
           {children}
-        </Box>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }

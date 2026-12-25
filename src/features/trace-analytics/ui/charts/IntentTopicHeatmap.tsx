@@ -10,8 +10,9 @@
  * traces in the Trace Explorer.
  */
 
-import { ReactNode, useState } from "react";
-import { Box, Button, Flex, Grid, Text } from "@chakra-ui/react";
+import { Fragment, ReactNode, useState } from "react";
+import { cn } from "@/src/shared/lib/cn";
+import { Button } from "@/src/shared/ui/coss/button";
 import type {
   IntentTopicCell,
   IntentTopicMatrix,
@@ -175,37 +176,31 @@ export function IntentTopicHeatmap({
   const legend =
     view === "quality" ? (
       <>
-        <Text fontSize="2xs" color="fg.subtle">
+        <span className="text-[10px] text-muted-foreground/70">
           {avg === null
             ? "—"
             : `≤ ${formatPercent(Math.max(0, avg - QUALITY_ARM), 0)}`}
-        </Text>
-        <Box
-          h="8px"
-          w="120px"
-          borderRadius="full"
+        </span>
+        <div
+          className="h-2 w-[120px] rounded-full"
           style={{
             background: `linear-gradient(90deg, ${DIVERGING_QUALITY.below}, ${DIVERGING_QUALITY.mid} 50%, ${DIVERGING_QUALITY.above})`,
           }}
         />
-        <Text fontSize="2xs" color="fg.subtle">
+        <span className="text-[10px] text-muted-foreground/70">
           {avg === null
             ? "no resolved outcomes in this window"
             : `≥ ${formatPercent(Math.min(1, avg + QUALITY_ARM), 0)} · midpoint = ${formatPercent(
                 avg,
                 0
               )} average ${successLabel} · grey = fewer than ${MIN_RESOLVED} resolved`}
-        </Text>
+        </span>
       </>
     ) : (
       <>
-        <Text fontSize="2xs" color="fg.subtle">
-          0
-        </Text>
-        <Box
-          h="8px"
-          w="120px"
-          borderRadius="full"
+        <span className="text-[10px] text-muted-foreground/70">0</span>
+        <div
+          className="h-2 w-[120px] rounded-full"
           style={{
             background:
               view === "volume"
@@ -213,7 +208,7 @@ export function IntentTopicHeatmap({
                 : `linear-gradient(90deg, ${SEQUENTIAL_AMBER.from}, ${SEQUENTIAL_AMBER.to})`,
           }}
         />
-        <Text fontSize="2xs" color="fg.subtle">
+        <span className="text-[10px] text-muted-foreground/70">
           {view === "volume"
             ? volumeShare
               ? `${matrix.total ? formatPercent(matrix.maxCount / matrix.total, 1) : "0%"} of all pairs / cell`
@@ -221,129 +216,112 @@ export function IntentTopicHeatmap({
             : `${formatCount(Math.round(maxImpact))} failed turns${
                 impactExcess ? " above average" : ""
               } / cell`}
-        </Text>
+        </span>
       </>
     );
 
   return (
-    <Box>
-      <Flex justify="space-between" align="center" gap={2} mb={2} wrap="wrap">
-        <Flex gap={1}>
+    <div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1">
           {(["volume", "quality", "impact"] as const).map((v) => (
             <Button
               key={v}
               size="xs"
-              variant={view === v ? "solid" : "outline"}
+              variant={view === v ? "default" : "outline"}
               onClick={() => setView(v)}
             >
               {VIEW_LABEL[v]}
             </Button>
           ))}
-        </Flex>
-        <Flex gap={1} align="center">
+        </div>
+        <div className="flex items-center gap-1">
           {view === "volume" ? (
-            <Flex gap={1}>
+            <div className="flex gap-1">
               {([false, true] as const).map((share) => (
                 <Button
                   key={String(share)}
                   size="xs"
-                  variant={volumeShare === share ? "solid" : "outline"}
+                  variant={volumeShare === share ? "default" : "outline"}
                   onClick={() => setVolumeShare(share)}
                 >
                   {share ? "% of total" : "Count"}
                 </Button>
               ))}
-            </Flex>
+            </div>
           ) : null}
           {view === "impact" ? (
-            <Flex gap={1}>
+            <div className="flex gap-1">
               {([false, true] as const).map((excess) => (
                 <Button
                   key={String(excess)}
                   size="xs"
-                  variant={impactExcess === excess ? "solid" : "outline"}
+                  variant={impactExcess === excess ? "default" : "outline"}
                   onClick={() => setImpactExcess(excess)}
                 >
                   {excess ? "Shortfall vs average" : "All failures"}
                 </Button>
               ))}
-            </Flex>
+            </div>
           ) : null}
           {actions}
-        </Flex>
-      </Flex>
+        </div>
+      </div>
 
-      <Box overflowX="auto">
-        <Grid
-          templateColumns={`max-content repeat(${matrix.topics.length}, minmax(52px, 1fr))`}
-          gap="2px"
-          alignItems="stretch"
-          minW="640px"
+      <div className="overflow-x-auto">
+        <div
+          className="grid min-w-[640px] items-stretch gap-[2px]"
+          style={{
+            gridTemplateColumns: `max-content repeat(${matrix.topics.length}, minmax(52px, 1fr))`,
+          }}
         >
-          <Box />
+          <div />
           {matrix.topics.map((topic) => (
-            <Text
+            <span
               key={topic}
-              fontSize="2xs"
-              color="fg.subtle"
-              textAlign="center"
-              alignSelf="end"
-              px={0.5}
-              pb={1}
-              lineHeight="1.25"
+              className="self-end px-0.5 pb-1 text-center text-[10px] leading-tight text-muted-foreground/70"
             >
               {topic}
-            </Text>
+            </span>
           ))}
           {matrix.intents.map((intent, i) => (
-            <Flex key={intent} display="contents">
-              <Text
-                fontSize="2xs"
-                fontFamily="mono"
-                color="fg.subtle"
-                pr={2}
-                textAlign="right"
-                alignSelf="center"
-              >
+            <Fragment key={intent}>
+              <span className="self-center pr-2 text-right font-mono text-[10px] text-muted-foreground/70">
                 {prettyLabel(intent)}
-              </Text>
+              </span>
               {matrix.topics.map((topic, j) => {
                 const cell = matrix.cells[i][j];
                 const d = display(cell, `${prettyLabel(intent)} × ${topic}`);
                 return (
-                  <Flex
+                  <div
                     key={topic}
-                    h="30px"
-                    borderRadius="2px"
-                    bg={d.bg}
-                    align="center"
-                    justify="center"
+                    className={cn(
+                      "flex h-[30px] items-center justify-center rounded-[2px]",
+                      onCellClick && cell.count ? "cursor-pointer" : ""
+                    )}
+                    style={{ backgroundColor: d.bg }}
                     title={d.tooltip}
-                    cursor={onCellClick && cell.count ? "pointer" : undefined}
                     onClick={
                       onCellClick && cell.count
                         ? () => onCellClick(intent, topic)
                         : undefined
                     }
                   >
-                    <Text
-                      fontSize="2xs"
-                      fontFamily="mono"
+                    <span
+                      className="font-mono text-[10px]"
                       style={{ color: d.ink }}
                     >
                       {d.label}
-                    </Text>
-                  </Flex>
+                    </span>
+                  </div>
                 );
               })}
-            </Flex>
+            </Fragment>
           ))}
-        </Grid>
-      </Box>
+        </div>
+      </div>
 
-      <Flex align="center" gap={2} mt={3} wrap="wrap">
-        {legend}
-      </Flex>
-    </Box>
+      <div className="mt-3 flex flex-wrap items-center gap-2">{legend}</div>
+    </div>
   );
 }

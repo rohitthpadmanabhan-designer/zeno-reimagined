@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Box, Button, Flex, Heading, SimpleGrid, Text } from "@chakra-ui/react";
+import { Button } from "@/src/shared/ui/coss/button";
 import type { TraceRow } from "../../model/types";
 import type { TaggedTrace } from "../../lib/analytics/taxonomy";
 import {
@@ -135,51 +135,47 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
   ];
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={3}>
-        Prompt Taxonomy
-      </Heading>
-      <Flex direction="column" gap={3}>
+    <div>
+      <h3 className="mb-3 text-base font-semibold">Prompt Taxonomy</h3>
+      <div className="flex flex-col gap-3">
         <InfoCallout title="What is the prompt taxonomy?">
-          <Text mb={2}>
+          <p className="mb-2">
             Every turn is classified on five axes plus a complexity score by a
             deterministic rule tagger (ported from the GNW taxonomy project) —
             no LLM and no server call, so the same window always yields the same
             numbers.
-          </Text>
-          <Text>
+          </p>
+          <p>
             These are a <b>derived view</b>: the trace data is never modified,
             and the categories will defer to a server-side taxonomy if one
             ships. The rules were tuned on a ~360-turn sample, so treat the
             figures as indicative and watch the <b>Other</b> intent and{" "}
             <b>Unclassified</b> topic shares on a fresh window — if either
             climbs, the data has surfaced patterns the rules do not cover.
-          </Text>
+          </p>
         </InfoCallout>
 
-        <Flex align="center" gap={2} wrap="wrap">
-          <Text fontSize="xs" color="fg.muted">
-            Population
-          </Text>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Population</span>
           {(["organic", "all"] as const).map((s) => (
             <Button
               key={s}
               size="xs"
-              variant={scope === s ? "solid" : "outline"}
+              variant={scope === s ? "default" : "outline"}
               onClick={() => setScope(s)}
             >
               {s === "organic" ? "Organic only" : "All traffic"}
             </Button>
           ))}
-          <Text fontSize="xs" color="fg.subtle">
+          <span className="text-xs text-muted-foreground/70">
             Excludes templated, test and system turns when set to organic. The
             cleaning breakdown below always shows all traffic.
-          </Text>
-        </Flex>
+          </span>
+        </div>
 
         <StatCards items={headline} columns={4} />
 
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Analytical intent"
             help="The single analytical goal of each substantive turn. Click a bar to open those traces."
@@ -200,9 +196,9 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                 )}
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No substantive turns in this window.
-              </Text>
+              </p>
             )}
           </ChartCard>
 
@@ -223,14 +219,14 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                 )}
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No topics in this window.
-              </Text>
+              </p>
             )}
           </ChartCard>
-        </SimpleGrid>
+        </div>
 
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="Prompt complexity"
             help={`Constraint count per prompt (0–10), banded. Mean ${
@@ -257,9 +253,9 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                 }
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No scored prompts in this window.
-              </Text>
+              </p>
             )}
           </ChartCard>
 
@@ -282,14 +278,14 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                 )}
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No turns in this window.
-              </Text>
+              </p>
             )}
           </ChartCard>
-        </SimpleGrid>
+        </div>
 
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard
             title="In-session behaviour"
             help="How later turns (after the first) relate to the conversation so far."
@@ -312,9 +308,9 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                 }
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No in-session turns (every session is a single turn).
-              </Text>
+              </p>
             )}
           </ChartCard>
 
@@ -343,7 +339,7 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
               }
             />
           </ChartCard>
-        </SimpleGrid>
+        </div>
 
         <ChartCard
           title="Prompt language"
@@ -356,14 +352,8 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
             undercounted elsewhere. Click any bar to inspect its traces in the
             Trace Explorer."
         >
-          <Flex
-            justify="space-between"
-            align="center"
-            gap={2}
-            mb={1}
-            wrap="wrap"
-          >
-            <Text fontSize="xs" color="fg.muted">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-muted-foreground">
               {langMode === "refined"
                 ? `Detection backfilled ${formatCount(lang.backfilled)} blank server value${
                     lang.backfilled === 1 ? "" : "s"
@@ -371,20 +361,20 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
                     lang.disagreements === 1 ? "" : "s"
                   } for review.`
                 : "Raw server language field (organic turns; blanks omitted)."}
-            </Text>
-            <Flex gap={1}>
+            </span>
+            <div className="flex gap-1">
               {(["api", "refined"] as const).map((m) => (
                 <Button
                   key={m}
                   size="xs"
-                  variant={langMode === m ? "solid" : "outline"}
+                  variant={langMode === m ? "default" : "outline"}
                   onClick={() => setLangMode(m)}
                 >
                   {m === "api" ? "API" : "Refined"}
                 </Button>
               ))}
-            </Flex>
-          </Flex>
+            </div>
+          </div>
           {langCounts.length ? (
             <HorizontalBarChart
               data={langCounts.map((l) => ({
@@ -405,12 +395,12 @@ export function TaxonomySection({ rows }: TaxonomySectionProps) {
               )}
             />
           ) : (
-            <Text fontSize="sm" color="fg.muted">
+            <p className="text-sm text-muted-foreground">
               No language data in this window.
-            </Text>
+            </p>
           )}
         </ChartCard>
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

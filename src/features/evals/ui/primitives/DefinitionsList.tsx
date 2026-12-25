@@ -1,5 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 export interface DefinitionRow {
   readonly key: string;
   readonly label: string;
@@ -21,47 +19,32 @@ export function DefinitionsList({
   readonly rows: readonly DefinitionRow[];
 }) {
   return (
-    <Flex direction="column" gap={3}>
-      <Text
-        fontSize="2xs"
-        fontFamily="mono"
-        textTransform="uppercase"
-        letterSpacing="0.12em"
-        color="fg.subtle"
-      >
+    <div className="flex flex-col gap-3">
+      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
         {title}
-      </Text>
+      </p>
       {rows.map((row) => (
-        <Flex key={row.key} gap={2} align="flex-start">
-          <Box
-            w="10px"
-            h="10px"
-            mt="4px"
-            borderRadius="2px"
-            bg={row.color}
-            flexShrink={0}
+        <div key={row.key} className="flex items-start gap-2">
+          <span
+            className="mt-1 h-[10px] w-[10px] shrink-0 rounded-[2px]"
+            style={{ backgroundColor: row.color }}
           />
-          <Box>
-            <Text fontSize="sm" as="span" fontWeight="semibold">
-              {row.label}
-            </Text>
+          <div>
+            <span className="text-sm font-semibold">{row.label}</span>
             {row.stat ? (
-              <Text
-                as="span"
-                fontSize="sm"
-                fontFamily="mono"
-                color={row.color}
-                ml={2}
+              <span
+                className="ml-2 font-mono text-sm"
+                style={{ color: row.color }}
               >
                 {row.stat}
-              </Text>
+              </span>
             ) : null}
-            <Text fontSize="xs" color="fg.muted" mt={0.5}>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {row.description}
-            </Text>
-          </Box>
-        </Flex>
+            </p>
+          </div>
+        </div>
       ))}
-    </Flex>
+    </div>
   );
 }

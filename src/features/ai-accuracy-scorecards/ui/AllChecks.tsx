@@ -6,16 +6,8 @@
  */
 
 import type { ReactNode } from "react";
-import {
-  Badge,
-  Box,
-  Flex,
-  Grid,
-  Heading,
-  HStack,
-  Text,
-} from "@chakra-ui/react";
 import { Swatch } from "@/src/shared/ui/Swatch";
+import { Badge } from "@/src/shared/ui/coss/badge";
 import type { CheckInfo } from "../model/checks";
 import { STAGE_COPY, STAGE_LABELS, STAGE_ORDER } from "../model/config";
 import type { Question, StageKey } from "../model/types";
@@ -52,17 +44,10 @@ function CheckItem({
 }) {
   const others = check.stages.filter((s) => s !== stage);
   return (
-    <Box
-      as="li"
-      py={3}
-      borderTopWidth="1px"
-      borderColor="border"
-      _first={{ borderTopWidth: 0, pt: 0 }}
-      _last={{ pb: 0 }}
-    >
-      <Flex gap={2} align="baseline" justify="space-between" wrap="wrap">
-        <Text fontWeight="semibold">{check.label}</Text>
-        <HStack gap={1.5}>
+    <li className="border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-semibold">{check.label}</p>
+        <div className="flex items-center gap-1.5">
           {stage
             ? others.map((s) => (
                 <Badge key={s} size="sm" variant="outline">
@@ -72,28 +57,21 @@ function CheckItem({
             : null}
           <Badge
             size="sm"
-            variant="subtle"
-            colorPalette={check.scoredBy === "ai" ? "purple" : "gray"}
+            variant={check.scoredBy === "ai" ? "info" : "secondary"}
           >
             {check.scoredBy === "ai" ? "AI reviewer" : "Code"}
           </Badge>
-        </HStack>
-      </Flex>
-      <Text fontSize="sm" mt={1}>
-        {check.what}
-      </Text>
+        </div>
+      </div>
+      <p className="mt-1 text-sm">{check.what}</p>
       {check.notScored ? (
-        <Text fontSize="sm" mt={1} color="fg.muted">
-          {check.notScored}
-        </Text>
+        <p className="mt-1 text-sm text-muted-foreground">{check.notScored}</p>
       ) : null}
-      <Text fontSize="xs" color="fg.muted" mt={1.5}>
+      <p className="mt-1.5 text-xs text-muted-foreground">
         Applies when {check.when}.{" "}
-        <Text as="span" fontFamily="mono" color="fg.subtle">
-          {check.key}
-        </Text>
-      </Text>
-    </Box>
+        <span className="font-mono text-muted-foreground/70">{check.key}</span>
+      </p>
+    </li>
   );
 }
 
@@ -111,20 +89,21 @@ function CheckGroup({
   readonly children: ReactNode;
 }) {
   return (
-    <Box as="section" id={id} pt={6}>
-      <Heading as="h4" size="md" display="flex" alignItems="center" gap={2}>
+    <section id={id} className="pt-6">
+      <h4 className="flex items-center gap-2 text-base font-semibold">
         {color ? <Swatch color={color} width={12} height={12} /> : null}
         {title}
-      </Heading>
-      <Text color="fg.muted" fontSize="sm" mt={1} mb={3} maxW="72ch">
+      </h4>
+      <p className="mt-1 mb-3 max-w-[72ch] text-sm text-muted-foreground">
         {lead}
-      </Text>
-      <Panel borderLeftWidth="3px" borderLeftColor={color ?? "border"}>
-        <Box as="ul" listStyleType="none" ps={0}>
-          {children}
-        </Box>
+      </p>
+      <Panel
+        className="border-l-[3px]"
+        style={{ borderLeftColor: color ?? "var(--color-border)" }}
+      >
+        <ul className="list-none ps-0">{children}</ul>
       </Panel>
-    </Box>
+    </section>
   );
 }
 
@@ -136,22 +115,16 @@ export function AllChecks({
   const { byStage, tracked, unused } = groupChecks(questions);
   return (
     <>
-      <Grid
-        as="ul"
-        listStyleType="none"
-        ps={0}
-        gap={3}
-        templateColumns={{ base: "1fr", sm: "repeat(2, minmax(0, 1fr))" }}
-      >
+      <ul className="grid list-none grid-cols-1 gap-3 ps-0 sm:grid-cols-2">
         {BASICS.map(([title, text]) => (
-          <Panel as="li" key={title} p={3} fontSize="sm">
-            <Text fontWeight="semibold">{title}</Text>
-            <Text color="fg.muted" mt={0.5}>
-              {text}
-            </Text>
-          </Panel>
+          <li key={title}>
+            <Panel className="h-full p-3 text-sm">
+              <p className="font-semibold">{title}</p>
+              <p className="mt-0.5 text-muted-foreground">{text}</p>
+            </Panel>
+          </li>
         ))}
-      </Grid>
+      </ul>
 
       {byStage.map(({ stage, checks }) => (
         <CheckGroup
@@ -184,20 +157,13 @@ export function AllChecks({
           lead={`The test harness has ${unused.length} more checks. We use them in our internal evals; no benchmark question calls for them yet, and they will count here once questions that need them are added. Several compare the reply or chart with a fixed expected answer; this benchmark instead recalculates each asked figure from the data Horizon fetched ("Reply gives the right figure from the data").`}
         >
           {unused.map((c) => (
-            <Box
-              as="li"
+            <li
               key={c.key}
-              py={3}
-              borderTopWidth="1px"
-              borderColor="border"
-              _first={{ borderTopWidth: 0, pt: 0 }}
-              _last={{ pb: 0 }}
+              className="border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0"
             >
-              <Text fontWeight="semibold">{c.label}</Text>
-              <Text fontSize="sm" mt={1}>
-                {c.what}
-              </Text>
-            </Box>
+              <p className="font-semibold">{c.label}</p>
+              <p className="mt-1 text-sm">{c.what}</p>
+            </li>
           ))}
         </CheckGroup>
       ) : null}

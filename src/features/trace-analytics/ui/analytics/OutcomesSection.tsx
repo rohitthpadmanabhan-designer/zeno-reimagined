@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  SimpleGrid,
-  Spinner,
   Table,
-  Text,
-} from "@chakra-ui/react";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import type { TraceRow } from "../../model/types";
 import type { DailyMetrics } from "../../lib/analytics/daily";
 import { computeDailyOutcomeMix } from "../../lib/analytics/daily";
@@ -296,18 +296,18 @@ export function OutcomesSection({
   const dailyColors = refined ? REFINED_OUTCOME_COLORS : OUTCOME_COLORS;
 
   const modeToggle = (
-    <Flex gap={1}>
+    <div className="flex gap-1">
       {(["api", "refined"] as const).map((m) => (
         <Button
           key={m}
           size="xs"
-          variant={mode === m ? "solid" : "outline"}
+          variant={mode === m ? "default" : "outline"}
           onClick={() => setMode(m)}
         >
           {m === "api" ? "API" : "Refined"}
         </Button>
       ))}
-    </Flex>
+    </div>
   );
   // Audit candidates come from the un-overridden refinement so the count
   // stays stable after reclassification.
@@ -370,29 +370,32 @@ export function OutcomesSection({
     : "";
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={3}>
-        Outcomes
-      </Heading>
-      <Flex direction="column" gap={3}>
+    <div>
+      <h3 className="text-base font-semibold mb-3">Outcomes</h3>
+      <div className="flex flex-col gap-3">
         <InfoCallout title="What do the outcome categories mean?">
-          <Table.Root size="sm" bg="transparent">
-            <Table.Header>
-              <Table.Row bg="transparent">
-                <Table.ColumnHeader>Outcome</Table.ColumnHeader>
-                <Table.ColumnHeader>Rule</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
+          <Table className="bg-transparent text-xs">
+            <TableHeader>
+              <TableRow className="bg-transparent hover:bg-transparent">
+                <TableHead className="h-8 py-1">Outcome</TableHead>
+                <TableHead className="h-8 py-1">Rule</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {OUTCOME_RULES.map(([outcome, rule]) => (
-                <Table.Row key={outcome} bg="transparent">
-                  <Table.Cell fontWeight="medium">{outcome}</Table.Cell>
-                  <Table.Cell>{rule}</Table.Cell>
-                </Table.Row>
+                <TableRow
+                  key={outcome}
+                  className="bg-transparent hover:bg-transparent"
+                >
+                  <TableCell className="py-1.5 font-medium">
+                    {outcome}
+                  </TableCell>
+                  <TableCell className="py-1.5">{rule}</TableCell>
+                </TableRow>
               ))}
-            </Table.Body>
-          </Table.Root>
-          <Text fontSize="xs" color="fg.muted" mt={2}>
+            </TableBody>
+          </Table>
+          <p className="text-xs text-muted-foreground mt-2">
             The <b>Refined</b> view re-derives these locally from signals the
             API already exposes: successes that recovered from internal tool
             errors, no-tool answers served from earlier turns&apos; results
@@ -400,7 +403,7 @@ export function OutcomesSection({
             timeouts. The API labels themselves are never modified — refined
             numbers are a derived view, and will defer to the server&apos;s
             richer taxonomy once it ships.
-          </Text>
+          </p>
         </InfoCallout>
 
         <ChartCard
@@ -413,27 +416,25 @@ export function OutcomesSection({
             points. Toggle API to see the raw server labels; Refined re-groups
             them with the local corrections."
         >
-          <Flex justify="flex-end" mb={1}>
-            {modeToggle}
-          </Flex>
+          <div className="flex justify-end mb-1">{modeToggle}</div>
           <OutcomeSankey flow={flow} />
           {auditCandidates.length ? (
-            <Flex align="center" gap={3} mt={2} wrap="wrap">
-              <Text fontSize="xs" color="fg.muted">
+            <div className="flex items-center gap-3 mt-2 flex-wrap">
+              <p className="text-xs text-muted-foreground">
                 {formatCount(auditCandidates.length)} non-English defer
                 {auditCandidates.length === 1 ? "" : "s"} could be refusals the
                 English-only heuristic missed.
                 {auditCandidates.length > AUDIT_MAX_TRACES
                   ? ` Auditing checks the first ${formatCount(AUDIT_MAX_TRACES)}.`
                   : ""}
-              </Text>
+              </p>
               {audit.status === "running" ? (
-                <Flex align="center" gap={2}>
-                  <Spinner size="xs" />
-                  <Text fontSize="xs" color="fg.muted">
+                <div className="flex items-center gap-2">
+                  <Spinner className="size-3.5" />
+                  <span className="text-xs text-muted-foreground">
                     Checking answers… {audit.done}/{audit.total}
-                  </Text>
-                </Flex>
+                  </span>
+                </div>
               ) : (
                 <Button
                   size="xs"
@@ -443,10 +444,10 @@ export function OutcomesSection({
                   Audit answers
                 </Button>
               )}
-            </Flex>
+            </div>
           ) : null}
           {audit.status === "done" ? (
-            <Box mt={2}>
+            <div className="mt-2">
               <InlineAlert
                 status={audit.flagged ? "warning" : "success"}
                 message={`${formatCount(audit.flagged)} of ${formatCount(audit.total)} audited answers match multilingual refusal phrases${
@@ -455,11 +456,11 @@ export function OutcomesSection({
                     : "."
                 }${audit.failed ? ` ${formatCount(audit.failed)} trace(s) could not be fetched.` : ""}`}
               />
-            </Box>
+            </div>
           ) : null}
         </ChartCard>
 
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {daily.length ? (
             <ChartCard
               title="Daily outcomes"
@@ -473,9 +474,7 @@ export function OutcomesSection({
                 re-derived one. Click a day to open all of its traces in the Trace
                 Explorer."
             >
-              <Flex justify="flex-end" mb={1}>
-                {modeToggle}
-              </Flex>
+              <div className="flex justify-end mb-1">{modeToggle}</div>
               <DailyOutcomeAreaChart
                 data={dailyMix}
                 order={dailyOrder}
@@ -499,27 +498,21 @@ export function OutcomesSection({
               trace. Click any segment to open exactly those traces (cohort ×
               outcome) in the Trace Explorer."
           >
-            <Flex
-              justify="space-between"
-              align="center"
-              gap={2}
-              mb={1}
-              wrap="wrap"
-            >
-              <Flex gap={1} wrap="wrap">
+            <div className="flex justify-between items-center gap-2 mb-1 flex-wrap">
+              <div className="flex gap-1 flex-wrap">
                 {(["topic", "intent", "language", "turn"] as const).map((d) => (
                   <Button
                     key={d}
                     size="xs"
-                    variant={mixDim === d ? "solid" : "outline"}
+                    variant={mixDim === d ? "default" : "outline"}
                     onClick={() => setMixDim(d)}
                   >
                     {MIX_DIM_LABEL[d]}
                   </Button>
                 ))}
-              </Flex>
+              </div>
               {modeToggle}
-            </Flex>
+            </div>
             {outcomeMix.data.length ? (
               <OutcomeMixBars
                 data={outcomeMix.data}
@@ -528,12 +521,12 @@ export function OutcomesSection({
                 onSegmentClick={handleMixSegmentClick}
               />
             ) : (
-              <Text fontSize="sm" color="fg.muted">
+              <p className="text-sm text-muted-foreground">
                 No {MIX_DIM_LABEL[mixDim].toLowerCase()} data in this window.
-              </Text>
+              </p>
             )}
           </ChartCard>
-        </SimpleGrid>
+        </div>
 
         <ChartCard
           title="Intent × topic"
@@ -562,13 +555,13 @@ export function OutcomesSection({
               onCellClick={handleHeatmapCellClick}
             />
           ) : (
-            <Text fontSize="sm" color="fg.muted">
+            <p className="text-sm text-muted-foreground">
               No substantive turns in this window.
-            </Text>
+            </p>
           )}
         </ChartCard>
 
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <ChartCard
             title="Internal errors"
             help="Traces where any tool or API call failed internally. Click a slice to open those traces."
@@ -632,7 +625,7 @@ export function OutcomesSection({
               }}
             />
           </ChartCard>
-        </SimpleGrid>
+        </div>
 
         <Expander title="Error metrics">
           <StatCards
@@ -669,7 +662,7 @@ export function OutcomesSection({
             columns={5}
           />
         </Expander>
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

@@ -1,20 +1,13 @@
 import { useMemo, useState } from "react";
 import {
-  Box,
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
-import {
   ArrowClockwiseIcon,
   DownloadSimpleIcon,
   UserSwitchIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
 import useAuthStore from "@/app/store/authStore";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { toaster } from "@/src/shared/ui/toaster";
 import { downloadCsv } from "@/src/shared/lib/csv";
 import { useAdminUsersList } from "../api/admin-users-list";
@@ -114,27 +107,19 @@ export function ManageUsersScreen() {
   };
 
   const loading = (
-    <Flex alignItems="center" gap={2} color="fg.muted">
-      <Spinner size="sm" /> Loading users…
+    <div className="flex items-center gap-2 text-muted-foreground">
+      <Spinner className="size-4" /> Loading users…
       {loadedSoFar > 0 && ` ${formatCount(loadedSoFar)} so far`}
-    </Flex>
+    </div>
   );
 
   return (
-    <Container
-      maxW="full"
-      py={12}
-      display="flex"
-      flexDirection="column"
-      gap={6}
-    >
-      <Flex alignItems="center" justifyContent="space-between" gap={4}>
-        <Flex alignItems="center" gap={2} color="fg.muted">
+    <div className="mx-auto flex w-full max-w-full flex-col gap-6 px-4 py-12 md:px-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <UsersThreeIcon size={24} />
-          <Heading as="h1" size="2xl" fontWeight="normal">
-            Manage Users
-          </Heading>
-        </Flex>
+          <h1 className="text-2xl font-normal text-foreground">Manage Users</h1>
+        </div>
         <Button
           size="sm"
           variant="outline"
@@ -146,7 +131,7 @@ export function ManageUsersScreen() {
             ? `Download ${usersLabel(matches.length)} (CSV)`
             : "Download CSV"}
         </Button>
-      </Flex>
+      </div>
 
       <UserFiltersBar
         filters={filters}
@@ -159,16 +144,16 @@ export function ManageUsersScreen() {
         loading
       ) : list.isError ? (
         // A failed refetch keeps the old list; don't show it as current.
-        <Flex alignItems="center" gap={3}>
-          <Text color="fg.error">
+        <div className="flex items-center gap-3">
+          <p className="text-destructive">
             {list.error.message || "Failed to load users."}
-          </Text>
+          </p>
           <Button size="xs" variant="outline" onClick={() => list.refetch()}>
             Try again
           </Button>
-        </Flex>
+        </div>
       ) : (
-        <Flex direction="column" gap={3}>
+        <div className="flex flex-col gap-3">
           {filters.emails.length > 0 && (
             <EmailListSummary
               emails={filters.emails}
@@ -176,17 +161,17 @@ export function ManageUsersScreen() {
               onClear={() => updateFilters({ emails: [] })}
             />
           )}
-          <Flex alignItems="center" gap={3} wrap="wrap" fontSize="sm">
-            <Text aria-live="polite">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <p aria-live="polite">
               {filtered
                 ? `${formatCount(matches.length)} of ${usersLabel(list.data.length)}`
                 : usersLabel(list.data.length)}
-            </Text>
+            </p>
             {filtered && (
               <Button
                 size="xs"
                 variant="ghost"
-                colorPalette="primary"
+                className="text-primary"
                 onClick={clearFilters}
               >
                 Clear filters
@@ -204,13 +189,13 @@ export function ManageUsersScreen() {
                 {changeTypeLabel}
               </Button>
             )}
-            <Box ml="auto" color="fg.muted">
+            <div className="ml-auto text-muted-foreground">
               {list.isFetching ? (
                 loading
               ) : (
-                <Text>Loaded at {formatLoadedAt(list.dataUpdatedAt)}</Text>
+                <p>Loaded at {formatLoadedAt(list.dataUpdatedAt)}</p>
               )}
-            </Box>
+            </div>
             <Button
               size="xs"
               variant="ghost"
@@ -220,29 +205,20 @@ export function ManageUsersScreen() {
               <ArrowClockwiseIcon />
               Refresh
             </Button>
-          </Flex>
+          </div>
 
           {matches.length === 0 ? (
-            <Flex
-              direction="column"
-              alignItems="center"
-              gap={2}
-              py={10}
-              borderWidth="1px"
-              borderColor="border"
-              rounded="md"
-              color="fg.muted"
-            >
-              <Text>No users match these filters.</Text>
+            <div className="flex flex-col items-center gap-2 rounded-md border border-border py-10 text-muted-foreground">
+              <p>No users match these filters.</p>
               <Button
                 size="xs"
                 variant="ghost"
-                colorPalette="primary"
+                className="text-primary"
                 onClick={clearFilters}
               >
                 Clear filters
               </Button>
-            </Flex>
+            </div>
           ) : (
             <>
               <UsersTable
@@ -275,7 +251,7 @@ export function ManageUsersScreen() {
               />
             </>
           )}
-        </Flex>
+        </div>
       )}
 
       <SuperuserConfirmDialog
@@ -296,6 +272,6 @@ export function ManageUsersScreen() {
           }}
         />
       </FormDialog>
-    </Container>
+    </div>
   );
 }

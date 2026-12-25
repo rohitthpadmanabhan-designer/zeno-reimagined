@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Box, Flex, SimpleGrid, Text, chakra } from "@chakra-ui/react";
 import { countLabel, formatCount } from "@/src/shared/lib/number-format";
 import type { WeeklyNew } from "../lib/new-per-week";
 import {
@@ -14,12 +13,10 @@ const formatAverage = (n: number) =>
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Box borderWidth="1px" borderColor="border" rounded="md" px={3} py={2}>
-      <Text fontSize="xs" color="fg.muted">
-        {label}
-      </Text>
+    <div className="rounded-md border border-border px-3 py-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -34,12 +31,8 @@ function StatTile({
 }) {
   return (
     <Tile label={label}>
-      <Text fontSize="xl" fontWeight="semibold">
-        {value}
-      </Text>
-      <Text fontSize="xs" color="fg.muted">
-        {detail}
-      </Text>
+      <p className="text-xl font-semibold">{value}</p>
+      <p className="text-xs text-muted-foreground">{detail}</p>
     </Tile>
   );
 }
@@ -57,22 +50,20 @@ function TallyTile({
   return (
     <Tile label={label}>
       {tallies.length === 0 ? (
-        <Text fontSize="sm" color="fg.subtle" mt={1}>
-          {empty}
-        </Text>
+        <p className="mt-1 text-sm text-muted-foreground/70">{empty}</p>
       ) : (
-        <chakra.ul listStyleType="none" mt={1} fontSize="sm">
+        <ul className="mt-1 list-none text-sm">
           {tallies.map((t) => (
-            <Flex as="li" key={t.value} justifyContent="space-between" gap={3}>
-              <Text truncate title={t.label}>
+            <li key={t.value} className="flex justify-between gap-3">
+              <span className="truncate" title={t.label}>
                 {t.label}
-              </Text>
-              <Text fontVariantNumeric="tabular-nums" color="fg.muted">
+              </span>
+              <span className="tabular-nums text-muted-foreground">
                 {formatCount(t.count)}
-              </Text>
-            </Flex>
+              </span>
+            </li>
           ))}
-        </chakra.ul>
+        </ul>
       )}
     </Tile>
   );
@@ -87,8 +78,8 @@ export function SubscriptionSummaryTiles({
   weekly: WeeklyNew;
 }) {
   return (
-    <Flex direction="column" gap={3}>
-      <SimpleGrid columns={{ base: 2, md: 3, xl: 6 }} gap={3}>
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatTile
           label="Subscriptions"
           value={formatCount(summary.subscriptions)}
@@ -119,11 +110,11 @@ export function SubscriptionSummaryTiles({
           value={countLabel(summary.medianAgeDays, "day")}
           detail={`Median · oldest ${countLabel(summary.oldestAgeDays, "day")}`}
         />
-      </SimpleGrid>
+      </div>
       <Tile label="New subscriptions per week">
         <NewSubscriptionsChart weekly={weekly} />
       </Tile>
-      <SimpleGrid columns={{ base: 1, md: 3 }} gap={3}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <TallyTile
           label="Subscriptions by dataset"
           tallies={summary.byDataset}
@@ -137,7 +128,7 @@ export function SubscriptionSummaryTiles({
           tallies={summary.topCountries}
           empty="No administrative areas"
         />
-      </SimpleGrid>
-    </Flex>
+      </div>
+    </div>
   );
 }

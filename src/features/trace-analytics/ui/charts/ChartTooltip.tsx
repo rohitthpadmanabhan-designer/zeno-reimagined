@@ -3,8 +3,6 @@
  * Pass as <Tooltip content={<ChartTooltip formatValue={…} />} />.
  */
 
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 interface TooltipEntry {
   readonly name?: string | number;
   readonly value?: unknown;
@@ -51,28 +49,13 @@ export function ChartTooltip({
   const entries = reverse ? [...payload].reverse() : payload;
 
   return (
-    <Box
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="sm"
-      px={3}
-      py={2}
-      minW="160px"
-      filter="drop-shadow(0px 4px 16px rgba(0, 0, 0, 0.12))"
-    >
+    <div className="min-w-[160px] rounded-sm border border-border bg-card px-3 py-2 drop-shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
       {header ? (
-        <Text
-          fontSize="xs"
-          fontWeight="semibold"
-          color="fg.muted"
-          mb={1.5}
-          lineClamp={1}
-        >
+        <p className="mb-1.5 line-clamp-1 text-xs font-semibold text-muted-foreground">
           {header}
-        </Text>
+        </p>
       ) : null}
-      <Flex direction="column" gap={1}>
+      <div className="flex flex-col gap-1">
         {entries.map((entry, i) => {
           const name = String(entry.name ?? "");
           const numeric = Number(entry.value);
@@ -82,29 +65,26 @@ export function ChartTooltip({
               : numeric.toLocaleString()
             : String(entry.value ?? "");
           return (
-            <Flex key={`${name}-${i}`} align="center" gap={2}>
-              <Box
-                w="8px"
-                h="8px"
-                borderRadius="2px"
-                flexShrink={0}
-                bg={colorMap?.[name] ?? entry.color ?? "fg.subtle"}
+            <div key={`${name}-${i}`} className="flex items-center gap-2">
+              <span
+                className="h-2 w-2 shrink-0 rounded-[2px]"
+                style={{
+                  backgroundColor:
+                    colorMap?.[name] ??
+                    entry.color ??
+                    "var(--color-muted-foreground)",
+                }}
               />
-              <Text fontSize="xs" color="fg.muted" flex="1" lineClamp={1}>
+              <span className="line-clamp-1 flex-1 text-xs text-muted-foreground">
                 {name}
-              </Text>
-              <Text
-                fontSize="xs"
-                fontFamily="mono"
-                fontWeight="medium"
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
+              </span>
+              <span className="font-mono text-xs font-medium tabular-nums">
                 {display}
-              </Text>
-            </Flex>
+              </span>
+            </div>
           );
         })}
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

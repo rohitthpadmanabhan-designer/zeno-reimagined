@@ -1,6 +1,6 @@
 import { useMemo, useState, type Ref } from "react";
-import { Box, Flex, Grid, Text } from "@chakra-ui/react";
 import { Swatch } from "@/src/shared/ui/Swatch";
+import { cn } from "@/src/shared/lib/cn";
 import { checkLabel } from "../../model/checks";
 import { ATTRIBUTION_ORDER, STAGE_LABELS } from "../../model/config";
 import type {
@@ -16,7 +16,7 @@ import { PASS_COLOR, STAGE_COLORS } from "../palette";
 import {
   DIMMED,
   FADE,
-  MOTION_SAFE,
+  MOTION_SAFE_CLASS,
   TipKey,
   TipNote,
   TipRule,
@@ -128,28 +128,23 @@ function ModesBar({
   };
   const segments = MODES.filter((m) => counts[m.key] > 0);
   return (
-    <Flex
-      h="22px"
-      borderRadius="4px"
-      overflow="hidden"
-      gap="1px"
+    <div
+      className={cn(
+        "flex h-[22px] w-full gap-[1px] overflow-hidden rounded-[4px]",
+        MOTION_SAFE_CLASS
+      )}
       aria-hidden
-      w="100%"
-      css={MOTION_SAFE}
     >
       {segments.map((m) => (
-        <Flex
+        <div
           key={m.key}
-          flex={`${counts[m.key]} 1 0`}
-          bg={m.color}
-          color="white"
-          fontSize="2xs"
-          fontWeight="semibold"
-          align="center"
-          justify="center"
-          minW="3px"
-          opacity={hover.dimmed(m.key) ? DIMMED : 1}
-          transition={FADE}
+          className="flex min-w-[3px] items-center justify-center text-[10px] font-semibold text-white"
+          style={{
+            flex: `${counts[m.key]} 1 0`,
+            backgroundColor: m.color,
+            opacity: hover.dimmed(m.key) ? DIMMED : 1,
+            transition: FADE,
+          }}
           {...hover.target(
             m.key,
             <ModeTip
@@ -161,9 +156,9 @@ function ModesBar({
           )}
         >
           {counts[m.key] >= 2 ? counts[m.key] : null}
-        </Flex>
+        </div>
       ))}
-    </Flex>
+    </div>
   );
 }
 
@@ -179,7 +174,7 @@ function TypeDetail({
       <Caption>
         If a user asks a question like this, how likely are they to be misled?
       </Caption>
-      <Box mt={2}>
+      <div className="mt-2">
         <ReliabilitySentence
           subject={
             <>
@@ -188,45 +183,39 @@ function TypeDetail({
           }
           stats={t.stats}
         />
-      </Box>
-      <Grid
-        mt={3}
-        gap={5}
-        templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))" }}
-        fontSize="sm"
-        color="fg.muted"
-      >
-        <Box minW={0}>
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-5 text-sm text-muted-foreground md:grid-cols-2">
+        <div className="min-w-0">
           <Caption>Got right</Caption>
-          <Text>
+          <p>
             {t.examplePass ? (
               <>&ldquo;{t.examplePass}&rdquo;</>
             ) : (
               "None in this run."
             )}
-          </Text>
-        </Box>
-        <Box minW={0}>
+          </p>
+        </div>
+        <div className="min-w-0">
           <Caption>Got wrong</Caption>
           {t.exampleFail ? (
-            <Text>
+            <p>
               &ldquo;{t.exampleFail.query}&rdquo;
               <br />
               Failed: {t.exampleFail.failedChecks.map(checkLabel).join("; ")}
-            </Text>
+            </p>
           ) : (
-            <Text>None in this run.</Text>
+            <p>None in this run.</p>
           )}
-        </Box>
-      </Grid>
-      <Flex mt={4} gap={4} wrap="wrap" fontSize="xs" color="fg.muted">
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
         <TierFacts stats={t.stats} />
         {t.stats.failed ? (
-          <Text as="span">
+          <span>
             Failed: <b>{failurePhrase(t.stats)}</b>
-          </Text>
+          </span>
         ) : null}
-      </Flex>
+      </div>
     </DetailPanel>
   );
 }
@@ -261,7 +250,7 @@ export function QuestionTypesSection({
       }
     >
       <TypeDetail t={selected} detailRef={detailRef} />
-      <Box mt={4} mb={2}>
+      <div className="mt-4 mb-2">
         {view === "rate" ? (
           <TierLegend />
         ) : (
@@ -274,8 +263,8 @@ export function QuestionTypesSection({
             }))}
           />
         )}
-      </Box>
-      <Box display="grid" gap={2}>
+      </div>
+      <div className="grid gap-2">
         {page.types.map((t) => (
           <SelectableRow
             key={t.key}
@@ -294,15 +283,15 @@ export function QuestionTypesSection({
             )}
           </SelectableRow>
         ))}
-      </Box>
+      </div>
       {tierHover.tooltip}
       {modeHover.tooltip}
-      <Text mt={3} fontSize="xs" color="fg.subtle">
+      <p className="mt-3 text-xs text-muted-foreground/70">
         Types with fewer than 20 questions can swing a lot between runs.
         {page.unmeasuredTypes.length
           ? ` Not yet measured: ${page.unmeasuredTypes.map((t) => t.label.toLowerCase()).join(", ")}.`
           : ""}
-      </Text>
+      </p>
     </Section>
   );
 }

@@ -1,12 +1,4 @@
 import { useMemo, useState } from "react";
-import {
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
 import { BellRingingIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { downloadCsv } from "@/src/shared/lib/csv";
 import {
@@ -17,6 +9,8 @@ import {
 } from "@/src/shared/lib/data-table";
 import { formatLoadedAt } from "@/src/shared/lib/format-date";
 import { countLabel, formatCount } from "@/src/shared/lib/number-format";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import {
   EmptyState,
   ListStatusBar,
@@ -134,26 +128,20 @@ export function AlertSubscribersScreen() {
   };
 
   const loading = (
-    <Flex alignItems="center" gap={2} color="fg.muted">
-      <Spinner size="sm" /> Loading subscriptions…
-    </Flex>
+    <div className="flex items-center gap-2 text-muted-foreground">
+      <Spinner className="size-4" /> Loading subscriptions…
+    </div>
   );
 
   return (
-    <Container
-      maxW="full"
-      py={12}
-      display="flex"
-      flexDirection="column"
-      gap={6}
-    >
-      <Flex alignItems="center" justifyContent="space-between" gap={4}>
-        <Flex alignItems="center" gap={2} color="fg.muted">
+    <div className="mx-auto flex w-full max-w-full flex-col gap-6 px-4 py-12 md:px-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <BellRingingIcon size={24} />
-          <Heading as="h1" size="2xl" fontWeight="normal">
+          <h1 className="text-2xl font-normal text-foreground">
             Active Subscriptions
-          </Heading>
-        </Flex>
+          </h1>
+        </div>
         <Button
           size="sm"
           variant="outline"
@@ -165,7 +153,7 @@ export function AlertSubscribersScreen() {
             ? `Download ${subscriptionsLabel(matches.length)} (CSV)`
             : "Download CSV"}
         </Button>
-      </Flex>
+      </div>
 
       <SubscriptionFiltersBar
         filters={filters}
@@ -179,23 +167,23 @@ export function AlertSubscribersScreen() {
         loading
       ) : list.isError ? (
         // A failed refetch keeps the old list; don't show it as current.
-        <Flex alignItems="center" gap={3}>
-          <Text color="fg.error">
+        <div className="flex items-center gap-3">
+          <p className="text-destructive">
             {list.error.message || "Failed to load subscriptions."}
-          </Text>
+          </p>
           <Button size="xs" variant="outline" onClick={() => list.refetch()}>
             Try again
           </Button>
-        </Flex>
+        </div>
       ) : (
-        <Flex direction="column" gap={3}>
+        <div className="flex flex-col gap-3">
           {/* No figures to show for an empty list or no matches. */}
           {matches.length > 0 && (
             <>
               {filtered && (
-                <Text fontSize="xs" color="fg.muted">
+                <p className="text-xs text-muted-foreground">
                   The figures below count the filtered subscriptions only.
-                </Text>
+                </p>
               )}
               <SubscriptionSummaryTiles summary={summary} weekly={weekly} />
             </>
@@ -239,8 +227,8 @@ export function AlertSubscribersScreen() {
               />
             </>
           )}
-        </Flex>
+        </div>
       )}
-    </Container>
+    </div>
   );
 }

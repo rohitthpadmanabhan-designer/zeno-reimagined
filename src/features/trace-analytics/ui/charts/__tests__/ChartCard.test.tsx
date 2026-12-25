@@ -1,16 +1,13 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ChartCard } from "@/src/features/trace-analytics/ui/charts/ChartCard";
 
 function renderCard() {
   return render(
-    <ChakraProvider value={defaultSystem}>
-      <ChartCard title="Test chart" help="Some help text" info="Some info text">
-        <div>Chart body content</div>
-      </ChartCard>
-    </ChakraProvider>
+    <ChartCard title="Test chart" help="Some help text" info="Some info text">
+      <div>Chart body content</div>
+    </ChartCard>
   );
 }
 

@@ -5,21 +5,23 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Badge,
-  Box,
-  Button,
-  Collapsible,
-  Grid,
-  Heading,
-  Link as ChakraLink,
-  List,
-  Table,
-  Text,
-  Wrap,
-} from "@chakra-ui/react";
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { Swatch } from "@/src/shared/ui/Swatch";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@/src/shared/ui/coss/collapsible";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { pct, share } from "../lib/format";
 import {
   STAGE_COPY,
@@ -156,11 +158,11 @@ const RIGHT_EXAMPLE: readonly [StageKey, ReactNode, ReactNode][] = [
 
 function Bullets({ items }: { readonly items: readonly ReactNode[] }) {
   return (
-    <List.Root gap={2.5} ps={5} color="fg.muted" fontSize="sm" maxW="72ch">
+    <ul className="max-w-[72ch] list-disc space-y-2.5 ps-5 text-sm text-muted-foreground">
       {items.map((item, i) => (
-        <List.Item key={i}>{item}</List.Item>
+        <li key={i}>{item}</li>
       ))}
-    </List.Root>
+    </ul>
   );
 }
 
@@ -173,47 +175,30 @@ function Jump({
   readonly children: ReactNode;
 }) {
   return (
-    <ChakraLink href={`#${to}`} color="primary.solid">
+    <a href={`#${to}`} className="text-primary hover:underline">
       {children}
-    </ChakraLink>
+    </a>
   );
 }
 
 function UseCaseCards() {
   return (
-    <Grid
-      as="ul"
-      listStyleType="none"
-      ps={0}
-      gap={3}
-      templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))" }}
-    >
+    <ul className="grid list-none grid-cols-1 gap-3 ps-0 md:grid-cols-2">
       {USE_CASES.map((uc) => (
-        <Panel
-          as="li"
-          key={uc.key}
-          p={4}
-          borderTopWidth="3px"
-          borderTopColor="primary.solid"
-          fontSize="sm"
-        >
-          <Badge size="sm" variant="subtle" colorPalette="blue">
-            {uc.key}
-          </Badge>
-          <Heading as="h4" size="sm" mt={2}>
-            {uc.title}
-          </Heading>
-          <Text color="fg.muted" mt={1.5}>
-            {uc.text}
-          </Text>
-          {uc.more ? (
-            <Text color="fg.subtle" mt={1.5}>
-              {uc.more}
-            </Text>
-          ) : null}
-        </Panel>
+        <li key={uc.key}>
+          <Panel className="h-full border-t-[3px] border-t-primary p-4 text-sm">
+            <Badge size="sm" variant="info">
+              {uc.key}
+            </Badge>
+            <h4 className="mt-2 text-sm font-semibold">{uc.title}</h4>
+            <p className="mt-1.5 text-muted-foreground">{uc.text}</p>
+            {uc.more ? (
+              <p className="mt-1.5 text-muted-foreground/70">{uc.more}</p>
+            ) : null}
+          </Panel>
+        </li>
       ))}
-    </Grid>
+    </ul>
   );
 }
 
@@ -223,62 +208,51 @@ function QuestionTypesTable({
   readonly types: readonly MeasuredType[];
 }) {
   return (
-    <Panel p={0} overflowX="auto">
-      <Table.Root size="sm" minW="36rem">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeader>Type</Table.ColumnHeader>
-            <Table.ColumnHeader>What the user is asking</Table.ColumnHeader>
-            <Table.ColumnHeader>Example from the benchmark</Table.ColumnHeader>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
+    <Panel className="overflow-x-auto p-0">
+      <Table className="min-w-[36rem] text-sm">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Type</TableHead>
+            <TableHead>What the user is asking</TableHead>
+            <TableHead>Example from the benchmark</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {typeRows(types).map((row) => (
-            <Table.Row key={row.key}>
-              <Table.Cell fontWeight="semibold" whiteSpace="nowrap">
+            <TableRow key={row.key}>
+              <TableCell className="font-semibold whitespace-nowrap">
                 {row.label}
-              </Table.Cell>
-              <Table.Cell whiteSpace="normal">{row.asks}</Table.Cell>
-              <Table.Cell
-                whiteSpace="normal"
-                fontStyle="italic"
-                color="fg.muted"
-              >
+              </TableCell>
+              <TableCell className="whitespace-normal">{row.asks}</TableCell>
+              <TableCell className="whitespace-normal italic text-muted-foreground">
                 {row.example}
-              </Table.Cell>
-            </Table.Row>
+              </TableCell>
+            </TableRow>
           ))}
-        </Table.Body>
-      </Table.Root>
+        </TableBody>
+      </Table>
     </Panel>
   );
 }
 
 function FiveSteps() {
   return (
-    <Box display="grid" gap={5}>
+    <div className="grid gap-5">
       {STAGE_ORDER.map((stage, i) => (
-        <Grid
+        <div
           key={stage}
-          templateColumns={{ base: "1fr", md: "14rem minmax(0, 1fr)" }}
-          gap={4}
+          className="grid grid-cols-1 gap-4 md:grid-cols-[14rem_minmax(0,1fr)]"
         >
-          <Box>
-            <Heading
-              as="h4"
-              size="sm"
-              display="flex"
-              alignItems="center"
-              gap={2}
-            >
+          <div>
+            <h4 className="flex items-center gap-2 text-sm font-semibold">
               <Swatch color={STAGE_COLORS[stage]} width={10} height={10} />
               {i + 1} · {STAGE_LABELS[stage]}
-            </Heading>
-            <Text fontSize="sm" color="fg.muted" mt={1}>
+            </h4>
+            <p className="mt-1 text-sm text-muted-foreground">
               {STAGE_COPY[stage].question}
-            </Text>
-          </Box>
-          <Box as="dl" fontSize="sm" display="grid" gap={2}>
+            </p>
+          </div>
+          <dl className="grid gap-2 text-sm">
             {(
               [
                 ["What we check", STAGE_COPY[stage].what],
@@ -286,94 +260,70 @@ function FiveSteps() {
                 ["Not yet tested", STAGE_COPY[stage].notYet],
               ] as const
             ).map(([term, text]) => (
-              <Box key={term}>
-                <Text as="dt" fontWeight="semibold">
-                  {term}
-                </Text>
-                <Text as="dd" color="fg.muted">
-                  {text}
-                </Text>
-              </Box>
+              <div key={term}>
+                <dt className="font-semibold">{term}</dt>
+                <dd className="text-muted-foreground">{text}</dd>
+              </div>
             ))}
-          </Box>
-        </Grid>
+          </dl>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }
 
 function WorkedExamples() {
   return (
     <>
-      <Grid
-        templateColumns={{ base: "1fr", md: "minmax(0, 1.4fr) minmax(0, 1fr)" }}
-        gap={4}
-      >
-        <Panel p={4}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Panel className="p-4">
           <Eyebrow>Got right · Trend</Eyebrow>
-          <Text fontSize="lg" mt={2} mb={3}>
+          <p className="mt-2 mb-3 text-lg">
             &ldquo;Looking at Brazil&rsquo;s tree cover loss across all forest
             types from 2015 to 2023, has the annual trend been increasing or
             decreasing?&rdquo;
-          </Text>
-          <List.Root as="ol" listStyleType="none" gap={3}>
+          </p>
+          <ol className="list-none space-y-3 ps-0">
             {RIGHT_EXAMPLE.map(([stage, did, checked]) => (
-              <List.Item
+              <li
                 key={stage}
-                borderLeftWidth="3px"
-                borderColor={STAGE_COLORS[stage]}
-                pl={3}
-                fontSize="sm"
+                className="border-l-[3px] pl-3 text-sm"
+                style={{ borderColor: STAGE_COLORS[stage] }}
               >
-                <Text fontWeight="semibold">{STAGE_LABELS[stage]}</Text>
-                <Text>{did}</Text>
-                <Text color="fg.muted" fontSize="xs" mt={0.5}>
+                <p className="font-semibold">{STAGE_LABELS[stage]}</p>
+                <p>{did}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {checked}
-                </Text>
-              </List.Item>
+                </p>
+              </li>
             ))}
-          </List.Root>
-          <Text mt={3} fontWeight="semibold" color="fg.success">
+          </ol>
+          <p className="mt-3 font-semibold text-emerald-600 dark:text-emerald-400">
             Accurate on all 3 attempts.
-          </Text>
+          </p>
         </Panel>
-        <Panel p={4} alignSelf="start">
+        <Panel className="self-start p-4">
           <Eyebrow>Got wrong · Quantification</Eyebrow>
-          <Text fontSize="lg" mt={2} mb={3}>
+          <p className="mt-2 mb-3 text-lg">
             &ldquo;Using a 50% canopy cover threshold, what is Brazil&rsquo;s
             cumulative net forest GHG flux in MgCO2e since 2001?&rdquo;
-          </Text>
-          <Text
-            fontSize="sm"
-            bg="bg.muted"
-            borderRadius="md"
-            p={3}
-            fontStyle="italic"
-          >
+          </p>
+          <p className="rounded-md bg-muted p-3 text-sm italic">
             &ldquo;The Forest greenhouse gas net flux dataset is the best match
             for your request&hellip; Would you like to use this dataset for the
             analysis?&rdquo;
-          </Text>
-          <Text mt={3} fontSize="sm">
+          </p>
+          <p className="mt-3 text-sm">
             <b>Failed at retrieval on all 3 attempts.</b> It found the right
             dataset, then asked permission instead of fetching the data. No
             data, no answer.
-          </Text>
+          </p>
         </Panel>
-      </Grid>
-      <Text
-        as="blockquote"
-        mt={5}
-        pl={4}
-        borderLeftWidth="3px"
-        borderColor="primary.solid"
-        fontSize="lg"
-        fontWeight="semibold"
-        maxW="60ch"
-      >
+      </div>
+      <blockquote className="mt-5 max-w-[60ch] border-l-[3px] border-primary pl-4 text-lg font-semibold">
         If any part a user could rely on is wrong, the whole answer counts as
         wrong.
-      </Text>
+      </blockquote>
     </>
   );
 }
@@ -399,12 +349,12 @@ export function MethodologyView({
     if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
   }, [openChecks]);
   return (
-    <Box py={{ base: 6, md: 10 }} maxW="900px">
+    <div className="max-w-[900px] py-6 md:py-10">
       <Eyebrow>Methodology</Eyebrow>
-      <Heading as="h1" size="2xl" mt={1} textWrap="balance">
+      <h1 className="mt-1 text-2xl font-semibold text-balance">
         What we measure, and why
-      </Heading>
-      <Text mt={3} fontSize="lg" color="fg.muted" maxW="65ch">
+      </h1>
+      <p className="mt-3 max-w-[65ch] text-lg text-muted-foreground">
         The benchmark test set answers one question:{" "}
         <b>
           is Horizon getting more accurate on the questions that matter most for
@@ -414,26 +364,27 @@ export function MethodologyView({
         score means a change in the product. This page covers how the questions
         were chosen, what an answer has to get right, how the score is
         calculated and the five checks behind it.
-      </Text>
-      <Wrap as="nav" aria-label="On this page" gap={2} mt={4} align="center">
-        <Text
-          fontFamily="mono"
-          fontSize="xs"
-          textTransform="uppercase"
-          letterSpacing="0.08em"
-          color="fg.subtle"
-        >
+      </p>
+      <nav
+        aria-label="On this page"
+        className="mt-4 flex flex-wrap items-center gap-2"
+      >
+        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground/70">
           On this page
-        </Text>
+        </span>
         {SECTIONS.map(([id, title]) => (
-          <Button key={id} asChild size="xs" variant="outline" rounded="full">
-            <a href={`#${id}`}>{title}</a>
-          </Button>
+          <Button
+            key={id}
+            render={<a href={`#${id}`}>{title}</a>}
+            size="xs"
+            variant="outline"
+            className="rounded-full"
+          />
         ))}
-      </Wrap>
-      <Box mt={4} mb={2}>
+      </nav>
+      <div className="mt-4 mb-2">
         <BackLink href={dashboardHref} />
-      </Box>
+      </div>
 
       <Block
         id="what-it-is"
@@ -491,10 +442,10 @@ export function MethodologyView({
         lead="Each use case is a job our target users need to get done. A question can belong to several use cases."
       >
         <UseCaseCards />
-        <Text fontSize="sm" color="fg.muted" mt={3}>
+        <p className="mt-3 text-sm text-muted-foreground">
           <b>Use cases overlap.</b> A question can belong to several use cases,
           so group counts add up to more than the total.
-        </Text>
+        </p>
       </Block>
       <Block
         id="question-types"
@@ -503,7 +454,7 @@ export function MethodologyView({
         lead={`A question type describes what a user is asking Horizon to do: give a number, compare places, show change over time, explain why something happened and so on, whatever the place or dataset. Getting each type right takes different things, so we define a right answer separately for each type and report accuracy by type. The benchmark currently measures ${measured} question types.`}
       >
         <QuestionTypesTable types={page.types} />
-        <Box mt={4}>
+        <div className="mt-4">
           <Bullets
             items={[
               <>
@@ -522,7 +473,7 @@ export function MethodologyView({
               </>,
             ]}
           />
-        </Box>
+        </div>
       </Block>
       <Block id="how-chosen" level="h3" title="How the questions were chosen">
         <Bullets
@@ -604,22 +555,21 @@ export function MethodologyView({
         title="Every check, and what it looks for"
         lead="Each of the five steps is made up of smaller checks: what each one looks for, when it applies and whether code or an AI reviewer decides."
       >
-        <Collapsible.Root
-          open={checksOpen}
-          onOpenChange={(e) => setChecksOpen(e.open)}
-        >
-          <Collapsible.Trigger asChild>
-            <Button size="sm" variant="outline" rounded="full">
-              {checksOpen ? <CaretDownIcon /> : <CaretRightIcon />}
-              {checksOpen ? "Hide all checks" : "Show all checks"}
-            </Button>
-          </Collapsible.Trigger>
-          <Collapsible.Content>
-            <Box pt={4}>
+        <Collapsible open={checksOpen} onOpenChange={setChecksOpen}>
+          <CollapsibleTrigger
+            render={
+              <Button size="sm" variant="outline" className="rounded-full">
+                {checksOpen ? <CaretDownIcon /> : <CaretRightIcon />}
+                {checksOpen ? "Hide all checks" : "Show all checks"}
+              </Button>
+            }
+          />
+          <CollapsiblePanel>
+            <div className="pt-4">
               <AllChecks questions={page.questions} />
-            </Box>
-          </Collapsible.Content>
-        </Collapsible.Root>
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
       </Block>
 
       <Block id="score" title={SECTION_TITLES.score}>
@@ -730,10 +680,10 @@ export function MethodologyView({
             </>,
           ]}
         />
-        <Box mt={5}>
+        <div className="mt-5">
           <BackLink href={dashboardHref} />
-        </Box>
+        </div>
       </Block>
-    </Box>
+    </div>
   );
 }

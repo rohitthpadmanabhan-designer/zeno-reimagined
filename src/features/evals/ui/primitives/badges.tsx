@@ -1,10 +1,10 @@
-import { Badge } from "@chakra-ui/react";
 import {
   CheckCircleIcon,
   CircleDashedIcon,
   WarningCircleIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
 import { isCanonicalChallenge, isOfficialGold } from "../../lib/comparability";
 import type { RunHeader, Verdict } from "../../model/types";
 
@@ -16,22 +16,20 @@ import type { RunHeader, Verdict } from "../../model/types";
 export function RunTierBadge({ run }: { readonly run: RunHeader }) {
   if (run.caseset === "challenge") {
     return isCanonicalChallenge(run) ? (
-      <Badge colorPalette="green" variant="subtle">
+      <Badge variant="success">
         Canonical (prod · default · {run.numTrials} trials)
       </Badge>
     ) : (
-      <Badge colorPalette="orange" variant="solid">
+      <Badge variant="warning">
         Diagnostic · {run.numTrials} {run.numTrials === 1 ? "trial" : "trials"}{" "}
         · not canonical
       </Badge>
     );
   }
   return isOfficialGold(run) ? (
-    <Badge colorPalette="green" variant="subtle">
-      Official ({run.numTrials} trials)
-    </Badge>
+    <Badge variant="success">Official ({run.numTrials} trials)</Badge>
   ) : (
-    <Badge colorPalette="gray" variant="subtle">
+    <Badge variant="secondary">
       Smoke ({run.numTrials} {run.numTrials === 1 ? "trial" : "trials"})
     </Badge>
   );
@@ -39,13 +37,17 @@ export function RunTierBadge({ run }: { readonly run: RunHeader }) {
 
 const VERDICT_STYLE: Record<
   Verdict,
-  { palette: string; label: string; icon: React.ReactNode }
+  {
+    variant: "success" | "error" | "warning" | "secondary";
+    label: string;
+    icon: React.ReactNode;
+  }
 > = {
-  pass: { palette: "green", label: "pass", icon: <CheckCircleIcon /> },
-  fail: { palette: "red", label: "fail", icon: <XCircleIcon /> },
-  error: { palette: "orange", label: "error", icon: <WarningCircleIcon /> },
+  pass: { variant: "success", label: "pass", icon: <CheckCircleIcon /> },
+  fail: { variant: "error", label: "fail", icon: <XCircleIcon /> },
+  error: { variant: "warning", label: "error", icon: <WarningCircleIcon /> },
   uncovered: {
-    palette: "gray",
+    variant: "secondary",
     label: "uncovered",
     icon: <CircleDashedIcon />,
   },
@@ -54,7 +56,7 @@ const VERDICT_STYLE: Record<
 export function VerdictChip({ verdict }: { readonly verdict: Verdict }) {
   const style = VERDICT_STYLE[verdict];
   return (
-    <Badge colorPalette={style.palette} variant="subtle">
+    <Badge variant={style.variant}>
       {style.icon}
       {style.label}
     </Badge>

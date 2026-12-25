@@ -1,19 +1,20 @@
 import { useMemo } from "react";
 import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  Table,
-  Text,
-  useClipboard,
-} from "@chakra-ui/react";
-import {
   ClipboardTextIcon,
   CopyIcon,
   DownloadSimpleIcon,
   TableIcon,
 } from "@phosphor-icons/react";
+import { useCopyToClipboard } from "@/src/shared/lib/hooks/use-copy-to-clipboard";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import type { TraceRow } from "../../model/types";
 import type { ReportContext } from "../../lib/analytics/report";
 import {
@@ -39,10 +40,7 @@ export function SummarySection({
   heading,
 }: SummarySectionProps) {
   const slackSummary = useMemo(() => buildSlackSummary(context), [context]);
-  const { copy: copySummary, copied } = useClipboard({
-    value: slackSummary,
-    timeout: 2000,
-  });
+  const { copyToClipboard, isCopied } = useCopyToClipboard({ timeout: 2000 });
   const tableRows = useMemo(() => buildSummaryTable(context), [context]);
 
   function downloadReportCsv() {
@@ -56,77 +54,77 @@ export function SummarySection({
   const days = inclusiveDays(context.startDate, context.endDate);
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={3}>
+    <div>
+      <h3 className="mb-3 text-base font-semibold">
         {heading ??
           `Summary Statistics (${days} days: ${formatReportDate(context.startDate)} to ${formatReportDate(context.endDate)})`}
-      </Heading>
+      </h3>
 
-      <Flex direction="column" gap={3}>
+      <div className="flex flex-col gap-3">
         <Expander
           title="Copy summary for Slack"
           icon={<ClipboardTextIcon size={16} />}
         >
-          <Button size="xs" variant="outline" mb={2} onClick={copySummary}>
-            <CopyIcon />
-            {copied ? "Copied!" : "Copy to clipboard"}
-          </Button>
-          <Box
-            as="pre"
-            fontFamily="mono"
-            fontSize="xs"
-            whiteSpace="pre-wrap"
-            bg="bg.subtle"
-            p={3}
-            borderRadius="md"
+          <Button
+            size="xs"
+            variant="outline"
+            className="mb-2"
+            onClick={() => copyToClipboard(slackSummary)}
           >
+            <CopyIcon />
+            {isCopied ? "Copied!" : "Copy to clipboard"}
+          </Button>
+          <pre className="rounded-md bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap">
             {slackSummary}
-          </Box>
+          </pre>
         </Expander>
 
         <Expander
           title="Full metric table (with definitions)"
           icon={<TableIcon size={16} />}
         >
-          <Box overflowX="auto">
-            <Table.Root size="sm" striped>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>Section</Table.ColumnHeader>
-                  <Table.ColumnHeader>Metric</Table.ColumnHeader>
-                  <Table.ColumnHeader>Value</Table.ColumnHeader>
-                  <Table.ColumnHeader>Description</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {tableRows.map((row) => (
-                  <Table.Row key={`${row.section}-${row.metric}`}>
-                    <Table.Cell>
-                      <Text fontSize="xs" color="fg.muted">
+          <div className="overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Section</TableHead>
+                  <TableHead>Metric</TableHead>
+                  <TableHead>Value</TableHead>
+                  <TableHead>Description</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tableRows.map((row, idx) => (
+                  <TableRow
+                    key={`${row.section}-${row.metric}`}
+                    className={idx % 2 === 1 ? "bg-muted/20" : undefined}
+                  >
+                    <TableCell>
+                      <span className="text-xs text-muted-foreground">
                         {row.section}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell fontWeight="medium">{row.metric}</Table.Cell>
-                    <Table.Cell fontFamily="mono">{row.value}</Table.Cell>
-                    <Table.Cell>
-                      <Text fontSize="xs" color="fg.muted">
+                      </span>
+                    </TableCell>
+                    <TableCell className="font-medium">{row.metric}</TableCell>
+                    <TableCell className="font-mono">{row.value}</TableCell>
+                    <TableCell>
+                      <span className="text-xs text-muted-foreground">
                         {row.description}
-                      </Text>
-                    </Table.Cell>
-                  </Table.Row>
+                      </span>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </Table.Body>
-            </Table.Root>
-          </Box>
+              </TableBody>
+            </Table>
+          </div>
         </Expander>
 
-        <Box>
+        <div>
           <Button size="sm" variant="outline" onClick={downloadReportCsv}>
             <DownloadSimpleIcon />
             Download report data .csv ({rows.length.toLocaleString()} rows)
           </Button>
-        </Box>
-      </Flex>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

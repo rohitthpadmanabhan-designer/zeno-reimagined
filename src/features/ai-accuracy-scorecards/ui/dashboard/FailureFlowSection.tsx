@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Grid, HStack, Text } from "@chakra-ui/react";
 import { InfoTooltip } from "@/src/shared/ui/InfoTooltip";
 import { STAGE_COPY, STAGE_LABELS } from "../../model/config";
 import type { BenchmarkPage } from "../../model/types";
@@ -49,20 +48,20 @@ export function FailureFlowSection({ page }: { readonly page: BenchmarkPage }) {
       }
     >
       <Panel>
-        <Text fontWeight="semibold">
+        <p className="font-semibold">
           Where the {flow.scored} scored questions end up
-        </Text>
-        <Text fontSize="sm" color="fg.muted" mb={1}>
+        </p>
+        <p className="mb-1 text-sm text-muted-foreground">
           A question counts as accurate when it was right on{" "}
           {TIER_COPY[standard].tries}
           {standard === "every" ? ", the same measure as the headline" : ""}. A
           wrong question stays at the same step whichever measure you pick; a
           stricter measure only adds questions.
-        </Text>
-        <Text fontSize="sm" color="fg.muted" mb={3}>
+        </p>
+        <p className="mb-3 text-sm text-muted-foreground">
           Not every check applies to every question. Questions skip checks that
           don&rsquo;t apply to them, and count as passing those steps.
-        </Text>
+        </p>
         <FailureFlowChart
           flow={flow}
           stages={stages}
@@ -70,37 +69,23 @@ export function FailureFlowSection({ page }: { readonly page: BenchmarkPage }) {
           standard={standard}
         />
       </Panel>
-      <Grid
-        mt={4}
-        gap={3}
-        templateColumns={{
-          base: "1fr",
-          sm: "repeat(2, minmax(0, 1fr))",
-          lg: "repeat(5, minmax(0, 1fr))",
-        }}
-      >
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {page.stages.map((s, i) => (
           <Panel
             key={s.key}
-            borderTopWidth="3px"
-            borderTopColor={STAGE_COLORS[s.key]}
-            borderRadius="md"
-            p={3}
-            display="flex"
-            flexDirection="column"
-            gap={1}
-            fontSize="sm"
+            className="flex flex-col gap-1 rounded-md border-t-[3px] p-3 text-sm"
+            style={{ borderTopColor: STAGE_COLORS[s.key] }}
           >
-            <Text fontFamily="mono" fontSize="xs" color="fg.subtle">
+            <p className="font-mono text-xs text-muted-foreground/70">
               Check {i + 1}
-            </Text>
-            <Text fontWeight="semibold">{STAGE_LABELS[s.key]}</Text>
-            <Text color="fg.muted" fontSize="xs" flex="1">
+            </p>
+            <p className="font-semibold">{STAGE_LABELS[s.key]}</p>
+            <p className="flex-1 text-xs text-muted-foreground">
               {STAGE_COPY[s.key].card}
-            </Text>
+            </p>
             {/* Label and count stacked: side by side they wrap into each
                 other on the five-column cards. */}
-            <HStack gap={1} fontSize="xs" mt={1}>
+            <div className="mt-1 flex items-center gap-1 text-xs">
               Failed here first
               <InfoTooltip
                 size={12}
@@ -108,13 +93,13 @@ export function FailureFlowSection({ page }: { readonly page: BenchmarkPage }) {
               >
                 {FAILED_FIRST_INFO}
               </InfoTooltip>
-            </HStack>
-            <Text fontSize="xs">
+            </div>
+            <p className="text-xs">
               <b>{flow.counts[s.key]}</b> of {s.checked} checked
-            </Text>
+            </p>
           </Panel>
         ))}
-      </Grid>
+      </div>
     </Section>
   );
 }

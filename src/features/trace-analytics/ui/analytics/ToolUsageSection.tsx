@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useRouter } from "@/src/shared/lib/router";
-import { Box, Flex, Heading, Text } from "@chakra-ui/react";
 import type { TraceRow } from "../../model/types";
 import { computeToolUsage } from "../../lib/analytics/aggregations";
 import { formatCount, formatPercent } from "../../lib/format";
@@ -18,16 +17,14 @@ export function ToolUsageSection({ rows }: ToolUsageSectionProps) {
   const usage = useMemo(() => computeToolUsage(rows), [rows]);
 
   return (
-    <Box>
-      <Heading as="h3" size="md" mb={1}>
-        Tool usage
-      </Heading>
-      <Text fontSize="sm" color="fg.muted" mb={3}>
+    <div>
+      <h3 className="mb-1 text-base font-semibold">Tool usage</h3>
+      <p className="mb-3 text-sm text-muted-foreground">
         Per-turn tool metrics from the Zeno API. Deep agentic-flow analysis
         needs the full conversation tree and lives in Langfuse-backed tooling;
         reasoning-token charts are omitted (Gemini reports no reasoning tokens).
-      </Text>
-      <Flex direction="column" gap={4}>
+      </p>
+      <div className="flex flex-col gap-4">
         <StatCards
           items={[
             {
@@ -67,7 +64,7 @@ export function ToolUsageSection({ rows }: ToolUsageSectionProps) {
             />
           </ChartCard>
         ) : null}
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

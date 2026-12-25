@@ -1,6 +1,7 @@
-import { Field, Flex, Input } from "@chakra-ui/react";
 import { AUDIENCE_OPTIONS } from "@/src/entities/user";
 import type { Option } from "@/src/shared/lib/data-table";
+import { Field, FieldLabel } from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
 import { FilterSelect } from "@/src/shared/ui/data-table";
 import type { SubscriptionFilters } from "../lib/filter-subscriptions";
 
@@ -18,17 +19,20 @@ export function SubscriptionFiltersBar({
   countryOptions: Option[];
 }) {
   return (
-    <Flex gap={3} wrap="wrap" alignItems="flex-end" role="search">
-      <Field.Root id="subscription-search" width="64">
-        <Field.Label fontSize="xs">Search</Field.Label>
+    <div className="flex flex-wrap items-end gap-3" role="search">
+      <Field className="w-64">
+        <FieldLabel htmlFor="subscription-search" className="text-xs">
+          Search
+        </FieldLabel>
         <Input
+          id="subscription-search"
           size="sm"
           type="search"
           placeholder="Email, user ID, area ID or dashboard ID"
           value={filters.query}
           onChange={(e) => onChange({ query: e.target.value })}
         />
-      </Field.Root>
+      </Field>
       <FilterSelect
         id="subscription-audience"
         label="Internal or external"
@@ -61,26 +65,32 @@ export function SubscriptionFiltersBar({
         value={filters.dataset}
         onChange={(dataset) => onChange({ dataset })}
       />
-      <Field.Root id="subscribed-from" width="auto">
-        <Field.Label fontSize="xs">Subscribed from</Field.Label>
+      <Field className="w-auto">
+        <FieldLabel htmlFor="subscribed-from" className="text-xs">
+          Subscribed from
+        </FieldLabel>
         <Input
+          id="subscribed-from"
           size="sm"
           type="date"
           max={filters.subscribedTo ?? undefined}
           value={filters.subscribedFrom ?? ""}
           onChange={(e) => onChange({ subscribedFrom: e.target.value || null })}
         />
-      </Field.Root>
-      <Field.Root id="subscribed-to" width="auto">
-        <Field.Label fontSize="xs">Subscribed to</Field.Label>
+      </Field>
+      <Field className="w-auto">
+        <FieldLabel htmlFor="subscribed-to" className="text-xs">
+          Subscribed to
+        </FieldLabel>
         <Input
+          id="subscribed-to"
           size="sm"
           type="date"
           min={filters.subscribedFrom ?? undefined}
           value={filters.subscribedTo ?? ""}
           onChange={(e) => onChange({ subscribedTo: e.target.value || null })}
         />
-      </Field.Root>
-    </Flex>
+      </Field>
+    </div>
   );
 }
