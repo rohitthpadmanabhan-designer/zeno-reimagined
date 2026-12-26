@@ -5,6 +5,7 @@ import {
   MagnifyingGlassIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import useAuthStore from "@/app/store/authStore";
 import { Button } from "@/src/shared/ui/astryx/Button";
 import { toaster } from "@/src/shared/ui/toaster";
 import useMapStore from "@/app/store/mapStore";
@@ -24,6 +25,56 @@ const FILTERS: { id: CommentListFilter; label: string }[] = [
   { id: "resolved", label: "Resolved" },
   { id: "all", label: "All" },
 ];
+
+const LIST_HEADING: Record<CommentListFilter, string> = {
+  open: "Open comments",
+  resolved: "Resolved comments",
+  all: "All comments",
+};
+
+function portraitUrl(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  const n = (hash % 99) + 1;
+  return `https://randomuser.me/api/portraits/men/${n}.jpg`;
+}
+
+function initialsFrom(name: string): string {
+  const parts = name.trim().split(/[\s@._-]+/).filter(Boolean);
+  const letters = parts
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return letters || "Y";
+}
+
+function ThreadAvatar({
+  name,
+  email,
+}: {
+  name: string;
+  email: string | null;
+}) {
+  const [failed, setFailed] = useState(false);
+  const seed = (email || name || "horizon").trim();
+  if (failed) {
+    return (
+      <span className="ax-comments-avatar-fallback" aria-hidden>
+        {initialsFrom(name)}
+      </span>
+    );
+  }
+  return (
+    <img
+      className="ax-comments-avatar"
+      src={portraitUrl(seed)}
+      alt=""
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 function flyToThread(thread: MapCommentThread) {
   const mapRef = useMapStore.getState().mapRef;
@@ -45,6 +96,7 @@ export function FeltCommentsPanel() {
   const setListFilter = useCommentStore((s) => s.setListFilter);
   const resolveThread = useCommentStore((s) => s.resolveThread);
   const reopenThread = useCommentStore((s) => s.reopenThread);
+  const userEmail = useAuthStore((s) => s.userEmail);
   const [query, setQuery] = useState("");
 
   const visible = useMemo(() => {
@@ -167,6 +219,7 @@ export function FeltCommentsPanel() {
           </div>
         ) : (
           <div className="ax-comments-list">
+            <div className="ax-comments-list-head">{LIST_HEADING[listFilter]}</div>
             {visible.map((thread) => (
               <div
                 key={thread.id}
@@ -186,7 +239,7 @@ export function FeltCommentsPanel() {
                     flyToThread(thread);
                   }}
                 >
-                  <span className="ax-comments-num">{thread.number}</span>
+                  <ThreadAvatar name={thread.author} email={userEmail} />
                   <span className="ax-comments-row-copy">
                     <strong>{thread.author}</strong>
                     <span>{thread.body}</span>

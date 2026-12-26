@@ -5,6 +5,7 @@ import {
   EyeIcon,
   EyeSlashIcon,
   GlobeIcon,
+  MapPinIcon,
   PlusIcon,
   PolygonIcon,
   SidebarSimpleIcon,
@@ -297,7 +298,11 @@ function TreeGroup({
           <span className="ax-tree-title">{label}</span>
         </span>
       </button>
-      {open ? <div className="ax-tree-list">{children}</div> : null}
+      {open ? (
+        <div className="ax-tree-branch" role="group">
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -314,7 +319,7 @@ function AreaRow({
       <div className="ax-tree-row-left">
         <span className="ax-tree-disclosure" aria-hidden />
         <span className="ax-tree-lead" aria-hidden>
-          <PolygonIcon size={14} />
+          <MapPinIcon size={14} />
         </span>
         <span className="ax-tree-title">{area.name}</span>
       </div>

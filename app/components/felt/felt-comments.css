@@ -460,6 +460,34 @@ html.dark .ax-comments-filter.is-active,
   gap: 2px;
 }
 
+.ax-comments-list-head {
+  padding: 4px 8px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gui-subtle);
+}
+
+.ax-comments-avatar,
+.ax-comments-avatar-fallback {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--gui-fill);
+}
+
+.ax-comments-avatar-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gui-fg);
+}
+
 .ax-comments-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 28px;
@@ -490,7 +518,7 @@ html.dark .ax-comments-row.is-open,
 
 .ax-comments-row-main {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -549,16 +577,7 @@ html.dark .ax-comments-row.is-open,
 }
 
 .ax-comments-num {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--gui-primary);
-  color: var(--gui-on-primary, #fff);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 22px;
-  text-align: center;
+  display: none;
 }
 
 .ax-comments-empty {
