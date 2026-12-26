@@ -57,6 +57,7 @@
 .ax-composer.ax-composer--map {
   width: 328px;
   max-width: min(328px, 72vw);
+  margin-top: 4px;
   gap: 10px;
   padding: 10px 10px 8px;
   border: 1px solid var(--gui-line-strong);

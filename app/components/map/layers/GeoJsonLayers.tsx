@@ -253,7 +253,7 @@ function GeoJsonLayerGroup({
               The menu is attached to single-AOI labels only, since a dashboard
               is scoped to one AOI (POST /api/dashboards takes min 1, max 1)
               and the analysis actions take one area. */}
-          <Flex direction="column" align="flex-start" gap="8px">
+          <Flex direction="column" align="flex-start" gap="16px">
             <div className="ax-aoi-place">
               <span className="ax-aoi-place-name">
                 <PolygonIcon size={14} weight="bold" />
