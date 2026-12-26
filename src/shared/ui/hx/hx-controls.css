@@ -344,3 +344,113 @@
   cursor: pointer;
   line-height: 0;
 }
+
+.hx-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-label);
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hx-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hx-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hx-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent-foreground) 32%, transparent);
+  color: var(--accent-foreground);
+}
+
+.hx-toggle--sm {
+  height: 28px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: var(--text-caption);
+}
+
+.hx-toggle--sm.hx-toggle--icon-only {
+  width: 28px;
+  padding: 0;
+}
+
+.hx-toggle--md {
+  height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: var(--text-label);
+}
+
+.hx-toggle--md.hx-toggle--icon-only {
+  width: 34px;
+  padding: 0;
+}
+
+.hx-toggle--lg {
+  height: 40px;
+  padding: 0 14px;
+  gap: 8px;
+  font-size: var(--text-body);
+}
+
+.hx-toggle--lg.hx-toggle--icon-only {
+  width: 40px;
+  padding: 0;
+}
+
+.hx-divider {
+  flex-shrink: 0;
+  border: none;
+  margin: 0;
+  background: var(--border);
+}
+
+.hx-divider--horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.hx-divider--vertical {
+  width: 1px;
+  height: 1rem;
+  align-self: center;
+}
+
+.hx-divider--strong {
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+.hx-divider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hx-divider-row .hx-divider {
+  flex: 1;
+}
+
+.hx-divider-row__label {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
