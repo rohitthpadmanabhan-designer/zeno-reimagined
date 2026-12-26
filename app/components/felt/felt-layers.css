@@ -216,7 +216,7 @@ html.dark .ax-layers-tab.is-active,
 
 @media (hover: hover) {
   .ax-tree-section-trigger:hover {
-    background-color: var(--gui-hover);
+    background-color: color-mix(in srgb, var(--gui-fg) 6%, transparent);
   }
 }
 
@@ -248,6 +248,13 @@ html.dark .ax-layers-tab.is-active,
 .ax-tree-branch .ax-tree-row,
 .ax-tree-branch .ax-tree-empty {
   border-left: 1px solid var(--gui-line);
+}
+
+html.dark .ax-tree-branch .ax-tree-row,
+html.dark .ax-tree-branch .ax-tree-empty,
+.dark .ax-tree-branch .ax-tree-row,
+.dark .ax-tree-branch .ax-tree-empty {
+  border-left-color: #ffffff1f;
 }
 
 .ax-tree-branch .ax-tree-row {
@@ -289,17 +296,18 @@ html.dark .ax-layers-tab.is-active,
 }
 
 .ax-tree-row.is-static,
-.ax-tree-row.is-basemap {
+.ax-tree-row.is-locked {
   cursor: default;
 }
 
 @media (hover: hover) {
-  .ax-tree-row:not(.is-basemap):hover {
-    background-color: var(--gui-hover);
+  .ax-tree-section-trigger:hover,
+  .ax-tree-row:hover {
+    background-color: color-mix(in srgb, var(--gui-fg) 6%, transparent);
   }
 
   .ax-tree-row.is-selected:hover {
-    background-color: color-mix(in srgb, var(--gui-primary) 16%, var(--gui-raised));
+    background-color: var(--gui-accent, #f2f6e1);
   }
 }
 
@@ -307,18 +315,40 @@ html.dark .ax-layers-tab.is-active,
   background-color: var(--gui-accent, #f2f6e1);
 }
 
-.ax-tree-row.is-selected .ax-tree-title {
-  font-weight: 600;
+.ax-tree-row.is-selected .ax-tree-title,
+.ax-tree-row.is-selected .ax-tree-lead {
+  font-weight: 500;
   color: var(--gui-primary);
 }
 
 .ax-tree-row.is-selected .ax-tree-action {
-  color: var(--gui-primary);
+  color: var(--gui-muted);
 }
 
 html.dark .ax-tree-row.is-selected,
-.dark .ax-tree-row.is-selected {
-  background-color: color-mix(in srgb, var(--gui-primary) 22%, var(--gui-raised));
+html.dark .ax-tree-row.is-selected:hover,
+.dark .ax-tree-row.is-selected,
+.dark .ax-tree-row.is-selected:hover {
+  background-color: #b2c24829;
+}
+
+html.dark .ax-tree-row.is-selected .ax-tree-title,
+html.dark .ax-tree-row.is-selected .ax-tree-lead,
+.dark .ax-tree-row.is-selected .ax-tree-title,
+.dark .ax-tree-row.is-selected .ax-tree-lead {
+  color: #b2c248;
+}
+
+html.dark .ax-tree-section-trigger:hover,
+html.dark .ax-tree-row:hover,
+.dark .ax-tree-section-trigger:hover,
+.dark .ax-tree-row:hover {
+  background-color: #ffffff14;
+}
+
+html.dark .ax-tree-row.is-selected:hover,
+.dark .ax-tree-row.is-selected:hover {
+  background-color: #b2c24829;
 }
 
 .ax-tree-row-left {
@@ -444,9 +474,14 @@ html.dark .ax-tree-row.is-selected,
   }
 }
 
+.ax-tree-action.is-lock {
+  cursor: default;
+  color: var(--gui-subtle);
+}
+
 @media (hover: hover) {
-  .ax-tree-action:hover {
-    background-color: var(--gui-hover);
+  .ax-tree-action:hover:not(.is-lock) {
+    background-color: color-mix(in srgb, var(--gui-fg) 8%, transparent);
     color: var(--gui-fg);
   }
 }

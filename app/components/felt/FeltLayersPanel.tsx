@@ -5,6 +5,7 @@ import {
   EyeIcon,
   EyeSlashIcon,
   GlobeIcon,
+  LockSimpleIcon,
   MapPinIcon,
   PlusIcon,
   PolygonIcon,
@@ -234,14 +235,17 @@ export function FeltLayersPanel() {
                   ))
                 )}
 
-                <div className="ax-tree-row is-basemap" data-depth="1">
+                <div className="ax-tree-row is-locked" data-depth="1">
                   <div className="ax-tree-row-left">
                     <span className="ax-tree-disclosure" aria-hidden />
                     <span className="ax-tree-lead" aria-hidden>
                       <GlobeIcon size={14} weight="regular" />
                     </span>
-                    <span className="ax-tree-title is-muted">Basemap</span>
+                    <span className="ax-tree-title">Basemap</span>
                   </div>
+                  <span className="ax-tree-action is-lock" aria-label="Basemap is locked">
+                    <LockSimpleIcon size={13} weight="regular" />
+                  </span>
                 </div>
               </TreeGroup>
             </div>
