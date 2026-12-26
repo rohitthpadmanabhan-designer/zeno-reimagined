@@ -1,5 +1,8 @@
 /** Shared geometry for the desktop exploration layout (chat + catalog + map). */
 
+import { getHorizonCatalogLeftPx } from "@/src/shared/lib/exploration-layout/horizon-felt-layout";
+import { isHorizonFeltLayout } from "@/src/shared/lib/exploration-layout/is-horizon-felt-layout";
+
 export const COMPACT_CHAT_INSET_PX = 12;
 export const COMPACT_CHAT_PANEL_WIDTH_PX = 400;
 export const FULLSIZE_CHAT_PANEL_WIDTH_PX = 428;
@@ -17,6 +20,9 @@ export const CATALOG_COLUMN_Z_INDEX = 1095;
  * compact; flush against chat when full-size.
  */
 export function getCatalogLeftPx(isChatFullSize: boolean): number {
+  if (isHorizonFeltLayout()) {
+    return getHorizonCatalogLeftPx();
+  }
   return isChatFullSize ? FULLSIZE_CHAT_PANEL_WIDTH_PX : 0;
 }
 
@@ -31,6 +37,9 @@ export function getMapControlsLeftPx(
   isChatFullSize: boolean,
   isCatalogColumnOpen: boolean
 ): number {
+  if (isHorizonFeltLayout()) {
+    return getHorizonCatalogLeftPx() - EXPLORATION_PANEL_GAP_PX;
+  }
   if (isChatFullSize) {
     if (!isCatalogColumnOpen) {
       return FULLSIZE_CHAT_PANEL_WIDTH_PX + EXPLORATION_PANEL_GAP_PX;

@@ -46,10 +46,13 @@ const MAPBOX_ACCESS_TOKEN = import.meta.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 function Map({
   disableMapAreaControls,
   legendHeaderAction,
+  hideDesktopLegend,
 }: {
   disableMapAreaControls?: boolean;
   /** Rendered in the legend header beside the collapse caret. */
   legendHeaderAction?: ReactNode;
+  /** Horizon Felt shell renders legend in the left dock instead. */
+  hideDesktopLegend?: boolean;
 }) {
   const mapRef = useRef<MapRef>(null);
   const [mapCenter, setMapCenter] = useState([0, 0]);
@@ -186,7 +189,11 @@ function Map({
           <div className="min-h-0 flex-1" />
           <ImageryZoomHint />
           <div
-            className={cn("shrink-0 md:block", showLegend ? "block" : "hidden")}
+            className={cn(
+              "shrink-0 md:block",
+              showLegend ? "block" : "hidden",
+              hideDesktopLegend && "md:hidden"
+            )}
             {...{ [MAP_LEGEND_ATTR]: "" }}
           >
             {/* Debug panel floats just left of this column, bottom-aligned.
