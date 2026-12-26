@@ -253,14 +253,14 @@ function CuratedInsightDetail({
         size="xs"
         px={1}
         mb={2}
-        color="#656E7B"
+        color="fg.muted"
         onClick={onBack}
       >
         <CaretLeftIcon size={14} />
         Back to analyses
       </Button>
       <Stack gap={2} px={1}>
-        <Text fontSize="sm" fontWeight="semibold" color="#3A4048">
+        <Text fontSize="sm" fontWeight="semibold" color="fg">
           {title}
         </Text>
         <Text fontSize="sm" color="fg.muted" aria-live="polite">

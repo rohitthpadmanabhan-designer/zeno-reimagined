@@ -36,13 +36,20 @@ import type { InsightGroupItem } from "../lib/insight-groups";
  * each list can compose them without importing the panel itself.
  */
 
-export const INSIGHT_LABEL_COLOR = "#0049AA";
-export const INSIGHT_SELECTED_BG = "rgba(0, 73, 170, 0.06)";
+export const INSIGHT_LABEL_COLOR = "var(--gui-primary)";
+export const INSIGHT_SELECTED_BG =
+  "color-mix(in srgb, var(--gui-primary) 16%, var(--gui-raised))";
 
 export function InsightThumbnail({ type }: { type: InsightWidget["type"] }) {
   const Icon = WidgetIconComponent[type];
   return (
-    <Flex w="100%" h="100%" align="center" justify="center" bg="primary.25">
+    <Flex
+      w="100%"
+      h="100%"
+      align="center"
+      justify="center"
+      bg="var(--gui-fill)"
+    >
       <Icon size={28} color={INSIGHT_LABEL_COLOR} weight="thin" />
     </Flex>
   );
@@ -100,21 +107,21 @@ export function AnalyzedInputsPanel({
     <Box
       as="section"
       aria-label="What was analyzed"
-      bg="primary.25"
+      bg="var(--gui-fill)"
       borderWidth="1px"
-      borderColor="#DDE2F5"
+      borderColor="var(--gui-line)"
       borderRadius="6px"
       px="14px"
       py="12px"
       fontSize="12px"
       lineHeight="16px"
-      color="neutral.700"
+      color="fg"
     >
       <Text
         fontFamily="mono"
         fontSize="10px"
         letterSpacing="0.03em"
-        color="neutral.500"
+        color="fg.muted"
         mb="8px"
       >
         WHAT WAS ANALYZED
@@ -135,7 +142,7 @@ export function AnalyzedInputsPanel({
         >
           {shown.map(([term, values]) => (
             <Fragment key={term}>
-              <Box as="dt" color="neutral.500">
+              <Box as="dt" color="fg.muted">
                 {term}
               </Box>
               <Box as="dd" m={0} minW={0} overflowWrap="anywhere">
@@ -255,7 +262,7 @@ export function InsightDetail({
         size="xs"
         px={1}
         mb={2}
-        color="#656E7B"
+        color="fg.muted"
         onClick={onBack}
       >
         <CaretLeftIcon size={14} />
@@ -292,7 +299,7 @@ export function InsightDetail({
           </Tooltip>
           <Text
             fontSize="xs"
-            color="neutral.500"
+            color="fg.muted"
             aria-live="polite"
             css={{ fontVariantNumeric: "tabular-nums" }}
           >

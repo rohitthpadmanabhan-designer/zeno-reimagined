@@ -1,14 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  Flex,
-  IconButton,
-  Stack,
-  Switch,
-  Text,
-  Wrap,
-} from "@chakra-ui/react";
+import { Box, Flex, IconButton, Stack, Switch, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChartLineIcon, XIcon } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
@@ -62,6 +53,7 @@ import useViewContextStore from "@/app/store/viewContextStore";
 import type { InsightWidget } from "@/src/entities/insight";
 
 import { CatalogCard } from "@/src/shared/ui/catalog-card/CatalogCard";
+import { PanelPills } from "@/src/shared/ui/panel-list/PanelList";
 
 /** Matches the other exploration panels' enter & exit (slide from the left). */
 const insightsPanelSlideTransition = {
@@ -225,32 +217,11 @@ export function InsightsPanel() {
               pb={6}
               overflow="hidden"
             >
-              <Wrap gap={1} flexShrink={0} overflow="hidden">
-                {filters.map((f) => {
-                  const isActive = filter === f.id;
-                  return (
-                    <Button
-                      key={f.id}
-                      h="24px"
-                      minH="24px"
-                      py="4px"
-                      px="8px"
-                      borderRadius="full"
-                      fontSize="12px"
-                      fontWeight="400"
-                      lineHeight="16px"
-                      bg={isActive ? "fg.link" : "neutral.300"}
-                      color={isActive ? "white" : "fg"}
-                      border="1px solid"
-                      borderColor={isActive ? "fg.link" : "neutral.300"}
-                      _hover={{ bg: isActive ? "fg.link" : "neutral.400" }}
-                      onClick={() => setPicked(f.id)}
-                    >
-                      {f.label}
-                    </Button>
-                  );
-                })}
-              </Wrap>
+              <PanelPills
+                options={filters.map((f) => ({ id: f.id, label: f.label }))}
+                value={filter}
+                onChange={setPicked}
+              />
               {showAreaToggle && (
                 <Switch.Root
                   size="sm"
@@ -273,7 +244,7 @@ export function InsightsPanel() {
                   <Switch.Label
                     fontFamily="body"
                     fontSize="12px"
-                    color="#656E7B"
+                    color="fg.muted"
                   >
                     This area only
                   </Switch.Label>
@@ -315,7 +286,7 @@ function InsightsPanelHeader({ onClose }: { onClose: () => void }) {
       justifyContent="space-between"
       alignItems="center"
       borderBottom="1px solid"
-      borderColor="#E0E2E5"
+      borderColor="border.emphasized"
       overflow="hidden"
       minW={0}
     >
@@ -328,7 +299,7 @@ function InsightsPanelHeader({ onClose }: { onClose: () => void }) {
           lineHeight="16px"
           letterSpacing="0.03em"
           textTransform="uppercase"
-          color="#656E7B"
+          color="fg.muted"
           m={0}
         >
           Analyses
@@ -342,7 +313,7 @@ function InsightsPanelHeader({ onClose }: { onClose: () => void }) {
         minW="16px"
         h="16px"
         w="16px"
-        color="#656E7B"
+        color="fg.muted"
         onClick={onClose}
       >
         <XIcon size={12} />

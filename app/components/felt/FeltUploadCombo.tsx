@@ -15,6 +15,7 @@ import {
   TerrainMark,
 } from "./integration-marks";
 import { toaster } from "@/src/shared/ui/toaster";
+import { Tooltip } from "@/src/shared/ui/tooltip";
 
 const INTEGRATIONS: {
   id: string;
@@ -100,21 +101,33 @@ export function FeltUploadCombo({
       }}
       positioning={{ placement: "top", gutter: 8 }}
     >
-      <Menu.Trigger asChild>
-        <button
-          type="button"
-          className={pressed ? "ax-canvas-tool is-active" : "ax-canvas-tool"}
-          aria-label="Upload area"
-          aria-pressed={pressed}
-          data-canvas-tool="upload"
-        >
-          <UploadSimpleIcon
-            size={18}
-            weight={pressed ? "fill" : "regular"}
-            aria-hidden
-          />
-        </button>
-      </Menu.Trigger>
+      <Tooltip
+        content="Upload area"
+        openDelay={400}
+        positioning={{ placement: "top" }}
+        showArrow
+        disabled={open}
+      >
+        <span className="ax-canvas-tool-wrap">
+          <Menu.Trigger asChild>
+            <button
+              type="button"
+              className={
+                pressed ? "ax-canvas-tool is-active" : "ax-canvas-tool"
+              }
+              aria-label="Upload area"
+              aria-pressed={pressed}
+              data-canvas-tool="upload"
+            >
+              <UploadSimpleIcon
+                size={18}
+                weight={pressed ? "fill" : "regular"}
+                aria-hidden
+              />
+            </button>
+          </Menu.Trigger>
+        </span>
+      </Tooltip>
       <Portal>
         <Menu.Positioner className="ax-upload-combo-positioner">
           <Menu.Content className="ax-upload-combo">

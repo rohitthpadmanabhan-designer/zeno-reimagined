@@ -10,6 +10,7 @@ import { useEffect, type ReactNode } from "react";
 
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
+import { Tooltip } from "@/src/shared/ui/tooltip";
 import useFeltStore, {
   FELT_INSET_PX,
   FELT_LEFT_PANEL_WIDTH_PX,
@@ -44,23 +45,30 @@ function CanvasToolButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className={active ? "ax-canvas-tool is-active" : "ax-canvas-tool"}
-      aria-label={label}
-      aria-pressed={active}
-      data-canvas-tool={toolId}
-      onClick={onClick}
+    <Tooltip
+      content={label}
+      openDelay={400}
+      positioning={{ placement: "top" }}
+      showArrow
     >
-      {mark ??
-        (ToolIcon ? (
-          <ToolIcon
-            size={18}
-            weight={active ? "fill" : "regular"}
-            aria-hidden
-          />
-        ) : null)}
-    </button>
+      <button
+        type="button"
+        className={active ? "ax-canvas-tool is-active" : "ax-canvas-tool"}
+        aria-label={label}
+        aria-pressed={active}
+        data-canvas-tool={toolId}
+        onClick={onClick}
+      >
+        {mark ??
+          (ToolIcon ? (
+            <ToolIcon
+              size={18}
+              weight={active ? "fill" : "regular"}
+              aria-hidden
+            />
+          ) : null)}
+      </button>
+    </Tooltip>
   );
 }
 
