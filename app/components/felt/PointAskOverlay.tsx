@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -40,7 +42,11 @@ function visibleTurns(messages: ChatMessage[], since: number): ChatMessage[] {
 }
 
 function PointAskThread({ since }: { since: number }) {
-  const messages = useChatStore((s) => visibleTurns(s.messages, since));
+  const allMessages = useChatStore((s) => s.messages);
+  const messages = useMemo(
+    () => visibleTurns(allMessages, since),
+    [allMessages, since]
+  );
   const isLoading = useChatStore((s) => s.isLoading);
   const sendMessage = useChatStore((s) => s.sendMessage);
   const last = messages.at(-1);
@@ -199,21 +205,6 @@ function PointAskComposer({ lat, lng }: { lat: number; lng: number }) {
   );
 }
 
-function subscribeMapTransform(
-  mapRef: ReturnType<typeof useMapStore.getState>["mapRef"]
-) {
-  return (onStoreChange: () => void) => {
-    const map = mapRef?.getMap();
-    if (!map) return () => {};
-    map.on("move", onStoreChange);
-    map.on("resize", onStoreChange);
-    return () => {
-      map.off("move", onStoreChange);
-      map.off("resize", onStoreChange);
-    };
-  };
-}
-
 function projectPin(
   mapRef: ReturnType<typeof useMapStore.getState>["mapRef"],
   lng: number,
@@ -221,7 +212,7 @@ function projectPin(
 ): string {
   try {
     const p = mapRef?.getMap().project([lng, lat]);
-    return p ? `${p.x.toFixed(1)},${p.y.toFixed(1)}` : "";
+    return p ? `${Math.round(p.x)},${Math.round(p.y)}` : "";
   } catch {
     return "";
   }
@@ -243,17 +234,33 @@ export function PointAskOverlay() {
     h: 140,
   });
 
-  const pinKey = useSyncExternalStore(
-    subscribeMapTransform(mapRef),
-    () => (pin ? projectPin(mapRef, pin.lng, pin.lat) : ""),
-    () => ""
+  const snapshotCache = useRef("");
+  const subscribeMap = useCallback(
+    (onStoreChange: () => void) => {
+      const map = mapRef?.getMap();
+      if (!map) return () => {};
+      map.on("move", onStoreChange);
+      map.on("resize", onStoreChange);
+      return () => {
+        map.off("move", onStoreChange);
+        map.off("resize", onStoreChange);
+      };
+    },
+    [mapRef]
   );
-  const pinPx = (() => {
+  const getPinSnapshot = useCallback(() => {
+    const next = pin ? projectPin(mapRef, pin.lng, pin.lat) : "";
+    if (next === snapshotCache.current) return snapshotCache.current;
+    snapshotCache.current = next;
+    return snapshotCache.current;
+  }, [mapRef, pin]);
+  const pinKey = useSyncExternalStore(subscribeMap, getPinSnapshot, () => "");
+  const pinPx = useMemo(() => {
     if (!pinKey) return null;
     const [x, y] = pinKey.split(",").map(Number);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
     return { x, y };
-  })();
+  }, [pinKey]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -262,12 +269,17 @@ export function PointAskOverlay() {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         if (entry.target === host) {
-          setHostSize({ w: width, h: height });
+          setHostSize((prev) =>
+            prev.w === width && prev.h === height
+              ? prev
+              : { w: width, h: height }
+          );
         }
         if (entry.target === panel) {
-          setPanelSize({
-            w: width || POINT_ASK_PANEL_WIDTH,
-            h: height || 140,
+          setPanelSize((prev) => {
+            const w = width || POINT_ASK_PANEL_WIDTH;
+            const h = height || 140;
+            return prev.w === w && prev.h === h ? prev : { w, h };
           });
         }
       }
