@@ -105,10 +105,9 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
           </span>
         </div>
         <div className="ax-comment-actions">
-          <Button
-            variant="ghost"
-            size="xs"
-            className="ax-btn--icon"
+          <button
+            type="button"
+            className="ax-comment-icon"
             aria-label={thread.resolved ? "Reopen comment" : "Resolve comment"}
             onClick={() => {
               if (thread.resolved) reopenThread(thread.id);
@@ -119,18 +118,17 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
             }}
           >
             <CheckIcon size={14} weight={thread.resolved ? "fill" : "bold"} />
-          </Button>
+          </button>
           <div className="ax-comment-menu">
-            <Button
-              variant="ghost"
-              size="xs"
-              className="ax-btn--icon"
+            <button
+              type="button"
+              className="ax-comment-icon"
               aria-label="Comment actions"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
               <DotsThreeIcon size={16} weight="bold" />
-            </Button>
+            </button>
             {menuOpen ? (
               <div className="ax-comment-menu-list" role="menu">
                 <button
@@ -159,15 +157,14 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
               </div>
             ) : null}
           </div>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="ax-btn--icon"
+          <button
+            type="button"
+            className="ax-comment-icon"
             aria-label="Close comment"
             onClick={() => openThread(null)}
           >
             <XIcon size={14} weight="bold" />
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -230,16 +227,14 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
           placeholder="Reply…"
           aria-label="Reply"
         />
-        <Button
-          variant="primary"
-          size="xs"
-          className="ax-btn--icon"
+        <button
           type="submit"
+          className="ax-comment-send"
           aria-label="Send reply"
           disabled={!reply.trim()}
         >
           <PaperPlaneTiltIcon size={14} weight="fill" />
-        </Button>
+        </button>
       </form>
     </div>
   );
