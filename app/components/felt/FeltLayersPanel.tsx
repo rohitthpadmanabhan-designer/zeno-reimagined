@@ -8,6 +8,7 @@ import {
   GlobeIcon,
   PlusIcon,
   PolygonIcon,
+  SidebarSimpleIcon,
   StackIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -37,6 +38,8 @@ const TABS = [
 export function FeltLayersPanel() {
   const layersView = useFeltStore((s) => s.layersView);
   const setLayersView = useFeltStore((s) => s.setLayersView);
+  const leftPanelOpen = useFeltStore((s) => s.leftPanelOpen);
+  const setLeftPanelOpen = useFeltStore((s) => s.setLeftPanelOpen);
   const selectedLayerId = useFeltStore((s) => s.selectedLayerId);
   const selectLayer = useFeltStore((s) => s.selectLayer);
   const toggleDataCatalog = useSidebarStore((s) => s.toggleDataCatalog);
@@ -72,6 +75,27 @@ export function FeltLayersPanel() {
   };
 
   const isGroupOpen = (key: string) => openGroups[key] !== false;
+  if (!leftPanelOpen) {
+    return (
+      <aside
+        className="ax-layers-col"
+        style={{
+          top: `${FELT_TOPBAR_HEIGHT_PX + FELT_INSET_PX}px`,
+          left: `${FELT_INSET_PX}px`,
+        }}
+      >
+        <button
+          type="button"
+          className="ax-layers-reopen"
+          aria-label="Open layers panel"
+          onClick={() => setLeftPanelOpen(true)}
+        >
+          <SidebarSimpleIcon size={16} />
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside
       className="ax-layers-col"
@@ -83,6 +107,17 @@ export function FeltLayersPanel() {
       }}
     >
       <div className="ax-layers-card">
+        <div className="ax-layers-head">
+          <span className="ax-layers-project">Horizon Map</span>
+          <button
+            type="button"
+            className="ax-layers-close"
+            aria-label="Close layers panel"
+            onClick={() => setLeftPanelOpen(false)}
+          >
+            <SidebarSimpleIcon size={16} />
+          </button>
+        </div>
         <div className="ax-layers-tabs-wrap">
           <div
             className="ax-layers-tabs"

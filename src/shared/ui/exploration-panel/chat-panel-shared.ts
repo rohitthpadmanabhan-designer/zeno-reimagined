@@ -38,7 +38,11 @@ export function getCatalogColumnPanelFlexProps(isChatFullSize: boolean) {
     borderLeftWidth: 0,
     borderRadius: {
       base: 0,
-      md: isChatFullSize ? "0 sm sm 0" : "sm",
+      md: isChatFullSize ? "0 20px 20px 0" : "20px",
+    },
+    boxShadow: {
+      base: "none",
+      md: "0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.08)",
     },
   };
 }

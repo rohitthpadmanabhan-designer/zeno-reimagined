@@ -13,7 +13,7 @@ import useSidebarStore from "@/app/store/sidebarStore";
 import { Tooltip } from "@/src/shared/ui/tooltip";
 import useFeltStore, {
   FELT_INSET_PX,
-  FELT_LEFT_PANEL_WIDTH_PX,
+  feltLeftChromeLeft,
   feltRightPanelWidth,
 } from "./feltStore";
 import { FeltUploadCombo } from "./FeltUploadCombo";
@@ -96,6 +96,7 @@ export function FeltCanvasToolbar() {
   } = useSidebarStore();
 
   const rightPanel = useFeltStore((s) => s.rightPanel);
+  const leftPanelOpen = useFeltStore((s) => s.leftPanelOpen);
   const openAssistant = useFeltStore((s) => s.openAssistant);
   const closeRightPanel = useFeltStore((s) => s.closeRightPanel);
   const panelWidth = feltRightPanelWidth(rightPanel);
@@ -174,7 +175,7 @@ export function FeltCanvasToolbar() {
     <div
       className="ax-canvas-toolbar-host"
       style={{
-        left: FELT_LEFT_PANEL_WIDTH_PX + FELT_INSET_PX * 2,
+        left: feltLeftChromeLeft(leftPanelOpen),
         right: hostRight,
       }}
       data-testid="canvas-spatial-toolbar"

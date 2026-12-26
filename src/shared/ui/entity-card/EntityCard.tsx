@@ -147,6 +147,7 @@ export function EntityCard({
 
   return (
     <Flex
+      className="ax-entity-card"
       w="100%"
       minW={0}
       flexShrink={0}

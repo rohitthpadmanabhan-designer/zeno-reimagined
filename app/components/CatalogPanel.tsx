@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CaretDownIcon, StackSimpleIcon, XIcon } from "@phosphor-icons/react";
+import "./catalog-panel.css";
 import { useShallow } from "zustand/react/shallow";
 
 import {
@@ -43,7 +44,6 @@ import {
 } from "@/src/shared/ui/panel-list/PanelList";
 import { PanelSearchInput } from "@/src/shared/ui/PanelSearchInput";
 import { DATA_CATALOG_LABEL } from "@/src/shared/config/ui-labels";
-import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 
 /** Matches ChatPanel compact/full-size enter & exit (slide from the left). */
 const catalogPanelSlideTransition = {
@@ -97,46 +97,24 @@ export default function DataCatalogPanel() {
           transition={catalogPanelSlideTransition}
           style={getCatalogColumnMotionStyle(leftPx)}
         >
-          <Flex {...getCatalogColumnPanelFlexProps(isChatFullSize)}>
-            <Flex
-              flexShrink={0}
-              h="40px"
-              py="4px"
-              px={3}
-              justifyContent="space-between"
-              alignItems="center"
-              borderBottom="1px solid"
-              borderColor="border.emphasized"
-            >
-              <Flex alignItems="center" gap="8px" minW={0}>
-                <StackSimpleIcon size={16} color={ENTITY_KINDS.dataset.color} />
-                <Text
-                  fontSize="10px"
-                  fontWeight="400"
-                  fontFamily="mono"
-                  lineHeight="16px"
-                  letterSpacing="0.03em"
-                  textTransform="uppercase"
-                  color="fg.muted"
-                  m={0}
-                >
-                  {DATA_CATALOG_LABEL}
-                </Text>
-              </Flex>
-              <IconButton
+          <Flex
+            {...getCatalogColumnPanelFlexProps(isChatFullSize)}
+            className="ax-catalog-panel"
+          >
+            <div className="ax-catalog-head">
+              <div className="ax-catalog-title">
+                <StackSimpleIcon size={16} color="var(--gui-primary)" />
+                <h2 className="ax-catalog-title-text">{DATA_CATALOG_LABEL}</h2>
+              </div>
+              <button
+                type="button"
+                className="ax-catalog-close"
                 aria-label="Close data catalog"
-                variant="ghost"
-                size="2xs"
-                p={0}
-                minW="16px"
-                h="16px"
-                w="16px"
-                color="fg.muted"
                 onClick={() => setDataCatalogOpen(false)}
               >
-                <XIcon size={12} />
-              </IconButton>
-            </Flex>
+                <XIcon size={16} />
+              </button>
+            </div>
             <CatalogBody
               category={category}
               onCategoryChange={setCategory}
@@ -216,14 +194,11 @@ function CatalogBody({
 
   return (
     <Flex
+      className="ax-catalog-body"
       flex={1}
       minH={0}
       minW={0}
       flexDirection="column"
-      gap={3}
-      pt={4}
-      px={3}
-      pb={6}
       overflow="hidden"
     >
       <PanelSearchInput
@@ -234,11 +209,13 @@ function CatalogBody({
         onChange={setQuery}
         onEscapeEmpty={onClose}
       />
-      <PanelPills
-        options={DATASET_CATEGORIES}
-        value={category}
-        onChange={onCategoryChange}
-      />
+      <div className="ax-catalog-pills">
+        <PanelPills
+          options={DATASET_CATEGORIES}
+          value={category}
+          onChange={onCategoryChange}
+        />
+      </div>
       <Stack
         gap={4}
         flex={1}

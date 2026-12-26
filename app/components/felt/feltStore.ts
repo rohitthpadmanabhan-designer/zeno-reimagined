@@ -10,6 +10,8 @@ interface FeltWorkspaceState {
   rightPanel: FeltRightPanel;
   /** Left panel tab. */
   layersView: "legend" | "insights";
+  /** Floating layers / insights column. */
+  leftPanelOpen: boolean;
   /** AOI layer currently showing the on-map Ask composer. */
   askAreaLayerId: string | null;
   selectLayer: (id: string | null) => void;
@@ -18,6 +20,7 @@ interface FeltWorkspaceState {
   toggleComments: () => void;
   closeRightPanel: () => void;
   setLayersView: (view: "legend" | "insights") => void;
+  setLeftPanelOpen: (open: boolean) => void;
   openAreaAsk: (layerId: string) => void;
   closeAreaAsk: () => void;
 }
@@ -31,6 +34,7 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
   selectedLayerId: null,
   rightPanel: null,
   layersView: "legend",
+  leftPanelOpen: true,
   askAreaLayerId: null,
   selectLayer: (id) => {
     if (!id) {
@@ -63,6 +67,7 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
     set({ rightPanel: null });
   },
   setLayersView: (layersView) => set({ layersView }),
+  setLeftPanelOpen: (leftPanelOpen) => set({ leftPanelOpen }),
   openAreaAsk: (layerId) => set({ askAreaLayerId: layerId }),
   closeAreaAsk: () => set({ askAreaLayerId: null }),
 }));
@@ -74,6 +79,13 @@ export const FELT_LEFT_PANEL_WIDTH_PX = 280;
 export const FELT_INSPECTOR_WIDTH_PX = 328;
 export const FELT_ASSISTANT_WIDTH_PX = 412;
 export const FELT_COMMENTS_WIDTH_PX = 280;
+
+/** Left edge of catalog / canvas tools, after the floating layers column. */
+export function feltLeftChromeLeft(leftPanelOpen: boolean): number {
+  return leftPanelOpen
+    ? FELT_LEFT_PANEL_WIDTH_PX + FELT_INSET_PX * 2
+    : FELT_INSET_PX;
+}
 
 export function feltRightPanelWidth(panel: FeltRightPanel): number {
   if (panel === "inspector") return FELT_INSPECTOR_WIDTH_PX;

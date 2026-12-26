@@ -175,7 +175,10 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
             </button>
           </Menu.Trigger>
           <Portal>
-            <Menu.Positioner className="ax-brand-menu-positioner">
+            <Menu.Positioner
+              className="ax-brand-menu-positioner"
+              style={{ zIndex: 5000 }}
+            >
               <Menu.Content className="ax-brand-menu">
                 <Menu.Item value="home" asChild>
                   <Link href={mapTabHref(currentThreadId)}>
@@ -299,10 +302,7 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
         </button>
       </div>
 
-      {/* Center: static project name */}
-      <div className="ax-topbar-center">
-        <span className="ax-topbar-project-name">Horizon Map</span>
-      </div>
+      <div className="ax-topbar-center" aria-hidden="true" />
 
       {/* Right: Account avatar, primary Share CTA, workspace icon actions */}
       <div className="ax-topbar-right">

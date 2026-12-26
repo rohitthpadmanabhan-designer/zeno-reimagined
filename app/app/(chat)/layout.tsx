@@ -23,10 +23,10 @@ import { AstryxFloatingChat } from "@/app/components/felt/AstryxFloatingChat";
 import { FeltCommentsPanel } from "@/app/components/felt/FeltCommentsPanel";
 import { FeltCanvasToolbar } from "@/app/components/felt/FeltCanvasToolbar";
 import { FeltInspectorPanel } from "@/app/components/felt/FeltInspectorPanel";
-import {
+import useFeltStore, {
   FELT_INSET_PX,
-  FELT_LEFT_PANEL_WIDTH_PX,
   FELT_TOPBAR_HEIGHT_PX,
+  feltLeftChromeLeft,
 } from "@/app/components/felt/feltStore";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
 import DraggableBottomSheet from "@/src/shared/ui/BottomSheet";
@@ -50,6 +50,8 @@ export default function DashboardLayout({
   const isReady = useAuthGuard();
   const [sheetHeight, setSheetHeight] = useState(400);
   const { toggleSidebar } = useSidebarStore();
+  const leftPanelOpen = useFeltStore((s) => s.leftPanelOpen);
+  const catalogColumnLeft = feltLeftChromeLeft(leftPanelOpen);
   const isMobile = useBreakpointValue({ base: true, md: false });
   const mobileHeight = "min(100dvh, 100vh)";
   const { holdWhatsNew, profileAskWaits } = useFirstVisitOrder();
@@ -82,7 +84,7 @@ export default function DashboardLayout({
         position="absolute"
         top={`${FELT_TOPBAR_HEIGHT_PX + FELT_INSET_PX}px`}
         bottom={`${FELT_INSET_PX}px`}
-        left={`${FELT_LEFT_PANEL_WIDTH_PX + FELT_INSET_PX * 2}px`}
+        left={`${catalogColumnLeft}px`}
         w="400px"
         zIndex={CATALOG_COLUMN_Z_INDEX}
         pointerEvents="none"
@@ -171,7 +173,14 @@ export default function DashboardLayout({
       {!profileAskWaits && <ProfileAskTrigger />}
 
       {!isMobile && (
-        <Box position="absolute" top={0} left={0} right={0} zIndex={1300}>
+        <Box
+          position="absolute"
+          top={0}
+          left={0}
+          right={0}
+          zIndex={1300}
+          overflow="visible"
+        >
           <FeltTopBar holdWhatsNew={holdWhatsNew} />
         </Box>
       )}
