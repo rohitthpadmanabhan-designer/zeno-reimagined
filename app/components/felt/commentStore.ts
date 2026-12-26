@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import { commentsFromSearch, mergeCommentThreads } from "./comments-share";
+
 const STORAGE_KEY = "horizon-map-comments-v1";
 
 export type MapCommentReply = {
@@ -25,7 +27,7 @@ function uid(): string {
   return crypto.randomUUID();
 }
 
-function loadThreads(): MapCommentThread[] {
+function loadLocalThreads(): MapCommentThread[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -37,6 +39,16 @@ function loadThreads(): MapCommentThread[] {
   }
 }
 
+function loadThreads(): MapCommentThread[] {
+  if (typeof window === "undefined") return [];
+  const merged = mergeCommentThreads(
+    loadLocalThreads(),
+    commentsFromSearch(window.location.search)
+  );
+  if (merged.length > 0) persist(merged);
+  return merged;
+}
+
 function persist(threads: MapCommentThread[]) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
@@ -45,12 +57,16 @@ function persist(threads: MapCommentThread[]) {
   }
 }
 
+export type CommentListFilter = "open" | "resolved" | "all";
+
 interface CommentState {
   threads: MapCommentThread[];
   placing: boolean;
   draftLngLat: { lng: number; lat: number } | null;
   openThreadId: string | null;
   editingThreadId: string | null;
+  listFilter: CommentListFilter;
+  lastResolvedId: string | null;
   setPlacing: (placing: boolean) => void;
   startDraft: (lngLat: { lng: number; lat: number }) => void;
   cancelDraft: () => void;
@@ -59,6 +75,10 @@ interface CommentState {
   replyTo: (id: string, author: string, body: string) => void;
   updateBody: (id: string, body: string) => void;
   setEditing: (id: string | null) => void;
+  setListFilter: (filter: CommentListFilter) => void;
+  resolveThread: (id: string) => void;
+  reopenThread: (id: string) => void;
+  undoResolve: () => void;
   toggleResolved: (id: string) => void;
   deleteThread: (id: string) => void;
 }
@@ -69,6 +89,8 @@ const useCommentStore = create<CommentState>((set, get) => ({
   draftLngLat: null,
   openThreadId: null,
   editingThreadId: null,
+  listFilter: "open",
+  lastResolvedId: null,
   setPlacing: (placing) =>
     set({
       placing,
@@ -143,12 +165,37 @@ const useCommentStore = create<CommentState>((set, get) => ({
     set({ threads, editingThreadId: null });
   },
   setEditing: (id) => set({ editingThreadId: id }),
-  toggleResolved: (id) => {
+  setListFilter: (listFilter) => set({ listFilter }),
+  resolveThread: (id) => {
     const threads = get().threads.map((t) =>
-      t.id === id ? { ...t, resolved: !t.resolved } : t
+      t.id === id ? { ...t, resolved: true } : t
     );
     persist(threads);
-    set({ threads });
+    set({
+      threads,
+      lastResolvedId: id,
+      openThreadId: get().openThreadId === id ? null : get().openThreadId,
+    });
+  },
+  reopenThread: (id) => {
+    const threads = get().threads.map((t) =>
+      t.id === id ? { ...t, resolved: false } : t
+    );
+    persist(threads);
+    set({
+      threads,
+      lastResolvedId: get().lastResolvedId === id ? null : get().lastResolvedId,
+    });
+  },
+  undoResolve: () => {
+    const id = get().lastResolvedId;
+    if (id) get().reopenThread(id);
+  },
+  toggleResolved: (id) => {
+    const current = get().threads.find((t) => t.id === id);
+    if (!current) return;
+    if (current.resolved) get().reopenThread(id);
+    else get().resolveThread(id);
   },
   deleteThread: (id) => {
     const threads = get().threads.filter((t) => t.id !== id);

@@ -73,7 +73,7 @@ export const FELT_INSET_PX = 12;
 export const FELT_LEFT_PANEL_WIDTH_PX = 280;
 export const FELT_INSPECTOR_WIDTH_PX = 328;
 export const FELT_ASSISTANT_WIDTH_PX = 412;
-export const FELT_COMMENTS_WIDTH_PX = 320;
+export const FELT_COMMENTS_WIDTH_PX = 280;
 
 export function feltRightPanelWidth(panel: FeltRightPanel): number {
   if (panel === "inspector") return FELT_INSPECTOR_WIDTH_PX;

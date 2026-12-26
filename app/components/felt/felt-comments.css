@@ -4,11 +4,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border: none;
-  border-radius: 50% 50% 50% 4px;
-  transform: rotate(-45deg);
+  border-radius: 999px;
   background: var(--gui-primary);
   color: var(--gui-on-primary, #fff);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
@@ -19,7 +18,7 @@
 }
 
 .ax-comment-pin span {
-  transform: rotate(45deg);
+  transform: none;
 }
 
 .ax-comment-pin.is-open {
@@ -184,19 +183,41 @@
   color: var(--gui-danger, #b42318);
 }
 
-.ax-comments {
+.ax-comments-col {
   position: absolute;
   z-index: 1284;
   display: flex;
   flex-direction: column;
+  pointer-events: none;
+  font-family: var(
+    --font-sans,
+    "Geist Variable",
+    Geist,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif
+  );
+  color: var(--gui-fg);
+}
+
+.ax-comments {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   min-height: 0;
   overflow: hidden;
-  pointer-events: auto;
-  border: 1px solid var(--gui-line);
   border-radius: 20px;
-  background: var(--gui-surface);
+  background-color: var(--gui-raised);
+  border: 1px solid var(--gui-line);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px rgb(0 0 0 / 0.08);
+}
+
+html.dark .ax-comments,
+.dark .ax-comments {
   box-shadow: var(--gui-elevation-panel);
-  color: var(--gui-fg);
 }
 
 .ax-comments-header {
@@ -204,39 +225,100 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 12px 8px 16px;
+  padding: 12px 12px 8px;
+  flex-shrink: 0;
 }
 
 .ax-comments-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   font-weight: 600;
 }
 
-.ax-comments-note {
-  padding: 0 16px 10px;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--gui-subtle);
+.ax-comments-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary, #fff);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ax-comments-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 8px;
+  padding: 0 10px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--gui-line);
+  border-radius: 10px;
+  background: var(--gui-fill);
+  color: var(--gui-muted);
+}
+
+.ax-comments-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gui-fg);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.ax-comments-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin: 0 12px 8px;
+  padding: 4px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background-color: var(--gui-fill);
+}
+
+.ax-comments-filter {
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gui-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ax-comments-filter.is-active {
+  background: var(--gui-raised);
+  color: var(--gui-fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .ax-comments-list {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 8px 12px;
+  padding: 0 8px 8px;
 }
 
 .ax-comments-row {
   display: flex;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 4px;
   width: 100%;
-  padding: 10px;
-  border: 0;
+  padding: 4px 4px 4px 6px;
   border-radius: 12px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .ax-comments-row:hover,
@@ -248,10 +330,63 @@
   opacity: 0.55;
 }
 
+.ax-comments-row-main {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ax-comments-row-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ax-comments-row-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ax-comments-row-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--gui-subtle);
+}
+
+.ax-comments-resolve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gui-muted);
+  cursor: pointer;
+}
+
+.ax-comments-resolve:hover {
+  background: var(--gui-fill);
+  color: var(--gui-fg);
+}
+
 .ax-comments-num {
   flex-shrink: 0;
   width: 22px;
   height: 22px;
+  margin-top: 1px;
   border-radius: 999px;
   background: var(--gui-primary);
   color: var(--gui-on-primary, #fff);
@@ -262,17 +397,36 @@
 }
 
 .ax-comments-empty {
-  padding: 24px 16px;
-  font-size: 13px;
-  color: var(--gui-subtle);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 20px;
   text-align: center;
+  color: var(--gui-subtle);
+}
+
+.ax-comments-empty p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gui-fg);
+}
+
+.ax-comments-empty span {
+  max-width: 16em;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .ax-comments-hint {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px 14px;
+  padding: 8px 10px 10px;
+  flex-shrink: 0;
   font-size: 12px;
   color: var(--gui-subtle);
 }

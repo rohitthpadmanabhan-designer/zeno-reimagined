@@ -30,6 +30,8 @@ import {
   type ColorScheme,
 } from "@/src/shared/lib/theme/color-scheme";
 import useFeltStore from "./feltStore";
+import useCommentStore from "./commentStore";
+import { commentsShareHref } from "./comments-share";
 import { HorizonMark } from "./HorizonMark";
 import "./felt-topbar.css";
 
@@ -98,6 +100,8 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
 
   const rightPanel = useFeltStore((s) => s.rightPanel);
   const toggleComments = useFeltStore((s) => s.toggleComments);
+  const commentThreads = useCommentStore((s) => s.threads);
+  const openCommentCount = commentThreads.filter((t) => !t.resolved).length;
 
   const [colorScheme, setColorScheme] =
     useState<ColorScheme>(getStoredColorScheme);
@@ -108,15 +112,22 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
     persistColorScheme(nextScheme);
   };
 
+  const shareHref =
+    typeof window === "undefined"
+      ? ""
+      : commentsShareHref(window.location.href, commentThreads);
   const shareClipboard = useClipboard({
-    value: typeof window === "undefined" ? "" : window.location.href,
+    value: shareHref,
   });
   const handleShare = async () => {
     try {
       shareClipboard.copy();
       toaster.create({
         title: "Link copied",
-        description: "Map link copied to clipboard.",
+        description:
+          commentThreads.length > 0
+            ? "Anyone with the link can see these comments."
+            : "Map link copied to clipboard.",
         type: "success",
       });
     } catch {
@@ -306,6 +317,9 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
             size={16}
             weight={rightPanel === "comments" ? "fill" : "regular"}
           />
+          {openCommentCount > 0 ? (
+            <span className="ax-topbar-badge">{openCommentCount}</span>
+          ) : null}
         </button>
       </div>
     </header>

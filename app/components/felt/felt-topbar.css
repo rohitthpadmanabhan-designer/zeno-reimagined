@@ -177,6 +177,7 @@ html.dark .ax-topbar-wordmark,
 
 /* Compact icon buttons */
 .ax-topbar-icon-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -211,6 +212,22 @@ html.dark .ax-topbar-wordmark,
 .ax-topbar-icon-btn.is-active {
   background-color: var(--gui-primary-soft);
   color: var(--gui-primary);
+}
+
+.ax-topbar-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary, #fff);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
 }
 
 .ax-topbar-avatar {

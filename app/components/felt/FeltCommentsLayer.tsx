@@ -10,9 +10,17 @@ import {
 import useMapStore from "@/app/store/mapStore";
 import useAuthStore from "@/app/store/authStore";
 import { Button } from "@/src/shared/ui/astryx/Button";
+import { toaster } from "@/src/shared/ui/toaster";
 import useFeltStore from "./feltStore";
 import useCommentStore, { type MapCommentThread } from "./commentStore";
+import { focusedCommentId } from "./comments-share";
 import "./felt-comments.css";
+
+function commentAuthor(name: string | null, email: string | null): string {
+  if (name?.trim()) return name.trim();
+  if (email) return email.split("@")[0] || "You";
+  return "You";
+}
 
 function initials(name: string): string {
   const part = name.split("@")[0] ?? name;
@@ -30,13 +38,28 @@ function relativeTime(ts: number): string {
   return `${day}d`;
 }
 
+function announceResolved() {
+  toaster.create({
+    type: "success",
+    title: "Thread resolved",
+    duration: 5000,
+    action: {
+      label: "Undo",
+      onClick: () => useCommentStore.getState().undoResolve(),
+    },
+  });
+}
+
 function ThreadCard({ thread }: { thread: MapCommentThread }) {
-  const author = useAuthStore((s) => s.userEmail) ?? "You";
+  const userEmail = useAuthStore((s) => s.userEmail);
+  const userName = useAuthStore((s) => s.userName);
+  const author = commentAuthor(userName, userEmail);
   const editingThreadId = useCommentStore((s) => s.editingThreadId);
   const setEditing = useCommentStore((s) => s.setEditing);
   const updateBody = useCommentStore((s) => s.updateBody);
   const replyTo = useCommentStore((s) => s.replyTo);
-  const toggleResolved = useCommentStore((s) => s.toggleResolved);
+  const resolveThread = useCommentStore((s) => s.resolveThread);
+  const reopenThread = useCommentStore((s) => s.reopenThread);
   const deleteThread = useCommentStore((s) => s.deleteThread);
   const openThread = useCommentStore((s) => s.openThread);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,7 +92,13 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
             size="xs"
             className="ax-btn--icon"
             aria-label={thread.resolved ? "Reopen comment" : "Resolve comment"}
-            onClick={() => toggleResolved(thread.id)}
+            onClick={() => {
+              if (thread.resolved) reopenThread(thread.id);
+              else {
+                resolveThread(thread.id);
+                announceResolved();
+              }
+            }}
           >
             <CheckIcon size={14} weight={thread.resolved ? "fill" : "bold"} />
           </Button>
@@ -199,7 +228,9 @@ function ThreadCard({ thread }: { thread: MapCommentThread }) {
 }
 
 function DraftComposer() {
-  const author = useAuthStore((s) => s.userEmail) ?? "You";
+  const userEmail = useAuthStore((s) => s.userEmail);
+  const userName = useAuthStore((s) => s.userName);
+  const author = commentAuthor(userName, userEmail);
   const postThread = useCommentStore((s) => s.postThread);
   const cancelDraft = useCommentStore((s) => s.cancelDraft);
   const setPlacing = useCommentStore((s) => s.setPlacing);
@@ -265,10 +296,14 @@ export function FeltCommentsLayer() {
   const placing = useCommentStore((s) => s.placing);
   const draftLngLat = useCommentStore((s) => s.draftLngLat);
   const threads = useCommentStore((s) => s.threads);
+  const listFilter = useCommentStore((s) => s.listFilter);
   const openThreadId = useCommentStore((s) => s.openThreadId);
   const startDraft = useCommentStore((s) => s.startDraft);
   const openThread = useCommentStore((s) => s.openThread);
   const commentsOpen = useFeltStore((s) => s.rightPanel === "comments");
+  const mapThreads = threads.filter(
+    (thread) => listFilter !== "open" || !thread.resolved
+  );
 
   useEffect(() => {
     const map = mapRef?.getMap();
@@ -285,6 +320,19 @@ export function FeltCommentsLayer() {
       map.off("click", onClick);
     };
   }, [mapRef, placing, startDraft]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const id = focusedCommentId(window.location.search);
+    if (!id) return;
+    const thread = useCommentStore.getState().threads.find((t) => t.id === id);
+    if (!thread) return;
+    openThread(id);
+    mapRef?.getMap().flyTo({
+      center: [thread.lng, thread.lat],
+      zoom: Math.max(mapRef.getMap().getZoom(), 5),
+    });
+  }, [mapRef, openThread]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -305,7 +353,7 @@ export function FeltCommentsLayer() {
 
   return (
     <>
-      {threads.map((thread) => (
+      {mapThreads.map((thread) => (
         <Marker
           key={thread.id}
           longitude={thread.lng}
