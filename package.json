@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@ark-ui/react": "^5.18.3",
+    "@assistant-ui/react": "^0.16.0",
     "@astryxdesign/core": "0.7.32",
     "@astryxdesign/theme-neutral": "0.7.32",
     "@chakra-ui/charts": "^3.22.0",
