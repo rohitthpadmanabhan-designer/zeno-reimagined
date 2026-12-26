@@ -1,4 +1,5 @@
 import { XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/astryx/Button";
 import PromptQuotaNotice from "@/app/PromptQuotaNotice";
 import useChatStore from "@/app/store/chatStore";
 import useFeltStore, {
@@ -41,14 +42,15 @@ export function AstryxFloatingChat() {
           <span className="ax-chat-title">Ask Horizon</span>
           {isLoading ? <span className="ax-chat-status">Working</span> : null}
         </div>
-        <button
-          type="button"
-          className="ax-chat-close"
+        <Button
+          variant="ghost"
+          size="xs"
+          className="ax-btn--icon"
           aria-label="Close assistant"
           onClick={closeRightPanel}
         >
-          <XIcon size={15} />
-        </button>
+          <XIcon size={15} weight="bold" />
+        </Button>
       </header>
 
       <ZenoRuntimeProvider>

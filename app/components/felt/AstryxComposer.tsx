@@ -153,7 +153,7 @@ export function AstryxComposer() {
       <AnimatePresence>
         {hasContext ? (
           <motion.div
-            className="ax-composer-tiles"
+            className="ax-composer-chips"
             initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
@@ -168,29 +168,30 @@ export function AstryxComposer() {
                 <motion.span
                   key={l.id}
                   layout={!reduceMotion}
-                  className="ax-composer-tile"
+                  className="ax-composer-chip"
                   title={l.name}
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
                   transition={{
                     duration: reduceMotion ? 0 : 0.2,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
                   {img ? (
-                    <img src={img} alt="" className="ax-composer-tile-img" />
+                    <img src={img} alt="" className="ax-composer-chip-media" />
                   ) : (
                     <span
-                      className="ax-composer-tile-fallback"
+                      className="ax-composer-chip-swatch"
                       style={{
                         backgroundColor: datasetSwatch(l.datasetId, l.name),
                       }}
                     />
                   )}
+                  <span className="ax-composer-chip-label">{l.name}</span>
                   <button
                     type="button"
-                    className="ax-composer-tile-remove"
+                    className="ax-composer-chip-remove"
                     aria-label={`Remove ${l.name}`}
                     onClick={() => excludeLayerFromContext(l.id)}
                   >
@@ -203,22 +204,23 @@ export function AstryxComposer() {
               <motion.span
                 key={l.id}
                 layout={!reduceMotion}
-                className="ax-composer-tile"
+                className="ax-composer-chip"
                 title={l.selectionName ?? l.name}
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92 }}
+                exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
                 transition={{
                   duration: reduceMotion ? 0 : 0.2,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
-                <span className="ax-composer-tile-fallback">
-                  <PolygonIcon size={18} />
+                <PolygonIcon size={14} weight="bold" />
+                <span className="ax-composer-chip-label">
+                  {l.selectionName ?? l.name}
                 </span>
                 <button
                   type="button"
-                  className="ax-composer-tile-remove"
+                  className="ax-composer-chip-remove"
                   aria-label={`Remove ${l.selectionName ?? l.name}`}
                   onClick={() => excludeLayerFromContext(l.id)}
                 >
@@ -230,25 +232,27 @@ export function AstryxComposer() {
               <motion.span
                 key="date-range"
                 layout={!reduceMotion}
-                className="ax-composer-tile"
+                className="ax-composer-chip"
                 title={`${format(dateRange.start, "yyyy-MM-dd")} – ${format(
                   dateRange.end,
                   "yyyy-MM-dd"
                 )}`}
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92 }}
+                exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
                 transition={{
                   duration: reduceMotion ? 0 : 0.2,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
-                <span className="ax-composer-tile-fallback">
-                  <CalendarBlankIcon size={18} />
+                <CalendarBlankIcon size={14} weight="bold" />
+                <span className="ax-composer-chip-label">
+                  {format(dateRange.start, "dd MMM")} –{" "}
+                  {format(dateRange.end, "dd MMM yyyy")}
                 </span>
                 <button
                   type="button"
-                  className="ax-composer-tile-remove"
+                  className="ax-composer-chip-remove"
                   aria-label="Remove date range"
                   onClick={clearDateRange}
                 >

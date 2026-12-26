@@ -369,9 +369,12 @@ function AgentAssistantMessage({
 function ThreadEmpty() {
   return (
     <div className="ax-chat-empty">
-      <p className="ax-chat-empty-lead">
-        Hello! What do you like see around the world today?
-      </p>
+      <div className="ax-chat-empty-copy">
+        <p className="ax-chat-empty-lead">What should we look at?</p>
+        <p className="ax-chat-empty-sub">
+          Ask about a place, a layer, or how something has changed.
+        </p>
+      </div>
       <SamplePrompts variant="agent" />
     </div>
   );
