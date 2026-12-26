@@ -45,7 +45,7 @@ import {
   persistColorScheme,
   type ColorScheme,
 } from "@/src/shared/lib/theme/color-scheme";
-import useFeltStore from "./feltStore";
+import useFeltStore, { FELT_PROJECT_TITLE } from "./feltStore";
 import useCommentStore from "./commentStore";
 import { commentsShareHref } from "./comments-share";
 import { HorizonMark } from "./HorizonMark";
@@ -252,7 +252,9 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
 
         <nav className="ax-topbar-crumb" aria-label="Project">
           <CaretRightIcon size={12} className="ax-topbar-crumb-sep" />
-          <span className="ax-topbar-crumb-label">Draft</span>
+          <span className="ax-topbar-crumb-draft">Draft</span>
+          <CaretRightIcon size={12} className="ax-topbar-crumb-sep" />
+          <span className="ax-topbar-crumb-label">{FELT_PROJECT_TITLE}</span>
         </nav>
       </div>
 

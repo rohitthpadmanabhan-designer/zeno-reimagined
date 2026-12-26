@@ -154,6 +154,26 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
+/* Paper a96D — dark HxSegmentedControl */
+html.dark .ax-layers-tabs,
+.dark .ax-layers-tabs {
+  background-color: #ffffff14;
+}
+
+html.dark .ax-layers-tab,
+.dark .ax-layers-tab {
+  height: 30px;
+  color: #a0a0a8;
+}
+
+html.dark .ax-layers-tab.is-active,
+.dark .ax-layers-tab.is-active {
+  background-color: #26262a;
+  color: #f0f0f2;
+  font-weight: 500;
+  box-shadow: 0 1px 2px #00000066;
+}
+
 .ax-layers-body {
   flex: 1;
   min-height: 0;

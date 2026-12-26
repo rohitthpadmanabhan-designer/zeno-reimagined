@@ -86,6 +86,7 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
 }));
 
 /** Geometry shared by the floating panels and the map chrome beside them. */
+export const FELT_PROJECT_TITLE = "Tree Cover loss (2025)";
 export const FELT_TOPBAR_HEIGHT_PX = 48;
 export const FELT_INSET_PX = 12;
 export const FELT_LEFT_PANEL_WIDTH_PX = 280;

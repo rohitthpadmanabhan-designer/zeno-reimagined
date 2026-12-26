@@ -195,10 +195,22 @@
   color: var(--gui-subtle);
 }
 
-.ax-topbar-crumb-label {
+.ax-topbar-crumb-draft {
   display: block;
   line-height: 32px;
+  color: var(--gui-muted);
+  white-space: nowrap;
+}
+
+.ax-topbar-crumb-label {
+  display: block;
+  min-width: 0;
+  max-width: 240px;
+  line-height: 32px;
   color: var(--gui-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 html.dark .ax-topbar-logo,
@@ -263,6 +275,36 @@ html.dark .ax-topbar-wordmark,
   color: var(--gui-fg);
   font-weight: 600;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Paper a9EK — dark Map / Dashboards / Docs */
+html.dark .ax-topbar-nav,
+.dark .ax-topbar-nav {
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+html.dark .ax-topbar-nav-link,
+.dark .ax-topbar-nav-link {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #9e9e99;
+}
+
+html.dark .ax-topbar-nav-link.is-active,
+.dark .ax-topbar-nav-link.is-active {
+  background-color: #b2c24829;
+  color: #b2c248;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+html.dark .ax-topbar-nav-link.is-active svg,
+.dark .ax-topbar-nav-link.is-active svg {
+  color: #b2c248;
 }
 
 /* Center project name — static, not a control */

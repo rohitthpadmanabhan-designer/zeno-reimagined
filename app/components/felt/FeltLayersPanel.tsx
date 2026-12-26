@@ -4,7 +4,6 @@ import {
   CaretRightIcon,
   EyeIcon,
   EyeSlashIcon,
-  FilesIcon,
   GlobeIcon,
   PlusIcon,
   PolygonIcon,
@@ -17,6 +16,7 @@ import useSidebarStore from "@/app/store/sidebarStore";
 import useFeltStore, {
   FELT_INSET_PX,
   FELT_LEFT_PANEL_WIDTH_PX,
+  FELT_PROJECT_TITLE,
   FELT_TOPBAR_HEIGHT_PX,
 } from "./feltStore";
 import {
@@ -108,7 +108,7 @@ export function FeltLayersPanel() {
     >
       <div className="ax-layers-card">
         <div className="ax-layers-head">
-          <span className="ax-layers-project">Tree Cover loss (2025)</span>
+          <span className="ax-layers-project">{FELT_PROJECT_TITLE}</span>
           <button
             type="button"
             className="ax-layers-close"
@@ -152,7 +152,7 @@ export function FeltLayersPanel() {
           ) : (
             <div className="ax-tree-frame">
               <TreeGroup
-                icon={<FilesIcon size={14} />}
+                icon={<PolygonIcon size={14} />}
                 label="Areas"
                 open={areasOpen}
                 onToggle={() => setAreasOpen((v) => !v)}
