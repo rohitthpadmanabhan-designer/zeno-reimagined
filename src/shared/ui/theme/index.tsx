@@ -72,18 +72,18 @@ export const config = defineConfig({
       },
       colors: {
         primary: {
-          25: { value: "#F5F9FF" },
-          50: { value: "#EBF3FF" },
-          100: { value: "#D6E7FF" },
-          200: { value: "#ADCEFF" },
-          300: { value: "#78AEFF" },
-          400: { value: "#3B8BFF" },
-          500: { value: "#0066FF" },
-          600: { value: "#005BE5" },
-          700: { value: "#0054D6" },
-          800: { value: "#0042AB" },
-          900: { value: "#003080" },
-          950: { value: "#001C4D" },
+          25: { value: "#F2F6E1" },
+          50: { value: "#E5EACD" },
+          100: { value: "#E5EACD" },
+          200: { value: "#D1E043" },
+          300: { value: "#B2C248" },
+          400: { value: "#9CA25A" },
+          500: { value: "#788C15" },
+          600: { value: "#5B6F00" },
+          700: { value: "#434625" },
+          800: { value: "#313225" },
+          900: { value: "#242E05" },
+          950: { value: "#1A2104" },
         },
         neutral: {
           50: { value: "#FFFFFF" },
@@ -255,7 +255,7 @@ export const config = defineConfig({
             },
           },
           link: {
-            value: { _light: "#0054D6", _dark: "#9EC3FF" },
+            value: { _light: "#788C15", _dark: "#B2C248" },
           },
         },
         // The colour of the unread / needs-attention dots (What's new, an
@@ -322,14 +322,14 @@ export const config = defineConfig({
           },
           fg: {
             value: {
-              _light: "#0054D6",
-              _dark: "#9EC3FF",
+              _light: "#788C15",
+              _dark: "#B2C248",
             },
           },
           subtle: {
             value: {
-              _light: "rgb(0 102 255 / 0.1)",
-              _dark: "rgb(92 157 255 / 0.16)",
+              _light: "rgb(120 140 21 / 0.12)",
+              _dark: "rgb(120 140 21 / 0.22)",
             },
           },
           muted: {
@@ -346,8 +346,8 @@ export const config = defineConfig({
           },
           solid: {
             value: {
-              _light: "#0066FF",
-              _dark: "#0066FF",
+              _light: "#788C15",
+              _dark: "#788C15",
             },
           },
           focusRing: {
