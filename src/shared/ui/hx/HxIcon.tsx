@@ -31,6 +31,7 @@ export type HxIconName =
   | "pin"
   | "globe"
   | "calendar"
+  | "file-text"
   | "link"
   | "error"
   | "warning"
@@ -109,6 +110,12 @@ const ICON_PATHS: Record<HxIconName, string[]> = {
     "M8 3v4",
     "M16 3v4",
     "M3 10h18",
+  ],
+  "file-text": [
+    "M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5z",
+    "M14 3v5h5",
+    "M9 13h6",
+    "M9 17h4",
   ],
   link: [
     "M10 13a4.5 4.5 0 0 0 6.4.4l2.5-2.5a4.5 4.5 0 0 0-6.4-6.4L11 6",

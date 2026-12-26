@@ -226,3 +226,121 @@
   line-height: var(--leading-caption);
   color: var(--muted-foreground);
 }
+
+.hx-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  gap: 4px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  line-height: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hx-badge--neutral {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.hx-badge--accent {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.hx-badge--success {
+  background: var(--success-surface);
+  color: var(--success);
+}
+
+.hx-badge--warning {
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+
+.hx-badge--error {
+  background: var(--destructive-surface);
+  color: var(--destructive);
+}
+
+.hx-token {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hx-token--sm {
+  height: 22px;
+  padding: 0 6px;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.hx-token--md {
+  height: 26px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.hx-token--lg {
+  height: 30px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.hx-token--neutral {
+  background: var(--secondary);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.hx-token--accent {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: color-mix(in srgb, var(--accent-foreground) 22%, transparent);
+}
+
+.hx-token--success {
+  background: var(--success-surface);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+.hx-token--warning {
+  background: var(--warning-surface);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+.hx-token--error {
+  background: var(--destructive-surface);
+  color: var(--destructive);
+  border-color: color-mix(in srgb, var(--destructive) 22%, transparent);
+}
+
+.hx-token.is-disabled {
+  opacity: 0.45;
+}
+
+.hx-token__remove {
+  display: inline-flex;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
