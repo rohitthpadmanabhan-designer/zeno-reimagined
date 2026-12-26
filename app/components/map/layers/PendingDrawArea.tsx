@@ -2,6 +2,7 @@ import { Source, Layer as MapLayer } from "react-map-gl/maplibre";
 import useMapStore from "@/app/store/mapStore";
 import { createBboxPolygon } from "@/src/shared/lib/bbox/bbox-utils";
 import { BasemapTheme } from "../BasemapSelector";
+import { aoiBoundaryColors } from "./aoiStyle";
 
 interface PendingDrawAreaProps {
   basemapTheme: BasemapTheme;
@@ -19,10 +20,7 @@ function PendingDrawArea({ basemapTheme }: PendingDrawAreaProps) {
 
   if (!pendingDrawnArea) return null;
 
-  // On dark basemaps boundaries use white lines + blue casing for contrast; on
-  // light basemaps the colours are inverted (same rules as GeoJsonLayers).
-  const casingColor = basemapTheme === "dark" ? "#172B7A" : "#FFFFFF";
-  const mainLineColor = basemapTheme === "dark" ? "#FFFFFF" : "#172B7A";
+  const { casingColor, mainLineColor } = aoiBoundaryColors(basemapTheme);
 
   const bboxPolygon = createBboxPolygon(pendingDrawnArea.bbox);
 

@@ -238,22 +238,16 @@ export function FeltInspectorPanel() {
                 </Switch.Root>
               </InspectorRow>
               <InspectorRow label="Display">
-                <span className="ax-inspector-value">
-                  Standard
-                  <CaretDownIcon
-                    size={11}
-                    color="var(--gui-subtle)"
-                    style={{ marginLeft: 4, verticalAlign: "-1px" }}
-                  />
-                </span>
+                <SelectPill label="Standard" />
               </InspectorRow>
               <InspectorRow label="Caption">
                 <Input
                   size="xs"
-                  h="28px"
+                  h="32px"
                   w="full"
-                  borderRadius="7px"
+                  borderRadius="8px"
                   borderColor="var(--gui-line-strong)"
+                  bg="var(--gui-fill)"
                   fontSize="12px"
                   placeholder="Add a caption…"
                   value={caption}
@@ -265,13 +259,13 @@ export function FeltInspectorPanel() {
             <section className="ax-inspector-section">
               <h3 className="ax-inspector-section-title">Interaction</h3>
               <InspectorRow label="Show">
-                <span className="ax-inspector-value">On click</span>
+                <SelectPill label="On click" />
               </InspectorRow>
               <InspectorRow label="Type">
-                <span className="ax-inspector-value">Popup</span>
+                <SelectPill label="Popup" />
               </InspectorRow>
               <InspectorRow label="Contents">
-                <span className="ax-inspector-value">Table</span>
+                <SelectPill label="Table" />
               </InspectorRow>
             </section>
 
@@ -281,9 +275,10 @@ export function FeltInspectorPanel() {
                 <div className="ax-inspector-years">
                   <Input
                     size="xs"
-                    h="28px"
-                    borderRadius="7px"
+                    h="32px"
+                    borderRadius="8px"
                     borderColor="var(--gui-line-strong)"
+                    bg="var(--gui-fill)"
                     fontSize="12px"
                     fontFamily="mono"
                     defaultValue={startYear}
@@ -292,9 +287,10 @@ export function FeltInspectorPanel() {
                   <span className="ax-inspector-years-sep">–</span>
                   <Input
                     size="xs"
-                    h="28px"
-                    borderRadius="7px"
+                    h="32px"
+                    borderRadius="8px"
                     borderColor="var(--gui-line-strong)"
+                    bg="var(--gui-fill)"
                     fontSize="12px"
                     fontFamily="mono"
                     defaultValue={endYear}

@@ -7,6 +7,8 @@ import {
   ChartLineIcon,
   ChatCircleIcon,
   CompassIcon,
+  FileTextIcon,
+  MapTrifoldIcon,
   GearSixIcon,
   HouseIcon,
   LifebuoyIcon,
@@ -247,8 +249,12 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           </Portal>
         </Menu.Root>
 
-        <span className="ax-topbar-divider" aria-hidden="true" />
+        <nav className="ax-topbar-crumb" aria-label="Project">
+          <span className="ax-topbar-crumb-label">Draft</span>
+        </nav>
+      </div>
 
+      <div className="ax-topbar-center">
         <nav className="ax-topbar-nav" aria-label="Primary">
           <Link
             href={mapTabHref(currentThreadId)}
@@ -257,6 +263,7 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
               onMap ? "ax-topbar-nav-link is-active" : "ax-topbar-nav-link"
             }
           >
+            <MapTrifoldIcon size={15} weight={onMap ? "fill" : "regular"} />
             Map
           </Link>
           <Link
@@ -268,6 +275,10 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
                 : "ax-topbar-nav-link"
             }
           >
+            <ChartLineIcon
+              size={15}
+              weight={onDashboards ? "fill" : "regular"}
+            />
             Dashboards
           </Link>
           <a
@@ -276,22 +287,14 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
             rel="noopener noreferrer"
             className="ax-topbar-nav-link"
           >
+            <FileTextIcon size={15} />
             Docs
-            <ArrowUpRightIcon size={11} style={{ opacity: 0.6 }} />
           </a>
         </nav>
+      </div>
 
-        <span className="ax-topbar-divider" aria-hidden="true" />
-
-        <button
-          type="button"
-          className="ax-topbar-secondary-btn"
-          aria-label="New Project"
-          onClick={startNewConversation}
-        >
-          <PlusIcon size={14} weight="bold" />
-          New Project
-        </button>
+      {/* Right: Account avatar, primary Share CTA, workspace icon actions */}
+      <div className="ax-topbar-right">
         <button
           type="button"
           className="ax-topbar-icon-btn"
@@ -300,12 +303,6 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
         >
           <MagnifyingGlassIcon size={16} />
         </button>
-      </div>
-
-      <div className="ax-topbar-center" aria-hidden="true" />
-
-      {/* Right: Account avatar, primary Share CTA, workspace icon actions */}
-      <div className="ax-topbar-right">
         {isAuthenticated ? (
           <Menu.Root positioning={{ placement: "bottom-end" }}>
             <Menu.Trigger asChild>

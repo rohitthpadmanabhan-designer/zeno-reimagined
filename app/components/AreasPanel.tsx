@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
+import { Box, Flex, Stack } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PolygonIcon, XIcon } from "@phosphor-icons/react";
 
@@ -23,6 +23,7 @@ import { PanelEmpty, PanelPills } from "@/src/shared/ui/panel-list/PanelList";
 import { PanelSearchInput } from "@/src/shared/ui/PanelSearchInput";
 import { BOUNDARIES_TAB_LABEL } from "@/src/shared/config/ui-labels";
 import { UserAoisBoundary } from "./UserAoisBoundary";
+import "./catalog-panel.css";
 
 /** Matches CatalogPanel compact/full-size enter & exit (slide from the left). */
 const areasPanelSlideTransition = {
@@ -195,48 +196,19 @@ function AreasPanelBody({
 
 function AreasPanelHeader({ onClose }: { onClose: () => void }) {
   return (
-    <Flex
-      position="relative"
-      zIndex={10}
-      flexShrink={0}
-      h="40px"
-      py="4px"
-      px={3}
-      justifyContent="space-between"
-      alignItems="center"
-      borderBottom="1px solid"
-      borderColor="border.emphasized"
-      overflow="hidden"
-      minW={0}
-    >
-      <Flex alignItems="center" gap="8px" minW={0} flex="1" overflow="hidden">
+    <div className="ax-catalog-head">
+      <div className="ax-catalog-title">
         <PolygonIcon size={16} color="var(--gui-primary)" />
-        <Text
-          fontSize="10px"
-          fontWeight="400"
-          fontFamily="mono"
-          lineHeight="16px"
-          letterSpacing="0.03em"
-          textTransform="uppercase"
-          color="fg.muted"
-          m={0}
-        >
-          Areas
-        </Text>
-      </Flex>
-      <IconButton
+        <h2 className="ax-catalog-title-text">Areas</h2>
+      </div>
+      <button
+        type="button"
+        className="ax-catalog-close"
         aria-label="Close areas panel"
-        variant="ghost"
-        size="2xs"
-        p={0}
-        minW="16px"
-        h="16px"
-        w="16px"
-        color="fg.muted"
         onClick={onClose}
       >
-        <XIcon size={12} />
-      </IconButton>
-    </Flex>
+        <XIcon size={16} />
+      </button>
+    </div>
   );
 }

@@ -9,7 +9,7 @@ import {
 } from "@/src/entities/map";
 
 export const selectAreaFillPaint: FillLayerSpecification["paint"] = {
-  "fill-color": "#172B7A",
+  "fill-color": "#FFFFFF",
   "fill-opacity": [
     "case",
     ["boolean", ["feature-state", "hover"], false],
@@ -21,7 +21,7 @@ export const selectAreaFillPaint: FillLayerSpecification["paint"] = {
 };
 
 export const selectAreaLinePaint: LineLayerSpecification["paint"] = {
-  "line-color": "#BBC5EB",
+  "line-color": "#FFFFFF",
   "line-width": 2,
 };
 

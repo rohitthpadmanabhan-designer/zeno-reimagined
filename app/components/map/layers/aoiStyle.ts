@@ -10,16 +10,13 @@ type LinePaint = NonNullable<LineLayerSpecification["paint"]>;
  * line, both with zoom-interpolated widths.
  */
 
-// On dark basemaps (dark, satellite) boundaries use white lines + blue casing
-// to maximise contrast. On light basemaps the colours are inverted.
+// Selected AOIs use a white stroke so they stay visible on magenta
+// overlays; a dark casing keeps the edge readable on light land.
 export function aoiBoundaryColors(
-  basemapTheme: BasemapTheme,
-  isMultiArea = false
+  _basemapTheme: BasemapTheme,
+  _isMultiArea = false
 ) {
-  const casingColor = basemapTheme === "dark" ? "#172B7A" : "#FFFFFF";
-  const mainLineColor =
-    basemapTheme === "dark" ? "#FFFFFF" : isMultiArea ? "#8EA4E8" : "#172B7A";
-  return { casingColor, mainLineColor };
+  return { casingColor: "#25261C", mainLineColor: "#FFFFFF" };
 }
 
 export function aoiCasingPaint(color: string, opacity = 1): LinePaint {

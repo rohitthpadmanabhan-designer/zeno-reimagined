@@ -43,7 +43,6 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  max-width: 360px;
 }
 
 .ax-topbar-right {
@@ -161,6 +160,22 @@
   color: var(--gui-fg);
 }
 
+.ax-topbar-crumb {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-left: 2px;
+  padding: 0 6px;
+  color: var(--gui-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ax-topbar-crumb-label {
+  color: var(--gui-fg);
+}
+
 html.dark .ax-topbar-logo,
 html.dark .ax-topbar-wordmark,
 .dark .ax-topbar-logo,
@@ -172,17 +187,17 @@ html.dark .ax-topbar-wordmark,
 .ax-topbar-nav {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .ax-topbar-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -209,8 +224,8 @@ html.dark .ax-topbar-wordmark,
 }
 
 .ax-topbar-nav-link.is-active {
-  background-color: var(--gui-secondary, var(--gui-fill));
-  color: var(--gui-secondary-fg, var(--gui-fg));
+  background-color: color-mix(in srgb, var(--gui-primary) 18%, var(--gui-raised));
+  color: var(--gui-primary);
   font-weight: 600;
 }
 
