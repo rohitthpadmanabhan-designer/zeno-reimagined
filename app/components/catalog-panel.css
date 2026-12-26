@@ -1,0 +1,154 @@
+/* Data catalog — floating overlay aligned with HorizonX layers chrome. */
+
+.ax-catalog-panel {
+  font-family: var(
+    --font-sans,
+    "Geist Variable",
+    Geist,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif
+  );
+}
+
+.ax-catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--gui-line);
+}
+
+.ax-catalog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ax-catalog-title-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 20px;
+  color: var(--gui-fg);
+}
+
+.ax-catalog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gui-muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ax-catalog-close:hover {
+    color: var(--gui-fg);
+    background: var(--gui-hover);
+  }
+}
+
+.ax-catalog-close:focus-visible {
+  outline: 2px solid var(--gui-primary);
+  outline-offset: 2px;
+}
+
+.ax-catalog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  padding: 14px 14px 20px;
+  overflow: hidden;
+}
+
+.ax-catalog-panel [data-scope="input"] input,
+.ax-catalog-panel input[type="text"] {
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: var(--gui-fill) !important;
+  border-color: transparent !important;
+  font-size: 13px !important;
+}
+
+.ax-catalog-panel [data-scope="input"] input:focus-visible,
+.ax-catalog-panel input[type="text"]:focus-visible {
+  border-color: var(--gui-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gui-primary) 22%, transparent);
+}
+
+.ax-catalog-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ax-catalog-pills [aria-pressed] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+.ax-catalog-pills [aria-pressed="false"] {
+  background: var(--gui-fill) !important;
+  color: var(--gui-fg) !important;
+  border-color: transparent !important;
+}
+
+.ax-catalog-pills [aria-pressed="true"] {
+  background: var(--gui-primary) !important;
+  color: var(--gui-on-primary, #fcfcf8) !important;
+  border-color: var(--gui-primary) !important;
+}
+
+.ax-catalog-section-label {
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--gui-muted) !important;
+}
+
+.ax-catalog-panel .ax-entity-card {
+  padding: 8px !important;
+  border-radius: 12px !important;
+  border-color: var(--gui-line) !important;
+  background: var(--gui-raised) !important;
+}
+
+.ax-catalog-panel .ax-entity-card[data-selected="true"] {
+  background: color-mix(
+    in srgb,
+    var(--gui-primary) 12%,
+    var(--gui-raised)
+  ) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--gui-primary) 45%,
+    var(--gui-line)
+  ) !important;
+  box-shadow: inset 3px 0 0 var(--gui-primary) !important;
+}
+
+.ax-catalog-panel section > p:first-child {
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+}
