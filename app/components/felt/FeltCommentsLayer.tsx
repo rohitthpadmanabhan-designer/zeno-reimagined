@@ -27,6 +27,24 @@ function initials(name: string): string {
   return part.slice(0, 1).toUpperCase() || "Y";
 }
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return target.isContentEditable;
+}
+
+function beginCommentMode() {
+  const felt = useFeltStore.getState();
+  if (felt.rightPanel !== "comments") {
+    felt.toggleComments();
+    return;
+  }
+  const comments = useCommentStore.getState();
+  comments.cancelDraft();
+  comments.setPlacing(true);
+}
+
 function relativeTime(ts: number): string {
   const delta = Date.now() - ts;
   const min = Math.round(delta / 60_000);
@@ -333,27 +351,38 @@ export function FeltCommentsLayer() {
     const canvas = map.getCanvas();
     const prev = canvas.style.cursor;
     canvas.style.cursor = "crosshair";
-    const onClick = (e: {
-      lngLat: { lng: number; lat: number };
-      originalEvent: MouseEvent;
-    }) => {
-      const target = e.originalEvent.target;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target;
       if (
         target instanceof Element &&
         target.closest(
-          ".ax-comment-marker, .ax-comment-pin, .ax-comment-composer, .ax-comment-popover, .ax-comment-anchor"
+          ".ax-comment-marker, .ax-comment-pin, .ax-comment-composer, .ax-comment-popover, .ax-comment-anchor, .ax-aoi-place, .ax-composer, .ax-topbar, .ax-comments-col, .ax-canvas-tools"
         )
       ) {
         return;
       }
-      e.originalEvent.preventDefault();
-      e.originalEvent.stopPropagation();
-      startDraft({ lng: e.lngLat.lng, lat: e.lngLat.lat });
+      const rect = canvas.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return;
+      }
+      const lngLat = map.unproject([
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+      ]);
+      e.preventDefault();
+      e.stopPropagation();
+      startDraft({ lng: lngLat.lng, lat: lngLat.lat });
     };
-    map.on("click", onClick);
+    const container = map.getContainer();
+    container.addEventListener("click", onClick, true);
     return () => {
       canvas.style.cursor = prev;
-      map.off("click", onClick);
+      container.removeEventListener("click", onClick, true);
     };
   }, [mapRef, placing, draftLngLat, startDraft]);
 
@@ -372,6 +401,13 @@ export function FeltCommentsLayer() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "c" || e.key === "C") {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (isTypingTarget(e.target)) return;
+        e.preventDefault();
+        beginCommentMode();
+        return;
+      }
       if (e.key !== "Escape") return;
       const state = useCommentStore.getState();
       if (state.draftLngLat) {

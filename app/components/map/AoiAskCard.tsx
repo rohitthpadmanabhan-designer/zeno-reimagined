@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { ArrowUpIcon, MapPinIcon, StopIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon, StopIcon } from "@phosphor-icons/react";
 
 import useChatStore from "@/app/store/chatStore";
 import { usePromptQuota } from "@/app/hooks/usePromptQuota";
@@ -138,12 +138,6 @@ export function AoiAskCard({ areaName }: { areaName: string }) {
       onMouseDown={stopMap}
       onClick={stopMap}
     >
-      <div className="ax-composer-chips">
-        <span className="ax-composer-chip">
-          <MapPinIcon size={12} weight="fill" aria-hidden />
-          <span className="ax-composer-chip-label">{areaName}</span>
-        </span>
-      </div>
       <textarea
         ref={inputRef}
         className="ax-composer-input"

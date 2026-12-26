@@ -255,7 +255,6 @@ function GeoJsonLayerGroup({
               and the analysis actions take one area. */}
           <Flex direction="column" align="flex-start" gap="8px">
             <div className="ax-aoi-place">
-              <span className="ax-aoi-place-thumb" aria-hidden />
               <span className="ax-aoi-place-name">
                 <PolygonIcon size={14} weight="bold" />
                 <span className="ax-aoi-place-title">{displayName}</span>

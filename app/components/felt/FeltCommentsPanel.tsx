@@ -143,7 +143,7 @@ export function FeltCommentsPanel() {
                 ? "Click the map to drop a pin."
                 : listFilter === "resolved"
                   ? "No resolved comments."
-                  : "No comments yet."}
+                  : "No comments yet. Press C, then click the map."}
             </p>
             <span>Share the map link to show comments to someone else.</span>
           </div>
@@ -210,7 +210,9 @@ export function FeltCommentsPanel() {
 
         <div className="ax-comments-hint">
           <ChatCircleIcon size={14} weight="bold" />
-          {placing ? "Click map to comment" : "Share link to show comments"}
+          {placing
+            ? "C · click the map to comment"
+            : "C to comment · share the link to show them"}
         </div>
       </div>
     </aside>

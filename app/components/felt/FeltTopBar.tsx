@@ -33,6 +33,7 @@ import useFeltStore from "./feltStore";
 import useCommentStore from "./commentStore";
 import { commentsShareHref } from "./comments-share";
 import { HorizonMark } from "./HorizonMark";
+import { Tooltip } from "@/src/shared/ui/tooltip";
 import "./felt-topbar.css";
 
 interface FeltTopBarProps {
@@ -302,25 +303,33 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           <SquaresFourIcon size={16} />
         </button>
 
-        <button
-          type="button"
-          className={
-            rightPanel === "comments"
-              ? "ax-topbar-icon-btn is-active"
-              : "ax-topbar-icon-btn"
-          }
-          aria-label="Comments"
-          aria-pressed={rightPanel === "comments"}
-          onClick={toggleComments}
+        <Tooltip
+          content="Comments (C)"
+          openDelay={400}
+          positioning={{ placement: "bottom" }}
+          showArrow
         >
-          <ChatCircleIcon
-            size={16}
-            weight={rightPanel === "comments" ? "fill" : "regular"}
-          />
-          {openCommentCount > 0 ? (
-            <span className="ax-topbar-badge">{openCommentCount}</span>
-          ) : null}
-        </button>
+          <button
+            type="button"
+            className={
+              rightPanel === "comments"
+                ? "ax-topbar-icon-btn is-active"
+                : "ax-topbar-icon-btn"
+            }
+            aria-label="Comments"
+            aria-keyshortcuts="c"
+            aria-pressed={rightPanel === "comments"}
+            onClick={toggleComments}
+          >
+            <ChatCircleIcon
+              size={16}
+              weight={rightPanel === "comments" ? "fill" : "regular"}
+            />
+            {openCommentCount > 0 ? (
+              <span className="ax-topbar-badge">{openCommentCount}</span>
+            ) : null}
+          </button>
+        </Tooltip>
       </div>
     </header>
   );
