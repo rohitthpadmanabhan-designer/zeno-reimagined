@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useClipboard } from "@chakra-ui/react";
 import { Marker } from "react-map-gl/maplibre";
 import {
