@@ -31,6 +31,11 @@
   color: var(--gui-subtle);
 }
 
+.maplibregl-marker:has(.ax-comment-marker) {
+  z-index: 5 !important;
+  pointer-events: auto !important;
+}
+
 .ax-comment-marker {
   display: flex;
   align-items: flex-end;
@@ -482,30 +487,90 @@ html.dark .ax-comments,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 24px 20px;
+  padding: 32px 20px 40px;
   text-align: center;
   color: var(--gui-subtle);
 }
 
+.ax-comments-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: var(--gui-fill);
+  color: var(--gui-muted);
+}
+
 .ax-comments-empty p {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--gui-fg);
 }
 
-.ax-comments-empty span {
-  max-width: 16em;
+.ax-comments-empty > span {
+  max-width: 18em;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 18px;
+  color: var(--gui-subtle);
+}
+
+.ax-comments-empty-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary, #fcfcf8);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ax-comments-empty-cta:hover {
+  background: var(--gui-primary-hover);
+}
+
+.ax-comments-empty-cta kbd,
+.ax-comments-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--gui-on-primary, #fff) 28%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, #000 18%, transparent);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ax-comments-hint kbd {
+  border-color: var(--gui-line-strong);
+  background: var(--gui-fill);
+  color: var(--gui-fg);
 }
 
 .ax-comments-hint {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px 10px;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 8px 10px;
   flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--gui-fill);
   font-size: 12px;
   color: var(--gui-subtle);
 }

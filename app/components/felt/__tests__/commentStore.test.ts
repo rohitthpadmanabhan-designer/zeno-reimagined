@@ -9,6 +9,7 @@ afterEach(() => {
     threads: [],
     placing: false,
     draftLngLat: null,
+    draftBody: "",
     openThreadId: null,
     editingThreadId: null,
     lastResolvedId: null,
@@ -30,6 +31,7 @@ describe("commentStore", () => {
     expect(useCommentStore.getState().placing).toBe(false);
     expect(useCommentStore.getState().draftLngLat).toBeNull();
     expect(useCommentStore.getState().openThreadId).toBe(thread?.id);
+    expect(useCommentStore.getState().draftBody).toBe("");
   });
 
   it("ignores an empty body", () => {

@@ -66,11 +66,13 @@ interface CommentState {
   threads: MapCommentThread[];
   placing: boolean;
   draftLngLat: { lng: number; lat: number } | null;
+  draftBody: string;
   openThreadId: string | null;
   editingThreadId: string | null;
   listFilter: CommentListFilter;
   lastResolvedId: string | null;
   setPlacing: (placing: boolean) => void;
+  setDraftBody: (body: string) => void;
   startDraft: (lngLat: { lng: number; lat: number }) => void;
   cancelDraft: () => void;
   postThread: (author: string, body: string) => MapCommentThread | null;
@@ -90,6 +92,7 @@ const useCommentStore = create<CommentState>((set, get) => ({
   threads: loadThreads(),
   placing: false,
   draftLngLat: null,
+  draftBody: "",
   openThreadId: null,
   editingThreadId: null,
   listFilter: "open",
@@ -99,13 +102,15 @@ const useCommentStore = create<CommentState>((set, get) => ({
       placing,
       draftLngLat: placing ? get().draftLngLat : null,
     }),
+  setDraftBody: (draftBody) => set({ draftBody }),
   startDraft: (lngLat) =>
     set({
       draftLngLat: lngLat,
+      draftBody: "",
       placing: false,
       openThreadId: null,
     }),
-  cancelDraft: () => set({ draftLngLat: null }),
+  cancelDraft: () => set({ draftLngLat: null, draftBody: "" }),
   postThread: (author, body) => {
     const draft = get().draftLngLat;
     const trimmed = body.trim();
@@ -129,8 +134,8 @@ const useCommentStore = create<CommentState>((set, get) => ({
     set({
       threads,
       draftLngLat: null,
+      draftBody: "",
       openThreadId: thread.id,
-      // Stay out of place-mode so the submit click cannot drop another pin.
       placing: false,
     });
     return thread;

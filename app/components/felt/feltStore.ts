@@ -1,5 +1,13 @@
 import { create } from "zustand";
+import useSidebarStore from "@/app/store/sidebarStore";
 import useCommentStore from "./commentStore";
+
+function closeExplorationPanels() {
+  const sidebar = useSidebarStore.getState();
+  sidebar.setDataCatalogOpen(false);
+  sidebar.setAreasPanelOpen(false);
+  sidebar.setInsightsPanelOpen(false);
+}
 
 /** Which surface fills the right-hand panel of the map workspace. */
 export type FeltRightPanel = "inspector" | "assistant" | "comments" | null;
@@ -49,17 +57,22 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
   },
   openAssistant: () => {
     useCommentStore.getState().setPlacing(false);
+    closeExplorationPanels();
     set({ rightPanel: "assistant" });
   },
   toggleAssistant: () => {
     const next = get().rightPanel === "assistant" ? null : "assistant";
-    if (next === "assistant") useCommentStore.getState().setPlacing(false);
+    if (next === "assistant") {
+      useCommentStore.getState().setPlacing(false);
+      closeExplorationPanels();
+    }
     set({ rightPanel: next });
   },
   toggleComments: () => {
     const opening = get().rightPanel !== "comments";
     useCommentStore.getState().setPlacing(opening);
     if (!opening) useCommentStore.getState().cancelDraft();
+    if (opening) closeExplorationPanels();
     set({ rightPanel: opening ? "comments" : null });
   },
   closeRightPanel: () => {

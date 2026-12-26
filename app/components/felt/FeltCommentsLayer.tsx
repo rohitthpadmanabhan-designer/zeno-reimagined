@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useClipboard } from "@chakra-ui/react";
 import { Marker } from "react-map-gl/maplibre";
 import {
@@ -252,34 +252,46 @@ function DraftComposer() {
   const postThread = useCommentStore((s) => s.postThread);
   const cancelDraft = useCommentStore((s) => s.cancelDraft);
   const setPlacing = useCommentStore((s) => s.setPlacing);
-  const [body, setBody] = useState("");
+  const body = useCommentStore((s) => s.draftBody);
+  const setDraftBody = useCommentStore((s) => s.setDraftBody);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const stop = (e: Event) => {
+      e.stopPropagation();
+    };
+    el.addEventListener("pointerdown", stop, true);
+    el.addEventListener("mousedown", stop, true);
+    el.addEventListener("click", stop, true);
+    el.addEventListener("keydown", stop, true);
+    return () => {
+      el.removeEventListener("pointerdown", stop, true);
+      el.removeEventListener("mousedown", stop, true);
+      el.removeEventListener("click", stop, true);
+      el.removeEventListener("keydown", stop, true);
+    };
+  }, []);
+
   const submit = () => {
-    const thread = postThread(author, body);
-    if (!thread) return;
-    window.setTimeout(() => {
-      if (useFeltStore.getState().rightPanel === "comments") {
-        setPlacing(true);
-      }
-    }, 80);
+    postThread(author, body);
   };
 
   return (
     <form
+      ref={formRef}
       className="ax-comment-composer"
       onSubmit={(e) => {
         e.preventDefault();
-        e.stopPropagation();
+        e.nativeEvent.stopImmediatePropagation();
         submit();
       }}
-      onPointerDown={(e) => e.stopPropagation()}
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
     >
       <div className="ax-comment-composer-head">
         <span className="ax-comment-avatar" aria-hidden>
@@ -290,12 +302,11 @@ function DraftComposer() {
       <textarea
         ref={inputRef}
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => setDraftBody(e.target.value)}
         placeholder="Add a comment…"
         aria-label="New comment"
         rows={3}
         onKeyDown={(e) => {
-          e.stopPropagation();
           if (e.key === "Escape") {
             e.preventDefault();
             cancelDraft();
@@ -351,8 +362,8 @@ export function FeltCommentsLayer() {
     const canvas = map.getCanvas();
     const prev = canvas.style.cursor;
     canvas.style.cursor = "crosshair";
-    const onClick = (e: MouseEvent) => {
-      const target = e.target;
+    const onMapClick = (e: { lngLat: { lng: number; lat: number }; originalEvent: MouseEvent }) => {
+      const target = e.originalEvent.target;
       if (
         target instanceof Element &&
         target.closest(
@@ -361,28 +372,12 @@ export function FeltCommentsLayer() {
       ) {
         return;
       }
-      const rect = canvas.getBoundingClientRect();
-      if (
-        e.clientX < rect.left ||
-        e.clientX > rect.right ||
-        e.clientY < rect.top ||
-        e.clientY > rect.bottom
-      ) {
-        return;
-      }
-      const lngLat = map.unproject([
-        e.clientX - rect.left,
-        e.clientY - rect.top,
-      ]);
-      e.preventDefault();
-      e.stopPropagation();
-      startDraft({ lng: lngLat.lng, lat: lngLat.lat });
+      startDraft({ lng: e.lngLat.lng, lat: e.lngLat.lat });
     };
-    const container = map.getContainer();
-    container.addEventListener("click", onClick, true);
+    map.on("click", onMapClick);
     return () => {
       canvas.style.cursor = prev;
-      container.removeEventListener("click", onClick, true);
+      map.off("click", onMapClick);
     };
   }, [mapRef, placing, draftLngLat, startDraft]);
 

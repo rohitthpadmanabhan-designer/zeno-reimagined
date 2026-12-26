@@ -93,6 +93,9 @@ export function FeltCanvasToolbar() {
     toggleDataCatalog,
     toggleAreasPanel,
     toggleInsightsPanel,
+    setDataCatalogOpen,
+    setAreasPanelOpen,
+    setInsightsPanelOpen,
   } = useSidebarStore();
 
   const rightPanel = useFeltStore((s) => s.rightPanel);
@@ -119,24 +122,28 @@ export function FeltCanvasToolbar() {
   const settingsActive = false;
   const aiActive = rightPanel === "assistant";
 
-  function activateSelect() {
+  function dismissOthers(keep: CanvasToolId | "none") {
     if (isDrawingMode) cancelDrawing();
+    if (keep !== "select") clearSelectionMode();
+    if (keep !== "upload" && dialogVisible) toggleUploadAreaDialog();
+    if (keep !== "catalog" && dataCatalogOpen) setDataCatalogOpen(false);
+    if (keep !== "compare" && areasPanelOpen) setAreasPanelOpen(false);
+    if (keep !== "chart" && insightsPanelOpen) setInsightsPanelOpen(false);
+    if (keep !== "ai" && rightPanel) closeRightPanel();
+  }
+
+  function activateSelect() {
+    dismissOthers("select");
     clearSelectionMode();
-    if (dialogVisible) toggleUploadAreaDialog();
-    if (dataCatalogOpen) toggleDataCatalog();
-    if (areasPanelOpen) toggleAreasPanel();
-    if (insightsPanelOpen) toggleInsightsPanel();
-    if (rightPanel) closeRightPanel();
   }
 
   function activateCatalog() {
-    if (isDrawingMode) cancelDrawing();
-    clearSelectionMode();
+    dismissOthers("catalog");
     toggleDataCatalog();
   }
 
   function activateUpload(file?: File) {
-    if (isDrawingMode) cancelDrawing();
+    dismissOthers("upload");
     openUploadDialog(file);
   }
 
@@ -146,28 +153,26 @@ export function FeltCanvasToolbar() {
         e.preventDefault();
         if (e.shiftKey) return;
         if (isDrawingMode) cancelDrawing();
+        setDataCatalogOpen(false);
         openUploadDialog();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cancelDrawing, isDrawingMode, openUploadDialog]);
+  }, [cancelDrawing, isDrawingMode, openUploadDialog, setDataCatalogOpen]);
 
   function activateCompare() {
-    if (isDrawingMode) cancelDrawing();
-    clearSelectionMode();
+    dismissOthers("compare");
     toggleAreasPanel();
   }
 
   function activateChart() {
-    if (isDrawingMode) cancelDrawing();
-    clearSelectionMode();
+    dismissOthers("chart");
     toggleInsightsPanel();
   }
 
   function activateAi() {
-    if (isDrawingMode) cancelDrawing();
-    clearSelectionMode();
+    dismissOthers("ai");
     openAssistant();
   }
 

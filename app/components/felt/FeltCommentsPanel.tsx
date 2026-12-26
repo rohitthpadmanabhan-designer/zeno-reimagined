@@ -137,15 +137,33 @@ export function FeltCommentsPanel() {
 
         {visible.length === 0 ? (
           <div className="ax-comments-empty">
-            <ChatCircleIcon size={22} weight="duotone" aria-hidden />
+            <span className="ax-comments-empty-icon" aria-hidden>
+              <ChatCircleIcon size={22} weight="duotone" />
+            </span>
             <p>
               {placing
-                ? "Click the map to drop a pin."
+                ? "Click the map to drop a pin"
                 : listFilter === "resolved"
-                  ? "No resolved comments."
-                  : "No comments yet. Press C, then click the map."}
+                  ? "No resolved comments"
+                  : "No comments yet"}
             </p>
-            <span>Share the map link to show comments to someone else.</span>
+            <span>
+              {placing
+                ? "The pin stays on this map. Share the link so others can see it."
+                : listFilter === "resolved"
+                  ? "Resolved threads live here once you close them."
+                  : "Drop a pin on the map, then share the link to show it."}
+            </span>
+            {!placing && listFilter !== "resolved" ? (
+              <button
+                type="button"
+                className="ax-comments-empty-cta"
+                onClick={() => setPlacing(true)}
+              >
+                Comment on map
+                <kbd>C</kbd>
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="ax-comments-list">
@@ -208,12 +226,12 @@ export function FeltCommentsPanel() {
           </div>
         )}
 
-        <div className="ax-comments-hint">
-          <ChatCircleIcon size={14} weight="bold" />
-          {placing
-            ? "C · click the map to comment"
-            : "C to comment · share the link to show them"}
-        </div>
+        {threads.length > 0 ? (
+          <div className="ax-comments-hint">
+            <kbd>C</kbd>
+            <span>Add a comment on the map</span>
+          </div>
+        ) : null}
       </div>
     </aside>
   );
