@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -9,11 +8,7 @@ import { Legend } from "../Legend";
 import type { LegendBoundary } from "../useLegendHook";
 
 function renderLegend(boundary: LegendBoundary) {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <Legend layers={[]} boundary={boundary} />
-    </ChakraProvider>
-  );
+  render(<Legend layers={[]} boundary={boundary} />);
 }
 
 describe("Legend — boundary pill", () => {

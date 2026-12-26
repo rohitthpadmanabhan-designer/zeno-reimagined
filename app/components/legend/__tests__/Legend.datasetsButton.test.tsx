@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -17,11 +16,7 @@ const layer: LegendLayer = {
 };
 
 function renderLegend(headerAction?: ReactNode) {
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <Legend layers={[layer]} headerAction={headerAction} />
-    </ChakraProvider>
-  );
+  return render(<Legend layers={[layer]} headerAction={headerAction} />);
 }
 
 const datasetsButton = () => screen.queryByRole("button", { name: "Datasets" });

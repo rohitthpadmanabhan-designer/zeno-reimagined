@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -26,13 +25,11 @@ const NODES: FluxNode[] = [
 function renderTree() {
   const expanded = new Set(["all_land", "land_use", "soil"]);
   return render(
-    <ChakraProvider value={defaultSystem}>
-      <GhgFluxTreeChart
-        rows={visibleRows(NODES, expanded)}
-        measure="net"
-        onToggle={vi.fn()}
-      />
-    </ChakraProvider>
+    <GhgFluxTreeChart
+      rows={visibleRows(NODES, expanded)}
+      measure="net"
+      onToggle={vi.fn()}
+    />
   );
 }
 

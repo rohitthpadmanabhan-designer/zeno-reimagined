@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import type { ComponentProps } from "react";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -33,11 +32,7 @@ const payloadFor = (id: string) => [
 function renderContent(
   props: Partial<ComponentProps<typeof TreeTooltipContent>>
 ) {
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <TreeTooltipContent rows={rows} measure="gross" {...props} />
-    </ChakraProvider>
-  );
+  return render(<TreeTooltipContent rows={rows} measure="gross" {...props} />);
 }
 
 describe("TreeTooltipContent", () => {

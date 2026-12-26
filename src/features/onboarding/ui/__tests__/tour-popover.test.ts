@@ -1,10 +1,5 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  ChakraProvider,
-  defaultSystem,
-  type ChakraProviderProps,
-} from "@chakra-ui/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -38,13 +33,7 @@ const BASE: TourPopoverProps = {
 };
 
 const render = (over: Partial<TourPopoverProps>) =>
-  renderToStaticMarkup(
-    createElement(
-      ChakraProvider,
-      { value: defaultSystem } as ChakraProviderProps,
-      createElement(TourPopover, { ...BASE, ...over })
-    )
-  );
+  renderToStaticMarkup(createElement(TourPopover, { ...BASE, ...over }));
 
 describe("TourPopover: Minimize", () => {
   it("sits beside Close on a step that lights something", () => {

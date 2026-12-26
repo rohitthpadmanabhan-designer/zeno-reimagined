@@ -1,16 +1,11 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WelcomeConsent, type WelcomeConsentProps } from "../WelcomeConsent";
 
 function renderWelcome(props: Partial<WelcomeConsentProps> = {}) {
   const onContinue = vi.fn();
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <WelcomeConsent onContinue={onContinue} {...props} />
-    </ChakraProvider>
-  );
+  render(<WelcomeConsent onContinue={onContinue} {...props} />);
   return { onContinue };
 }
 

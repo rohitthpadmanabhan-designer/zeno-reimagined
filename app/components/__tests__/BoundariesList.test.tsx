@@ -6,7 +6,6 @@
  * is NOT an area selection — it must never touch `mapStore.layers`, which is
  * what `deriveContext` reads to build `ui_context`.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -61,11 +60,7 @@ const NAMES = [
 ];
 
 function renderList() {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <BoundariesList />
-    </ChakraProvider>
-  );
+  render(<BoundariesList />);
 }
 
 const card = (name: string) => screen.getByRole("button", { name });

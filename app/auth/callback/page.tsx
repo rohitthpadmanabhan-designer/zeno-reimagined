@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Center, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { setToken } from "@/src/shared/api/api-client";
 
 const REDIRECT_URL_KEY = "redirectUrl";
@@ -83,11 +83,11 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <Center h="100vh">
-      <VStack>
+    <div className="flex h-screen items-center justify-center">
+      <div className="flex flex-col items-center gap-2">
         <Spinner />
-        <Text>Authenticating, please wait...</Text>
-      </VStack>
-    </Center>
+        <p>Authenticating, please wait...</p>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
@@ -44,9 +43,7 @@ function renderThumbnail(
   return render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <UserAoiThumbnail userAoi={userAoi} />
-        </ChakraProvider>
+        <UserAoiThumbnail userAoi={userAoi} />
       </QueryClientProvider>
     </StrictMode>
   );

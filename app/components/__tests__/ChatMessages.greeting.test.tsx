@@ -3,7 +3,6 @@
  * Zeno's own text on a new conversation (the greeting and the sample
  * prompts) follows the UI language, and switches with it.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,18 +12,13 @@ vi.mock("@/src/shared/lib/router", async (importOriginal) => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 
-import system from "@/src/shared/ui/theme";
 import useChatStore from "@/app/store/chatStore";
 import { SAMPLE_PROMPT_KEYS } from "@/app/constants/sample-prompts";
 import { catalogs, i18n, type Locale } from "@/src/shared/lib/i18n";
 import ChatMessages from "../ChatMessages";
 
 function renderMessages() {
-  return render(
-    <ChakraProvider value={system}>
-      <ChatMessages />
-    </ChakraProvider>
-  );
+  return render(<ChatMessages />);
 }
 
 /** The sample prompts on screen, by their index in the prompt lists. */

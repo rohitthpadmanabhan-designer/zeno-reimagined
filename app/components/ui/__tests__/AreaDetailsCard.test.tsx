@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -8,11 +7,7 @@ import type { BoundaryFeatureDetails } from "@/app/utils/boundaryFeatureDetails"
 import { AreaDetailsCard } from "../AreaTooltip";
 
 function renderCard(details: BoundaryFeatureDetails) {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <AreaDetailsCard details={details} />
-    </ChakraProvider>
-  );
+  render(<AreaDetailsCard details={details} />);
 }
 
 const reserve: BoundaryFeatureDetails = {

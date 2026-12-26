@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,11 +12,7 @@ const dataset = {
 };
 
 function renderRow(props: Partial<DatasetRowProps> = {}) {
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <DatasetRow dataset={dataset} {...props} />
-    </ChakraProvider>
-  );
+  return render(<DatasetRow dataset={dataset} {...props} />);
 }
 
 describe("DatasetRow", () => {

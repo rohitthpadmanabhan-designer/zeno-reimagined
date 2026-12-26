@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider } from "@chakra-ui/react";
 import {
   act,
   fireEvent,
@@ -37,7 +36,6 @@ vi.mock("@/src/shared/lib/analytics/ortto", async (importOriginal) => ({
   submitOrttoProfile: vi.fn(),
 }));
 
-import system from "@/src/shared/ui/theme";
 import MessageBubble from "@/app/components/MessageBubble";
 import { apiFetch } from "@/src/shared/api/api-client";
 import { showApiError } from "@/src/shared/lib/notify/error-handler";
@@ -75,9 +73,7 @@ function renderBubble(id: string) {
   const message = useChatStore.getState().messages.find((m) => m.id === id)!;
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={system}>
-        <MessageBubble message={message} isLast />
-      </ChakraProvider>
+      <MessageBubble message={message} isLast />
     </QueryClientProvider>
   );
 }

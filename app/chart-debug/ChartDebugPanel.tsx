@@ -1,16 +1,13 @@
 import { useMemo, useState } from "react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
-  Box,
-  Container,
-  Flex,
-  Heading,
-  Text,
-  Separator,
-  Badge,
-  Button,
   Menu,
-  Portal,
-} from "@chakra-ui/react";
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { Separator } from "@/src/shared/ui/coss/separator";
 import { CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import WidgetMessage from "@/app/components/WidgetMessage";
 import type { InsightWidget, InsightGeneration } from "@/src/entities/insight";
@@ -1301,79 +1298,72 @@ function FixtureCard({ fixture, showSeparator, fullWidth }: FixtureCardProps) {
     : fixture.widget;
 
   return (
-    <Box>
-      <Flex align="baseline" gap={2} mb={1}>
-        <Heading size="sm" m={0}>
-          {fixture.label}
-        </Heading>
+    <div>
+      <div className="flex items-baseline gap-2 mb-1">
+        <h3 className="text-sm font-semibold m-0">{fixture.label}</h3>
         <Badge size="sm" variant="outline">
           {fixture.widget.type}
         </Badge>
-      </Flex>
-      <Text fontSize="xs" color="fg.muted" mb={2}>
-        {fixture.notes}
-      </Text>
+      </div>
+      <p className="text-xs text-muted-foreground mb-2">{fixture.notes}</p>
 
       {canPickDataset && (
-        <Flex align="center" gap={2} mb={3}>
-          <Menu.Root positioning={{ placement: "bottom-start" }}>
-            <Menu.Trigger asChild>
-              <Button size="xs" variant="outline" h={6} rounded="sm">
-                {datasetOverride ? (
-                  <>
-                    <Box
-                      w="10px"
-                      h="10px"
-                      rounded="full"
-                      bg={
+        <div className="flex items-center gap-2 mb-3">
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="h-6 rounded-sm"
+                />
+              }
+            >
+              {datasetOverride ? (
+                <>
+                  <span
+                    className="w-[10px] h-[10px] rounded-full inline-block"
+                    style={{
+                      backgroundColor:
                         DATASET_SERIES_COLORS[datasetOverride] ||
                         DATASET_DIVERGENT_COLORS[datasetOverride]?.positive ||
-                        "gray"
-                      }
-                    />
-                    {datasetOverride.length > 40
-                      ? `${datasetOverride.slice(0, 38)}…`
-                      : datasetOverride}
-                  </>
-                ) : (
-                  "Test dataset palette…"
-                )}
-                <CaretDownIcon size={12} />
-              </Button>
-            </Menu.Trigger>
-            <Portal>
-              <Menu.Positioner>
-                <Menu.Content maxH="260px" overflowY="auto" minW="240px">
-                  {options.map((opt) => (
-                    <Menu.Item
-                      key={opt.value}
-                      value={opt.value}
-                      onClick={() => setDatasetOverride(opt.value)}
-                    >
-                      <Box
-                        w="12px"
-                        h="12px"
-                        minW="12px"
-                        rounded="sm"
-                        bg={opt.swatch}
-                        border="1px solid"
-                        borderColor="border"
-                      />
-                      <Text fontSize="xs">{opt.label}</Text>
-                    </Menu.Item>
-                  ))}
-                </Menu.Content>
-              </Menu.Positioner>
-            </Portal>
-          </Menu.Root>
+                        "gray",
+                    }}
+                  />
+                  {datasetOverride.length > 40
+                    ? `${datasetOverride.slice(0, 38)}…`
+                    : datasetOverride}
+                </>
+              ) : (
+                "Test dataset palette…"
+              )}
+              <CaretDownIcon size={12} />
+            </MenuTrigger>
+            <MenuPopup
+              side="bottom"
+              align="start"
+              className="max-h-[260px] overflow-y-auto min-w-[240px]"
+            >
+              {options.map((opt) => (
+                <MenuItem
+                  key={opt.value}
+                  onClick={() => setDatasetOverride(opt.value)}
+                >
+                  <span
+                    className="w-3 h-3 min-w-3 rounded-sm border border-border inline-block"
+                    style={{ backgroundColor: opt.swatch }}
+                  />
+                  <span className="text-xs">{opt.label}</span>
+                </MenuItem>
+              ))}
+            </MenuPopup>
+          </Menu>
 
           {datasetOverride && (
             <Button
               size="xs"
               variant="ghost"
-              h={6}
-              px={1}
-              rounded="sm"
+              className="h-6 px-1 rounded-sm"
               onClick={() => setDatasetOverride(null)}
               aria-label="Clear dataset override"
             >
@@ -1381,12 +1371,12 @@ function FixtureCard({ fixture, showSeparator, fullWidth }: FixtureCardProps) {
               Clear
             </Button>
           )}
-        </Flex>
+        </div>
       )}
 
       <WidgetMessage widget={widget} fullWidth={fullWidth} />
-      {showSeparator && <Separator mt={8} />}
-    </Box>
+      {showSeparator && <Separator className="mt-8" />}
+    </div>
   );
 }
 
@@ -1435,29 +1425,29 @@ export default function ChartDebugPanel() {
   });
 
   return (
-    <Box bg="bg.subtle" minH="100vh" py={8}>
-      <Container maxW={fullWidth ? "1200px" : "592px"}>
-        <Flex align="center" gap={3} mb={2}>
-          <Heading size="lg" m={0}>
-            Chart Debug Panel
-          </Heading>
-          <Badge colorPalette="orange" variant="solid" fontSize="xs">
+    <div className="bg-muted/40 min-h-screen py-8">
+      <div
+        className="mx-auto px-4"
+        style={{ maxWidth: fullWidth ? "1200px" : "592px" }}
+      >
+        <div className="flex items-center gap-3 mb-2">
+          <h1 className="text-2xl font-semibold m-0">Chart Debug Panel</h1>
+          <Badge variant="warning" className="text-xs">
             DEBUG
           </Badge>
-        </Flex>
-        <Text fontSize="sm" color="fg.muted" mb={6}>
+        </div>
+        <p className="text-sm text-muted-foreground mb-6">
           Visual review of every chart type with representative dummy data. Only
           accessible when <code>NEXT_PUBLIC_ENABLE_DEBUG_TOOLS=true</code>.
-        </Text>
+        </p>
 
         {/* Filter bar */}
-        <Flex gap={2} mb={6} flexWrap="wrap">
+        <div className="flex gap-2 mb-6 flex-wrap">
           {categories.map((c) => (
             <Button
               key={c.key}
               size="xs"
-              variant={filter === c.key ? "solid" : "outline"}
-              colorPalette={filter === c.key ? "primary" : undefined}
+              variant={filter === c.key ? "default" : "outline"}
               onClick={() => setFilter(c.key)}
             >
               {c.label}
@@ -1465,190 +1455,154 @@ export default function ChartDebugPanel() {
           ))}
           <Button
             size="xs"
-            variant={fullWidth ? "solid" : "outline"}
-            colorPalette={fullWidth ? "primary" : undefined}
+            variant={fullWidth ? "default" : "outline"}
             onClick={() => setFullWidth((v) => !v)}
             aria-pressed={fullWidth}
             title="Render fixtures at the width of a full-width (two-column) dashboard card"
           >
             Full-width card
           </Button>
-        </Flex>
+        </div>
 
         {/* Color palette viewer */}
-        <Box mb={6}>
+        <div className="mb-6">
           <Button
             size="xs"
             variant="outline"
             onClick={() => setShowPalettes((v) => !v)}
-            mb={showPalettes ? 4 : 0}
+            className={showPalettes ? "mb-4" : "mb-0"}
           >
             {showPalettes ? "Hide color palettes" : "Show color palettes"}
           </Button>
 
           {showPalettes && (
-            <Flex direction="column" gap={6}>
+            <div className="flex flex-col gap-6">
               {Object.entries(CHART_COLOR_MAPPING).map(([key, entries]) => (
-                <Box key={key}>
-                  <Heading size="sm" mb={2} m={0}>
-                    {key}
-                  </Heading>
-                  <Flex direction="column" gap={1}>
+                <div key={key}>
+                  <h3 className="text-sm font-semibold mb-2 m-0">{key}</h3>
+                  <div className="flex flex-col gap-1">
                     {entries.map((entry) => (
-                      <Flex key={entry.value} align="center" gap={2}>
-                        <Box
-                          w="16px"
-                          h="16px"
-                          minW="16px"
-                          rounded="sm"
-                          bg={entry.color}
-                          border="1px solid"
-                          borderColor="border"
+                      <div
+                        key={entry.value}
+                        className="flex items-center gap-2"
+                      >
+                        <div
+                          className="w-4 h-4 min-w-4 rounded-sm border border-border"
+                          style={{ backgroundColor: entry.color }}
                         />
-                        <Text fontSize="xs" minW="200px">
+                        <span className="text-xs min-w-[200px]">
                           {entry.value}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted" fontFamily="mono">
+                        </span>
+                        <span className="text-xs text-muted-foreground font-mono">
                           {entry.color}
-                        </Text>
-                      </Flex>
+                        </span>
+                      </div>
                     ))}
-                  </Flex>
-                </Box>
+                  </div>
+                </div>
               ))}
 
               {/* Dataset series colors */}
-              <Box>
-                <Heading size="sm" mb={1} m={0}>
+              <div>
+                <h3 className="text-sm font-semibold mb-1 m-0">
                   Dataset series colors
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mb={2}>
+                </h3>
+                <p className="text-xs text-muted-foreground mb-2">
                   Single-series charts use a signature color per dataset from{" "}
                   <code>DATASET_SERIES_COLORS</code>
-                </Text>
-                <Flex direction="column" gap={1}>
+                </p>
+                <div className="flex flex-col gap-1">
                   {Object.entries(DATASET_SERIES_COLORS).map(([name, hex]) => (
-                    <Flex key={name} align="center" gap={2}>
-                      <Box
-                        w="16px"
-                        h="16px"
-                        minW="16px"
-                        rounded="sm"
-                        bg={hex}
-                        border="1px solid"
-                        borderColor="border"
+                    <div key={name} className="flex items-center gap-2">
+                      <div
+                        className="w-4 h-4 min-w-4 rounded-sm border border-border"
+                        style={{ backgroundColor: hex }}
                       />
-                      <Text fontSize="xs" minW="200px">
-                        {name}
-                      </Text>
-                      <Text fontSize="xs" color="fg.muted" fontFamily="mono">
+                      <span className="text-xs min-w-[200px]">{name}</span>
+                      <span className="text-xs text-muted-foreground font-mono">
                         {hex}
-                      </Text>
-                    </Flex>
+                      </span>
+                    </div>
                   ))}
-                </Flex>
-              </Box>
+                </div>
+              </div>
 
               {/* Dataset divergent colors */}
-              <Box>
-                <Heading size="sm" mb={1} m={0}>
+              <div>
+                <h3 className="text-sm font-semibold mb-1 m-0">
                   Dataset divergent colors
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mb={2}>
+                </h3>
+                <p className="text-xs text-muted-foreground mb-2">
                   Per-bar coloring based on value sign from{" "}
                   <code>DATASET_DIVERGENT_COLORS</code>
-                </Text>
-                <Flex direction="column" gap={2}>
+                </p>
+                <div className="flex flex-col gap-2">
                   {Object.entries(DATASET_DIVERGENT_COLORS).map(
                     ([name, colors]) => (
-                      <Box key={name}>
-                        <Text fontSize="xs" fontWeight="medium" mb={1}>
-                          {name}
-                        </Text>
-                        <Flex gap={4}>
-                          <Flex align="center" gap={2}>
-                            <Box
-                              w="16px"
-                              h="16px"
-                              minW="16px"
-                              rounded="sm"
-                              bg={colors.positive}
-                              border="1px solid"
-                              borderColor="border"
+                      <div key={name}>
+                        <p className="text-xs font-medium mb-1">{name}</p>
+                        <div className="flex gap-4">
+                          <div className="flex items-center gap-2">
+                            <div
+                              className="w-4 h-4 min-w-4 rounded-sm border border-border"
+                              style={{ backgroundColor: colors.positive }}
                             />
-                            <Text fontSize="xs" color="fg.muted">
+                            <span className="text-xs text-muted-foreground">
                               Positive (source)
-                            </Text>
-                            <Text
-                              fontSize="xs"
-                              color="fg.muted"
-                              fontFamily="mono"
-                            >
+                            </span>
+                            <span className="text-xs text-muted-foreground font-mono">
                               {colors.positive}
-                            </Text>
-                          </Flex>
-                          <Flex align="center" gap={2}>
-                            <Box
-                              w="16px"
-                              h="16px"
-                              minW="16px"
-                              rounded="sm"
-                              bg={colors.negative}
-                              border="1px solid"
-                              borderColor="border"
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div
+                              className="w-4 h-4 min-w-4 rounded-sm border border-border"
+                              style={{ backgroundColor: colors.negative }}
                             />
-                            <Text fontSize="xs" color="fg.muted">
+                            <span className="text-xs text-muted-foreground">
                               Negative (sink)
-                            </Text>
-                            <Text
-                              fontSize="xs"
-                              color="fg.muted"
-                              fontFamily="mono"
-                            >
+                            </span>
+                            <span className="text-xs text-muted-foreground font-mono">
                               {colors.negative}
-                            </Text>
-                          </Flex>
-                        </Flex>
-                      </Box>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
                     )
                   )}
-                </Flex>
-              </Box>
+                </div>
+              </div>
 
               {/* Default theme palette */}
-              <Box>
-                <Heading size="sm" mb={1} m={0}>
+              <div>
+                <h3 className="text-sm font-semibold mb-1 m-0">
                   Default theme palette
-                </Heading>
-                <Text fontSize="xs" color="fg.muted" mb={2}>
+                </h3>
+                <p className="text-xs text-muted-foreground mb-2">
                   Other datasets use the default palette from{" "}
                   <code>getChartColors()</code>
-                </Text>
-                <Flex gap={2} flexWrap="wrap">
+                </p>
+                <div className="flex gap-2 flex-wrap">
                   {getChartColors().map((hex, i) => (
-                    <Flex key={i} direction="column" align="center" gap={1}>
-                      <Box
-                        w="16px"
-                        h="16px"
-                        rounded="sm"
-                        bg={hex}
-                        border="1px solid"
-                        borderColor="border"
+                    <div key={i} className="flex flex-col items-center gap-1">
+                      <div
+                        className="w-4 h-4 rounded-sm border border-border"
+                        style={{ backgroundColor: hex }}
                       />
-                      <Text fontSize="2xs" color="fg.muted" fontFamily="mono">
+                      <span className="text-[10px] text-muted-foreground font-mono">
                         {hex}
-                      </Text>
-                    </Flex>
+                      </span>
+                    </div>
                   ))}
-                </Flex>
-              </Box>
+                </div>
+              </div>
 
               <Separator />
-            </Flex>
+            </div>
           )}
-        </Box>
+        </div>
 
-        <Flex direction="column" gap={8}>
+        <div className="flex flex-col gap-8">
           {filtered.map((fixture, idx) => (
             <FixtureCard
               key={idx}
@@ -1657,13 +1611,13 @@ export default function ChartDebugPanel() {
               fullWidth={fullWidth}
             />
           ))}
-        </Flex>
+        </div>
 
-        <Separator my={8} />
-        <Text fontSize="xs" color="fg.subtle" textAlign="center">
+        <Separator className="my-8" />
+        <p className="text-xs text-muted-foreground text-center">
           {FIXTURES.length} fixtures · showing {filtered.length}
-        </Text>
-      </Container>
-    </Box>
+        </p>
+      </div>
+    </div>
   );
 }

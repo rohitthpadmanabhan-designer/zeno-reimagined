@@ -3,7 +3,6 @@
  * An analysis card in a non-English locale (PZB-1800): the real workspace and
  * widget card, so a string left in English anywhere in the container fails.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -131,9 +130,7 @@ const generated: InsightWidget = {
 
 const wrap = (node: React.ReactNode) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ChakraProvider value={defaultSystem}>{node}</ChakraProvider>
-    </QueryClientProvider>
+    <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
   );
 
 const renderWorkspace = (...widgets: InsightWidget[]) => {

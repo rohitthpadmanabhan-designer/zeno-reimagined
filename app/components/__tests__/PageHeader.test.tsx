@@ -6,11 +6,9 @@
  * follows the route; state items (prompt meter, What's new) sit left of the
  * avatar.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useAuthStore from "@/app/store/authStore";
 import useSidebarStore from "@/app/store/sidebarStore";
 import { catalogs, i18n } from "@/src/shared/lib/i18n";
@@ -50,11 +48,7 @@ function renderHeader(
   props?: React.ComponentProps<typeof PageHeader>
 ) {
   router.pathname = pathname;
-  return render(
-    <ChakraProvider value={system}>
-      <PageHeader {...props} />
-    </ChakraProvider>
-  );
+  return render(<PageHeader {...props} />);
 }
 
 function precedes(a: Element, b: Element) {

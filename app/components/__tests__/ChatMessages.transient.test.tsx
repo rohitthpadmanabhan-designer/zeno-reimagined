@@ -4,7 +4,6 @@
  * conversation mustn't take "last" from the answer above it: the final part
  * of a narrated answer shows its copy/rating footer only because it is last.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +26,6 @@ vi.mock("@/src/shared/ui/toaster", () => ({
   Toaster: () => null,
 }));
 
-import system from "@/src/shared/ui/theme";
 import { queryClient } from "@/src/shared/api/query-client";
 import useChatStore from "@/app/store/chatStore";
 import {
@@ -50,9 +48,7 @@ function footerCount(container: HTMLElement): number {
 function renderMessages() {
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={system}>
-        <ChatMessages />
-      </ChakraProvider>
+      <ChatMessages />
     </QueryClientProvider>
   );
 }

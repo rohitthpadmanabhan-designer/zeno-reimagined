@@ -1,18 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
-  Box,
-  Button,
-  Code,
-  Flex,
-  Grid,
-  Heading,
   Menu,
-  Portal,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
 import { SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import {
   CompleteProfileMenuItem,
@@ -40,21 +36,20 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Flex gap={1.5} wrap="wrap">
+    <div className="flex gap-1.5 flex-wrap">
       {options.map(([id, label]) => (
         <Button
           key={id}
           size="xs"
-          rounded="full"
-          variant={id === value ? "solid" : "outline"}
-          colorPalette={id === value ? "primary" : undefined}
+          className="rounded-full"
+          variant={id === value ? "default" : "outline"}
           aria-pressed={id === value}
           onClick={() => onChange(id)}
         >
           {label}
         </Button>
       ))}
-    </Flex>
+    </div>
   );
 }
 
@@ -73,49 +68,29 @@ function ComponentSection({
   children: ReactNode;
 }) {
   return (
-    <Box
-      as="section"
+    <section
       id={id}
-      scrollMarginTop={DEBUG_NAV_OFFSET}
-      borderTopWidth="1px"
-      borderColor="border"
-      pt={6}
+      style={{ scrollMarginTop: DEBUG_NAV_OFFSET }}
+      className="border-t border-border pt-6"
     >
-      <Grid
-        templateColumns={{ base: "1fr", lg: "minmax(0, 320px) minmax(0, 1fr)" }}
-        gap={{ base: 4, lg: 10 }}
-      >
-        <Stack gap={3}>
-          <Heading as="h2" size="lg">
-            {title}
-          </Heading>
-          <Text
-            fontSize="xs"
-            fontWeight="semibold"
-            textTransform="uppercase"
-            letterSpacing="wider"
-            color="fg.muted"
-          >
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-4 lg:gap-10">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Triggers when
-          </Text>
-          <Box
-            as="ul"
-            pl={4}
-            fontSize="sm"
-            color="fg.muted"
-            listStyleType="disc"
-          >
+          </p>
+          <ul className="pl-4 text-sm text-muted-foreground list-disc">
             {rules.map((rule) => (
-              <Box as="li" key={rule} mb={1}>
+              <li key={rule} className="mb-1">
                 {rule}
-              </Box>
+              </li>
             ))}
-          </Box>
+          </ul>
           {controls}
-        </Stack>
-        <Box minW={0}>{children}</Box>
-      </Grid>
-    </Box>
+        </div>
+        <div className="min-w-0">{children}</div>
+      </div>
+    </section>
   );
 }
 
@@ -180,7 +155,7 @@ function ProfileCardSection() {
         "Save ends every ask. “Not now” removes the card.",
       ]}
       controls={
-        <Stack gap={2}>
+        <div className="flex flex-col gap-2">
           <Segmented
             value={personaId}
             options={Object.values(PERSONAS).map((p) => [p.id, p.label])}
@@ -189,30 +164,28 @@ function ProfileCardSection() {
               reset();
             }}
           />
-          <Text fontSize="xs" color="fg.muted">
-            {persona.summary}
-          </Text>
-        </Stack>
+          <p className="text-xs text-muted-foreground">{persona.summary}</p>
+        </div>
       }
     >
-      <Stack gap={3} maxW="420px">
+      <div className="flex flex-col gap-3 max-w-[420px]">
         {saved ? (
-          <Stack gap={2}>
-            <Text fontSize="sm" fontWeight="medium">
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">
               Saved. The PATCH /api/auth/profile body:
-            </Text>
-            <Code display="block" whiteSpace="pre" p={3} fontSize="xs">
+            </p>
+            <pre className="block whitespace-pre p-3 text-xs font-mono bg-muted rounded-md overflow-x-auto">
               {JSON.stringify(saved, null, 2)}
-            </Code>
+            </pre>
             <Button
               size="xs"
               variant="outline"
-              alignSelf="flex-start"
+              className="self-start"
               onClick={reset}
             >
               Show the card again
             </Button>
-          </Stack>
+          </div>
         ) : (
           <ProfilePromptCard
             key={`${personaId}-${version}`}
@@ -224,7 +197,7 @@ function ProfileCardSection() {
             onDismiss={reset}
           />
         )}
-      </Stack>
+      </div>
     </ComponentSection>
   );
 }
@@ -241,18 +214,16 @@ function BannerSection() {
         "“Add details” replaces it with the profile card. No banner for the email list.",
       ]}
     >
-      <Stack gap={6} maxW="420px">
+      <div className="flex flex-col gap-6 max-w-[420px]">
         <ProfileNudgeBanner
           onOpen={() => undefined}
           onDismiss={() => undefined}
         />
-        <Stack gap={2}>
-          <Text fontSize="sm" fontWeight="semibold">
-            Try the rules
-          </Text>
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">Try the rules</p>
           <AskRulesSimulator />
-        </Stack>
-      </Stack>
+        </div>
+      </div>
     </ComponentSection>
   );
 }
@@ -267,27 +238,29 @@ function AccountMenuSection() {
         "“Complete your profile” replaces User Profile, and goes to the same page (/dashboard).",
       ]}
     >
-      <Menu.Root positioning={{ placement: "bottom-start" }}>
-        <Menu.Trigger asChild>
-          <Button variant="outline" size="sm" gap={2} color="fg.muted">
-            <UserIcon size={16} />
-            maria@example.org
-            <ProfileIncompleteDot />
-          </Button>
-        </Menu.Trigger>
-        <Portal>
-          <Menu.Positioner>
-            <Menu.Content>
-              <CompleteProfileMenuItem onSelect={() => undefined} />
-              <Menu.Separator />
-              <Menu.Item value="logout" disabled color="fg.error">
-                <SignOutIcon />
-                Logout
-              </Menu.Item>
-            </Menu.Content>
-          </Menu.Positioner>
-        </Portal>
-      </Menu.Root>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 text-muted-foreground"
+            />
+          }
+        >
+          <UserIcon size={16} />
+          maria@example.org
+          <ProfileIncompleteDot />
+        </MenuTrigger>
+        <MenuPopup side="bottom" align="start">
+          <CompleteProfileMenuItem onSelect={() => undefined} />
+          <MenuSeparator />
+          <MenuItem disabled className="text-destructive">
+            <SignOutIcon />
+            Logout
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
     </ComponentSection>
   );
 }
@@ -298,21 +271,19 @@ function AccountMenuSection() {
  */
 export default function FrontDoorSections() {
   return (
-    <Stack gap={8}>
-      <Stack gap={2}>
-        <Heading as="h2" size="2xl">
-          Front door components
-        </Heading>
-        <Text color="fg.muted" maxW="70ch">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-2xl font-semibold">Front door components</h2>
+        <p className="text-muted-foreground max-w-[70ch]">
           Each piece of the lower-friction sign-up, live, with when it appears.
           Built from the front-door slice with mock options; no API calls,
           nothing is saved.
-        </Text>
-      </Stack>
+        </p>
+      </div>
       <TermsSection />
       <ProfileCardSection />
       <BannerSection />
       <AccountMenuSection />
-    </Stack>
+    </div>
   );
 }

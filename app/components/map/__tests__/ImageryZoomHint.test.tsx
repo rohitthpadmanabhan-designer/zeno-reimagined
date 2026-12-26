@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,11 +45,7 @@ function setMap({ widthPx, zoom = 5 }: { widthPx: number; zoom?: number }) {
 }
 
 function hintPlacement() {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <ImageryZoomHint />
-    </ChakraProvider>
-  );
+  render(<ImageryZoomHint />);
   const wrapper = screen.getByRole("status").parentElement as HTMLElement;
   return getComputedStyle(wrapper).position === "absolute"
     ? "beside legend"
@@ -95,11 +90,7 @@ describe("ImageryZoomHint", () => {
 
   it("is hidden once the map reaches the imagery's min zoom", () => {
     setMap({ widthPx: 1280, zoom: 10 });
-    render(
-      <ChakraProvider value={defaultSystem}>
-        <ImageryZoomHint />
-      </ChakraProvider>
-    );
+    render(<ImageryZoomHint />);
     expect(screen.queryByRole("status")).toBeNull();
   });
 });

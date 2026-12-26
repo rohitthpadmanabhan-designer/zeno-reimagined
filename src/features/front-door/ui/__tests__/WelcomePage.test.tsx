@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -72,9 +71,7 @@ function renderPage() {
   const client = new QueryClient();
   render(
     <QueryClientProvider client={client}>
-      <ChakraProvider value={defaultSystem}>
-        <WelcomePage />
-      </ChakraProvider>
+      <WelcomePage />
     </QueryClientProvider>
   );
 }

@@ -164,11 +164,11 @@
 - `745274c` — Checkpoint 6: Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & `app/components/`
 - `9e89804` — Checkpoint 7: `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
 - `3170321` — Checkpoint 8: `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics}/ui/*`
-- Checkpoint 9 — `src/features/dashboards/ui/*` & `src/features/dashboards/ui/__tests__/*`
+- `0550521` — Checkpoint 9: `src/features/dashboards/ui/*` & `src/features/dashboards/ui/__tests__/*`
+- Checkpoint 10 — Remaining `app/` routes (`dashboard`, `trace-analytics`, `evals`, `dashboards/[id]`, `auth/callback`, `chart-debug`, `onboarding-debug`, `UserAoisBoundary`), `app-modal.ts`, and all remaining `__tests__/` files
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate remaining Chakra/Ark consumers in `app/` and `src/` (excluding `app/components/providers/index.tsx` and `src/shared/ui/theme/`).
-2. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.
+1. Execute Step 14: remove `ChakraProvider` (`app/components/providers/index.tsx`), `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification (`format:check`, `lint`, `typecheck`, `test:arch`, `test`, `build`) and push `coss-migration`.

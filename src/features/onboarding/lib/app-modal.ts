@@ -6,13 +6,13 @@
  */
 
 /**
- * An open modal dialog. Chakra's Dialog and Drawer (zag) render their content
+ * An open modal dialog. Base UI's Dialog and Sheet render their content
  * with these three attributes; a closed one that stays mounted reads
- * `data-state="closed"`. The tour's own card is `aria-modal="false"`, and
+ * `data-closed` or unmounts. The tour's own card is `aria-modal="false"`, and
  * non-modal layers (popovers, menus, tooltips) set no `aria-modal="true"`.
  */
 export const APP_MODAL_SELECTOR =
-  '[role="dialog"][aria-modal="true"][data-state="open"]';
+  '[role="dialog"][aria-modal="true"][data-open]';
 
 /** Whether an app modal dialog is open under `root` (the document). */
 export function isAppModalOpen(

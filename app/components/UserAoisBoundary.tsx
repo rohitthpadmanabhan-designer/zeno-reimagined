@@ -1,6 +1,6 @@
 import { Component, Suspense, type ReactNode } from "react";
-import { Button, Stack, Text } from "@chakra-ui/react";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
+import { Button } from "@/src/shared/ui/coss/button";
 
 /**
  * Load the user's areas within one part of the page: `loading` while they
@@ -43,12 +43,12 @@ class LoadErrorBoundary extends Component<
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <Stack gap={2} align="flex-start" color="fg.muted" fontSize="sm">
-        <Text>Couldn&apos;t load your areas.</Text>
+      <div className="flex flex-col gap-2 items-start text-muted-foreground text-sm">
+        <p>Couldn&apos;t load your areas.</p>
         <Button size="xs" variant="outline" onClick={this.retry}>
           Retry
         </Button>
-      </Stack>
+      </div>
     );
   }
 }

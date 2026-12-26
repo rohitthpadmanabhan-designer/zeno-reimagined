@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,12 +23,10 @@ function renderBoundary() {
   });
   render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <p>Rest of the page</p>
-        <UserAoisBoundary loading={<p>Loading…</p>}>
-          <AreaCount />
-        </UserAoisBoundary>
-      </ChakraProvider>
+      <p>Rest of the page</p>
+      <UserAoisBoundary loading={<p>Loading…</p>}>
+        <AreaCount />
+      </UserAoisBoundary>
     </QueryClientProvider>
   );
 }

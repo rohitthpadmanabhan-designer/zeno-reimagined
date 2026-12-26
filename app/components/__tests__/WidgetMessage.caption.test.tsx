@@ -6,7 +6,6 @@
  * `datasetName` (the chat's guess from the map) and never when there are
  * several.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -48,12 +47,7 @@ const widget = (over: Partial<InsightWidget> = {}): InsightWidget => ({
 const renderCard = (
   w: InsightWidget,
   opts: { inWorkspace?: boolean; print?: boolean } = {}
-) =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <WidgetMessage widget={w} {...opts} />
-    </ChakraProvider>
-  );
+) => render(<WidgetMessage widget={w} {...opts} />);
 
 const caption = () => screen.getByText(/^(SOURCE|AI-ASSISTED)/);
 

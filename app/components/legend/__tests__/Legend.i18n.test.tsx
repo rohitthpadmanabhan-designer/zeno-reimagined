@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,7 +20,6 @@ import {
   i18n,
   type MessageKey,
 } from "@/src/shared/lib/i18n";
-import system from "@/src/shared/ui/theme";
 
 vi.mock("@/src/features/imagery/api/planet-status", () => ({
   fetchPlanetStatus: vi.fn(async () => "available"),
@@ -114,14 +112,12 @@ function legendLayers(): LegendEntry[] {
 
 function renderLegend(layers: LegendEntry[]) {
   return render(
-    <ChakraProvider value={system}>
-      <Legend
-        layers={layers}
-        aois={[{ layerId: "aoi-1", name: "Paracas National Reserve" }]}
-        onRemoveAoi={() => {}}
-        headerAction={<LegendDatasetsButton />}
-      />
-    </ChakraProvider>
+    <Legend
+      layers={layers}
+      aois={[{ layerId: "aoi-1", name: "Paracas National Reserve" }]}
+      onRemoveAoi={() => {}}
+      headerAction={<LegendDatasetsButton />}
+    />
   );
 }
 

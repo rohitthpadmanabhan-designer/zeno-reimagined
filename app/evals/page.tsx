@@ -1,4 +1,3 @@
-import { Center, Heading, Text, VStack } from "@chakra-ui/react";
 import SettingsShell from "@/app/components/SettingsShell";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
 import useAuthStore from "@/app/store/authStore";
@@ -14,15 +13,15 @@ export default function EvalsPage() {
   if (userType !== "superuser") {
     return (
       <SettingsShell activePath="/evals">
-        <Center minH="100%" px={4}>
-          <VStack gap={2} maxW="md" textAlign="center">
-            <Heading size="md">Superuser access required</Heading>
-            <Text color="fg.muted">
+        <div className="flex items-center justify-center min-h-full px-4">
+          <div className="flex flex-col items-center gap-2 max-w-md text-center">
+            <h2 className="text-lg font-semibold">Superuser access required</h2>
+            <p className="text-muted-foreground">
               You are signed in as {userEmail ?? "an unknown user"}, but the
               evals dashboard is only available to GNW superusers.
-            </Text>
-          </VStack>
-        </Center>
+            </p>
+          </div>
+        </div>
       </SettingsShell>
     );
   }

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { Feature } from "geojson";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,11 +67,7 @@ describe("MonitoredAreaCard", () => {
   it("centres on the area's geometry when it has no bbox", () => {
     const flyToGeoJson = vi.fn();
     useMapStore.setState({ flyToGeoJson });
-    render(
-      <ChakraProvider value={defaultSystem}>
-        <MonitoredAreaCard userAoi={farm} />
-      </ChakraProvider>
-    );
+    render(<MonitoredAreaCard userAoi={farm} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Center on map" }));
 
@@ -82,11 +77,7 @@ describe("MonitoredAreaCard", () => {
   // Deleting the area mid-add would let the add put it back on the map.
   it("hides its actions while the area is being added", async () => {
     useMapStore.setState({ layers: [], geoJsonRegistry: [] });
-    render(
-      <ChakraProvider value={defaultSystem}>
-        <MonitoredAreaCard userAoi={farm} />
-      </ChakraProvider>
-    );
+    render(<MonitoredAreaCard userAoi={farm} />);
     expect(screen.getByRole("button", { name: "Area actions" })).toBeTruthy();
 
     await act(async () => {

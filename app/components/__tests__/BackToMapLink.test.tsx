@@ -3,11 +3,9 @@
  * The settings pages' "Back to map": it returns to the live conversation
  * (keeping the chat and layers) and names it, rather than resetting /app.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useChatStore from "@/app/store/chatStore";
 
 vi.mock("@/src/shared/lib/router", async (importOriginal) => ({
@@ -28,11 +26,7 @@ vi.mock("@/app/hooks/useThreadsInfinite", () => ({
 import BackToMapLink from "../BackToMapLink";
 
 function renderLink() {
-  return render(
-    <ChakraProvider value={system}>
-      <BackToMapLink />
-    </ChakraProvider>
-  );
+  return render(<BackToMapLink />);
 }
 
 describe("BackToMapLink", () => {

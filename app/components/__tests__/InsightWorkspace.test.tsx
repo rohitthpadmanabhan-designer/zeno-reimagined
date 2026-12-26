@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,12 +32,7 @@ const chart = (insightId: string, position: number): InsightWidget => ({
   chartPosition: position,
 });
 
-const renderWorkspace = () =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <InsightWorkspace />
-    </ChakraProvider>
-  );
+const renderWorkspace = () => render(<InsightWorkspace />);
 
 describe("InsightWorkspace focus", () => {
   beforeEach(() => {

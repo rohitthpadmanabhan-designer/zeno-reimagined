@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,11 +20,7 @@ const nudges = () =>
 
 function renderNudge() {
   useChatStore.getState().upsertProfileAsk("profile-nudge");
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <ProfileNudgeMessage messageId={nudges()[0].id} />
-    </ChakraProvider>
-  );
+  return render(<ProfileNudgeMessage messageId={nudges()[0].id} />);
 }
 
 function signIn(hasProfile: boolean) {

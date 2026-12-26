@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,11 +33,7 @@ function conflict() {
 }
 
 function renderMenu() {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <ConversationAreaActionsMenu layer={brazil} />
-    </ChakraProvider>
-  );
+  render(<ConversationAreaActionsMenu layer={brazil} />);
 }
 
 describe("ConversationAreaActionsMenu", () => {

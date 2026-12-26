@@ -1,10 +1,5 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  ChakraProvider,
-  defaultSystem,
-  type ChakraProviderProps,
-} from "@chakra-ui/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/src/shared/api/api-client", () => ({ apiFetch: vi.fn() }));
@@ -90,15 +85,7 @@ function goTo(id: string) {
 
 /** A step body as HTML text (node has no DOM; server rendering needs none). */
 const bodyText = (body: unknown) =>
-  renderToStaticMarkup(
-    createElement(
-      ChakraProvider,
-      // Children go as the third argument; the props type wants them too.
-      { value: defaultSystem } as ChakraProviderProps,
-      body as ReactNode
-    )
-  )
-    // Emotion writes each inline icon's styles in a <style> tag beside it.
+  renderToStaticMarkup(body as ReactNode)
     .replace(/<style[^>]*>[\s\S]*?<\/style>/g, " ")
     .replace(/<[^>]+>/g, " ");
 

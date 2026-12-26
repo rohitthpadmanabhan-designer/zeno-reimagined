@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import {
   fireEvent,
   render,
@@ -122,9 +121,7 @@ function renderList(service: AnalysisService) {
   queryClient.setQueryData(dashboardKeys.detail(dashboard.id), dashboard);
   function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>{children}</ChakraProvider>
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
   }
   return render(<CuratedInsightsList area={area} service={service} />, {

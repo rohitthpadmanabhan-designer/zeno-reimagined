@@ -10,7 +10,6 @@
  * streams or the user is out of prompts), a link action opens its page. Each
  * closes the panel.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import {
   act,
   cleanup,
@@ -22,7 +21,6 @@ import type { ComponentProps } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import { DATASET_IDS } from "@/app/constants/datasets";
 import {
   WHATS_NEW_STORAGE_KEY,
@@ -63,9 +61,7 @@ const linkFeature = WHATS_NEW_FEATURES.find((f) => f.action?.kind === "link")!;
 const link = linkFeature.action as LinkAction;
 
 const panel = (props: ComponentProps<typeof WhatsNewModal> = {}) => (
-  <ChakraProvider value={system}>
-    <WhatsNewModal {...props} />
-  </ChakraProvider>
+  <WhatsNewModal {...props} />
 );
 
 function renderPanel(props?: ComponentProps<typeof WhatsNewModal>) {

@@ -3,22 +3,16 @@
  * The first-visit preview disclaimer on the map: it shows once the system
  * banner is dismissed and speaks the active locale, links included.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import { SYSTEM_BANNER_STORAGE_KEY } from "@/src/shared/config/system-banner";
 import { catalogs, i18n } from "@/src/shared/lib/i18n";
 
 import DisclaimerPanel from "../DisclaimerPanel";
 
 function renderPanel() {
-  return render(
-    <ChakraProvider value={system}>
-      <DisclaimerPanel />
-    </ChakraProvider>
-  );
+  return render(<DisclaimerPanel />);
 }
 
 describe("DisclaimerPanel", () => {

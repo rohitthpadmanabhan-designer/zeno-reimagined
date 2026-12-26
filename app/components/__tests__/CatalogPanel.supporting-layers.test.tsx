@@ -6,7 +6,6 @@
  * project-zeno PR #830 — see the comment above the LGMS entry in
  * app/constants/datasets.ts). This covers the new disclosure UI end to end.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,11 +40,7 @@ function switchFor(ariaLabel: string): HTMLElement {
 }
 
 function renderPanel() {
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <DataCatalogPanel />
-    </ChakraProvider>
-  );
+  return render(<DataCatalogPanel />);
 }
 
 describe("Data Catalog panel — LGMS supporting layers", () => {

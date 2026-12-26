@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -38,12 +37,7 @@ function captureLayer(patch: Partial<Layer>): Layer {
   };
 }
 
-const renderCard = () =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <ImageryCard imagery={card} />
-    </ChakraProvider>
-  );
+const renderCard = () => render(<ImageryCard imagery={card} />);
 
 const okSearch = {
   status: "ok" as const,

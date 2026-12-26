@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,12 +35,7 @@ const baseActions = (): AoiActions => ({
   removeFromMap: vi.fn(),
 });
 
-const renderMenu = () =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <AoiActionsMenu target={target} />
-    </ChakraProvider>
-  );
+const renderMenu = () => render(<AoiActionsMenu target={target} />);
 
 const openMenu = async () => {
   const trigger = screen.getByRole("button", {

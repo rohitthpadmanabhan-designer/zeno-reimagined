@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import {
   act,
   fireEvent,
@@ -35,14 +34,12 @@ const isOpen = () =>
 
 async function renderPopover(month = "2026-03") {
   const view = render(
-    <ChakraProvider value={defaultSystem}>
-      <PlanetMonthPopover
-        month={month}
-        onApply={(picked) => applied.push(picked)}
-      >
-        <button type="button">Edit</button>
-      </PlanetMonthPopover>
-    </ChakraProvider>
+    <PlanetMonthPopover
+      month={month}
+      onApply={(picked) => applied.push(picked)}
+    >
+      <button type="button">Edit</button>
+    </PlanetMonthPopover>
   );
   fireEvent.click(screen.getByRole("button", { name: "Edit" }));
   await waitFor(() => button("Show imagery"));

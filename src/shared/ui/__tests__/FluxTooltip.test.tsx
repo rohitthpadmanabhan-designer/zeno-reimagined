@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import type { ReactElement, ReactNode } from "react";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -8,10 +7,7 @@ import type { FluxTooltipRow } from "@/src/shared/lib/flux-tooltip";
 
 import { FluxTooltip } from "../FluxTooltip";
 
-const Providers = ({ children }: { children: ReactNode }) => (
-  <ChakraProvider value={defaultSystem}>{children}</ChakraProvider>
-);
-const renderTooltip = (ui: ReactElement) => render(ui, { wrapper: Providers });
+const renderTooltip = (ui: ReactElement) => render(ui);
 
 const ROWS: FluxTooltipRow[] = [
   { key: "emissions", label: "Emissions", value: 1600, color: "#bf812d" },

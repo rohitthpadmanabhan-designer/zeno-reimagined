@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -36,13 +35,11 @@ function renderDialog(
   const onUploaded = vi.fn();
   render(
     <QueryClientProvider client={client}>
-      <ChakraProvider value={defaultSystem}>
-        <AreaUploadDialog
-          open={open}
-          onOpenChange={onOpenChange}
-          onUploaded={onUploaded}
-        />
-      </ChakraProvider>
+      <AreaUploadDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        onUploaded={onUploaded}
+      />
     </QueryClientProvider>
   );
   return { onOpenChange, onUploaded };

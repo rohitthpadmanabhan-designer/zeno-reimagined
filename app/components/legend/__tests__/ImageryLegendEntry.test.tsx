@@ -1,12 +1,10 @@
 // @vitest-environment happy-dom
-import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ImageryLegendEntry } from "../ImageryLegendEntry";
 import type { ImageryLegendGroup, LayerActionArgs } from "../types";
 import { PLANET_METADATA } from "@/app/constants/planet-metadata";
-import system from "@/src/shared/ui/theme";
 
 vi.mock("@/src/features/imagery/api/planet-status", () => ({
   fetchPlanetStatus: vi.fn(async () => "available"),
@@ -73,14 +71,12 @@ function ownStyle(element: Element): string {
 
 function renderEntry(overrides: Partial<ImageryLegendGroup> = {}) {
   return render(
-    <ChakraProvider value={system}>
-      <ImageryLegendEntry
-        {...baseGroup}
-        {...overrides}
-        expanded
-        onLayerAction={(args) => actions.push(args)}
-      />
-    </ChakraProvider>
+    <ImageryLegendEntry
+      {...baseGroup}
+      {...overrides}
+      expanded
+      onLayerAction={(args) => actions.push(args)}
+    />
   );
 }
 

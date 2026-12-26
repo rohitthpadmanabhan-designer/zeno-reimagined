@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -102,9 +101,7 @@ function renderResults(query: string) {
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <ChakraProvider value={defaultSystem}>
-        <AreaSearchResults query={query} />
-      </ChakraProvider>
+      <AreaSearchResults query={query} />
     </QueryClientProvider>
   );
 }

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -40,11 +39,7 @@ const widget = (type: InsightWidget["type"]): InsightWidget => ({
 });
 
 const renderCard = (w: InsightWidget, print: boolean) =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <WidgetMessage widget={w} inWorkspace print={print} />
-    </ChakraProvider>
-  );
+  render(<WidgetMessage widget={w} inWorkspace print={print} />);
 
 const CONTROLS = [
   /^chart$/i,

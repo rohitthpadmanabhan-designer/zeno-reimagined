@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Checkbox } from "@/src/shared/ui/coss/checkbox";
 import {
-  Button,
-  Flex,
-  Heading,
-  Select,
-  Checkbox,
-  Grid,
-  GridItem,
-  Portal,
-  Input,
   Field,
-  Separator,
-  Text,
-  createListCollection,
-  Container,
-} from "@chakra-ui/react";
+  FieldDescription,
+  FieldLabel,
+} from "@/src/shared/ui/coss/field";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/shared/ui/coss/select";
+import { Separator } from "@/src/shared/ui/coss/separator";
 import {
   ArrowSquareOutIcon,
   FloppyDiskIcon,
@@ -60,8 +60,6 @@ type ProfileFormState = {
   receiveNewsEmails: boolean;
   helpTestFeatures: boolean;
 };
-
-type ValueChangeDetails = { value: string[] };
 
 export default function UserProfilePage() {
   const { t } = useTranslation();
@@ -112,7 +110,7 @@ export default function UserProfilePage() {
             country: user?.countryCode ?? p.country,
             expertise: user?.gisExpertiseLevel ?? p.expertise,
             preferredLanguage:
-              user?.preferredLanguageCode ?? p.preferredLanguage,
+              p.preferredLanguage || (user?.preferredLanguageCode ?? ""),
             topics: Array.isArray(user?.topics) ? user.topics : p.topics,
             receiveNewsEmails: Boolean(
               user?.receiveNewsEmails ?? p.receiveNewsEmails
@@ -129,64 +127,66 @@ export default function UserProfilePage() {
     load();
   }, []);
 
-  const sectors = useMemo(() => {
-    const items = config
-      ? Object.entries(config.sectors).map(([value, label]) => ({
-          label,
-          value,
-        }))
-      : [];
-    return createListCollection({ items });
-  }, [config]);
+  const sectors = useMemo(
+    () =>
+      config
+        ? Object.entries(config.sectors).map(([value, label]) => ({
+            label,
+            value,
+          }))
+        : [],
+    [config]
+  );
 
   const roles = useMemo(() => {
     const roleMap = config?.sector_roles?.[form.sector] || {};
-    const items = Object.entries(roleMap).map(([value, label]) => ({
+    return Object.entries(roleMap).map(([value, label]) => ({
       label,
       value,
     }));
-    return createListCollection({ items });
   }, [config, form.sector]);
 
   // Clear role if not valid for current sector
   useEffect(() => {
-    const valid = roles.items.some((i) => i.value === form.role);
+    const valid = roles.some((i) => i.value === form.role);
     if (!valid && form.role) {
       setForm((p) => ({ ...p, role: "" }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roles]);
 
-  const expertises = useMemo(() => {
-    const items = config
-      ? Object.entries(config.gis_expertise_levels).map(([value, label]) => ({
-          label,
-          value,
-        }))
-      : [];
-    return createListCollection({ items });
-  }, [config]);
+  const expertises = useMemo(
+    () =>
+      config
+        ? Object.entries(config.gis_expertise_levels).map(([value, label]) => ({
+            label,
+            value,
+          }))
+        : [],
+    [config]
+  );
 
-  const countries = useMemo(() => {
-    const items = config
-      ? Object.entries(config.countries).map(([value, label]) => ({
-          label,
-          value,
-        }))
-      : [];
-    return createListCollection({ items });
-  }, [config]);
+  const countries = useMemo(
+    () =>
+      config
+        ? Object.entries(config.countries).map(([value, label]) => ({
+            label,
+            value,
+          }))
+        : [],
+    [config]
+  );
 
-  const languages = useMemo(() => {
-    const items = [
+  const languages = useMemo(
+    () => [
       { label: "English", value: "en" },
       { label: "Français", value: "fr" },
       { label: "Español", value: "es" },
       { label: "Português", value: "pt" },
       { label: "Bahasa Indonesia", value: "id" },
-    ];
-    return createListCollection({ items });
-  }, []);
+    ],
+    []
+  );
 
   const handleSave = async () => {
     if (!isValid || isSaving) return;
@@ -265,23 +265,17 @@ export default function UserProfilePage() {
 
   return (
     <SettingsShell activePath="/dashboard">
-      <Container maxW="4xl" display="flex" flexDirection="column" py={16}>
+      <div className="mx-auto w-full max-w-4xl px-4 flex flex-col py-16">
         {/* Header Section */}
-        <Flex
-          justifyContent="space-between"
-          alignItems="center"
-          mb={8}
-          flexWrap="wrap"
-        >
-          <Flex alignItems="center" gap={2} color="fg.muted">
+        <div className="flex justify-between items-center mb-8 flex-wrap">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <UserCircleIcon size={24} />
-            <Heading as="h1" size="2xl" fontWeight="normal">
+            <h1 className="text-2xl font-normal text-foreground">
               {t("account.profile")}
-            </Heading>
-          </Flex>
+            </h1>
+          </div>
           <Button
-            colorPalette="primary"
-            mt={{ base: 4, md: 0 }}
+            className="mt-4 md:mt-0"
             size="sm"
             onClick={handleSave}
             loading={isSaving}
@@ -290,185 +284,161 @@ export default function UserProfilePage() {
             <FloppyDiskIcon />
             {t("profile.save")}
           </Button>
-        </Flex>
+        </div>
 
-        <Text color="fg.muted" fontSize="xs" mb={6}>
-          <Text as="span" color="red.500">
-            *
-          </Text>{" "}
-          {t("profile.required")}
-        </Text>
+        <p className="text-muted-foreground text-xs mb-6">
+          <span className="text-red-500">*</span> {t("profile.required")}
+        </p>
 
         {/* Form Grid Layout */}
-        <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }} gap={6}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* First Name */}
-          <GridItem>
-            <Field.Root id="first-name" required={fieldRequired("firstName")}>
-              <Field.Label>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="first-name">
                 {t("profile.firstName")}
                 <RequirementHint field="firstName" />
-              </Field.Label>
+              </FieldLabel>
               <Input
+                id="first-name"
                 type="text"
-                width="320px"
+                required={fieldRequired("firstName")}
+                className="w-[320px]"
                 value={form.firstName}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, firstName: e.target.value }))
                 }
               />
-            </Field.Root>
-          </GridItem>
+            </Field>
+          </div>
 
           {/* Last Name */}
-          <GridItem>
-            <Field.Root id="last-name" required={fieldRequired("lastName")}>
-              <Field.Label>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="last-name">
                 {t("profile.lastName")}
                 <RequirementHint field="lastName" />
-              </Field.Label>
+              </FieldLabel>
               <Input
+                id="last-name"
                 type="text"
-                width="320px"
+                required={fieldRequired("lastName")}
+                className="w-[320px]"
                 value={form.lastName}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, lastName: e.target.value }))
                 }
               />
-            </Field.Root>
-          </GridItem>
+            </Field>
+          </div>
 
           {/* Email Address */}
-          <GridItem>
-            <Field.Root id="email" required={fieldRequired("email")}>
-              <Field.Label>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="email">
                 {t("profile.email")}
                 <RequirementHint field="email" />
-              </Field.Label>
+              </FieldLabel>
               <Input
+                id="email"
                 type="email"
-                width="320px"
+                required={fieldRequired("email")}
+                className="w-[320px] read-only:bg-muted/40 read-only:text-muted-foreground read-only:cursor-not-allowed"
                 value={form.email}
                 readOnly
-                _readOnly={{
-                  bg: "bg.subtle",
-                  color: "fg.muted",
-                  cursor: "not-allowed",
-                }}
               />
-            </Field.Root>
-          </GridItem>
-        </Grid>
+            </Field>
+          </div>
+        </div>
 
-        <Separator borderColor="border" my={8} />
+        <Separator className="my-8" />
 
         {/* Second Section of the Form */}
-        <Heading size="xs" color="fg.subtle" fontWeight="normal">
+        <h2 className="text-xs text-muted-foreground font-normal mb-4">
           {t("profile.additional")}
-        </Heading>
-        <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }} gap={6}>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Sector */}
-          <GridItem>
-            <Field.Root id="sector" required={fieldRequired("sector")}>
-              <Select.Root
-                collection={sectors}
-                size="sm"
-                width="320px"
-                value={form.sector ? [form.sector] : []}
-                onValueChange={(d: ValueChangeDetails) =>
-                  setForm((p) => ({ ...p, sector: d.value[0] ?? "" }))
+          <div>
+            <Field>
+              <FieldLabel htmlFor="sector">
+                {t("profile.sector")}
+                <RequirementHint field="sector" />
+              </FieldLabel>
+              <Select
+                value={form.sector || null}
+                onValueChange={(v) =>
+                  setForm((p) => ({ ...p, sector: v ?? "" }))
                 }
               >
-                <Select.HiddenSelect />
-                <Select.Label>
-                  {t("profile.sector")}
-                  <RequirementHint field="sector" />
-                </Select.Label>
-                <Select.Control>
-                  <Select.Trigger>
-                    <Select.ValueText
-                      placeholder={t("profile.sector.placeholder")}
-                    />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {sectors.items.map((sector) => (
-                        <Select.Item item={sector} key={sector.value}>
-                          {sector.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-            </Field.Root>
-          </GridItem>
+                <SelectTrigger id="sector" size="sm" className="w-[320px]">
+                  <SelectValue placeholder={t("profile.sector.placeholder")}>
+                    {(val) =>
+                      sectors.find((s) => s.value === val)?.label ??
+                      t("profile.sector.placeholder")
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {sectors.map((sector) => (
+                    <SelectItem value={sector.value} key={sector.value}>
+                      {sector.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </div>
 
           {/* Role */}
-          <GridItem>
-            <Field.Root id="role" required={fieldRequired("role")}>
-              <Select.Root
-                collection={roles}
-                size="sm"
-                width="320px"
+          <div>
+            <Field>
+              <FieldLabel htmlFor="role">
+                {t("profile.role")}
+                <RequirementHint field="role" />
+              </FieldLabel>
+              <Select
                 disabled={!form.sector}
-                value={form.role ? [form.role] : []}
-                onValueChange={(d: ValueChangeDetails) =>
-                  setForm((p) => ({ ...p, role: d.value[0] ?? "" }))
-                }
+                value={form.role || null}
+                onValueChange={(v) => setForm((p) => ({ ...p, role: v ?? "" }))}
               >
-                <Select.HiddenSelect />
-                <Select.Label>
-                  {t("profile.role")}
-                  <RequirementHint field="role" />
-                </Select.Label>
-                <Select.Control
-                  _disabled={{
-                    bg: "bg.subtle",
-                  }}
+                <SelectTrigger
+                  id="role"
+                  size="sm"
+                  className="w-[320px] data-disabled:bg-muted/40"
                 >
-                  <Select.Trigger>
-                    <Select.ValueText
-                      placeholder={t("profile.role.placeholder")}
-                    />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {roles.items.map((role) => (
-                        <Select.Item item={role} key={role.value}>
-                          {role.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-            </Field.Root>
-          </GridItem>
+                  <SelectValue placeholder={t("profile.role.placeholder")}>
+                    {(val) =>
+                      roles.find((r) => r.value === val)?.label ??
+                      t("profile.role.placeholder")
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {roles.map((role) => (
+                    <SelectItem value={role.value} key={role.value}>
+                      {role.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </div>
 
           {/* Job Title: asked as "Your role" when the role is Other */}
-          <GridItem>
-            <Field.Root id="job-title" required={fieldRequired("jobTitle")}>
-              <Field.Label>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="job-title">
                 {form.role === OTHER_ROLE
                   ? t("profile.yourRole")
                   : t("profile.jobTitle")}
                 <RequirementHint field="jobTitle" />
-              </Field.Label>
+              </FieldLabel>
               <Input
+                id="job-title"
                 type="text"
-                width="320px"
+                required={fieldRequired("jobTitle")}
+                className="w-[320px]"
                 placeholder={
                   form.role === OTHER_ROLE
                     ? t("profile.yourRole.placeholder")
@@ -479,172 +449,142 @@ export default function UserProfilePage() {
                   setForm((p) => ({ ...p, jobTitle: e.target.value }))
                 }
               />
-            </Field.Root>
-          </GridItem>
+            </Field>
+          </div>
 
           {/* Company / Organization */}
-          <GridItem>
-            <Field.Root id="company" required={fieldRequired("company")}>
-              <Field.Label>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="company">
                 {t("profile.company")}
                 <RequirementHint field="company" />
-              </Field.Label>
+              </FieldLabel>
               <Input
+                id="company"
                 type="text"
-                width="320px"
+                required={fieldRequired("company")}
+                className="w-[320px]"
                 value={form.company}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, company: e.target.value }))
                 }
               />
-            </Field.Root>
-          </GridItem>
+            </Field>
+          </div>
 
           {/* Country */}
-          <GridItem>
-            <Field.Root id="country" required={fieldRequired("country")}>
-              <Select.Root
-                collection={countries}
-                size="sm"
-                width="320px"
-                value={form.country ? [form.country] : []}
-                onValueChange={(d: ValueChangeDetails) =>
-                  setForm((p) => ({ ...p, country: d.value[0] ?? "" }))
+          <div>
+            <Field>
+              <FieldLabel htmlFor="country">
+                {t("profile.country")}
+                <RequirementHint field="country" />
+              </FieldLabel>
+              <Select
+                value={form.country || null}
+                onValueChange={(v) =>
+                  setForm((p) => ({ ...p, country: v ?? "" }))
                 }
               >
-                <Select.HiddenSelect />
-                <Select.Label>
-                  {t("profile.country")}
-                  <RequirementHint field="country" />
-                </Select.Label>
-                <Select.Control>
-                  <Select.Trigger>
-                    <Select.ValueText
-                      placeholder={t("profile.country.placeholder")}
-                    />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {countries.items.map((country) => (
-                        <Select.Item item={country} key={country.value}>
-                          {country.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-            </Field.Root>
-          </GridItem>
+                <SelectTrigger id="country" size="sm" className="w-[320px]">
+                  <SelectValue placeholder={t("profile.country.placeholder")}>
+                    {(val) =>
+                      countries.find((c) => c.value === val)?.label ??
+                      t("profile.country.placeholder")
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {countries.map((country) => (
+                    <SelectItem value={country.value} key={country.value}>
+                      {country.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </div>
 
           {/* Level of technical expertise */}
-          <GridItem>
-            <Field.Root id="expertise" required={fieldRequired("expertise")}>
-              <Select.Root
-                collection={expertises}
-                size="sm"
-                width="320px"
-                value={form.expertise ? [form.expertise] : []}
-                onValueChange={(d: ValueChangeDetails) =>
-                  setForm((p) => ({ ...p, expertise: d.value[0] ?? "" }))
+          <div>
+            <Field>
+              <FieldLabel htmlFor="expertise">
+                {t("profile.expertise")}
+                <RequirementHint field="expertise" />
+              </FieldLabel>
+              <Select
+                value={form.expertise || null}
+                onValueChange={(v) =>
+                  setForm((p) => ({ ...p, expertise: v ?? "" }))
                 }
               >
-                <Select.HiddenSelect />
-                <Select.Label>
-                  {t("profile.expertise")}
-                  <RequirementHint field="expertise" />
-                </Select.Label>
-                <Select.Control>
-                  <Select.Trigger>
-                    <Select.ValueText
-                      placeholder={t("profile.expertise.placeholder")}
-                    />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {expertises.items.map((expertise) => (
-                        <Select.Item item={expertise} key={expertise.value}>
-                          {expertise.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-            </Field.Root>
-          </GridItem>
+                <SelectTrigger id="expertise" size="sm" className="w-[320px]">
+                  <SelectValue placeholder={t("profile.expertise.placeholder")}>
+                    {(val) =>
+                      expertises.find((e) => e.value === val)?.label ??
+                      t("profile.expertise.placeholder")
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {expertises.map((expertise) => (
+                    <SelectItem value={expertise.value} key={expertise.value}>
+                      {expertise.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </div>
 
           {/* Preferred Language */}
-          <GridItem>
-            <Field.Root
-              id="preferred-language"
-              required={fieldRequired("preferredLanguage")}
-            >
-              <Select.Root
-                collection={languages}
-                size="sm"
-                width="320px"
-                value={form.preferredLanguage ? [form.preferredLanguage] : []}
-                onValueChange={(d: ValueChangeDetails) =>
+          <div>
+            <Field>
+              <FieldLabel htmlFor="preferred-language">
+                {t("profile.language")}
+                <RequirementHint field="preferredLanguage" />
+              </FieldLabel>
+              <Select
+                value={form.preferredLanguage || null}
+                onValueChange={(v) =>
                   setForm((p) => ({
                     ...p,
-                    preferredLanguage: d.value[0] ?? "",
+                    preferredLanguage: v ?? "",
                   }))
                 }
               >
-                <Select.HiddenSelect />
-                <Select.Label>
-                  {t("profile.language")}
-                  <RequirementHint field="preferredLanguage" />
-                </Select.Label>
-                <Select.Control>
-                  <Select.Trigger>
-                    <Select.ValueText
-                      placeholder={t("profile.language.placeholder")}
-                    />
-                  </Select.Trigger>
-                  <Select.IndicatorGroup>
-                    <Select.Indicator />
-                  </Select.IndicatorGroup>
-                </Select.Control>
-                <Portal>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {languages.items.map((lang) => (
-                        <Select.Item item={lang} key={lang.value}>
-                          {lang.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Portal>
-              </Select.Root>
-              <Field.HelperText color="fg.muted" fontSize="xs" mt={1}>
+                <SelectTrigger
+                  id="preferred-language"
+                  size="sm"
+                  className="w-[320px]"
+                >
+                  <SelectValue placeholder={t("profile.language.placeholder")}>
+                    {(val) =>
+                      languages.find((l) => l.value === val)?.label ??
+                      t("profile.language.placeholder")
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {languages.map((lang) => (
+                    <SelectItem value={lang.value} key={lang.value}>
+                      {lang.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+              <FieldDescription className="text-muted-foreground text-xs mt-1">
                 {t("profile.language.note")}
-              </Field.HelperText>
-            </Field.Root>
-          </GridItem>
+              </FieldDescription>
+            </Field>
+          </div>
 
           {/* Topics (from profile) */}
-          <GridItem colSpan={{ base: 1, md: 2 }}>
-            <Field.Root id="topics" required={fieldRequired("topics")}>
-              <Field.Label>
+          <div className="col-span-1 md:col-span-2">
+            <Field>
+              <FieldLabel>
                 {t("profile.topics")}
                 <RequirementHint field="topics" />
-              </Field.Label>
+              </FieldLabel>
               <TopicPills
                 className="pt-2"
                 topics={config?.topics}
@@ -656,63 +596,72 @@ export default function UserProfilePage() {
                   }))
                 }
               />
-            </Field.Root>
-          </GridItem>
-          {/* Opt-in Checkboxes */}
-          <GridItem colSpan={{ base: 1, md: 2 }}>
-            <Flex direction="column" gap={2} pt={2}>
-              <Checkbox.Root
-                checked={form.receiveNewsEmails}
-                onCheckedChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    receiveNewsEmails: Boolean(e.checked),
-                  }))
-                }
-              >
-                <Checkbox.HiddenInput />
-                <Checkbox.Control />
-                <Checkbox.Label>{t("profile.news")}</Checkbox.Label>
-              </Checkbox.Root>
-              <Checkbox.Root
-                checked={form.helpTestFeatures}
-                onCheckedChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    helpTestFeatures: Boolean(e.checked),
-                  }))
-                }
-              >
-                <Checkbox.HiddenInput />
-                <Checkbox.Control />
-                <Checkbox.Label>{t("profile.testing")}</Checkbox.Label>
-              </Checkbox.Root>
-            </Flex>
-          </GridItem>
-        </Grid>
+            </Field>
+          </div>
 
-        <Separator borderColor="border" my={8} />
+          {/* Opt-in Checkboxes */}
+          <div className="col-span-1 md:col-span-2">
+            <div className="flex flex-col gap-2 pt-2">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="receive-news"
+                  checked={form.receiveNewsEmails}
+                  onCheckedChange={(checked) =>
+                    setForm((p) => ({
+                      ...p,
+                      receiveNewsEmails: Boolean(checked),
+                    }))
+                  }
+                />
+                <label htmlFor="receive-news" className="text-sm">
+                  {t("profile.news")}
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="help-test"
+                  checked={form.helpTestFeatures}
+                  onCheckedChange={(checked) =>
+                    setForm((p) => ({
+                      ...p,
+                      helpTestFeatures: Boolean(checked),
+                    }))
+                  }
+                />
+                <label htmlFor="help-test" className="text-sm">
+                  {t("profile.testing")}
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Separator className="my-8" />
 
         {/* Account deletion: a help-centre request, handled by the team */}
-        <Flex direction="column" gap={3} alignItems="flex-start">
-          <Heading as="h2" size="md">
+        <div className="flex flex-col gap-3 items-start">
+          <h2 className="text-base font-semibold">
             {t("profile.delete.title")}
-          </Heading>
-          <Text color="fg.muted" fontSize="sm" maxW="60ch">
+          </h2>
+          <p className="text-muted-foreground text-sm max-w-[60ch]">
             {t("profile.delete.body")}
-          </Text>
-          <Button asChild size="sm" variant="outline" colorPalette="red">
-            <a
-              href={ACCOUNT_DELETION_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ArrowSquareOutIcon />
-              {t("profile.delete.action")}
-            </a>
+          </p>
+          <Button
+            size="sm"
+            variant="destructive-outline"
+            render={
+              <a
+                href={ACCOUNT_DELETION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <ArrowSquareOutIcon />
+            {t("profile.delete.action")}
           </Button>
-        </Flex>
-      </Container>
+        </div>
+      </div>
     </SettingsShell>
   );
 }

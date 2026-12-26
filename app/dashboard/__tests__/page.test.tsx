@@ -3,7 +3,6 @@
  * The user profile page and the settings shell around it, in the active locale.
  * Names the person typed and their email stay as entered.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import {
   act,
   fireEvent,
@@ -13,7 +12,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useAuthStore from "@/app/store/authStore";
 import { catalogs, i18n, rememberLocale } from "@/src/shared/lib/i18n";
 
@@ -54,11 +52,7 @@ import { apiFetch } from "@/src/shared/api/api-client";
 import UserProfilePage from "../page";
 
 function renderPage() {
-  return render(
-    <ChakraProvider value={system}>
-      <UserProfilePage />
-    </ChakraProvider>
-  );
+  return render(<UserProfilePage />);
 }
 
 describe("User profile page", () => {
@@ -168,6 +162,9 @@ async function chooseLanguage(label: string) {
   });
   const option = await screen.findByRole("option", { name: label });
   await act(async () => {
+    fireEvent.pointerDown(option);
+    fireEvent.mouseDown(option);
+    fireEvent.mouseUp(option);
     fireEvent.click(option);
   });
 }

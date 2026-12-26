@@ -5,11 +5,9 @@
  * tooltip. Collapse from full-size lands on the collapsed compact panel, and
  * a collapsed panel reopens from a click on its bar.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useChatStore from "@/app/store/chatStore";
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
@@ -38,9 +36,7 @@ function renderHeader({
 }: { pathname?: string; isFullSize?: boolean } = {}) {
   router.pathname = pathname;
   return render(
-    <ChakraProvider value={system}>
-      <ChatPanelHeader isFullSize={isFullSize} onToggleSize={onToggleSize} />
-    </ChakraProvider>
+    <ChatPanelHeader isFullSize={isFullSize} onToggleSize={onToggleSize} />
   );
 }
 

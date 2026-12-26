@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -15,11 +14,7 @@ import { NetFluxLegend } from "../NetFluxLegend";
 
 function renderLegend(w: InsightWidget, measure: FluxMeasure = "gross") {
   const { legend } = deriveNetFluxVariant(w, measure);
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <NetFluxLegend legend={legend} />
-    </ChakraProvider>
-  );
+  render(<NetFluxLegend legend={legend} />);
   return legend;
 }
 

@@ -1,39 +1,28 @@
-import {
-  Box,
-  Container,
-  Flex,
-  Link as ChakraLink,
-  Text,
-} from "@chakra-ui/react";
 import FrontDoorSections from "./FrontDoorSections";
-import { DEBUG_NAV_OFFSET, DEBUG_SECTIONS } from "./sections";
+import { DEBUG_SECTIONS } from "./sections";
 
 /** Sticky bar of in-page links to each section of this long page. */
 function JumpLinks() {
   return (
-    <Box
-      as="nav"
+    <nav
       aria-label="Page sections"
-      position="sticky"
-      top={0}
-      zIndex="sticky"
-      bg="bg"
-      borderBottomWidth="1px"
-      borderColor="border"
+      className="sticky top-0 z-20 bg-background border-b border-border"
     >
-      <Container maxW="6xl" py={3}>
-        <Flex gap={4} wrap="wrap" align="center" fontSize="sm">
-          <Text fontWeight="semibold" color="fg.muted">
-            Jump to
-          </Text>
+      <div className="mx-auto max-w-6xl px-4 py-3">
+        <div className="flex gap-4 flex-wrap items-center text-sm">
+          <span className="font-semibold text-muted-foreground">Jump to</span>
           {Object.values(DEBUG_SECTIONS).map(({ id, label }) => (
-            <ChakraLink key={id} href={`#${id}`} color="primary.fg">
+            <a
+              key={id}
+              href={`#${id}`}
+              className="text-primary hover:underline"
+            >
               {label}
-            </ChakraLink>
+            </a>
           ))}
-        </Flex>
-      </Container>
-    </Box>
+        </div>
+      </div>
+    </nav>
   );
 }
 
@@ -41,11 +30,11 @@ function JumpLinks() {
 // API/auth — for visual review offline.
 export default function OnboardingDebugPage() {
   return (
-    <Box minH="100vh" bg="bg.subtle">
+    <div className="min-h-screen bg-muted/40">
       <JumpLinks />
-      <Container maxW="6xl" py={10}>
+      <div className="mx-auto max-w-6xl px-4 py-10">
         <FrontDoorSections />
-      </Container>
-    </Box>
+      </div>
+    </div>
   );
 }

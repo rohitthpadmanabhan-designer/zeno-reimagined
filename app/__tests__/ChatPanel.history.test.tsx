@@ -6,7 +6,6 @@
  * reopening the compact panel keeps the chat; on mobile, where the header with
  * those controls is hidden, the panel always shows the chat.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import {
   act,
   fireEvent,
@@ -16,7 +15,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useSidebarStore from "@/app/store/sidebarStore";
 
 vi.mock("@/src/shared/ui/toaster", () => ({
@@ -49,11 +47,7 @@ vi.mock("../components/ConversationHistoryList", () => ({
 import ChatPanel from "../ChatPanel";
 
 function renderPanel() {
-  return render(
-    <ChakraProvider value={system}>
-      <ChatPanel />
-    </ChakraProvider>
-  );
+  return render(<ChatPanel />);
 }
 
 async function click(el: Element) {

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,9 +30,7 @@ const ring = (x: number) => [
 function renderDialog() {
   render(
     <QueryClientProvider client={queryClientWithRequirements()}>
-      <ChakraProvider value={defaultSystem}>
-        <UploadAreaDialog />
-      </ChakraProvider>
+      <UploadAreaDialog />
     </QueryClientProvider>
   );
 }

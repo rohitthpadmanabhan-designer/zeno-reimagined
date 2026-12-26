@@ -3,7 +3,6 @@
  * The chat analysis card's eyebrow says how the analysis was made (PZB-1738),
  * by the same rule as the chart caption.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -21,12 +20,7 @@ const widget = (over: Partial<InsightWidget> = {}): InsightWidget => ({
   ...over,
 });
 
-const renderCard = (w: InsightWidget) =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <AnalysisCard widget={w} />
-    </ChakraProvider>
-  );
+const renderCard = (w: InsightWidget) => render(<AnalysisCard widget={w} />);
 
 describe("AnalysisCard eyebrow", () => {
   it("reads SOURCE DATA ANALYSIS for a curated widget", () => {

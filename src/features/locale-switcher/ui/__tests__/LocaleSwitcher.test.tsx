@@ -4,10 +4,8 @@
  * language, a menu of the six languages in their own names with the user's
  * preferred one badged, and a choice that switches the UI at once.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import system from "@/src/shared/ui/theme";
 import useAuthStore from "@/app/store/authStore";
 import { i18n } from "@/src/shared/lib/i18n";
 
@@ -28,11 +26,7 @@ const signIn = (preferredLanguageCode: string | null) =>
   });
 
 function renderSwitcher() {
-  return render(
-    <ChakraProvider value={system}>
-      <LocaleSwitcher />
-    </ChakraProvider>
-  );
+  return render(<LocaleSwitcher />);
 }
 
 async function openMenu() {

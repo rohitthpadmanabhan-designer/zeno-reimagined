@@ -1,26 +1,14 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  ChakraProvider,
-  Dialog,
-  Popover,
-  defaultSystem,
-  type ChakraProviderProps,
-} from "@chakra-ui/react";
 import { describe, expect, it, vi } from "vitest";
+import { Dialog, DialogPopup } from "@/src/shared/ui/coss/dialog";
+import { Popover, PopoverPopup } from "@/src/shared/ui/coss/popover";
 
 import { TourPopover } from "../../ui/TourPopover";
 import { APP_MODAL_SELECTOR, isAppModalOpen } from "../app-modal";
 
 /** Server-rendered markup (node has no DOM; server rendering needs none). */
-const render = (node: ReactNode) =>
-  renderToStaticMarkup(
-    createElement(
-      ChakraProvider,
-      { value: defaultSystem } as ChakraProviderProps,
-      node
-    )
-  );
+const render = (node: ReactNode) => renderToStaticMarkup(node);
 
 /** The `[name="value"]` parts of the selector. */
 const required = [
@@ -48,11 +36,9 @@ describe("APP_MODAL_SELECTOR", () => {
   it("matches an app dialog as Chakra opens it, and not once closed", () => {
     const dialog = (open: boolean) =>
       render(
-        <Dialog.Root open={open}>
-          <Dialog.Positioner>
-            <Dialog.Content>Full screen</Dialog.Content>
-          </Dialog.Positioner>
-        </Dialog.Root>
+        <Dialog open={open}>
+          <DialogPopup>Full screen</DialogPopup>
+        </Dialog>
       );
     expect(matching(dialog(true))).toHaveLength(1);
     expect(matching(dialog(false))).toEqual([]);
@@ -89,13 +75,11 @@ describe("APP_MODAL_SELECTOR", () => {
 
   it("does not match a popover the page opens (the basemap picker)", () => {
     const html = render(
-      <Popover.Root open>
-        <Popover.Positioner>
-          <Popover.Content>Basemap Style</Popover.Content>
-        </Popover.Positioner>
-      </Popover.Root>
+      <Popover open>
+        <PopoverPopup>Basemap Style</PopoverPopup>
+      </Popover>
     );
-    expect(html).toContain('data-state="open"');
+    expect(html).toContain("data-open");
     expect(matching(html)).toEqual([]);
   });
 });

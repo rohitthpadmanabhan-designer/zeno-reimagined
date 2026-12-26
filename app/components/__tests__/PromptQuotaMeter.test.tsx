@@ -3,21 +3,15 @@
  * The header prompt meter only appears once the user has used 75% of their
  * daily prompts, and follows the auth store live as prompts are sent.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useAuthStore from "@/app/store/authStore";
 
 import PromptQuotaMeter from "../PromptQuotaMeter";
 
 function renderMeter() {
-  return render(
-    <ChakraProvider value={system}>
-      <PromptQuotaMeter />
-    </ChakraProvider>
-  );
+  return render(<PromptQuotaMeter />);
 }
 
 describe("PromptQuotaMeter", () => {

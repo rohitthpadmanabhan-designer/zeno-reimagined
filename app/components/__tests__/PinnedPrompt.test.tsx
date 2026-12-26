@@ -9,11 +9,9 @@
  * styles, so these assertions read the element's own emitted CSS rule, which
  * is where the design tokens are visible.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import { ChatMessage } from "@/src/entities/chat";
 
 import MessageBubble from "../MessageBubble";
@@ -57,11 +55,7 @@ function ownStyle(el: Element): Record<string, string> {
 
 function renderPinned(text: string) {
   const onJump = vi.fn();
-  render(
-    <ChakraProvider value={system}>
-      <PinnedPrompt message={userMessage(text)} onJump={onJump} />
-    </ChakraProvider>
-  );
+  render(<PinnedPrompt message={userMessage(text)} onJump={onJump} />);
   return {
     onJump,
     card: screen.getByRole("button"),
@@ -99,11 +93,7 @@ describe.each([
 
   describe("MessageBubble", () => {
     it("shows the user prompt on a Primary/100 background", () => {
-      render(
-        <ChakraProvider value={system}>
-          <MessageBubble message={userMessage(prompt)} />
-        </ChakraProvider>
-      );
+      render(<MessageBubble message={userMessage(prompt)} />);
       const bubble = screen
         .getByText(prompt)
         .closest("[class*='bg-[var(--zeno-primary-100)]']");

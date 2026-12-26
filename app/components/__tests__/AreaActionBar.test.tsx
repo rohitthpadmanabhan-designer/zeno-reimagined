@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,9 +26,7 @@ function pending(name: string | null): PendingDrawnArea {
 function renderBar() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <ChakraProvider value={defaultSystem}>
-        <AreaActionBar />
-      </ChakraProvider>
+      <AreaActionBar />
     </QueryClientProvider>
   );
 }
@@ -160,9 +157,7 @@ describe("AreaActionBar", () => {
   it("hides Draw and Upload when asked, but not a drawing", () => {
     const { unmount } = render(
       <QueryClientProvider client={new QueryClient()}>
-        <ChakraProvider value={defaultSystem}>
-          <AreaActionBar hideIdle />
-        </ChakraProvider>
+        <AreaActionBar hideIdle />
       </QueryClientProvider>
     );
     expect(screen.queryByRole("button", { name: "Draw on map" })).toBeNull();
@@ -171,9 +166,7 @@ describe("AreaActionBar", () => {
     useMapStore.setState({ isDrawingMode: true });
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ChakraProvider value={defaultSystem}>
-          <AreaActionBar hideIdle />
-        </ChakraProvider>
+        <AreaActionBar hideIdle />
       </QueryClientProvider>
     );
     expect(screen.getByRole("status")).toBeTruthy();

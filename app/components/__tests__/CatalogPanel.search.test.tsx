@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,11 +14,7 @@ import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
 
 function renderPanel() {
-  return render(
-    <ChakraProvider value={defaultSystem}>
-      <DataCatalogPanel />
-    </ChakraProvider>
-  );
+  return render(<DataCatalogPanel />);
 }
 
 const searchBox = () =>

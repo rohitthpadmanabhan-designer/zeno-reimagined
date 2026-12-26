@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
+import { Badge } from "@/src/shared/ui/coss/badge";
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   EMPTY_PROFILE_ASK_RECORD,
   NUDGE_CONVERSATIONS,
@@ -84,12 +85,10 @@ function newConversation(state: SimState): SimState {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="space-between" gap={4} fontSize="sm">
-      <Text color="fg.muted">{label}</Text>
-      <Text fontWeight="medium" textAlign="right">
-        {value}
-      </Text>
-    </Flex>
+    <div className="flex justify-between gap-4 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-right">{value}</span>
+    </div>
   );
 }
 
@@ -105,13 +104,9 @@ export function AskRulesSimulator() {
     setState((s) => ({ ...s, showing: null, log: [entry, ...s.log] }));
 
   return (
-    <Stack gap={4}>
-      <Flex gap={2} wrap="wrap">
-        <Button
-          size="sm"
-          colorPalette="primary"
-          onClick={() => setState(answer)}
-        >
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-2 flex-wrap">
+        <Button size="sm" onClick={() => setState(answer)}>
           Get an answer
         </Button>
         <Button
@@ -139,10 +134,10 @@ export function AskRulesSimulator() {
         <Button size="sm" variant="ghost" onClick={() => setState(INITIAL)}>
           Reset
         </Button>
-      </Flex>
+      </div>
 
-      <Box borderWidth="1px" borderColor="border" rounded="md" p={3} bg="bg">
-        <Stack gap={1}>
+      <div className="border border-border rounded-md p-3 bg-background">
+        <div className="flex flex-col gap-1">
           <Stat
             label="Conversation"
             value={`${state.conversation} · ${state.answers} answer(s)`}
@@ -154,12 +149,12 @@ export function AskRulesSimulator() {
             value={`${record.bannersShown} of ${NUDGE_CONVERSATIONS}`}
           />
           <Stat label="Next" value={describeNextAsk(state)} />
-        </Stack>
-      </Box>
+        </div>
+      </div>
 
       {showing === "card" && (
-        <Flex gap={2} align="center" fontSize="sm">
-          <Badge colorPalette="primary">Showing</Badge>
+        <div className="flex gap-2 items-center text-sm">
+          <Badge variant="default">Showing</Badge>
           The profile card, at the end of the conversation.
           <Button
             size="xs"
@@ -168,7 +163,7 @@ export function AskRulesSimulator() {
           >
             Not now
           </Button>
-        </Flex>
+        </div>
       )}
       {showing === "banner" && (
         <ProfileNudgeBanner
@@ -184,12 +179,12 @@ export function AskRulesSimulator() {
       )}
 
       {state.log.length > 0 && (
-        <Stack gap={0.5} fontSize="xs" color="fg.muted" fontFamily="mono">
+        <div className="flex flex-col gap-0.5 text-xs text-muted-foreground font-mono">
           {state.log.slice(0, 8).map((entry, i) => (
-            <Text key={`${state.log.length - i}`}>{entry}</Text>
+            <p key={`${state.log.length - i}`}>{entry}</p>
           ))}
-        </Stack>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }

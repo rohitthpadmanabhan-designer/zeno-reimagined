@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,8 +48,7 @@ const suggestion: ViewAnalysisSuggestion = {
   endDate: "2025-12-31",
 };
 
-const renderNudge = (ui: ReactElement) =>
-  render(<ChakraProvider value={defaultSystem}>{ui}</ChakraProvider>);
+const renderNudge = (ui: ReactElement) => render(ui);
 
 describe("ViewAnalysisNudge", () => {
   beforeEach(() => {

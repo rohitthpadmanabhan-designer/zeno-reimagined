@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -21,8 +20,7 @@ const RECORDED: AnalysisInputs = {
   years: [{ start: 2001, end: 2024 }],
 };
 
-const renderIn = (ui: React.ReactElement) =>
-  render(<ChakraProvider value={defaultSystem}>{ui}</ChakraProvider>);
+const renderIn = (ui: React.ReactElement) => render(ui);
 
 /** The panel's definition list as "term: value | value" lines. */
 function rows(): string[] {

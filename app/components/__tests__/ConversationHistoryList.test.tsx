@@ -5,7 +5,6 @@
  * (navigate on the map, load in place on a dashboard), and the "..." menu's
  * rename and delete.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import {
   act,
   fireEvent,
@@ -15,7 +14,6 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useChatStore from "@/app/store/chatStore";
 import useSidebarStore from "@/app/store/sidebarStore";
 import type { ThreadEntry } from "@/app/hooks/useThreadsInfinite";
@@ -78,11 +76,7 @@ const onThreadOpen = vi.fn();
 
 function renderList(pathname: string) {
   router.pathname = pathname;
-  return render(
-    <ChakraProvider value={system}>
-      <ConversationHistoryList onThreadOpen={onThreadOpen} />
-    </ChakraProvider>
-  );
+  return render(<ConversationHistoryList onThreadOpen={onThreadOpen} />);
 }
 
 async function click(el: Element) {

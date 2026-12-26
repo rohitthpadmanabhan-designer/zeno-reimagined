@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { useState } from "react";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -18,8 +17,7 @@ function Harness() {
   );
 }
 
-const renderIn = (ui: React.ReactElement) =>
-  render(<ChakraProvider value={defaultSystem}>{ui}</ChakraProvider>);
+const renderIn = (ui: React.ReactElement) => render(ui);
 
 describe("AnalysisParametersToggle", () => {
   it("is a disclosure with one label whose state is aria-expanded", () => {

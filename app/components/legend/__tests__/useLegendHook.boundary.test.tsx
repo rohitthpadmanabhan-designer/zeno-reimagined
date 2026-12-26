@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -128,9 +127,7 @@ describe("useLegendHook concession layer", () => {
 
   it("names the countries the source covers", () => {
     render(
-      <ChakraProvider value={defaultSystem}>
-        {concessionLegendEntry(CONCESSION_STYLES.OIL_PALM!, 1).children}
-      </ChakraProvider>
+      <>{concessionLegendEntry(CONCESSION_STYLES.OIL_PALM!, 1).children}</>
     );
 
     expect(screen.getByText("for certain countries")).toBeTruthy();

@@ -5,11 +5,9 @@
  * allowance and the email with sign out. Picking an item, Esc and a click
  * outside close it; the current destination shows as active.
  */
-import { ChakraProvider } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import system from "@/src/shared/ui/theme";
 import useAuthStore from "@/app/store/authStore";
 import useChatStore from "@/app/store/chatStore";
 import useSidebarStore from "@/app/store/sidebarStore";
@@ -46,11 +44,7 @@ import MenuSideBar from "../MenuSideBar";
 
 function renderMenu(pathname = "/app") {
   router.pathname = pathname;
-  return render(
-    <ChakraProvider value={system}>
-      <MenuSideBar />
-    </ChakraProvider>
-  );
+  return render(<MenuSideBar />);
 }
 
 async function click(el: Element) {

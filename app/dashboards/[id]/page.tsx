@@ -1,5 +1,3 @@
-import { Box } from "@chakra-ui/react";
-
 import PageHeader from "@/app/components/PageHeader";
 import { CATALOG_COLUMN_Z_INDEX } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
@@ -23,18 +21,12 @@ export default function DashboardDetailRoute() {
           positioned box below the 40px header gives the pane's absolute
           positioning the same anchor it has on the map; z-index sits just
           under the chat overlay (1100) so the chat stays on top. */}
-      <Box
-        position="fixed"
-        top="40px"
-        bottom={0}
-        left={0}
-        zIndex={CATALOG_COLUMN_Z_INDEX}
-        display={{ base: "none", md: "flex" }}
-        flexDir="column"
-        pointerEvents="none"
+      <div
+        className="fixed top-[40px] bottom-0 left-0 hidden md:flex flex-col pointer-events-none"
+        style={{ zIndex: CATALOG_COLUMN_Z_INDEX }}
       >
         <InsightsPanel />
-      </Box>
+      </div>
     </>
   );
 }

@@ -11,7 +11,6 @@
  * approved copy, and the backend catalog entry should take it too (see
  * dataset-metadata/lgms.ts).
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,14 +27,7 @@ function renderModal(
   props: Partial<ComponentProps<typeof DatasetInfoModal>> = {}
 ) {
   render(
-    <ChakraProvider value={defaultSystem}>
-      <DatasetInfoModal
-        isOpen
-        onClose={() => {}}
-        dataset={dataset}
-        {...props}
-      />
-    </ChakraProvider>
+    <DatasetInfoModal isOpen onClose={() => {}} dataset={dataset} {...props} />
   );
 }
 

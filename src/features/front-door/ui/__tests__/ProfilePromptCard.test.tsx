@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -38,14 +37,12 @@ function renderCard(props: Partial<ProfilePromptCardProps> = {}) {
   const onSave = vi.fn();
   const onDismiss = vi.fn();
   const { container, unmount } = render(
-    <ChakraProvider value={defaultSystem}>
-      <ProfilePromptCard
-        options={options}
-        onSave={onSave}
-        onDismiss={onDismiss}
-        {...props}
-      />
-    </ChakraProvider>
+    <ProfilePromptCard
+      options={options}
+      onSave={onSave}
+      onDismiss={onDismiss}
+      {...props}
+    />
   );
   return { onSave, onDismiss, container, unmount };
 }

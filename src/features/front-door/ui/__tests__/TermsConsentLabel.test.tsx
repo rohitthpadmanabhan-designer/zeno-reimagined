@@ -1,16 +1,11 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { TermsConsentLabel } from "../TermsConsentLabel";
 
 describe("TermsConsentLabel", () => {
   it("asks for the same four documents as the onboarding form, opening in a new tab", () => {
-    const { container } = render(
-      <ChakraProvider value={defaultSystem}>
-        <TermsConsentLabel />
-      </ChakraProvider>
-    );
+    const { container } = render(<TermsConsentLabel />);
     expect(container.textContent).toBe(
       "I accept the Terms of Use and Global Nature Watch AI Terms of Use, and I " +
         "acknowledge the privacy practices described in the Privacy Policy and " +

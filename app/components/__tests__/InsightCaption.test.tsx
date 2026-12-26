@@ -5,7 +5,6 @@
  * that does not know the dataset shows "SOURCE DATA", never a guessed name.
  * The name opens the dataset's metadata when the catalog has a card for it.
  */
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
@@ -15,11 +14,7 @@ import { DATASET_IDS } from "@/app/constants/datasets";
 import InsightCaption from "../InsightCaption";
 
 const renderCaption = (props: ComponentProps<typeof InsightCaption>) =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <InsightCaption {...props} />
-    </ChakraProvider>
-  );
+  render(<InsightCaption {...props} />);
 
 const openTooltip = async (learnMoreLabel: string) => {
   fireEvent.pointerMove(screen.getByLabelText(learnMoreLabel), {

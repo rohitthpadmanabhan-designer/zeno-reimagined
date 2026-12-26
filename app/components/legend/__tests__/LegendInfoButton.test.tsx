@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
@@ -12,8 +11,7 @@ import { LegendInfoButton } from "../LegendInfoButton";
 
 const card = DATASET_CARD_BY_ID[DATASET_IDS.treeCoverLoss];
 
-const renderInChakra = (ui: ReactNode) =>
-  render(<ChakraProvider value={defaultSystem}>{ui}</ChakraProvider>);
+const renderInChakra = (ui: ReactNode) => render(ui);
 
 describe("LegendInfoButton", () => {
   it("opens a dataset row's full metadata, marked as on the map", async () => {
