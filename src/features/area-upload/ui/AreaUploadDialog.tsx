@@ -8,7 +8,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Trans, useTranslation } from "@/src/shared/lib/i18n";
 
@@ -26,15 +26,25 @@ export function AreaUploadDialog({
   open,
   onOpenChange,
   onUploaded,
+  initialFile = null,
+  onInitialFileConsumed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUploaded: (result: UploadedAreas) => void;
+  initialFile?: File | null;
+  onInitialFileConsumed?: () => void;
 }) {
   const { t } = useTranslation();
   const upload = useAreaUpload({ enabled: open });
   const contentRef = useRef<HTMLDivElement>(null);
-  const { file, isUploading, clear } = upload;
+  const { file, isUploading, clear, selectFile, requirements } = upload;
+
+  useEffect(() => {
+    if (!open || !initialFile || !requirements.data) return;
+    selectFile(initialFile);
+    onInitialFileConsumed?.();
+  }, [open, initialFile, requirements.data, selectFile, onInitialFileConsumed]);
 
   const requestOpenChange = (next: boolean) => {
     if (next === open) return;
@@ -70,7 +80,14 @@ export function AreaUploadDialog({
             of the column it opens beside. Matches the composer's picker. */}
         <Dialog.Backdrop backdropFilter="blur(2px)" />
         <Dialog.Positioner>
-          <Dialog.Content ref={contentRef}>
+          <Dialog.Content
+            ref={contentRef}
+            bg="var(--gui-raised)"
+            border="1px solid"
+            borderColor="var(--gui-line)"
+            borderRadius="20px"
+            color="var(--gui-fg)"
+          >
             <Dialog.Header>
               <Dialog.Title>
                 {isUploading

@@ -1,4 +1,4 @@
-import { Button, Stack, Text, Wrap } from "@chakra-ui/react";
+import { Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
 import { CATALOG_CARD_WIDTH_PX } from "@/src/shared/lib/exploration-layout/exploration-layout";
@@ -66,27 +66,31 @@ export function PanelPills<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <Wrap gap={1} flexShrink={0} overflow="hidden">
+    <Flex wrap="wrap" gap="6px" w="100%" flexShrink={0}>
       {options.map((option) => {
         const isActive = value === option.id;
         return (
           <Button
             key={option.id}
             aria-pressed={isActive}
-            h="24px"
-            minH="24px"
-            py="4px"
-            px="8px"
+            h="26px"
+            minH="26px"
+            py="0"
+            px="10px"
             borderRadius="full"
             fontSize="12px"
-            fontWeight="400"
+            fontWeight="500"
             lineHeight="16px"
-            bg={isActive ? "primary.solid" : "bg.muted"}
-            color={isActive ? "primary.contrast" : "fg"}
+            flexShrink={0}
+            whiteSpace="nowrap"
+            bg={isActive ? "var(--gui-primary)" : "var(--gui-fill)"}
+            color={isActive ? "var(--gui-on-primary, #fff)" : "var(--gui-fg)"}
             border="1px solid"
-            borderColor={isActive ? "primary.solid" : "border.emphasized"}
+            borderColor={
+              isActive ? "var(--gui-primary)" : "var(--gui-line-strong)"
+            }
             _hover={{
-              bg: isActive ? "primary.solid" : "bg.emphasized",
+              bg: isActive ? "var(--gui-primary-hover)" : "var(--gui-hover)",
             }}
             onClick={() => onChange(option.id)}
           >
@@ -94,6 +98,6 @@ export function PanelPills<T extends string>({
           </Button>
         );
       })}
-    </Wrap>
+    </Flex>
   );
 }

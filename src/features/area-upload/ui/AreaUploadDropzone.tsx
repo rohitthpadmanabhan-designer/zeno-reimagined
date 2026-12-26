@@ -119,12 +119,14 @@ function DropFileZone({
       display="flex"
       flexDirection="column"
       alignItems="center"
-      bgGradient="to-br"
-      gradientFrom={isDragOver ? "primary.100" : "primary.50"}
-      gradientTo={isDragOver ? "secondary.100" : "secondary.50"}
+      bg={
+        isDragOver
+          ? "color-mix(in srgb, var(--gui-primary) 16%, var(--gui-raised))"
+          : "var(--gui-fill)"
+      }
       border={isDragOver ? "1px solid" : "1px dashed"}
-      borderColor={isDragOver ? "secondary.400" : "secondary.700"}
-      borderRadius="lg"
+      borderColor={isDragOver ? "var(--gui-primary)" : "var(--gui-line-strong)"}
+      borderRadius="14px"
       gap="8px"
       padding="4"
       transition="all 0.2s ease"
@@ -248,8 +250,9 @@ function SelectedFileBox({
   const { t } = useTranslation();
   return (
     <Box
-      border="1px dashed var(--chakra-colors-secondary-500, #8E9954)"
-      borderRadius="md"
+      border="1px solid var(--gui-line-strong)"
+      bg="var(--gui-fill)"
+      borderRadius="12px"
       padding="4"
       gap="8px"
       display="flex"

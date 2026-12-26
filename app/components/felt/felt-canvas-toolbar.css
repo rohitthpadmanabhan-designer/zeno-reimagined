@@ -169,23 +169,62 @@
   }
 }
 
+.ax-upload-combo-url {
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px 8px;
+}
+
+.ax-upload-combo-url input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 8px;
+  background: var(--gui-fill);
+  color: var(--gui-fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.ax-upload-combo-url-go {
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ax-upload-combo-url-go:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .ax-upload-combo-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
   margin-top: 0.25rem;
-  padding: 0.625rem;
-  border: 1px solid var(--gui-line);
-  border-radius: 10px;
-  background: var(--gui-surface);
+  padding: 0.75rem;
+  border: 1px dashed var(--gui-line-strong);
+  border-radius: 12px;
+  background: var(--gui-fill);
   text-align: left;
   cursor: pointer;
   color: inherit;
 }
 
-.ax-upload-combo-card:hover {
-  background: var(--gui-hover);
+.ax-upload-combo-card:hover,
+.ax-upload-combo-card.is-drop {
+  background: color-mix(in srgb, var(--gui-primary) 12%, var(--gui-fill));
+  border-color: var(--gui-primary);
 }
 
 .ax-upload-combo-thumbs {

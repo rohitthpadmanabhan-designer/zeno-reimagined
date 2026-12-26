@@ -150,6 +150,7 @@ describe("EntityCard — toggle", () => {
 
     renderCard({ interaction: toggle({ checked: true }) });
     expect(checkbox("Hide Pará, Brazil from map").checked).toBe(true);
+    expect(document.querySelector("[data-selected='true']")).toBeTruthy();
   });
 
   it("labels a dashboard switch as add / remove, and custom labels verbatim", () => {

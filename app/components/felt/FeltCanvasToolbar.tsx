@@ -6,7 +6,7 @@ import {
   StackSimpleIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
@@ -76,6 +76,7 @@ export function FeltCanvasToolbar() {
   const clearSelectionMode = useMapStore((s) => s.clearSelectionMode);
   const cancelDrawing = useMapStore((s) => s.cancelDrawing);
   const toggleUploadAreaDialog = useMapStore((s) => s.toggleUploadAreaDialog);
+  const openUploadDialog = useMapStore((s) => s.openUploadDialog);
 
   const {
     dataCatalogOpen,
@@ -125,11 +126,23 @@ export function FeltCanvasToolbar() {
     toggleDataCatalog();
   }
 
-  function activateUpload() {
+  function activateUpload(file?: File) {
     if (isDrawingMode) cancelDrawing();
-    toggleUploadAreaDialog();
-    setSelectionMode({ type: "Uploading", name: undefined });
+    openUploadDialog(file);
   }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
+        e.preventDefault();
+        if (e.shiftKey) return;
+        if (isDrawingMode) cancelDrawing();
+        openUploadDialog();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cancelDrawing, isDrawingMode, openUploadDialog]);
 
   function activateCompare() {
     if (isDrawingMode) cancelDrawing();

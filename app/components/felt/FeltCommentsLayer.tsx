@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClipboard } from "@chakra-ui/react";
 import { Marker } from "react-map-gl/maplibre";
 import {
@@ -241,22 +241,41 @@ function DraftComposer() {
     inputRef.current?.focus();
   }, []);
 
+  const submit = () => {
+    const thread = postThread(author, body);
+    if (!thread) return;
+    window.setTimeout(() => {
+      if (useFeltStore.getState().rightPanel === "comments") {
+        setPlacing(true);
+      }
+    }, 80);
+  };
+
   return (
     <form
       className="ax-comment-composer"
       onSubmit={(e) => {
         e.preventDefault();
-        postThread(author, body);
+        e.stopPropagation();
+        submit();
       }}
+      onPointerDown={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
+      <div className="ax-comment-composer-head">
+        <span className="ax-comment-avatar" aria-hidden>
+          {initials(author)}
+        </span>
+        <span className="ax-comment-author">{author}</span>
+      </div>
       <textarea
         ref={inputRef}
         value={body}
         onChange={(e) => setBody(e.target.value)}
         placeholder="Add a comment…"
         aria-label="New comment"
+        rows={3}
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === "Escape") {
@@ -264,27 +283,30 @@ function DraftComposer() {
             cancelDraft();
             setPlacing(true);
           }
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submit();
+          }
         }}
       />
       <div className="ax-comment-composer-bar">
-        <Button
-          variant="ghost"
-          size="xs"
+        <button
+          type="button"
+          className="ax-comment-ghost"
           onClick={() => {
             cancelDraft();
             setPlacing(true);
           }}
         >
           Cancel
-        </Button>
-        <Button
-          variant="primary"
-          size="xs"
+        </button>
+        <button
           type="submit"
+          className="ax-comment-post"
           disabled={!body.trim()}
         >
           Comment
-        </Button>
+        </button>
       </div>
     </form>
   );
@@ -307,11 +329,25 @@ export function FeltCommentsLayer() {
 
   useEffect(() => {
     const map = mapRef?.getMap();
-    if (!map || !placing) return;
+    if (!map || !placing || draftLngLat) return;
     const canvas = map.getCanvas();
     const prev = canvas.style.cursor;
     canvas.style.cursor = "crosshair";
-    const onClick = (e: { lngLat: { lng: number; lat: number } }) => {
+    const onClick = (e: {
+      lngLat: { lng: number; lat: number };
+      originalEvent: MouseEvent;
+    }) => {
+      const target = e.originalEvent.target;
+      if (
+        target instanceof Element &&
+        target.closest(
+          ".ax-comment-marker, .ax-comment-pin, .ax-comment-composer, .ax-comment-popover, .ax-comment-anchor"
+        )
+      ) {
+        return;
+      }
+      e.originalEvent.preventDefault();
+      e.originalEvent.stopPropagation();
       startDraft({ lng: e.lngLat.lng, lat: e.lngLat.lat });
     };
     map.on("click", onClick);
@@ -319,7 +355,7 @@ export function FeltCommentsLayer() {
       canvas.style.cursor = prev;
       map.off("click", onClick);
     };
-  }, [mapRef, placing, startDraft]);
+  }, [mapRef, placing, draftLngLat, startDraft]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -359,8 +395,11 @@ export function FeltCommentsLayer() {
           longitude={thread.lng}
           latitude={thread.lat}
           anchor="bottom"
+          style={{ pointerEvents: "auto", zIndex: 2 }}
         >
           <div
+            className="ax-comment-marker"
+            onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
@@ -381,7 +420,7 @@ export function FeltCommentsLayer() {
               <span>{thread.number}</span>
             </button>
             {openThreadId === thread.id ? (
-              <div style={{ position: "absolute", left: 18, bottom: 8 }}>
+              <div className="ax-comment-anchor">
                 <ThreadCard thread={thread} />
               </div>
             ) : null}
@@ -393,15 +432,18 @@ export function FeltCommentsLayer() {
           longitude={draftLngLat.lng}
           latitude={draftLngLat.lat}
           anchor="bottom"
+          style={{ pointerEvents: "auto", zIndex: 3 }}
         >
           <div
+            className="ax-comment-marker"
+            onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
             <button type="button" className="ax-comment-pin is-open" disabled>
               <span>+</span>
             </button>
-            <div style={{ position: "absolute", left: 18, bottom: 8 }}>
+            <div className="ax-comment-anchor">
               <DraftComposer />
             </div>
           </div>

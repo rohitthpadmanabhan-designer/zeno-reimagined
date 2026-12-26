@@ -240,4 +240,24 @@ describe("AreaUploadDialog", () => {
       );
     });
   });
+
+  it("loads a file handed in from the canvas upload combo", async () => {
+    const file = fileOfSize("combo.geojson", 24);
+    const onConsumed = vi.fn();
+    render(
+      <QueryClientProvider client={queryClientWithRequirements()}>
+        <ChakraProvider value={defaultSystem}>
+          <AreaUploadDialog
+            open
+            initialFile={file}
+            onInitialFileConsumed={onConsumed}
+            onOpenChange={vi.fn()}
+            onUploaded={vi.fn()}
+          />
+        </ChakraProvider>
+      </QueryClientProvider>
+    );
+    await screen.findByText(/combo\.geojson/);
+    expect(onConsumed).toHaveBeenCalled();
+  });
 });

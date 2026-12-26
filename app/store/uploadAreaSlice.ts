@@ -8,7 +8,10 @@ import type { MapState } from "./mapStore";
  */
 export interface UploadAreaSlice {
   dialogVisible: boolean;
+  pendingUploadFile: File | null;
   toggleUploadAreaDialog: () => void;
+  setPendingUploadFile: (file: File | null) => void;
+  openUploadDialog: (file?: File) => void;
 }
 
 export const createUploadAreaSlice: StateCreator<
@@ -18,6 +21,7 @@ export const createUploadAreaSlice: StateCreator<
   UploadAreaSlice
 > = (set, get) => ({
   dialogVisible: false,
+  pendingUploadFile: null,
 
   toggleUploadAreaDialog: () =>
     set((state) => {
@@ -25,4 +29,13 @@ export const createUploadAreaSlice: StateCreator<
       if (state.dialogVisible) get().clearSelectionMode();
       return { dialogVisible: !state.dialogVisible };
     }),
+  setPendingUploadFile: (file) => set({ pendingUploadFile: file }),
+  openUploadDialog: (file) => {
+    get().clearValidationError?.();
+    get().setSelectionMode({ type: "Uploading", name: undefined });
+    set({
+      dialogVisible: true,
+      pendingUploadFile: file ?? get().pendingUploadFile,
+    });
+  },
 });

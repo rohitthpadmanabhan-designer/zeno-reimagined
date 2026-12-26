@@ -153,13 +153,31 @@ export function EntityCard({
       align="center"
       gap="10px"
       p="6px"
-      bg="var(--gui-raised)"
-      border={toggle?.checked ? "2px solid" : "1px solid"}
-      borderColor={toggle?.checked ? "primary.solid" : restingBorder}
-      borderRadius="4px"
+      data-selected={toggle?.checked ? "true" : undefined}
+      bg={
+        toggle?.checked
+          ? "color-mix(in srgb, var(--gui-primary) 18%, var(--gui-raised))"
+          : "var(--gui-raised)"
+      }
+      border="1px solid"
+      borderColor={toggle?.checked ? "var(--gui-primary)" : restingBorder}
+      boxShadow={
+        toggle?.checked
+          ? "inset 3px 0 0 var(--gui-primary), 0 0 0 1px color-mix(in srgb, var(--gui-primary) 35%, transparent)"
+          : undefined
+      }
+      borderRadius="8px"
       cursor={clickable ? "pointer" : undefined}
-      transition="border-color 0.16s ease, background-color 0.16s ease"
-      _hover={clickable ? { bg: "var(--gui-overlay)" } : undefined}
+      transition="border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease"
+      _hover={
+        clickable
+          ? {
+              bg: toggle?.checked
+                ? "color-mix(in srgb, var(--gui-primary) 22%, var(--gui-raised))"
+                : "var(--gui-overlay)",
+            }
+          : undefined
+      }
       _active={
         link
           ? { bg: "primary.subtle", borderColor: "primary.solid" }
@@ -195,8 +213,14 @@ export function EntityCard({
         align="center"
         justify="center"
         bg="var(--gui-fill)"
-        borderRadius="2px"
+        borderRadius="6px"
         overflow="hidden"
+        outline={
+          toggle?.checked
+            ? "1px solid var(--gui-primary)"
+            : "1px solid transparent"
+        }
+        outlineOffset="-1px"
       >
         {thumbnail ?? <KindIcon size={20} color={kindSpec.color} />}
       </Flex>

@@ -12,7 +12,9 @@ import { toaster } from "@/src/shared/ui/toaster";
 function UploadAreaDialog() {
   const { t } = useTranslation();
   const dialogVisible = useMapStore((s) => s.dialogVisible);
+  const pendingUploadFile = useMapStore((s) => s.pendingUploadFile);
   const toggleUploadAreaDialog = useMapStore((s) => s.toggleUploadAreaDialog);
+  const setPendingUploadFile = useMapStore((s) => s.setPendingUploadFile);
 
   const handleUploaded = async (areas: UploadedAreas) => {
     // One area is drawn as a just-saved area (visible, flown to, in chat
@@ -37,6 +39,8 @@ function UploadAreaDialog() {
   return (
     <AreaUploadDialog
       open={dialogVisible}
+      initialFile={pendingUploadFile}
+      onInitialFileConsumed={() => setPendingUploadFile(null)}
       onOpenChange={(open) => {
         if (open !== dialogVisible) toggleUploadAreaDialog();
       }}

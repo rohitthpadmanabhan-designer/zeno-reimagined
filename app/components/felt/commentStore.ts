@@ -24,7 +24,10 @@ export type MapCommentThread = {
 };
 
 function uid(): string {
-  return crypto.randomUUID();
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `c-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function loadLocalThreads(): MapCommentThread[] {
@@ -127,7 +130,8 @@ const useCommentStore = create<CommentState>((set, get) => ({
       threads,
       draftLngLat: null,
       openThreadId: thread.id,
-      placing: true,
+      // Stay out of place-mode so the submit click cannot drop another pin.
+      placing: false,
     });
     return thread;
   },
