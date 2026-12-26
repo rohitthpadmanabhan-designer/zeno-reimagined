@@ -21,12 +21,12 @@ import { HxIcon } from "@/src/shared/ui/hx/HxIcon";
 
 | Pb8 component                               | In repo             | Notes                                              |
 | ------------------------------------------- | ------------------- | -------------------------------------------------- |
-| HxButton, HxIconButton, HxTextInput, HxIcon | `src/shared/ui/hx/` | React + `hx-controls.css`                          |
+| HxButton, HxIconButton, HxTextInput, HxIcon, HxBadge, HxToken | `src/shared/ui/hx/` | React + `hx-controls.css`                          |
 | HxTopNav, HxToolbar, HxSideNav              | —                   | Still `felt-topbar.css`, `felt-canvas-toolbar.css` |
 | HxCard, HxListItem, HxTreeList              | —                   | `EntityCard`, `PanelList`, Chakra                  |
 | HxChatComposer, HxChatMessage               | —                   | Frozen `ax-composer` / Agent thread                |
 | HxTooltip, HxPopover, HxDialog              | —                   | Chakra + `tooltip.tsx`                             |
-| HxBadge, HxToken, HxSegmentedControl        | —                   | Chakra / custom pills                              |
+| HxSegmentedControl                          | —                   | Chakra / custom pills                              |
 
 ## Token mapping
 
