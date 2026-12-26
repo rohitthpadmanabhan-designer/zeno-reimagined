@@ -8,6 +8,15 @@ Source of truth: [HorizonX · Horizon / Components (Pb8)](https://app.paper.desi
 - **`hx-*` classes** are separate from **`ax-*`** (Astryx/felt craft). New code can import `HxButton`, `HxIconButton`, `HxTextInput`; existing top bar, toolbars, panels, and chat stay on their current CSS until explicitly migrated.
 - Load **`pb8-app.css`** on the GNW `/app` shell only (`app/app/(chat)/layout.tsx`).
 
+## Visual preview (separate port)
+
+With `NEXT_PUBLIC_ENABLE_DEBUG_TOOLS=true`, open **`/pb8-lab`** (not `/app`):
+
+```bash
+# From a worktree on `cursor/paper-pb8-library-3d60` (keeps your :3001 session free)
+pnpm dev:pb8-preview   # http://localhost:3002/pb8-lab
+```
+
 ## Imports
 
 ```ts

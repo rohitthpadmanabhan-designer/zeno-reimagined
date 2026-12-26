@@ -148,6 +148,10 @@ export const routes: RouteObject[] = [
                   path: "onboarding-debug",
                   ...page(() => import("@/app/onboarding-debug/page")),
                 },
+                {
+                  path: "pb8-lab",
+                  ...page(() => import("@/app/pb8-lab/page")),
+                },
               ]
             : []),
           { path: "*", element: <NotFound /> },

@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:pb8-preview": "vite --port 3002",
     "build": "vite build && vite build --ssr src/app/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "start": "vite preview",
     "lint": "eslint .",
