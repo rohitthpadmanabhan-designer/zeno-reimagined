@@ -5,7 +5,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { IconButton } from "@chakra-ui/react";
 import {
   ArrowUpIcon,
   ChatTeardropDotsIcon,
@@ -18,14 +17,9 @@ import { usePathname, useRouter } from "@/src/shared/lib/router";
 import { firstMessageRedirectPath } from "@/app/utils/threadNavigation";
 import useFeltStore from "@/app/components/felt/feltStore";
 import { withAreaAskName } from "@/app/components/felt/point-ask";
+import { Button } from "@/src/shared/ui/astryx/Button";
 import "@/app/components/felt/astryx-chat.css";
 import "@/app/components/felt/point-ask.css";
-import {
-  AOI_LABEL_BG,
-  AOI_LABEL_BG_HOVER,
-  AOI_LABEL_HEIGHT,
-  AOI_LABEL_RADIUS,
-} from "./aoiLabelStyle";
 
 function beginNewConversationIfNeeded() {
   const chat = useChatStore.getState();
@@ -48,19 +42,14 @@ export function AoiAskChip({
   const active = askAreaLayerId === layerId;
 
   return (
-    <IconButton
+    <Button
+      variant={active ? "primary" : "ghost"}
+      size="xs"
+      className="ax-btn--icon"
       aria-label={
         active ? `Close ask for ${areaName}` : `Ask about ${areaName}`
       }
       aria-pressed={active}
-      bg={AOI_LABEL_BG}
-      color="white"
-      boxSize={AOI_LABEL_HEIGHT}
-      minW={AOI_LABEL_HEIGHT}
-      rounded={AOI_LABEL_RADIUS}
-      p="0"
-      flexShrink={0}
-      _hover={{ bg: AOI_LABEL_BG_HOVER }}
       onClick={(e) => {
         e.stopPropagation();
         if (active) closeAreaAsk();
@@ -68,7 +57,7 @@ export function AoiAskChip({
       }}
     >
       <ChatTeardropDotsIcon size={16} weight={active ? "fill" : "bold"} />
-    </IconButton>
+    </Button>
   );
 }
 
@@ -97,7 +86,7 @@ export function AoiAskCard({ areaName }: { areaName: string }) {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 88)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }, [inputValue]);
 
   useEffect(() => {
@@ -145,47 +134,47 @@ export function AoiAskCard({ areaName }: { areaName: string }) {
 
   return (
     <div
-      className="ax-aoi-ask-card"
+      className="ax-composer ax-composer--map"
       data-testid="aoi-ask-card"
+      role="dialog"
+      aria-label={`Ask about ${areaName}`}
       onMouseDown={stopMap}
       onClick={stopMap}
     >
-      <div className="ax-composer">
-        <textarea
-          ref={inputRef}
-          className="ax-composer-input"
-          aria-label={`Ask about ${areaName}`}
-          placeholder={`Ask about ${areaName}…`}
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-          rows={1}
-        />
-        <div className="ax-composer-bar">
-          <span className="ax-aoi-ask-label">{areaName}</span>
-          <div className="ax-composer-actions">
-            {canCancel ? (
-              <button
-                type="button"
-                className="ax-composer-send is-stop"
-                aria-label="Stop generation"
-                onClick={cancelRequest}
-              >
-                <StopIcon size={12} weight="fill" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="ax-composer-send"
-                disabled={!canSubmit}
-                aria-label="Send"
-                onClick={() => void handleSubmit()}
-              >
-                <ArrowUpIcon size={16} weight="bold" />
-              </button>
-            )}
-          </div>
+      <textarea
+        ref={inputRef}
+        className="ax-composer-input"
+        aria-label={`Ask about ${areaName}`}
+        placeholder="Ask anything about this area…"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        disabled={disabled}
+        rows={1}
+      />
+      <div className="ax-composer-bar">
+        <span className="ax-aoi-ask-hint">Opens a new conversation</span>
+        <div className="ax-composer-actions">
+          {canCancel ? (
+            <button
+              type="button"
+              className="ax-composer-send is-stop"
+              aria-label="Stop generation"
+              onClick={cancelRequest}
+            >
+              <StopIcon size={12} weight="fill" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ax-composer-send"
+              disabled={!canSubmit}
+              aria-label="Send"
+              onClick={() => void handleSubmit()}
+            >
+              <ArrowUpIcon size={16} weight="bold" />
+            </button>
+          )}
         </div>
       </div>
     </div>

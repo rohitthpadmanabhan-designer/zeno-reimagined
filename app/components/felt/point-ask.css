@@ -1,48 +1,107 @@
-.ax-aoi-ask-card {
-  width: 280px;
-  max-width: min(280px, 70vw);
-  pointer-events: auto;
+/* On-map area place bar + Ask composer. Horizon --gui-* / Astryx Button. */
+
+.ax-aoi-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 2px;
   border: 1px solid var(--gui-line);
-  border-radius: 12px;
-  background: var(--gui-surface);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 10px 24px rgb(0 0 0 / 0.14);
-  color: var(--gui-fg);
-  overflow: hidden;
-}
-
-html.dark .ax-aoi-ask-card,
-.dark .ax-aoi-ask-card {
+  border-radius: 10px;
+  background: var(--gui-raised);
   box-shadow: var(--gui-elevation-panel);
+  color: var(--gui-fg);
+  pointer-events: auto;
 }
 
-.ax-aoi-ask-card .ax-composer {
-  gap: 8px;
-  padding: 10px 10px 8px;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.ax-aoi-ask-card .ax-composer-input {
-  font-size: 13px;
-  min-height: 22px;
-  max-height: 88px;
-}
-
-.ax-aoi-ask-card .ax-composer-send {
-  width: 32px;
-  height: 32px;
-}
-
-.ax-aoi-ask-card .ax-aoi-ask-label {
+.ax-aoi-place-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--gui-muted);
+  height: 32px;
+  padding: 0 2px 0 10px;
+  color: var(--gui-fg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.ax-aoi-place-name svg {
+  flex-shrink: 0;
+  color: var(--gui-primary);
+}
+
+.ax-aoi-place-title {
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 16rem;
+}
+
+.ax-aoi-place-rule {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--gui-line-strong);
+  flex-shrink: 0;
+}
+
+.ax-composer.ax-composer--map {
+  width: 320px;
+  max-width: min(320px, 72vw);
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--gui-line);
+  border-radius: 18px;
+  background: var(--gui-raised);
+  box-shadow: var(--gui-elevation-popover);
+  pointer-events: auto;
+  color: var(--gui-fg);
+}
+
+html.dark .ax-composer.ax-composer--map,
+.dark .ax-composer.ax-composer--map {
+  background: var(--gui-raised);
+  border-color: var(--gui-line-strong);
+}
+
+.ax-composer.ax-composer--map:focus-within {
+  border-color: var(--gui-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--gui-primary) 28%, transparent),
+    var(--gui-elevation-popover);
+}
+
+.ax-composer.ax-composer--map .ax-composer-input {
+  font-size: 14px;
+  min-height: 24px;
+  max-height: 96px;
+}
+
+.ax-composer.ax-composer--map .ax-composer-send {
+  width: 32px;
+  height: 32px;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary, #fff);
+}
+
+.ax-composer.ax-composer--map .ax-composer-send:disabled {
+  background: transparent;
+  border-color: var(--gui-line-strong);
+  color: var(--gui-subtle);
+}
+
+.ax-composer.ax-composer--map .ax-composer-send.is-stop {
+  background: var(--gui-fg);
+  color: var(--gui-raised);
+}
+
+.ax-aoi-ask-hint {
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--gui-subtle);
 }

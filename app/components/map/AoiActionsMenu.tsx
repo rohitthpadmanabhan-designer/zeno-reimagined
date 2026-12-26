@@ -1,4 +1,4 @@
-import { IconButton, Menu, Portal } from "@chakra-ui/react";
+import { Menu, Portal } from "@chakra-ui/react";
 import {
   ChartLineIcon,
   ChatTeardropDotsIcon,
@@ -9,15 +9,10 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/astryx/Button";
 import { useAoiActions, type AoiActionsTarget } from "./useAoiActions";
-import {
-  AOI_LABEL_BG,
-  AOI_LABEL_BG_HOVER,
-  AOI_LABEL_HEIGHT,
-  AOI_LABEL_RADIUS,
-} from "./aoiLabelStyle";
 
-const ITEM_ICON_COLOR = "var(--chakra-colors-primary-solid)";
+const ITEM_ICON_COLOR = "var(--gui-primary)";
 
 /**
  * The actions menu on an area's map label — the map-side entry point of
@@ -45,22 +40,15 @@ export default function AoiActionsMenu({
   return (
     <Menu.Root positioning={{ strategy: "fixed", hideWhenDetached: true }}>
       <Menu.Trigger asChild>
-        <IconButton
+        <Button
+          variant="ghost"
+          size="xs"
+          className="ax-btn--icon"
           aria-label={`Actions for ${actions.areaName}`}
-          // Its own chip beside the name label, matching it on height, radius
-          // and colour. Square, so the width follows the shared height.
-          bg={AOI_LABEL_BG}
-          color="white"
-          boxSize={AOI_LABEL_HEIGHT}
-          minW={AOI_LABEL_HEIGHT}
-          rounded={AOI_LABEL_RADIUS}
-          p="0"
-          flexShrink={0}
-          _hover={{ bg: AOI_LABEL_BG_HOVER }}
           onClick={(e) => e.stopPropagation()}
         >
           <DotsThreeVerticalIcon size={16} weight="bold" />
-        </IconButton>
+        </Button>
       </Menu.Trigger>
       <Portal>
         <Menu.Positioner>

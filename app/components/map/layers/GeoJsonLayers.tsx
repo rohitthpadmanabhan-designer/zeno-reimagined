@@ -1,7 +1,6 @@
 import React from "react";
 import { Source, Layer as MapLayer, Marker } from "react-map-gl/maplibre";
-import { Flex, Tag } from "@chakra-ui/react";
-import { ChatContextOptions } from "@/src/shared/ui/ContextButton";
+import { Flex } from "@chakra-ui/react";
 import { Feature, FeatureCollection } from "geojson";
 import useMapStore from "@/app/store/mapStore";
 import { CONCESSION_STYLES } from "@/src/entities/map";
@@ -28,14 +27,9 @@ import AoiActionsMenu from "../AoiActionsMenu";
 import { AoiAskCard, AoiAskChip } from "../AoiAskCard";
 import type { AoiActionsTarget } from "../useAoiActions";
 import useFeltStore from "@/app/components/felt/feltStore";
-import {
-  AOI_CHIP_GAP,
-  AOI_LABEL_BG,
-  AOI_LABEL_GAP,
-  AOI_LABEL_HEIGHT,
-  AOI_LABEL_PADDING,
-  AOI_LABEL_RADIUS,
-} from "../aoiLabelStyle";
+import { PolygonIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/src/shared/ui/astryx/Button";
+import "@/app/components/felt/point-ask.css";
 
 // Compute the combined bbox of a list of features
 function computeCombinedBbox(
@@ -259,41 +253,28 @@ function GeoJsonLayerGroup({
               The menu is attached to single-AOI labels only, since a dashboard
               is scoped to one AOI (POST /api/dashboards takes min 1, max 1)
               and the analysis actions take one area. */}
-          <Flex direction="column" align="flex-start" gap="6px">
-            <Flex align="center" gap={AOI_CHIP_GAP}>
-              <Tag.Root
-                colorPalette="primary"
-                bg={AOI_LABEL_BG}
-                color="white"
-                h={AOI_LABEL_HEIGHT}
-                px={AOI_LABEL_PADDING}
-                gap={AOI_LABEL_GAP}
-                rounded={AOI_LABEL_RADIUS}
-                size="md"
-                variant="solid"
+          <Flex direction="column" align="flex-start" gap="8px">
+            <div className="ax-aoi-place">
+              <span className="ax-aoi-place-name">
+                <PolygonIcon size={16} weight="bold" />
+                <span className="ax-aoi-place-title">{displayName}</span>
+              </span>
+              <Button
+                variant="ghost"
+                size="xs"
+                className="ax-btn--icon"
+                aria-label="Remove area"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemove();
+                }}
               >
-                <Tag.StartElement>
-                  {ChatContextOptions.area.icon}
-                </Tag.StartElement>
-                <Tag.Label fontWeight="medium">{displayName}</Tag.Label>
-                <Tag.EndElement>
-                  {/* Full-strength white at rest: the close is a primary action
-                    on the label, not a hover-revealed one. */}
-                  <Tag.CloseTrigger
-                    color="white"
-                    opacity={1}
-                    cursor="pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemove();
-                    }}
-                    aria-label="Remove area"
-                  />
-                </Tag.EndElement>
-              </Tag.Root>
+                <XIcon size={16} weight="bold" />
+              </Button>
+              <span className="ax-aoi-place-rule" aria-hidden />
               <AoiAskChip layerId={layer.id} areaName={displayName} />
-              {actionsTarget && <AoiActionsMenu target={actionsTarget} />}
-            </Flex>
+              {actionsTarget ? <AoiActionsMenu target={actionsTarget} /> : null}
+            </div>
             {askOpen ? <AoiAskCard areaName={displayName} /> : null}
           </Flex>
         </Marker>
