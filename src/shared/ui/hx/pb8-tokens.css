@@ -1,0 +1,65 @@
+/**
+ * Paper Pb8 (HorizonX 01MAKPTZN3Z2WESZ168XWJF21J) semantic tokens as aliases.
+ * Maps onto existing `--gui-*` craft tokens — does not redefine or override them.
+ * Import once on the GNW `/app` shell (see `pb8-app.css`).
+ */
+
+:root,
+html.dark,
+.dark {
+  /* Surfaces & ink */
+  --background: var(--gui-canvas);
+  --foreground: var(--gui-fg);
+  --card: var(--gui-raised);
+  --card-foreground: var(--gui-fg);
+  --popover: var(--gui-overlay);
+  --popover-foreground: var(--gui-fg);
+  --muted: var(--gui-fill);
+  --muted-foreground: var(--gui-muted);
+  --border: var(--gui-line);
+  --input: var(--gui-line-strong);
+  --secondary: var(--gui-fill);
+  --secondary-foreground: var(--gui-fg);
+
+  /* Brand / actions — GNW primary line stays `--gui-primary` (#788C15 on chat-polish) */
+  --primary: var(--gui-primary);
+  --primary-foreground: var(--gui-on-primary);
+  --primary-hover: var(--gui-primary-hover);
+  --primary-pressed: var(--gui-primary-pressed);
+  --ring: var(--gui-ring, #b2c248);
+  --accent: var(--gui-primary-soft);
+  --accent-foreground: var(--gui-accent-text, var(--gui-primary));
+
+  /* Status (Pb8 palette; only used by hx-* components) */
+  --destructive: #bd4a30;
+  --destructive-foreground: #fcfcf8;
+  --destructive-surface: #fde9e4;
+  --warning: #8b4e23;
+  --warning-surface: #fff4cc;
+  --success: var(--gui-primary);
+  --success-surface: #f2f6e1;
+  --info: #3e49b8;
+  --info-surface: #eaf4fe;
+
+  /* Type scale (Pb8) — optional; existing UI keeps Chakra / local sizes */
+  --font-sans:
+    "Geist Variable", Geist, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --text-caption: 12px;
+  --text-label: 13px;
+  --text-body: 14px;
+  --text-lead: 20px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --leading-caption: 16px;
+  --leading-label: 16px;
+  --leading-body: 22px;
+
+  /* Radius (Pb8 Gui) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+}
