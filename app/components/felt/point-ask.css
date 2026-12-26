@@ -1,5 +1,19 @@
 /* On-map area place bar + Ask composer. Horizon --gui-* / Astryx Button. */
 
+.ax-aoi-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  /* Inset from bbox corner so chips clear the AOI outline */
+  padding: 0 0 16px 16px;
+  pointer-events: none;
+}
+
+.ax-aoi-marker > * {
+  pointer-events: auto;
+}
+
 .ax-aoi-place {
   display: inline-flex;
   align-items: center;
@@ -57,7 +71,6 @@
 .ax-composer.ax-composer--map {
   width: 328px;
   max-width: min(328px, 72vw);
-  margin-top: 4px;
   gap: 10px;
   padding: 10px 10px 8px;
   border: 1px solid var(--gui-line-strong);
