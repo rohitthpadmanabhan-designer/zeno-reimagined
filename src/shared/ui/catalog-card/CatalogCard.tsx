@@ -77,9 +77,9 @@ export function CatalogCard({
       maxW="100%"
       h={`${CATALOG_CARD_HEIGHT_PX}px`}
       flexShrink={0}
-      bg={selected && selectedBg ? selectedBg : "#FFFFFF"}
+      bg={selected && selectedBg ? selectedBg : "var(--gui-raised)"}
       border={selected ? "2px solid" : "1px solid"}
-      borderColor={selected ? "primary.solid" : "rgba(19, 22, 25, 0.3)"}
+      borderColor={selected ? "primary.solid" : "border.emphasized"}
       borderRadius="4px"
       overflow="hidden"
       transition="border-color 0.16s ease, background-color 0.16s ease"
@@ -88,8 +88,9 @@ export function CatalogCard({
         w="96px"
         h="100%"
         flexShrink={0}
-        bg="#FFFFFF"
-        borderRight="1px solid rgba(19, 22, 25, 0.1)"
+        bg="var(--gui-fill)"
+        borderRight="1px solid"
+        borderColor="border.muted"
         overflow="hidden"
       >
         {thumbnail}
@@ -124,7 +125,7 @@ export function CatalogCard({
               fontSize="12px"
               fontWeight="semibold"
               lineHeight="150%"
-              color="#3A4048"
+              color="fg"
               whiteSpace="nowrap"
               overflow="hidden"
               textOverflow="ellipsis"
@@ -142,7 +143,7 @@ export function CatalogCard({
                   aria-label={`Show ${title} info`}
                   size="2xs"
                   variant="ghost"
-                  color="#656E7B"
+                  color="fg.muted"
                   flexShrink={0}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -161,7 +162,7 @@ export function CatalogCard({
               fontSize="10px"
               fontWeight="normal"
               lineHeight="16px"
-              color="#656E7B"
+              color="fg.muted"
               whiteSpace="nowrap"
               overflow="hidden"
               textOverflow="ellipsis"
@@ -170,11 +171,7 @@ export function CatalogCard({
             </Text>
           )}
         </Box>
-        <Box
-          mt="auto"
-          borderTop="1px solid"
-          borderColor="rgba(19, 22, 25, 0.1)"
-        />
+        <Box mt="auto" borderTop="1px solid" borderColor="border.muted" />
         <Flex align="center" gap="8px" px="16px" py="10px" flexShrink={0}>
           <Switch.Root
             size="sm"
@@ -195,7 +192,7 @@ export function CatalogCard({
               <Switch.Thumb bg="white" />
             </Switch.Control>
           </Switch.Root>
-          <Text fontFamily="body" fontSize="12px" color="#656E7B">
+          <Text fontFamily="body" fontSize="12px" color="fg.muted">
             {toggleLabel}
           </Text>
         </Flex>

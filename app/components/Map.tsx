@@ -40,6 +40,7 @@ import AoiVectorTileLayers from "./map/layers/AoiVectorTileLayers";
 import SelectAreaLayer from "./map/layers/select-area-layer";
 import { useLegendHook } from "@/app/components/legend/useLegendHook";
 import GeoJsonLayers from "./map/layers/GeoJsonLayers";
+import { FeltCommentsLayer } from "./felt/FeltCommentsLayer";
 import PendingDrawArea from "./map/layers/PendingDrawArea";
 import { Legend } from "@/app/components/legend/Legend";
 import InsightWorkspace from "./InsightWorkspace";
@@ -314,6 +315,7 @@ function Map({
         <VectorDataLayers />
         <AoiVectorTileLayers basemapTheme={basemapTheme} />
         <GeoJsonLayers basemapTheme={basemapTheme} />
+        <FeltCommentsLayer />
         <PendingDrawArea basemapTheme={basemapTheme} />
         <SelectAreaLayer />
 

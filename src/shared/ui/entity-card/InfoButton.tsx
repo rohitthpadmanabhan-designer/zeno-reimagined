@@ -29,7 +29,7 @@ export function InfoButton({
         aria-label={`${label}: ${title}`}
         size="2xs"
         variant="ghost"
-        color="#656E7B"
+        color="fg.muted"
         flexShrink={0}
         onClick={(e) => {
           e.stopPropagation();

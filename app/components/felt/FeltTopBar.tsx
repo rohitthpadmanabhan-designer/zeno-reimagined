@@ -30,7 +30,6 @@ import {
   type ColorScheme,
 } from "@/src/shared/lib/theme/color-scheme";
 import useFeltStore from "./feltStore";
-import { useFeltLayers } from "./useFeltLayers";
 import { HorizonMark } from "./HorizonMark";
 import "./felt-topbar.css";
 
@@ -51,13 +50,10 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
   const toggleAreasPanel = useSidebarStore((s) => s.toggleAreasPanel);
   const toggleInsightsPanel = useSidebarStore((s) => s.toggleInsightsPanel);
 
-  const selectedLayerId = useFeltStore((s) => s.selectedLayerId);
   const rightPanel = useFeltStore((s) => s.rightPanel);
-  const toggleAssistant = useFeltStore((s) => s.toggleAssistant);
+  const toggleComments = useFeltStore((s) => s.toggleComments);
   const closeRightPanel = useFeltStore((s) => s.closeRightPanel);
 
-  const { rows } = useFeltLayers();
-  const selectedLayer = rows.find((r) => r.id === selectedLayerId);
   const [colorScheme, setColorScheme] =
     useState<ColorScheme>(getStoredColorScheme);
   const nextScheme: ColorScheme = colorScheme === "dark" ? "light" : "dark";
@@ -159,30 +155,9 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
         </button>
       </div>
 
-      {/* Center: Active layer / map document title */}
+      {/* Center: static project name */}
       <div className="ax-topbar-center">
-        <button
-          type="button"
-          className="ax-topbar-title-btn"
-          title={selectedLayer ? selectedLayer.title : "Horizon Map"}
-          onClick={toggleDataCatalog}
-        >
-          {selectedLayer && (
-            <span
-              className="ax-topbar-context-dot"
-              style={{ backgroundColor: selectedLayer.color }}
-              aria-hidden="true"
-            />
-          )}
-          <span className="ax-topbar-context-title">
-            {selectedLayer ? selectedLayer.title : "Horizon Map"}
-          </span>
-          <CaretDownIcon
-            size={11}
-            color="var(--gui-muted)"
-            style={{ flexShrink: 0 }}
-          />
-        </button>
+        <span className="ax-topbar-project-name">Horizon Map</span>
       </div>
 
       {/* Right: Account avatar, primary Share CTA, workspace icon actions */}
@@ -273,17 +248,17 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
         <button
           type="button"
           className={
-            rightPanel === "assistant"
+            rightPanel === "comments"
               ? "ax-topbar-icon-btn is-active"
               : "ax-topbar-icon-btn"
           }
-          aria-label="AI Assistant"
-          aria-pressed={rightPanel === "assistant"}
-          onClick={toggleAssistant}
+          aria-label="Comments"
+          aria-pressed={rightPanel === "comments"}
+          onClick={toggleComments}
         >
           <ChatCircleIcon
             size={16}
-            weight={rightPanel === "assistant" ? "fill" : "regular"}
+            weight={rightPanel === "comments" ? "fill" : "regular"}
           />
         </button>
 

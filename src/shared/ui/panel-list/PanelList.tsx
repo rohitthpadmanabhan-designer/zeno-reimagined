@@ -46,7 +46,7 @@ export function PanelSection({
         lineHeight="16px"
         letterSpacing="0.03em"
         textTransform="uppercase"
-        color="#656E7B"
+        color="fg.muted"
       >
         {label}
       </Text>
@@ -81,12 +81,12 @@ export function PanelPills<T extends string>({
             fontSize="12px"
             fontWeight="400"
             lineHeight="16px"
-            bg={isActive ? "fg.link" : "neutral.300"}
-            color={isActive ? "white" : "fg"}
+            bg={isActive ? "primary.solid" : "bg.muted"}
+            color={isActive ? "primary.contrast" : "fg"}
             border="1px solid"
-            borderColor={isActive ? "fg.link" : "neutral.300"}
+            borderColor={isActive ? "primary.solid" : "border.emphasized"}
             _hover={{
-              bg: isActive ? "fg.link" : "neutral.400",
+              bg: isActive ? "primary.solid" : "bg.emphasized",
             }}
             onClick={() => onChange(option.id)}
           >

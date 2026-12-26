@@ -20,6 +20,7 @@ import { FeltTopBar } from "@/app/components/felt/FeltTopBar";
 import { FeltLayersPanel } from "@/app/components/felt/FeltLayersPanel";
 import { FeltBottomToolbar } from "@/app/components/felt/FeltBottomToolbar";
 import { AstryxFloatingChat } from "@/app/components/felt/AstryxFloatingChat";
+import { FeltCommentsPanel } from "@/app/components/felt/FeltCommentsPanel";
 import { FeltCanvasToolbar } from "@/app/components/felt/FeltCanvasToolbar";
 import { FeltInspectorPanel } from "@/app/components/felt/FeltInspectorPanel";
 import {
@@ -75,6 +76,7 @@ export default function DashboardLayout({
       <FeltCanvasToolbar />
       <FeltInspectorPanel />
       <AstryxFloatingChat />
+      <FeltCommentsPanel />
       <FeltBottomToolbar />
       <Box
         position="absolute"

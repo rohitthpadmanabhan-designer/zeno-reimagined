@@ -21,6 +21,10 @@ const globalCss = {
     "--gui-ring": "var(--neutral-600, #72726e)",
     "--gui-primary-fg": "#FCFCF8",
     "--gui-on-primary": "#FCFCF8",
+    "--gui-secondary": "#EAEBE5",
+    "--gui-secondary-hover": "#D5D5D2",
+    "--gui-secondary-fg": "#292929",
+    "--gui-secondary-border": "#D5D5D2",
     "--gui-elevation-raised":
       "0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.04)",
     "--gui-elevation-control":
@@ -52,6 +56,10 @@ const globalCss = {
     "--gui-ring": "#b8b8bf",
     "--gui-primary-fg": "#FCFCF8",
     "--gui-on-primary": "#FCFCF8",
+    "--gui-secondary": "#363635",
+    "--gui-secondary-hover": "#4E4D4B",
+    "--gui-secondary-fg": "#FCFCF8",
+    "--gui-secondary-border": "rgb(255 255 255 / 0.16)",
     "--gui-elevation-panel": "0 4px 16px rgb(0 0 0 / 0.55)",
     "--gui-elevation-popover":
       "0 10px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3)",

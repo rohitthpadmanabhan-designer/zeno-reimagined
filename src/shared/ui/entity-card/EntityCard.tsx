@@ -115,10 +115,7 @@ export function EntityCard({
   const clickable = toggleable || !!link;
   // A static card sits in chat beside the AREA and ANALYSIS cards (InfoCard),
   // so it takes their outline; panel and picker rows keep the lighter token.
-  const restingBorder =
-    interaction.mode === "static"
-      ? "rgba(19, 22, 25, 0.3)"
-      : "border.emphasized";
+  const restingBorder = "border.emphasized";
 
   /** True for a click on the row itself — not on a child control or a portal. */
   function isRowClick(e: MouseEvent<HTMLDivElement>): boolean {
@@ -156,14 +153,18 @@ export function EntityCard({
       align="center"
       gap="10px"
       p="6px"
-      bg="#FFFFFF"
+      bg="var(--gui-raised)"
       border={toggle?.checked ? "2px solid" : "1px solid"}
       borderColor={toggle?.checked ? "primary.solid" : restingBorder}
       borderRadius="4px"
       cursor={clickable ? "pointer" : undefined}
       transition="border-color 0.16s ease, background-color 0.16s ease"
-      _hover={clickable ? { bg: "#FAFBFC" } : undefined}
-      _active={link ? { bg: "#F0F4FF", borderColor: "#0049AA" } : undefined}
+      _hover={clickable ? { bg: "var(--gui-overlay)" } : undefined}
+      _active={
+        link
+          ? { bg: "primary.subtle", borderColor: "primary.solid" }
+          : undefined
+      }
       css={link ? { [`&:hover .${ARROW_CLASS}`]: { opacity: 1 } } : undefined}
       position={link ? "relative" : undefined}
       onClick={toggleable ? handleClick : undefined}
@@ -180,7 +181,11 @@ export function EntityCard({
           inset="-1px"
           borderRadius="4px"
           cursor="pointer"
-          _focusVisible={{ outline: "2px solid #0049AA", outlineOffset: "2px" }}
+          _focusVisible={{
+            outline: "2px solid",
+            outlineColor: "primary.solid",
+            outlineOffset: "2px",
+          }}
         />
       )}
       <Flex
@@ -189,7 +194,7 @@ export function EntityCard({
         flexShrink={0}
         align="center"
         justify="center"
-        bg="gray.50"
+        bg="var(--gui-fill)"
         borderRadius="2px"
         overflow="hidden"
       >
@@ -202,7 +207,7 @@ export function EntityCard({
           fontSize="12px"
           fontWeight="semibold"
           lineHeight="150%"
-          color="#3A4048"
+          color="fg"
           truncate
         >
           {title}
@@ -212,7 +217,7 @@ export function EntityCard({
             fontFamily="mono"
             fontSize="10px"
             lineHeight="16px"
-            color="#656E7B"
+            color="fg.muted"
             truncate
           >
             {meta}
@@ -247,7 +252,7 @@ export function EntityCard({
               fontFamily="mono"
               fontSize="10px"
               lineHeight="16px"
-              color="#656E7B"
+              color="fg.muted"
               whiteSpace="nowrap"
             >
               {toggle.status}
@@ -283,7 +288,7 @@ export function EntityCard({
           mr="4px"
           opacity={0}
           transition="opacity 0.16s ease"
-          color="#656E7B"
+          color="fg.muted"
           aria-hidden="true"
         >
           <ArrowRightIcon size={18} />

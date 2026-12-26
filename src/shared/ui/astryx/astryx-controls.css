@@ -200,13 +200,13 @@
 }
 
 .ax-btn--secondary {
-  background: var(--gui-raised);
-  border: 1px solid var(--gui-line-strong);
-  color: var(--gui-fg);
+  background: var(--gui-secondary, var(--gui-raised));
+  border: 1px solid var(--gui-secondary-border, var(--gui-line-strong));
+  color: var(--gui-secondary-fg, var(--gui-fg));
 }
 
 .ax-btn--secondary:hover:not(:disabled) {
-  background: var(--gui-hover);
+  background: var(--gui-secondary-hover, var(--gui-hover));
 }
 
 .ax-btn--ghost {

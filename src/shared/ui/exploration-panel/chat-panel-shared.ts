@@ -12,7 +12,7 @@ import {
  * here so the two panels can't drift.
  */
 export const chatPanelCardStyle = {
-  bg: "bg",
+  bg: "var(--gui-raised)",
   borderRadius: { base: 0, md: "sm" } as const,
   borderWidth: { base: 0, md: "1px" } as const,
   borderColor: "border.emphasized",

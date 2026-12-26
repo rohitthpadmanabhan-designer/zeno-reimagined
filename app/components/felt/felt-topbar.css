@@ -153,43 +153,17 @@ html.dark .ax-topbar-wordmark,
 }
 
 .ax-topbar-nav-link.is-active {
-  background-color: var(--gui-primary-soft);
-  color: var(--gui-primary);
+  background-color: var(--gui-secondary, var(--gui-fill));
+  color: var(--gui-secondary-fg, var(--gui-fg));
   font-weight: 600;
 }
 
-/* Center document / layer title */
-.ax-topbar-title-btn {
+/* Center project name — static, not a control */
+.ax-topbar-project-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--gui-fg);
-  cursor: pointer;
-  min-width: 0;
-  max-width: 100%;
-  transition: background-color 120ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (hover: hover) {
-  .ax-topbar-title-btn:hover {
-    background-color: var(--gui-hover);
-  }
-}
-
-.ax-topbar-context-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.ax-topbar-context-title {
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -197,6 +171,8 @@ html.dark .ax-topbar-wordmark,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Compact icon buttons */

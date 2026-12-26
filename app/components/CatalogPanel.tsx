@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CaretDownIcon, StackPlusIcon, XIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, StackSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
 
 import {
@@ -43,6 +43,7 @@ import {
 } from "@/src/shared/ui/panel-list/PanelList";
 import { PanelSearchInput } from "@/src/shared/ui/PanelSearchInput";
 import { DATA_CATALOG_LABEL } from "@/src/shared/config/ui-labels";
+import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 
 /** Matches ChatPanel compact/full-size enter & exit (slide from the left). */
 const catalogPanelSlideTransition = {
@@ -105,10 +106,10 @@ export default function DataCatalogPanel() {
               justifyContent="space-between"
               alignItems="center"
               borderBottom="1px solid"
-              borderColor="#E0E2E5"
+              borderColor="border.emphasized"
             >
               <Flex alignItems="center" gap="8px" minW={0}>
-                <StackPlusIcon size={16} color="#0049AA" />
+                <StackSimpleIcon size={16} color={ENTITY_KINDS.dataset.color} />
                 <Text
                   fontSize="10px"
                   fontWeight="400"
@@ -116,7 +117,7 @@ export default function DataCatalogPanel() {
                   lineHeight="16px"
                   letterSpacing="0.03em"
                   textTransform="uppercase"
-                  color="#656E7B"
+                  color="fg.muted"
                   m={0}
                 >
                   {DATA_CATALOG_LABEL}
@@ -130,7 +131,7 @@ export default function DataCatalogPanel() {
                 minW="16px"
                 h="16px"
                 w="16px"
-                color="#656E7B"
+                color="fg.muted"
                 onClick={() => setDataCatalogOpen(false)}
               >
                 <XIcon size={12} />
@@ -451,18 +452,18 @@ function CatalogDatasetRow({
               transition="transform 0.15s ease"
               display="flex"
             >
-              <CaretDownIcon size={12} color="#3A4048" />
+              <CaretDownIcon size={12} color="var(--gui-fg)" />
             </Box>
             <Text
               fontFamily="body"
               fontWeight="medium"
               fontSize="12px"
-              color="#3A4048"
+              color="fg"
             >
               {supportingLayers.length} supporting layer
               {supportingLayers.length === 1 ? "" : "s"}
             </Text>
-            <Text fontFamily="mono" fontSize="10px" color="#656E7B">
+            <Text fontFamily="mono" fontSize="10px" color="fg.muted">
               — view only
             </Text>
           </Flex>

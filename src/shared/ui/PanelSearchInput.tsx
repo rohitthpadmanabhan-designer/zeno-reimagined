@@ -33,7 +33,7 @@ export function PanelSearchInput({
   return (
     <InputGroup
       flexShrink={0}
-      startElement={<MagnifyingGlassIcon size={14} color="#656E7B" />}
+      startElement={<MagnifyingGlassIcon size={14} color="var(--gui-muted)" />}
     >
       <Input
         size="sm"
@@ -49,9 +49,11 @@ export function PanelSearchInput({
           else onEscapeEmpty();
         }}
         fontSize="12px"
-        bg="#FFFFFF"
-        borderColor="rgba(19, 22, 25, 0.3)"
+        bg="var(--gui-raised)"
+        color="fg"
+        borderColor="border.emphasized"
         borderRadius="4px"
+        _placeholder={{ color: "fg.muted" }}
       />
     </InputGroup>
   );

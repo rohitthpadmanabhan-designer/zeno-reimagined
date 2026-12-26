@@ -4,12 +4,12 @@ import {
   GearSixIcon,
   PolygonIcon,
   SparkleIcon,
+  StackSimpleIcon,
   type Icon,
 } from "@phosphor-icons/react";
 
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
-import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 import useFeltStore, {
   FELT_INSET_PX,
   FELT_LEFT_PANEL_WIDTH_PX,
@@ -88,6 +88,7 @@ export function FeltCanvasToolbar() {
     !areasPanelOpen &&
     !insightsPanelOpen &&
     rightPanel !== "assistant" &&
+    rightPanel !== "comments" &&
     !dialogVisible &&
     selectionMode?.type !== "Uploading";
 
@@ -105,7 +106,7 @@ export function FeltCanvasToolbar() {
     if (dataCatalogOpen) toggleDataCatalog();
     if (areasPanelOpen) toggleAreasPanel();
     if (insightsPanelOpen) toggleInsightsPanel();
-    if (rightPanel === "assistant") closeRightPanel();
+    if (rightPanel) closeRightPanel();
   }
 
   function activateCatalog() {
@@ -159,7 +160,7 @@ export function FeltCanvasToolbar() {
           toolId="catalog"
           label="Explore datasets"
           active={catalogActive}
-          icon={ENTITY_KINDS.dataset.Icon}
+          icon={StackSimpleIcon}
           onClick={activateCatalog}
         />
         <FeltUploadCombo

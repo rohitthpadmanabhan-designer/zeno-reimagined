@@ -1,7 +1,8 @@
 import { create } from "zustand";
+import useCommentStore from "./commentStore";
 
 /** Which surface fills the right-hand panel of the map workspace. */
-export type FeltRightPanel = "inspector" | "assistant" | null;
+export type FeltRightPanel = "inspector" | "assistant" | "comments" | null;
 
 interface FeltWorkspaceState {
   /** Map-layer id open in the inspector. */
@@ -14,6 +15,7 @@ interface FeltWorkspaceState {
   selectLayer: (id: string | null) => void;
   openAssistant: () => void;
   toggleAssistant: () => void;
+  toggleComments: () => void;
   closeRightPanel: () => void;
   setLayersView: (view: "legend" | "insights") => void;
   openAreaAsk: (layerId: string) => void;
@@ -38,14 +40,28 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
       });
       return;
     }
+    useCommentStore.getState().setPlacing(false);
     set({ selectedLayerId: id, rightPanel: "inspector" });
   },
-  openAssistant: () => set({ rightPanel: "assistant" }),
-  toggleAssistant: () =>
-    set({
-      rightPanel: get().rightPanel === "assistant" ? null : "assistant",
-    }),
-  closeRightPanel: () => set({ rightPanel: null }),
+  openAssistant: () => {
+    useCommentStore.getState().setPlacing(false);
+    set({ rightPanel: "assistant" });
+  },
+  toggleAssistant: () => {
+    const next = get().rightPanel === "assistant" ? null : "assistant";
+    if (next === "assistant") useCommentStore.getState().setPlacing(false);
+    set({ rightPanel: next });
+  },
+  toggleComments: () => {
+    const opening = get().rightPanel !== "comments";
+    useCommentStore.getState().setPlacing(opening);
+    if (!opening) useCommentStore.getState().cancelDraft();
+    set({ rightPanel: opening ? "comments" : null });
+  },
+  closeRightPanel: () => {
+    useCommentStore.getState().setPlacing(false);
+    set({ rightPanel: null });
+  },
   setLayersView: (layersView) => set({ layersView }),
   openAreaAsk: (layerId) => set({ askAreaLayerId: layerId }),
   closeAreaAsk: () => set({ askAreaLayerId: null }),
@@ -57,10 +73,12 @@ export const FELT_INSET_PX = 12;
 export const FELT_LEFT_PANEL_WIDTH_PX = 280;
 export const FELT_INSPECTOR_WIDTH_PX = 328;
 export const FELT_ASSISTANT_WIDTH_PX = 412;
+export const FELT_COMMENTS_WIDTH_PX = 320;
 
 export function feltRightPanelWidth(panel: FeltRightPanel): number {
   if (panel === "inspector") return FELT_INSPECTOR_WIDTH_PX;
   if (panel === "assistant") return FELT_ASSISTANT_WIDTH_PX;
+  if (panel === "comments") return FELT_COMMENTS_WIDTH_PX;
   return 0;
 }
 

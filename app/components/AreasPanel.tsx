@@ -206,7 +206,7 @@ function AreasPanelHeader({ onClose }: { onClose: () => void }) {
       justifyContent="space-between"
       alignItems="center"
       borderBottom="1px solid"
-      borderColor="#E0E2E5"
+      borderColor="border.emphasized"
       overflow="hidden"
       minW={0}
     >
@@ -219,7 +219,7 @@ function AreasPanelHeader({ onClose }: { onClose: () => void }) {
           lineHeight="16px"
           letterSpacing="0.03em"
           textTransform="uppercase"
-          color="#656E7B"
+          color="fg.muted"
           m={0}
         >
           Areas
@@ -233,7 +233,7 @@ function AreasPanelHeader({ onClose }: { onClose: () => void }) {
         minW="16px"
         h="16px"
         w="16px"
-        color="#656E7B"
+        color="fg.muted"
         onClick={onClose}
       >
         <XIcon size={12} />

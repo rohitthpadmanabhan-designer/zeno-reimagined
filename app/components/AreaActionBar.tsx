@@ -75,8 +75,8 @@ const actionButtonProps = {
   variant: "outline",
   fontSize: "12px",
   fontWeight: "semibold",
-  color: "#3A4048",
-  borderColor: "rgba(19, 22, 25, 0.3)",
+  color: "fg",
+  borderColor: "border.emphasized",
   borderRadius: "4px",
 } as const;
 
@@ -150,21 +150,21 @@ function DrawingStatus({ onRedraw }: { onRedraw: () => void }) {
           minW={0}
           fontSize="12px"
           fontWeight="semibold"
-          color={naming ? "#656E7B" : "#3A4048"}
+          color={naming ? "fg.muted" : "fg"}
           title={pending.name ?? undefined}
           truncate
         >
           {pending.name ?? "Naming area…"}
         </Text>
       ) : (
-        <Text flex="1" minW={0} fontSize="11px" color="#3A4048">
+        <Text flex="1" minW={0} fontSize="11px" color="fg">
           Click the map to add points; double-click to finish.
         </Text>
       )}
       <Button
         {...stripButtonProps}
         variant="ghost"
-        color="#656E7B"
+        color="fg.muted"
         disabled={saving}
         onClick={cancelDrawing}
       >
@@ -212,13 +212,13 @@ function DrawError({
 
   return (
     <Strip tone="error">
-      <Text flex="1" minW={0} fontSize="11px" color="#3A4048">
+      <Text flex="1" minW={0} fontSize="11px" color="fg">
         {drawErrorMessage(error)}
       </Text>
       <Button
         {...stripButtonProps}
         variant="ghost"
-        color="#656E7B"
+        color="fg.muted"
         onClick={clearValidationError}
       >
         Dismiss
