@@ -3,13 +3,13 @@ import {
   CursorIcon,
   GearSixIcon,
   PolygonIcon,
-  SparkleIcon,
+  StackSimpleIcon,
+  StarFourIcon,
   type Icon,
 } from "@phosphor-icons/react";
 
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
-import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 import useFeltStore, {
   FELT_INSET_PX,
   FELT_LEFT_PANEL_WIDTH_PX,
@@ -49,7 +49,7 @@ function CanvasToolButton({
       data-canvas-tool={toolId}
       onClick={onClick}
     >
-      <ToolIcon size={18} weight={active ? "fill" : "regular"} aria-hidden />
+      <ToolIcon size={18} weight={active ? "bold" : "regular"} aria-hidden />
     </button>
   );
 }
@@ -159,7 +159,7 @@ export function FeltCanvasToolbar() {
           toolId="catalog"
           label="Explore datasets"
           active={catalogActive}
-          icon={ENTITY_KINDS.dataset.Icon}
+          icon={StackSimpleIcon}
           onClick={activateCatalog}
         />
         <FeltUploadCombo
@@ -195,7 +195,7 @@ export function FeltCanvasToolbar() {
           toolId="ai"
           label="AI assistant"
           active={aiActive}
-          icon={SparkleIcon}
+          icon={StarFourIcon}
           onClick={activateAi}
         />
       </div>
