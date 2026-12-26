@@ -150,7 +150,7 @@ export function FeltLayersPanel() {
           {layersView === "insights" ? (
             <FeltInsightsView />
           ) : (
-            <>
+            <div className="ax-tree-frame">
               <TreeGroup
                 icon={<FilesIcon size={14} />}
                 label="Areas"
@@ -243,7 +243,7 @@ export function FeltLayersPanel() {
                   </div>
                 </div>
               </TreeGroup>
-            </>
+            </div>
           )}
         </div>
 
@@ -284,16 +284,18 @@ function TreeGroup({
         onClick={onToggle}
       >
         <span className="ax-tree-section-left">
+          <span className="ax-tree-disclosure" aria-hidden>
+            {open ? (
+              <CaretDownIcon size={10} weight="bold" />
+            ) : (
+              <CaretRightIcon size={10} weight="bold" />
+            )}
+          </span>
           <span className="ax-tree-section-icon" aria-hidden>
             {icon}
           </span>
-          <span>{label}</span>
+          <span className="ax-tree-title">{label}</span>
         </span>
-        {open ? (
-          <CaretDownIcon size={12} weight="bold" aria-hidden />
-        ) : (
-          <CaretRightIcon size={12} weight="bold" aria-hidden />
-        )}
       </button>
       {open ? <div className="ax-tree-list">{children}</div> : null}
     </div>

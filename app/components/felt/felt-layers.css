@@ -103,33 +103,34 @@
   outline-offset: 2px;
 }
 
-/* Pill segmented tabs — Astryx / Horizon workspace */
+/* HxSegmentedControl — Paper a95X */
 .ax-layers-tabs-wrap {
-  padding: 10px 12px 8px;
+  padding: 8px 12px 10px;
   flex-shrink: 0;
 }
 
 .ax-layers-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3px;
-  padding: 4px;
-  border-radius: 12px;
-  background-color: var(--gui-fill);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, #625a22 6%, var(--gui-raised));
 }
 
 .ax-layers-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
   gap: 4px;
-  height: 30px;
+  height: 28px;
   border: none;
-  border-radius: 9px;
+  border-radius: 6px;
   background: transparent;
   color: var(--gui-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -150,9 +151,7 @@
   background-color: var(--gui-raised);
   color: var(--gui-fg);
   font-weight: 600;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 0 0 1px rgb(0 0 0 / 0.04);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .ax-layers-body {
@@ -160,20 +159,29 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px 10px 14px;
+  padding: 0 10px 12px;
+}
+
+.ax-tree-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--gui-line);
+  border-radius: 8px;
+  background: var(--gui-raised);
 }
 
 .ax-tree-section + .ax-tree-section {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .ax-tree-section-trigger {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
-  height: 32px;
-  padding: 0 6px;
+  height: 36px;
+  padding: 0 8px 0 6px;
   border: none;
   border-radius: 8px;
   background: transparent;
@@ -197,17 +205,23 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
+}
+
+.ax-tree-section-left .ax-tree-title {
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .ax-tree-section-icon {
   display: inline-flex;
-  color: var(--gui-subtle);
+  color: var(--gui-muted);
 }
 
 .ax-tree-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 2px;
 }
 
 .ax-tree-empty {
@@ -222,8 +236,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  height: 30px;
-  padding: 0 6px 0 4px;
+  height: 36px;
+  padding: 0 8px 0 6px;
   border: none;
   border-radius: 8px;
   background: transparent;
@@ -257,17 +271,27 @@
     background-color: var(--gui-hover);
   }
 
-  .ax-tree-row:not(.is-basemap):hover .ax-tree-action {
-    opacity: 1;
+  .ax-tree-row.is-selected:hover {
+    background-color: color-mix(in srgb, var(--gui-primary) 16%, var(--gui-raised));
   }
 }
 
 .ax-tree-row.is-selected {
-  background-color: var(--gui-fill);
+  background-color: var(--gui-accent, #f2f6e1);
 }
 
 .ax-tree-row.is-selected .ax-tree-title {
   font-weight: 600;
+  color: var(--gui-primary);
+}
+
+.ax-tree-row.is-selected .ax-tree-action {
+  color: var(--gui-primary);
+}
+
+html.dark .ax-tree-row.is-selected,
+.dark .ax-tree-row.is-selected {
+  background-color: color-mix(in srgb, var(--gui-primary) 22%, var(--gui-raised));
 }
 
 .ax-tree-row-left {
@@ -326,7 +350,7 @@
 }
 
 .ax-tree-title {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
   color: var(--gui-fg);
@@ -376,17 +400,15 @@
   color: var(--gui-muted);
   cursor: pointer;
   flex-shrink: 0;
-  opacity: 0;
+  opacity: 1;
   transition:
     background-color 120ms ease,
-    color 120ms ease,
-    opacity 120ms ease;
+    color 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.ax-tree-action.is-off,
-.ax-tree-row.is-selected .ax-tree-action {
-  opacity: 1;
+.ax-tree-action.is-off {
+  color: var(--gui-subtle);
 }
 
 @media (hover: none) {

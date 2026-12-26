@@ -5,13 +5,12 @@
   top: 0;
   z-index: 1300;
   pointer-events: auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
   height: 48px;
-  padding: 0 14px;
+  padding: 0 16px;
   box-sizing: border-box;
   background-color: var(--gui-raised);
   border: none;
@@ -33,25 +32,35 @@
 .ax-topbar-left {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   height: 32px;
-  justify-self: start;
+  flex: 1;
 }
 
 .ax-topbar-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  pointer-events: none;
+}
+
+.ax-topbar-center > * {
+  pointer-events: auto;
 }
 
 .ax-topbar-right {
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  justify-self: end;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  flex: 1;
 }
 
 .ax-topbar-divider {
@@ -152,11 +161,16 @@
   color: var(--gui-fg);
 }
 
+.ax-topbar-brand-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 .ax-topbar-wordmark {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 32px;
   white-space: nowrap;
   color: var(--gui-fg);
 }
@@ -167,12 +181,12 @@
   gap: 6px;
   height: 32px;
   margin: 0;
-  padding: 0 4px 0 2px;
+  padding: 0 4px 0 0;
   color: var(--gui-muted);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 32px;
 }
 
 .ax-topbar-crumb-sep {
@@ -183,7 +197,7 @@
 
 .ax-topbar-crumb-label {
   display: block;
-  line-height: 1;
+  line-height: 32px;
   color: var(--gui-fg);
 }
 
@@ -198,27 +212,37 @@ html.dark .ax-topbar-wordmark,
 .ax-topbar-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, #625a22 6%, var(--gui-raised));
 }
 
 .ax-topbar-nav-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 32px;
+  height: 28px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
-  color: var(--gui-subtle);
+  color: var(--gui-muted);
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color 120ms ease,
-    color 120ms ease;
+    color 120ms ease,
+    box-shadow 120ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.ax-topbar-nav-link svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 @media (hover: hover) {
@@ -235,9 +259,10 @@ html.dark .ax-topbar-wordmark,
 }
 
 .ax-topbar-nav-link.is-active {
-  background-color: color-mix(in srgb, var(--gui-primary) 18%, var(--gui-raised));
-  color: var(--gui-primary);
+  background-color: var(--gui-raised);
+  color: var(--gui-fg);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 /* Center project name — static, not a control */
@@ -368,7 +393,7 @@ html.dark .ax-topbar-wordmark,
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  margin: 0 4px 0 2px;
+  margin: 0;
   border: 1px solid var(--gui-line-strong);
   border-radius: 8px;
   background-color: var(--gui-fill);
@@ -404,7 +429,7 @@ html.dark .ax-topbar-wordmark,
   justify-content: center;
   height: 32px;
   padding: 0 14px;
-  margin: 0 6px;
+  margin: 0;
   border: none;
   border-radius: 8px;
   background-color: var(--gui-primary);
@@ -433,8 +458,5 @@ html.dark .ax-topbar-wordmark,
 @media (max-width: 1080px) {
   .ax-topbar-center {
     display: none;
-  }
-  .ax-topbar {
-    grid-template-columns: 1fr auto;
   }
 }
