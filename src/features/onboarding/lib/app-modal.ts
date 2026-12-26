@@ -7,12 +7,12 @@
 
 /**
  * An open modal dialog. Base UI's Dialog and Sheet render their content
- * with these three attributes; a closed one that stays mounted reads
- * `data-closed` or unmounts. The tour's own card is `aria-modal="false"`, and
- * non-modal layers (popovers, menus, tooltips) set no `aria-modal="true"`.
+ * with `role="dialog"` and `data-open` (and use `inert` rather than
+ * `aria-modal="true"`). The tour's own card is `aria-modal="false"`, and
+ * popovers set `data-slot="popover-popup"`.
  */
 export const APP_MODAL_SELECTOR =
-  '[role="dialog"][aria-modal="true"][data-open]';
+  '[role="dialog"][data-open]:not([data-slot="popover-popup"]):not([aria-modal="false"])';
 
 /** Whether an app modal dialog is open under `root` (the document). */
 export function isAppModalOpen(

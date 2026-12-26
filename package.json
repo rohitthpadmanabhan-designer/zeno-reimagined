@@ -20,10 +20,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@ark-ui/react": "^5.18.3",
     "@base-ui/react": "^1.10.0",
-    "@chakra-ui/charts": "^3.22.0",
-    "@chakra-ui/react": "^3.31.0",
     "@chunkd/middleware": "^11.3.2",
     "@chunkd/source": "^11.4.2",
     "@chunkd/source-http": "^11.4.2",

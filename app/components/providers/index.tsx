@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-import { ChakraProvider } from "@chakra-ui/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { jwtDecode } from "jwt-decode";
 
-import theme from "@/src/shared/ui/theme";
 import { Toaster } from "@/src/shared/ui/toaster";
 import useAuthStore from "@/app/store/authStore";
 import { getToken, clearToken, apiFetch } from "@/src/shared/api/api-client";
@@ -104,12 +102,10 @@ function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <ChakraProvider value={theme}>
-          {children}
-          <Toaster />
-          <AuthBootstrapper />
-          <LocaleSync />
-        </ChakraProvider>
+        {children}
+        <Toaster />
+        <AuthBootstrapper />
+        <LocaleSync />
       </I18nextProvider>
     </QueryClientProvider>
   );

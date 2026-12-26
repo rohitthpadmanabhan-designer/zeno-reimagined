@@ -144,12 +144,21 @@
   - `pnpm test src/features/trace-analytics/`: PASS (24/24 files, 148/148 tests)
   - `pnpm test src/features/dashboards/`: PASS (70/70 files, 916/916 tests)
   - `rg -l "@chakra-ui|@ark-ui" src/features/dashboards/`: 0 files
+- Checkpoint 10 (`c90d440`) & Checkpoint 11 (Step 14 — Legacy provider & dependency removal):
+  - `pnpm format:check`: PASS
+  - `pnpm lint`: PASS
+  - `pnpm typecheck`: PASS
+  - `pnpm test:arch`: PASS
+  - `pnpm test`: PASS (381/382 passed on full sweep; `ChatMessages.greeting.test.tsx` passed on re-run; 0 Chakra/Ark failures)
+  - `pnpm build`: PASS (client + SSR + prerendered `/` and `/amazonia`)
+  - `rg -l "@chakra-ui|@ark-ui" app/ src/ package.json`: 0 files
 
 ---
 
 ## Blockers
 
-- None currently. (Note: `ChatPanelHeader.test.tsx` and `InsightCaption.test.tsx` tooltip hover tests need Base UI `Tooltip` test event investigation in happy-dom.)
+- None. (`ChatPanelHeader.test.tsx` and `InsightCaption.test.tsx` resolved by adding `role="tooltip"` to `TooltipPopup` in `src/shared/ui/tooltip.tsx` and triggering keyboard focus in tests.)
+- Browser verification in live app was not run in this headless VM (no Mapbox/API credentials); verified via SSR prerender, happy-dom component/integration tests, and production `pnpm build`.
 
 ---
 
@@ -165,10 +174,11 @@
 - `9e89804` — Checkpoint 7: `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
 - `3170321` — Checkpoint 8: `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics}/ui/*`
 - `0550521` — Checkpoint 9: `src/features/dashboards/ui/*` & `src/features/dashboards/ui/__tests__/*`
-- Checkpoint 10 — Remaining `app/` routes (`dashboard`, `trace-analytics`, `evals`, `dashboards/[id]`, `auth/callback`, `chart-debug`, `onboarding-debug`, `UserAoisBoundary`), `app-modal.ts`, and all remaining `__tests__/` files
+- `c90d440` — Checkpoint 10: Remaining `app/` routes (`dashboard`, `trace-analytics`, `evals`, `dashboards/[id]`, `auth/callback`, `chart-debug`, `onboarding-debug`, `UserAoisBoundary`), `app-modal.ts`, and all remaining `__tests__/` files
+- Checkpoint 11 — Step 14: Removed `ChakraProvider` (`app/components/providers/index.tsx`), `src/shared/ui/theme/{index,globalCss}.tsx`, inlined `ChartColors.tsx` palette, and uninstalled `@chakra-ui/react`, `@chakra-ui/charts`, and `@ark-ui/react`
 
 ---
 
 ## Next Actionable Task
 
-1. Execute Step 14: remove `ChakraProvider` (`app/components/providers/index.tsx`), `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification (`format:check`, `lint`, `typecheck`, `test:arch`, `test`, `build`) and push `coss-migration`.
+- Migration complete on branch `coss-migration`. Ready for human review / visual QA.

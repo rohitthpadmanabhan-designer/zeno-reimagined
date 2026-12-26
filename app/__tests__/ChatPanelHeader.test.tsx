@@ -94,6 +94,7 @@ describe("ChatPanelHeader", () => {
 
     const el = button(label);
     act(() => {
+      fireEvent.keyDown(document.body, { key: "Tab" });
       el.focus();
     });
 

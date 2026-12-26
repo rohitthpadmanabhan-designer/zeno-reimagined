@@ -1,7 +1,20 @@
-import theme from "@/src/shared/ui/theme";
+// Ordered for maximum colorblind-safe contrast between neighbours:
+//   blue → orange → green → pink → cyan → red → purple → yellow → mint → berenjena
+const CHART_COLORS = [
+  "#3b82f6",
+  "#FF9916",
+  "#00A651",
+  "#F26798",
+  "#01B9F3",
+  "#FF452C",
+  "#BA4AFF",
+  "#FFD80B",
+  "#00DCA7",
+  "#895277",
+];
 
 /**
- * Retrieves an ordered array of chart colors from the Chakra UI theme.
+ * Retrieves an ordered array of chart colors for the Zeno palette.
  *
  * The order is chosen to maximise perceptual distance for common forms
  * of color-vision deficiency (deuteranopia, protanopia, tritanopia).
@@ -11,30 +24,7 @@ import theme from "@/src/shared/ui/theme";
  * @returns An array of hex color strings.
  */
 export default function getChartColors(): string[] {
-  const { tokens } = theme;
-  const colors = tokens.categoryMap.get("colors")!;
-  const allColors = Array.from(colors.values());
-
-  // Ordered for maximum colorblind-safe contrast between neighbours:
-  //   blue → orange → green → pink → cyan → red → purple → yellow → mint → berenjena
-  const chartColorNames = [
-    "blue",
-    "orange",
-    "green",
-    "pink",
-    "cyan",
-    "red",
-    "purple",
-    "yellow",
-    "mint",
-    "berenjena",
-  ];
-
-  const colorMap = new Map(allColors.map((c) => [c.name, c.value]));
-
-  return chartColorNames
-    .map((name) => colorMap.get(`colors.${name}.500`) || null)
-    .filter((v): v is string => v !== null);
+  return CHART_COLORS;
 }
 
 /**

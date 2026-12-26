@@ -1,51 +1,48 @@
+// @vitest-environment happy-dom
+import { cleanup, render as rtlRender } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Dialog, DialogPopup } from "@/src/shared/ui/coss/dialog";
 import { Popover, PopoverPopup } from "@/src/shared/ui/coss/popover";
 
 import { TourPopover } from "../../ui/TourPopover";
 import { APP_MODAL_SELECTOR, isAppModalOpen } from "../app-modal";
 
-/** Server-rendered markup (node has no DOM; server rendering needs none). */
-const render = (node: ReactNode) => renderToStaticMarkup(node);
+afterEach(cleanup);
 
-/** The `[name="value"]` parts of the selector. */
-const required = [
-  ...APP_MODAL_SELECTOR.matchAll(/\[([\w-]+)="([^"]*)"\]/g),
-].map(([, name, value]) => [name, value] as const);
-
-/** The opening tags in `html` that the selector matches, as written. */
-function matching(html: string): string[] {
-  return [...html.matchAll(/<[a-z]+\s[^>]*>/g)]
-    .map(([tag]) => tag)
-    .filter((tag) =>
-      required.every(([name, value]) => tag.includes(` ${name}="${value}"`))
-    );
-}
+/** Mounts a component into happy-dom document.body so portals render. */
+const mount = (node: ReactNode) => {
+  rtlRender(node);
+  return document.body;
+};
 
 describe("APP_MODAL_SELECTOR", () => {
-  it("is an open modal dialog: role, aria-modal and data-state", () => {
+  it("matches an open modal dialog and not popovers or the tour card", () => {
     expect(APP_MODAL_SELECTOR).toBe(
-      '[role="dialog"][aria-modal="true"][data-state="open"]'
+      '[role="dialog"][data-open]:not([data-slot="popover-popup"]):not([aria-modal="false"])'
     );
-    // Only attribute tests, so the matcher below reads the whole selector.
-    expect(APP_MODAL_SELECTOR.replace(/\[[^\]]+\]/g, "")).toBe("");
   });
 
-  it("matches an app dialog as Chakra opens it, and not once closed", () => {
-    const dialog = (open: boolean) =>
-      render(
-        <Dialog open={open}>
-          <DialogPopup>Full screen</DialogPopup>
-        </Dialog>
-      );
-    expect(matching(dialog(true))).toHaveLength(1);
-    expect(matching(dialog(false))).toEqual([]);
+  it("matches an app dialog as Base UI opens it, and not once closed", () => {
+    const openRoot = mount(
+      <Dialog open={true}>
+        <DialogPopup>Full screen</DialogPopup>
+      </Dialog>
+    );
+    expect(openRoot.querySelectorAll(APP_MODAL_SELECTOR)).toHaveLength(1);
+    cleanup();
+
+    const closedRoot = mount(
+      <Dialog open={false}>
+        <DialogPopup>Full screen</DialogPopup>
+      </Dialog>
+    );
+    expect(closedRoot.querySelectorAll(APP_MODAL_SELECTOR)).toHaveLength(0);
   });
 
   it("does not match the tour's own card", () => {
-    const html = render(
+    const root = mount(
       createElement(TourPopover, {
         visible: true,
         placement: { x: 0, y: 0, side: null, arrowOffset: 0 },
@@ -68,19 +65,22 @@ describe("APP_MODAL_SELECTOR", () => {
         onClose: () => {},
       })
     );
-    expect(html).toContain('role="dialog"');
-    expect(html).toContain('aria-modal="false"');
-    expect(matching(html)).toEqual([]);
+    expect(
+      root.querySelector('[role="dialog"]')?.getAttribute("aria-modal")
+    ).toBe("false");
+    expect(root.querySelectorAll(APP_MODAL_SELECTOR)).toHaveLength(0);
   });
 
   it("does not match a popover the page opens (the basemap picker)", () => {
-    const html = render(
+    const root = mount(
       <Popover open>
         <PopoverPopup>Basemap Style</PopoverPopup>
       </Popover>
     );
-    expect(html).toContain("data-open");
-    expect(matching(html)).toEqual([]);
+    expect(
+      root.querySelector('[role="dialog"]')?.hasAttribute("data-open")
+    ).toBe(true);
+    expect(root.querySelectorAll(APP_MODAL_SELECTOR)).toHaveLength(0);
   });
 });
 

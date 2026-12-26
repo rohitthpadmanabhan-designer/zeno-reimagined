@@ -17,9 +17,9 @@ const renderCaption = (props: ComponentProps<typeof InsightCaption>) =>
   render(<InsightCaption {...props} />);
 
 const openTooltip = async (learnMoreLabel: string) => {
-  fireEvent.pointerMove(screen.getByLabelText(learnMoreLabel), {
-    pointerType: "mouse",
-  });
+  const trigger = screen.getByLabelText(learnMoreLabel);
+  fireEvent.keyDown(document.body, { key: "Tab" });
+  trigger.focus();
   return screen.findByRole("tooltip");
 };
 

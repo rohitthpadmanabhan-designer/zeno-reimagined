@@ -99,6 +99,7 @@ export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
           {trigger}
           <TooltipPopup
             ref={ref}
+            role="tooltip"
             side={side}
             align={align}
             portalProps={
