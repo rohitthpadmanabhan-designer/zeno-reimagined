@@ -41,6 +41,7 @@ import { CreateDashboardTrigger } from "@/src/features/dashboards";
 import { ProfileAskTrigger } from "@/src/features/front-door";
 import { OnboardingTour } from "@/src/features/onboarding";
 import { useFirstVisitOrder } from "./useFirstVisitOrder";
+import "@/src/shared/ui/hx/pb8-app.css";
 
 export default function DashboardLayout({
   children,
