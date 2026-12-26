@@ -1,16 +1,22 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   CaretDownIcon,
   CaretRightIcon,
   EyeIcon,
   EyeSlashIcon,
+  FolderSimpleIcon,
   GlobeIcon,
   LockSimpleIcon,
   MapPinIcon,
   PlusIcon,
-  PolygonIcon,
   SidebarSimpleIcon,
-  StackIcon,
+  StackSimpleIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import useInsightStore from "@/app/store/insightStore";
@@ -21,11 +27,7 @@ import useFeltStore, {
   FELT_PROJECT_TITLE,
   FELT_TOPBAR_HEIGHT_PX,
 } from "./feltStore";
-import {
-  useFeltLayers,
-  type FeltAreaRow,
-  type FeltLayerRow,
-} from "./useFeltLayers";
+import { useFeltLayers, type FeltLayerRow } from "./useFeltLayers";
 import { FeltInsightsView } from "./FeltInsightsView";
 import "./felt-layers.css";
 
@@ -152,102 +154,99 @@ export function FeltLayersPanel() {
           {layersView === "insights" ? (
             <FeltInsightsView />
           ) : (
-            <div className="ax-tree-frame">
-              <TreeGroup
-                icon={<PolygonIcon size={14} />}
+            <div className="ax-tree-frame" role="tree">
+              <TreeItem
+                depth={0}
+                expanded={areasOpen}
+                icon={<FolderSimpleIcon size={14} />}
                 label="Areas"
-                open={areasOpen}
-                onToggle={() => setAreasOpen((v) => !v)}
-              >
-                {areas.length === 0 ? (
-                  <p className="ax-tree-empty">No areas yet</p>
-                ) : (
-                  areas.map((area) => (
-                    <AreaRow
-                      key={area.id}
-                      area={area}
-                      onRemove={() => removeArea(area)}
-                    />
-                  ))
-                )}
-              </TreeGroup>
+                visible
+                onSelect={() => setAreasOpen((v) => !v)}
+              />
+              {areasOpen
+                ? areas.length === 0
+                  ? <p className="ax-tree-empty">No areas yet</p>
+                  : areas.map((area) => (
+                      <TreeItem
+                        key={area.id}
+                        depth={1}
+                        icon={<MapPinIcon size={14} />}
+                        label={area.name}
+                        trailing="remove"
+                        onTrailing={() => removeArea(area)}
+                      />
+                    ))
+                : null}
 
-              <TreeGroup
-                icon={<StackIcon size={14} />}
+              <TreeItem
+                depth={0}
+                expanded={layersOpen}
+                icon={<FolderSimpleIcon size={14} />}
                 label="Layer"
-                open={layersOpen}
-                onToggle={() => setLayersOpen((v) => !v)}
-              >
-                {rows.length === 0 ? (
-                  <p className="ax-tree-empty">Add a dataset to see layers</p>
-                ) : groups.length > 1 ? (
-                  groups.map(([name, items]) => (
-                    <div key={name}>
-                      <button
-                        type="button"
-                        className="ax-tree-row ax-tree-folder"
-                        data-depth="1"
-                        aria-expanded={isGroupOpen(name)}
-                        onClick={() => toggleGroup(name)}
-                      >
-                        <span className="ax-tree-row-left">
-                          <span className="ax-tree-disclosure" aria-hidden>
-                            {isGroupOpen(name) ? (
-                              <CaretDownIcon size={10} weight="bold" />
-                            ) : (
-                              <CaretRightIcon size={10} weight="bold" />
-                            )}
-                          </span>
-                          <span className="ax-tree-lead" aria-hidden>
-                            <span
-                              className="ax-tree-swatch"
-                              style={{ backgroundColor: items[0]?.color }}
-                            />
-                          </span>
-                          <span className="ax-tree-title">{name}</span>
-                        </span>
-                      </button>
-                      {isGroupOpen(name) &&
-                        items.map((row) => (
-                          <LayerTreeRow
-                            key={row.id}
-                            row={row}
-                            depth={2}
-                            selected={row.id === selectedLayerId}
-                            onSelect={() => selectLayer(row.id)}
-                            onToggleVisible={() =>
-                              setVisible(row.id, !row.visible)
-                            }
-                          />
-                        ))}
-                    </div>
-                  ))
-                ) : (
-                  rows.map((row) => (
-                    <LayerTreeRow
-                      key={row.id}
-                      row={row}
-                      depth={1}
-                      selected={row.id === selectedLayerId}
-                      onSelect={() => selectLayer(row.id)}
-                      onToggleVisible={() => setVisible(row.id, !row.visible)}
-                    />
-                  ))
-                )}
-
-                <div className="ax-tree-row is-locked" data-depth="1">
-                  <div className="ax-tree-row-left">
-                    <span className="ax-tree-disclosure" aria-hidden />
-                    <span className="ax-tree-lead" aria-hidden>
-                      <GlobeIcon size={14} weight="regular" />
-                    </span>
-                    <span className="ax-tree-title">Basemap</span>
-                  </div>
-                  <span className="ax-tree-action is-lock" aria-label="Basemap is locked">
-                    <LockSimpleIcon size={13} weight="regular" />
-                  </span>
-                </div>
-              </TreeGroup>
+                visible
+                onSelect={() => setLayersOpen((v) => !v)}
+              />
+              {layersOpen ? (
+                <>
+                  {rows.length === 0 ? (
+                    <p className="ax-tree-empty">Add a dataset to see layers</p>
+                  ) : groups.length > 1 ? (
+                    groups.map(([name, items]) => (
+                      <Fragment key={name}>
+                        <TreeItem
+                          depth={1}
+                          expanded={isGroupOpen(name)}
+                          icon={<FolderSimpleIcon size={14} />}
+                          label={name}
+                          visible
+                          onSelect={() => toggleGroup(name)}
+                        />
+                        {isGroupOpen(name)
+                          ? items.map((row) => (
+                              <TreeItem
+                                key={row.id}
+                                depth={2}
+                                icon={<StackSimpleIcon size={14} />}
+                                label={row.title}
+                                selected={row.id === selectedLayerId}
+                                visible={row.visible}
+                                onSelect={() => selectLayer(row.id)}
+                                onTrailing={
+                                  row.canToggle
+                                    ? () => setVisible(row.id, !row.visible)
+                                    : undefined
+                                }
+                              />
+                            ))
+                          : null}
+                      </Fragment>
+                    ))
+                  ) : (
+                    rows.map((row) => (
+                      <TreeItem
+                        key={row.id}
+                        depth={1}
+                        icon={<StackSimpleIcon size={14} />}
+                        label={row.title}
+                        selected={row.id === selectedLayerId}
+                        visible={row.visible}
+                        onSelect={() => selectLayer(row.id)}
+                        onTrailing={
+                          row.canToggle
+                            ? () => setVisible(row.id, !row.visible)
+                            : undefined
+                        }
+                      />
+                    ))
+                  )}
+                  <TreeItem
+                    depth={1}
+                    icon={<GlobeIcon size={14} />}
+                    label="Basemap"
+                    trailing="lock"
+                  />
+                </>
+              ) : null}
             </div>
           )}
         </div>
@@ -267,136 +266,101 @@ export function FeltLayersPanel() {
   );
 }
 
-function TreeGroup({
+function TreeItem({
+  depth,
+  expanded,
   icon,
   label,
-  open,
-  onToggle,
-  children,
+  selected = false,
+  visible = true,
+  trailing,
+  onSelect,
+  onTrailing,
 }: {
+  depth: number;
+  expanded?: boolean;
   icon: ReactNode;
   label: string;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
+  selected?: boolean;
+  visible?: boolean;
+  trailing?: "remove" | "lock";
+  onSelect?: () => void;
+  onTrailing?: () => void;
 }) {
-  return (
-    <div className="ax-tree-section">
-      <button
-        type="button"
-        className="ax-tree-section-trigger"
-        aria-expanded={open}
-        onClick={onToggle}
-      >
-        <span className="ax-tree-section-left">
-          <span className="ax-tree-disclosure" aria-hidden>
-            {open ? (
-              <CaretDownIcon size={10} weight="bold" />
-            ) : (
-              <CaretRightIcon size={10} weight="bold" />
-            )}
-          </span>
-          <span className="ax-tree-section-icon" aria-hidden>
-            {icon}
-          </span>
-          <span className="ax-tree-title">{label}</span>
-        </span>
-      </button>
-      {open ? (
-        <div className="ax-tree-branch" role="group">
-          {children}
-        </div>
-      ) : null}
-    </div>
-  );
-}
+  const expandable = expanded !== undefined;
+  const className = [
+    "ax-tree-row",
+    selected ? "is-selected" : "",
+    trailing === "lock" ? "is-locked" : "",
+    !visible ? "is-hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-function AreaRow({
-  area,
-  onRemove,
-}: {
-  area: FeltAreaRow;
-  onRemove: () => void;
-}) {
-  return (
-    <div className="ax-tree-row is-static" data-depth="1">
-      <div className="ax-tree-row-left">
-        <span className="ax-tree-disclosure" aria-hidden />
-        <span className="ax-tree-lead" aria-hidden>
-          <MapPinIcon size={14} />
-        </span>
-        <span className="ax-tree-title">{area.name}</span>
-      </div>
-      <button
-        type="button"
-        className="ax-tree-action"
-        aria-label={`Remove ${area.name}`}
-        onClick={onRemove}
-      >
-        <XIcon size={12} />
-      </button>
-    </div>
-  );
-}
-
-function LayerTreeRow({
-  row,
-  depth,
-  selected,
-  onSelect,
-  onToggleVisible,
-}: {
-  row: FeltLayerRow;
-  depth: number;
-  selected: boolean;
-  onSelect: () => void;
-  onToggleVisible: () => void;
-}) {
   return (
     <div
-      role="button"
-      tabIndex={0}
+      role="treeitem"
+      aria-selected={selected}
+      aria-expanded={expandable ? expanded : undefined}
       data-depth={depth}
-      className={selected ? "ax-tree-row is-selected" : "ax-tree-row"}
+      tabIndex={onSelect ? 0 : undefined}
+      className={className}
       onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
+      onKeyDown={
+        onSelect
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect();
+              }
+            }
+          : undefined
+      }
     >
-      <div className="ax-tree-row-left">
-        <span className="ax-tree-disclosure" aria-hidden />
+      <span className="ax-tree-row-left">
+        <span className="ax-tree-disclosure" aria-hidden>
+          {expandable ? (
+            expanded ? (
+              <CaretDownIcon size={12} />
+            ) : (
+              <CaretRightIcon size={12} />
+            )
+          ) : null}
+        </span>
         <span className="ax-tree-lead" aria-hidden>
-          <span
-            className="ax-tree-swatch"
-            style={{
-              backgroundColor: row.color,
-              opacity: row.visible ? 1 : 0.4,
-            }}
-          />
+          {icon}
         </span>
-        <span
-          className={row.visible ? "ax-tree-title" : "ax-tree-title is-hidden"}
-        >
-          {row.title}
+        <span className="ax-tree-title">{label}</span>
+      </span>
+      {trailing === "lock" ? (
+        <span className="ax-tree-action is-lock" aria-label="Basemap is locked">
+          <LockSimpleIcon size={13} />
         </span>
-      </div>
-
-      {row.canToggle ? (
+      ) : trailing === "remove" ? (
         <button
           type="button"
-          className={row.visible ? "ax-tree-action" : "ax-tree-action is-off"}
-          aria-label={row.visible ? `Hide ${row.title}` : `Show ${row.title}`}
+          className="ax-tree-action"
+          aria-label={`Remove ${label}`}
           onClick={(e) => {
             e.stopPropagation();
-            onToggleVisible();
+            onTrailing?.();
           }}
         >
-          {row.visible ? <EyeIcon size={14} /> : <EyeSlashIcon size={14} />}
+          <XIcon size={12} />
         </button>
-      ) : null}
+      ) : (
+        <button
+          type="button"
+          className={visible ? "ax-tree-action" : "ax-tree-action is-off"}
+          aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTrailing?.();
+          }}
+        >
+          {visible ? <EyeIcon size={13} /> : <EyeSlashIcon size={13} />}
+        </button>
+      )}
     </div>
   );
 }
