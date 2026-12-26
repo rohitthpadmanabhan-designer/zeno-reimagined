@@ -108,7 +108,7 @@ export function FeltLayersPanel() {
     >
       <div className="ax-layers-card">
         <div className="ax-layers-head">
-          <span className="ax-layers-project">Horizon Map</span>
+          <span className="ax-layers-project">Tree Cover loss (2025)</span>
           <button
             type="button"
             className="ax-layers-close"

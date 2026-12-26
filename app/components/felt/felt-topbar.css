@@ -33,8 +33,9 @@
 .ax-topbar-left {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+  height: 32px;
   justify-self: start;
 }
 
@@ -163,16 +164,26 @@
 .ax-topbar-crumb {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 32px;
-  margin-left: 2px;
-  padding: 0 6px;
+  margin: 0;
+  padding: 0 4px 0 2px;
   color: var(--gui-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.ax-topbar-crumb-sep {
+  display: block;
+  flex-shrink: 0;
+  color: var(--gui-subtle);
 }
 
 .ax-topbar-crumb-label {
+  display: block;
+  line-height: 1;
   color: var(--gui-fg);
 }
 

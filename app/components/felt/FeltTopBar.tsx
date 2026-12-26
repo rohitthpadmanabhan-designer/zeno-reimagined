@@ -4,6 +4,7 @@ import {
   ArrowUpRightIcon,
   BellIcon,
   CaretDownIcon,
+  CaretRightIcon,
   ChartLineIcon,
   ChatCircleIcon,
   CompassIcon,
@@ -250,6 +251,7 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
         </Menu.Root>
 
         <nav className="ax-topbar-crumb" aria-label="Project">
+          <CaretRightIcon size={12} className="ax-topbar-crumb-sep" />
           <span className="ax-topbar-crumb-label">Draft</span>
         </nav>
       </div>
