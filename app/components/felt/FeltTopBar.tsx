@@ -63,8 +63,8 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
   const nextScheme: ColorScheme = colorScheme === "dark" ? "light" : "dark";
 
   const toggleColorScheme = () => {
-    persistColorScheme(nextScheme);
     setColorScheme(nextScheme);
+    persistColorScheme(nextScheme);
   };
 
   const shareClipboard = useClipboard({

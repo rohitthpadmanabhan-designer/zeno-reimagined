@@ -12,6 +12,10 @@ import { queryClient } from "@/src/shared/api/query-client";
 import { uiLocale } from "@/src/shared/lib/i18n/ui-locale";
 import { applyLocale, i18n, I18nextProvider } from "@/src/shared/lib/i18n";
 import { usePathname } from "@/src/shared/lib/router";
+import {
+  applyColorScheme,
+  getStoredColorScheme,
+} from "@/src/shared/lib/theme/color-scheme";
 
 function AuthBootstrapper() {
   const { setAuthStatus, setAuthLoaded, clearAuth, setPromptUsage } =
@@ -100,12 +104,10 @@ function LocaleSync() {
   return null;
 }
 
-/** Product default is dark; keeps Chakra `_dark` / `--gui-*` and Coss `.dark` in sync. */
+/** Default dark; respects stored light/dark for Chakra `_dark` / `--gui-*` / `.dark`. */
 function ThemeBootstrap() {
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("dark");
-    root.style.colorScheme = "dark";
+    applyColorScheme(getStoredColorScheme());
   }, []);
 
   return null;
