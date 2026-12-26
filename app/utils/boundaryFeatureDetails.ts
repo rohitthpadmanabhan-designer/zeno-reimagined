@@ -5,6 +5,14 @@ import type { LayerId } from "@/src/entities/map";
  * optional status pill, label/value rows and data source. Built from the raw
  * vector-tile properties, whose keys differ per boundary layer.
  */
+/** Glyph family for the hover-card source thumbnail. */
+export type BoundarySourceKind =
+  | "gadm"
+  | "kba"
+  | "wdpa"
+  | "landmark"
+  | "concession";
+
 export interface BoundaryFeatureDetails {
   /** Short kind shown after "AREA ·" — e.g. "Municipality", "Biological Reserve". */
   kind: string;
@@ -12,6 +20,7 @@ export interface BoundaryFeatureDetails {
   status?: string;
   rows: { label: string; value: string }[];
   source: string;
+  sourceKind: BoundarySourceKind;
 }
 
 type Props = Record<string, unknown>;
@@ -73,10 +82,10 @@ function gadmDetails(p: Props): BoundaryFeatureDetails {
     rows: rows([
       ["Part of", parents || undefined],
       ["Local type", clean(p[`type_${level}`])],
-      ["Admin level", String(level)],
       ["Area", formatHectares(p.gfw_area__ha)],
     ]),
     source: "GADM 4.1",
+    sourceKind: "gadm",
   };
 }
 
@@ -95,6 +104,7 @@ function kbaDetails(p: Props): BoundaryFeatureDetails {
       ["Last updated", clean(p.lastupdate)],
     ]),
     source: "BirdLife International",
+    sourceKind: "kba",
   };
 }
 
@@ -114,6 +124,7 @@ function wdpaDetails(p: Props): BoundaryFeatureDetails {
       ["Area", formatHectares(p.gfw_area__ha)],
     ]),
     source: "World Database on Protected Areas",
+    sourceKind: "wdpa",
   };
 }
 
@@ -131,6 +142,7 @@ function landmarkDetails(p: Props): BoundaryFeatureDetails {
       ["Area", formatHectares(p.gfw_area__ha)],
     ]),
     source: provider ? `LandMark · ${provider}` : "LandMark",
+    sourceKind: "landmark",
   };
 }
 
@@ -159,6 +171,7 @@ function concessionDetails(
         ["Area", formatHectares(p.gfw_area__ha)],
       ]),
       source: clean(p.source) ?? fallbackSource,
+      sourceKind: "concession",
     };
   };
 }

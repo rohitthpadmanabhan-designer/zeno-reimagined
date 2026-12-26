@@ -97,10 +97,10 @@ describe("getBoundaryFeatureDetails", () => {
       rows: [
         { label: "Part of", value: "Pará, Brazil" },
         { label: "Local type", value: "Município" },
-        { label: "Admin level", value: "2" },
         { label: "Area", value: "8.4M ha" },
       ],
       source: "GADM 4.1",
+      sourceKind: "gadm",
     });
   });
 

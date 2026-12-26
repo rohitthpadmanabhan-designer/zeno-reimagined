@@ -1,7 +1,18 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
+import {
+  BirdIcon,
+  MapTrifoldIcon,
+  ShieldCheckIcon,
+  TreeIcon,
+  UsersThreeIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { Popup, useMap } from "react-map-gl/maplibre";
 
-import type { BoundaryFeatureDetails } from "@/app/utils/boundaryFeatureDetails";
+import type {
+  BoundaryFeatureDetails,
+  BoundarySourceKind,
+} from "@/app/utils/boundaryFeatureDetails";
 
 export interface HoverInfo {
   lng: number;
@@ -15,20 +26,16 @@ interface AreaTooltipProps {
   hoverInfo: HoverInfo | undefined;
 }
 
-// Colours from the Figma area detail card (GNW Playground, node 3877:7062).
-const TOOLTIP = {
-  eyebrow: "#4A64CB",
-  text: "#3A4048",
-  title: "#131619",
-  label: "#656E7B",
-  divider: "#F4F5F6",
-  pillBg: "#F0F9B9",
-  pillBorder: "rgba(142, 153, 84, 0.5)",
-  pillText: "#23271A",
-  sourceBg: "#F0F4FF",
-} as const;
+const CARD_WIDTH = 248;
 
-const CARD_WIDTH = 264;
+const SOURCE_THUMB: Record<BoundarySourceKind, { Icon: Icon; label: string }> =
+  {
+    gadm: { Icon: MapTrifoldIcon, label: "Administrative boundaries" },
+    kba: { Icon: BirdIcon, label: "Key biodiversity areas" },
+    wdpa: { Icon: ShieldCheckIcon, label: "Protected areas" },
+    landmark: { Icon: UsersThreeIcon, label: "Indigenous and community lands" },
+    concession: { Icon: TreeIcon, label: "Concessions" },
+  };
 
 // Where the card's corner sits relative to the cursor, per anchor. The card
 // prefers below-right ("top-left" anchor), clear of the pointer hand. Not
@@ -42,11 +49,8 @@ const CURSOR_OFFSET = {
 
 type TooltipAnchor = keyof typeof CURSOR_OFFSET;
 
-// The anchor is chosen before the card renders, so it works from the
-// card's expected size. The details card's height depends on the rows, so
-// this errs tall.
 const EXPECTED_SIZE = {
-  details: { width: CARD_WIDTH, height: 280 },
+  details: { width: CARD_WIDTH, height: 176 },
   hint: { width: 200, height: 40 },
 } as const;
 
@@ -101,39 +105,44 @@ function AreaTooltip({ hoverInfo }: AreaTooltipProps) {
       offset={CURSOR_OFFSET[anchor]}
       closeButton={false}
       maxWidth="none"
-      className={details ? "area-tooltip-popup" : undefined}
+      className={details ? "area-tooltip-popup" : "area-tooltip-popup is-hint"}
     >
       {details ? (
         <AreaDetailsCard details={details} />
       ) : (
-        <p className="hint">{resolvedName || "..."}</p>
+        <p className="ax-area-hint">{resolvedName || "..."}</p>
       )}
     </Popup>
   );
 }
 
 /**
- * Hover card for a boundary feature, loosely following the Figma area detail
- * card: "AREA · kind" eyebrow, title, status pill, label/value rows and a
- * source footer. Read-only (it follows the cursor), so no close button.
+ * Hover card for a boundary feature: kind, title, facts, source mark.
+ * Read-only (it follows the cursor), so no close button.
  */
 export function AreaDetailsCard({
   details,
 }: {
   details: BoundaryFeatureDetails;
 }) {
-  const { kind, title, status, rows, source } = details;
+  const { kind, title, status, rows, source, sourceKind } = details;
+  const thumb = SOURCE_THUMB[sourceKind];
+  const ThumbIcon = thumb.Icon;
 
   return (
     <Flex
+      className="ax-area-card"
       direction="column"
       gap="10px"
       w={`${CARD_WIDTH}px`}
-      px="16px"
-      py="12px"
-      bg="white"
+      px="12px"
+      py="11px"
+      bg="var(--gui-raised)"
+      border="1px solid"
+      borderColor="var(--gui-line)"
       borderRadius="12px"
-      boxShadow="0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1)"
+      boxShadow="var(--gui-elevation-popover)"
+      color="var(--gui-fg)"
       fontFamily="body"
       data-testid="area-details-card"
     >
@@ -142,20 +151,28 @@ export function AreaDetailsCard({
           fontFamily="mono"
           fontSize="10px"
           lineHeight="14px"
-          color={TOOLTIP.text}
+          letterSpacing="0.04em"
+          color="var(--gui-subtle)"
           truncate
         >
-          <Text as="span" color={TOOLTIP.eyebrow} letterSpacing="0.6px">
+          <Text
+            as="span"
+            color="var(--gui-accent-text)"
+            letterSpacing="0.06em"
+            fontWeight="500"
+          >
             AREA
-          </Text>{" "}
-          · {kind}
+          </Text>
+          {" · "}
+          {kind}
         </Text>
         <Text
           mt="4px"
-          fontSize="16px"
+          fontSize="14px"
           fontWeight="semibold"
-          lineHeight="20px"
-          color={TOOLTIP.title}
+          lineHeight="18px"
+          letterSpacing="-0.02em"
+          color="var(--gui-fg)"
           lineClamp={2}
         >
           {title}
@@ -170,15 +187,13 @@ export function AreaDetailsCard({
                 as="span"
                 px="6px"
                 py="1px"
-                bg={TOOLTIP.pillBg}
-                border="1px solid"
-                borderColor={TOOLTIP.pillBorder}
+                bg="var(--gui-primary-soft)"
                 borderRadius="4px"
                 fontFamily="mono"
                 fontSize="9px"
                 lineHeight="12px"
-                letterSpacing="0.06em"
-                color={TOOLTIP.pillText}
+                letterSpacing="0.04em"
+                color="var(--gui-accent-text)"
                 truncate
               >
                 {status}
@@ -191,7 +206,7 @@ export function AreaDetailsCard({
                 fontSize="12px"
                 fontWeight="medium"
                 lineHeight="16px"
-                color={TOOLTIP.title}
+                color="var(--gui-fg)"
                 textAlign="right"
                 lineClamp={2}
               >
@@ -202,15 +217,48 @@ export function AreaDetailsCard({
         </Flex>
       )}
 
-      <Box px="8px" py="6px" bg={TOOLTIP.sourceBg} borderRadius="4px">
-        <Text fontSize="11px" lineHeight="16px" color={TOOLTIP.text}>
-          Source: {source}
-        </Text>
-      </Box>
-
-      <Text fontSize="11px" lineHeight="14px" color={TOOLTIP.label}>
-        Click to select this area
-      </Text>
+      <Flex
+        align="center"
+        gap="8px"
+        pt="8px"
+        mt="2px"
+        borderTop="1px solid"
+        borderColor="var(--gui-line)"
+      >
+        <Flex
+          w="28px"
+          h="28px"
+          flexShrink={0}
+          align="center"
+          justify="center"
+          borderRadius="7px"
+          bg="var(--gui-fill)"
+          color="var(--gui-muted)"
+          aria-hidden
+          title={thumb.label}
+        >
+          <ThumbIcon size={15} weight="duotone" />
+        </Flex>
+        <Box minW={0} flex="1">
+          <Text
+            fontSize="11px"
+            fontWeight="medium"
+            lineHeight="14px"
+            color="var(--gui-fg)"
+            truncate
+          >
+            {source}
+          </Text>
+          <Text
+            fontSize="10px"
+            lineHeight="13px"
+            color="var(--gui-subtle)"
+            mt="1px"
+          >
+            Click to select this area
+          </Text>
+        </Box>
+      </Flex>
     </Flex>
   );
 }
@@ -227,15 +275,15 @@ function DetailRow({
       justify="space-between"
       align="center"
       gap="12px"
-      py="6px"
+      py="5px"
       borderBottom="1px solid"
-      borderColor={TOOLTIP.divider}
+      borderColor="var(--gui-line)"
       _last={{ borderBottom: "none" }}
     >
       <Text
         fontSize="11px"
         lineHeight="16px"
-        color={TOOLTIP.label}
+        color="var(--gui-subtle)"
         flexShrink={0}
       >
         {label}

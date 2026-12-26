@@ -8,8 +8,18 @@
     margin-bottom: var(--chakra-spacing-1);
   }
 
-  .hint {
-    color: var(--chakra-colors-gray-600);
+  .hint,
+  .ax-area-hint {
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--gui-line);
+    border-radius: 8px;
+    background: var(--gui-raised);
+    box-shadow: var(--gui-elevation-control);
+    color: var(--gui-fg);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
   }
 }
 
@@ -27,4 +37,8 @@
   background: transparent;
   box-shadow: none;
   pointer-events: none;
+}
+
+.area-tooltip-popup.is-hint .maplibregl-popup-content {
+  padding: 0;
 }

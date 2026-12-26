@@ -24,6 +24,7 @@ const reserve: BoundaryFeatureDetails = {
     { label: "Area", value: "99.3K ha" },
   ],
   source: "World Database on Protected Areas",
+  sourceKind: "wdpa",
 };
 
 describe("AreaDetailsCard", () => {
@@ -37,9 +38,7 @@ describe("AreaDetailsCard", () => {
     expect(screen.getByText("Designated 1989")).toBeTruthy();
     expect(screen.getByText("IUCN category")).toBeTruthy();
     expect(screen.getByText("99.3K ha")).toBeTruthy();
-    expect(
-      screen.getByText("Source: World Database on Protected Areas")
-    ).toBeTruthy();
+    expect(screen.getByText("World Database on Protected Areas")).toBeTruthy();
     expect(screen.getByText("Click to select this area")).toBeTruthy();
   });
 
