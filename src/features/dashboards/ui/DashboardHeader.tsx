@@ -1,19 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  IconButton,
-  Input,
-  Text,
-} from "@chakra-ui/react";
-import {
   FilePdfIcon,
   PencilSimpleIcon,
   ShareIcon,
 } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
 import { toaster } from "@/src/shared/ui/toaster";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import type { Dashboard } from "../api/schemas";
@@ -22,27 +15,15 @@ import DashboardAlertsMenu from "./DashboardAlertsMenu";
 import { useRenameDashboard } from "./dashboardQueries";
 
 /** The 30px dashboard title, shared with the report page's document header. */
-export const DASHBOARD_TITLE_PROPS = {
-  fontSize: "30px",
-  lineHeight: "36px",
-  fontWeight: "normal",
-  color: "#131619",
-  // The theme's globalCss gives every h2 a 16px margin-bottom, which would
-  // stretch the title row in the condensed variant.
-  mb: "0",
-} as const;
+export const DASHBOARD_TITLE_CLASS =
+  "text-[30px] leading-[36px] font-normal text-[#131619] mb-0";
 
 /** The 24px outline action button, shared with the report page's action bar. */
 export const DASHBOARD_ACTION_PROPS = {
-  variant: "outline",
-  h: "24px",
-  px: "8px",
-  gap: "4px",
-  borderColor: "rgba(19,22,25,0.2)",
-  rounded: "sm",
-  fontSize: "12px",
-  fontWeight: "medium",
-  color: "rgba(19,22,25,0.7)",
+  variant: "outline" as const,
+  size: "xs" as const,
+  className:
+    "h-[24px] px-[8px] gap-[4px] border-[rgba(19,22,25,0.2)] rounded-sm text-[12px] font-medium text-[rgba(19,22,25,0.7)]",
 } as const;
 
 /**
@@ -101,18 +82,12 @@ export default function DashboardHeader({
   const openReport = () =>
     window.open(`/dashboards/${dashboard.id}/report`, "_blank", "noopener");
 
+  const TitleTag = condensed ? "h2" : "h1";
+
   return (
-    <Flex justify="space-between" align="flex-start" gap={6}>
-      <Box minW={0} flex="1">
-        <Flex
-          align="center"
-          gap="12px"
-          minW={0}
-          // The pencil shows on hover or keyboard focus; on touch (no hover)
-          // it stays visible.
-          _hover={{ "& [data-rename]": { opacity: 1 } }}
-          _focusWithin={{ "& [data-rename]": { opacity: 1 } }}
-        >
+    <div className="flex justify-between items-start gap-6">
+      <div className="min-w-0 flex-1">
+        <div className="group flex items-center gap-[12px] min-w-0">
           {editing ? (
             <Input
               value={draft}
@@ -124,65 +99,41 @@ export default function DashboardHeader({
               }}
               autoFocus
               aria-label={t("dashboards.header.name")}
-              variant="flushed"
-              fontSize="30px"
-              lineHeight="36px"
-              h="40px"
-              maxW="2xl"
+              className="text-[30px] leading-[36px] h-[40px] max-w-2xl border-0 border-b border-input rounded-none px-0 shadow-none focus-visible:ring-0"
             />
           ) : (
-            <Heading
-              // The pinned bar duplicates the page title — keep one h1 per page.
-              as={condensed ? "h2" : "h1"}
-              {...DASHBOARD_TITLE_PROPS}
-              {...(condensed
-                ? { truncate: true, minW: 0 }
-                : { wordBreak: "break-word" as const })}
+            <TitleTag
+              className={`${DASHBOARD_TITLE_CLASS} ${
+                condensed ? "truncate min-w-0" : "break-words"
+              }`}
             >
               {dashboard.name}
-            </Heading>
+            </TitleTag>
           )}
           {isOwner && !editing && (
-            <IconButton
+            <Button
               data-rename
               aria-label={t("dashboards.rename.title")}
               title={t("dashboards.rename.title")}
-              size="xs"
+              size="icon-xs"
               variant="ghost"
-              color="fg.muted"
-              opacity={0}
-              // Hover is the reveal, so a device that has no hover keeps the
-              // pencil visible. A viewport breakpoint is the wrong test: a
-              // touch-only tablet is wide and would get an invisible control.
-              css={{ "@media (hover: none)": { opacity: 1 } }}
-              transition="opacity 0.12s"
+              className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150"
               onClick={() => setDraft(dashboard.name)}
             >
               <PencilSimpleIcon size={20} />
-            </IconButton>
+            </Button>
           )}
-        </Flex>
+        </div>
         {wasJustCreated(dashboard.created_at) && (
-          <Box
-            mt="8px"
-            display="inline-flex"
-            bg="#F0F4B4"
-            px="4px"
-            rounded="sm"
-          >
-            <Text
-              fontFamily="mono"
-              fontSize="10px"
-              lineHeight="16px"
-              color="#5B5F3A"
-            >
+          <div className="mt-[8px] inline-flex bg-[#F0F4B4] px-[4px] rounded-sm">
+            <span className="font-mono text-[10px] leading-[16px] text-[#5B5F3A]">
               {t("dashboards.header.justCreated")}
-            </Text>
-          </Box>
+            </span>
+          </div>
         )}
-      </Box>
+      </div>
 
-      <Flex gap="12px" align="center" flexShrink={0}>
+      <div className="flex gap-[12px] items-center shrink-0">
         {showAlerts && <DashboardAlertsMenu dashboard={dashboard} />}
         <Button {...DASHBOARD_ACTION_PROPS} onClick={openReport}>
           <FilePdfIcon size={16} />
@@ -195,8 +146,8 @@ export default function DashboardHeader({
           <ShareIcon size={16} />
           {t("dashboards.header.share")}
         </Button>
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }
 

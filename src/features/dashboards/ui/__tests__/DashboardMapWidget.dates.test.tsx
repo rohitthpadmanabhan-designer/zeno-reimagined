@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { useEffect } from "react";
@@ -71,9 +70,7 @@ const layer: MapWidgetLayer = {
 
 const mapFor = (shown: MapWidgetLayer) => (
   <QueryClientProvider client={new QueryClient()}>
-    <ChakraProvider value={defaultSystem}>
-      <DashboardMapWidget layer={shown} aoi={undefined} />
-    </ChakraProvider>
+    <DashboardMapWidget layer={shown} aoi={undefined} />
   </QueryClientProvider>
 );
 

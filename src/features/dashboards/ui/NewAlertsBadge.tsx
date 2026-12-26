@@ -1,5 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -11,33 +9,14 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 export default function NewAlertsBadge() {
   const { t } = useTranslation();
   return (
-    <Flex
-      align="center"
-      gap="4px"
-      pl="6px"
-      pr="8px"
-      py="2px"
-      bg="#FEF2F2"
-      borderWidth="1px"
-      borderColor="#F8BABA"
-      rounded="4px"
-    >
-      <Box
+    <div className="flex items-center gap-[4px] pl-[6px] pr-[8px] py-[2px] bg-[#FEF2F2] border border-[#F8BABA] rounded-[4px]">
+      <span
         aria-hidden
-        flexShrink={0}
-        boxSize="6px"
-        rounded="full"
-        bg="#EF4444"
+        className="shrink-0 size-[6px] rounded-full bg-[#EF4444]"
       />
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="18px"
-        color="#B91C1C"
-        whiteSpace="nowrap"
-      >
+      <span className="font-mono text-[10px] leading-[18px] text-[#B91C1C] whitespace-nowrap">
         {t("dashboards.card.newAlerts")}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }

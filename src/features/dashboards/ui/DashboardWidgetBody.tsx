@@ -1,4 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
 import { ChartBarIcon } from "@phosphor-icons/react";
 
 import WidgetMessage from "@/app/components/WidgetMessage";
@@ -37,20 +36,10 @@ export default function DashboardWidgetBody({
 }) {
   if (placeholder) {
     return (
-      <Flex
-        flex="1"
-        minH="160px"
-        align="center"
-        justify="center"
-        direction="column"
-        gap={2}
-        color="fg.muted"
-        px={6}
-        textAlign="center"
-      >
+      <div className="flex-1 min-h-[160px] flex items-center justify-center flex-col gap-2 text-muted-foreground px-6 text-center">
         <ChartBarIcon size={24} />
-        <Text fontSize="sm">{placeholder}</Text>
-      </Flex>
+        <p className="text-sm">{placeholder}</p>
+      </div>
     );
   }
 
@@ -77,8 +66,6 @@ export default function DashboardWidgetBody({
   return print ? (
     body
   ) : (
-    <Box px="8px" pb="8px" flex="1" minW={0}>
-      {body}
-    </Box>
+    <div className="px-[8px] pb-[8px] flex-1 min-w-0">{body}</div>
   );
 }

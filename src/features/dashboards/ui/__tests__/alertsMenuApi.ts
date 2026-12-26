@@ -73,4 +73,4 @@ export function installFakeApi({
 // The switch's rendered state. happy-dom leaves the hidden input's native
 // `checked` flipped by a click even after a rollback, so assert on this.
 export const isOn = (input: HTMLElement) =>
-  input.closest("label")?.getAttribute("data-state") === "checked";
+  input.getAttribute("aria-checked") === "true";

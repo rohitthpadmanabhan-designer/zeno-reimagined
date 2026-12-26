@@ -2,8 +2,11 @@ import { useMemo, useState } from "react";
 import { useRouter } from "@/src/shared/lib/router";
 import { useDebounced } from "@/src/shared/lib/use-debounced";
 import { useTranslation } from "@/src/shared/lib/i18n";
-import { Box, Button, Flex, Input, Text } from "@chakra-ui/react";
 import { MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 
 import {
   useCustomAreasDelete,
@@ -179,22 +182,10 @@ export function NewDashboardScreen() {
 
   return (
     <>
-      <Flex gap={3} mb={4} flexWrap="wrap">
-        <Box position="relative" flex="1" minW="240px">
+      <div className="flex gap-3 mb-4 flex-wrap">
+        <div className="relative flex-1 min-w-[240px]">
           <Input
-            h="40px"
-            pl="16px"
-            pr="40px"
-            borderRadius="4px"
-            borderWidth="1px"
-            borderColor="#C2C7D0"
-            bg="#FFFFFF"
-            boxShadow="0px 1px 2px -1px rgba(0, 0, 0, 0.1), 0px 1px 3px 0px rgba(0, 0, 0, 0.1)"
-            fontFamily="body"
-            fontSize="16px"
-            fontWeight="400"
-            lineHeight="150%"
-            _placeholder={{ color: "#9AA3B2" }}
+            className="h-[40px] pl-[16px] pr-[40px] rounded-[4px] border-[#C2C7D0] bg-white shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)] text-[16px] font-normal leading-[150%] placeholder:text-[#9AA3B2]"
             placeholder={t("dashboards.picker.search")}
             aria-label={t("dashboards.picker.search.label")}
             value={search}
@@ -211,68 +202,48 @@ export function NewDashboardScreen() {
               pointerEvents: "none",
             }}
           />
-        </Box>
+        </div>
         <Button
           variant="outline"
-          h="40px"
-          gap="8px"
-          color="#0049AA"
-          fontFamily="body"
-          fontSize="14px"
-          fontWeight="500"
-          lineHeight="24px"
-          letterSpacing="0%"
+          className="h-[40px] gap-[8px] text-[#0049AA] text-[14px] font-medium leading-[24px]"
           onClick={() => setUploadOpen(true)}
         >
           <UploadSimpleIcon size={16} weight="bold" color="#0049AA" />
           {t("dashboards.picker.upload")}
         </Button>
-      </Flex>
+      </div>
       <AreaUploadDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
         onUploaded={handleAreasUploaded}
       />
       {showMinSearchHint && (
-        <Text fontSize="xs" color="fg.muted" mt={-2} mb={4}>
+        <p className="text-xs text-muted-foreground -mt-2 mb-4">
           {t("dashboards.picker.minChars", { count: AOI_SEARCH_MIN_CHARS })}
-        </Text>
+        </p>
       )}
-      <Flex gap={2} mb={6} flexWrap="wrap">
+      <div className="flex gap-2 mb-6 flex-wrap">
         {CATEGORY_PILLS.map((pill) => {
           const isActive = activeCategory === pill;
           return (
             <Button
               key={pill}
-              variant={isActive ? "solid" : "outline"}
+              variant={isActive ? "default" : "outline"}
+              size="xs"
               onClick={() => setActiveCategory(pill)}
-              h="24px"
-              minH="24px"
-              px="8px"
-              py="4px"
-              gap="4px"
-              borderRadius="9999px"
-              fontFamily="body"
-              fontSize="12px"
-              fontWeight="500"
-              lineHeight="16px"
-              letterSpacing="0%"
-              bg={isActive ? "#0049AA" : undefined}
-              color={isActive ? "#FFFFFF" : undefined}
-              borderColor={isActive ? "#0049AA" : undefined}
+              className={`h-[24px] min-h-[24px] px-[8px] py-[4px] gap-[4px] rounded-full text-[12px] font-medium leading-[16px] ${
+                isActive
+                  ? "bg-[#0049AA] text-white border-[#0049AA] hover:bg-[#0049AA]/90"
+                  : ""
+              }`}
             >
               {t(CATEGORY_KEYS[pill])}
             </Button>
           );
         })}
-      </Flex>
+      </div>
 
-      <Box
-        borderWidth="1px"
-        borderColor="#E1E2E6"
-        borderRadius="4px"
-        overflow="hidden"
-      >
+      <div className="border border-[#E1E2E6] rounded-[4px] overflow-hidden">
         <AreaPickerTable
           nodes={tree}
           isLoading={showSkeletons}
@@ -293,38 +264,32 @@ export function NewDashboardScreen() {
         />
 
         {!showSkeletons && rows.length === 0 && (
-          <Box py={8} textAlign="center">
-            <Text color="fg.muted">
+          <div className="py-8 text-center">
+            <p className="text-muted-foreground">
               {trimmedSearch
                 ? t("dashboards.picker.noMatch")
                 : t("dashboards.picker.noAreas")}
-            </Text>
-          </Box>
+            </p>
+          </div>
         )}
 
         {!showSkeletons && hasNextPage && (
-          <Flex justify="center" py={4}>
+          <div className="flex justify-center py-4">
             <Button
               size="sm"
               variant="outline"
+              disabled={isFetchingNextPage}
               onClick={() => fetchNextPage()}
-              loading={isFetchingNextPage}
             >
+              {isFetchingNextPage && <Spinner className="size-3.5" />}
               {t("dashboards.picker.loadMore")}
             </Button>
-          </Flex>
+          </div>
         )}
-      </Box>
+      </div>
 
       {trimmedSearch && !showSkeletons && rows.length > 0 && (
-        <Text
-          mt="10px"
-          fontFamily="mono"
-          fontSize="11px"
-          letterSpacing="0.4px"
-          color="#9AA3B2"
-          textTransform="uppercase"
-        >
+        <p className="mt-[10px] font-mono text-[11px] tracking-[0.4px] text-[#9AA3B2] uppercase">
           {t(
             hasNextPage
               ? "dashboards.picker.results.more"
@@ -332,13 +297,13 @@ export function NewDashboardScreen() {
             { count: rows.length, search: trimmedSearch }
           )}
           {hasNestedAreas ? ` · ${t("dashboards.picker.results.nested")}` : ""}
-        </Text>
+        </p>
       )}
 
       {isRenaming && (
-        <Text fontSize="xs" color="fg.muted" mt={2}>
+        <p className="text-xs text-muted-foreground mt-2">
           {t("dashboards.picker.savingName")}
-        </Text>
+        </p>
       )}
     </>
   );

@@ -1,5 +1,3 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
-
 import { AnalysisParamsChips } from "@/app/components/widgets/AnalysisParameters";
 import { buildChips } from "@/app/components/widgets/analysis-params-utils";
 import type { InsightWidget } from "@/src/entities/insight";
@@ -8,12 +6,12 @@ import type { MapAreaAoi, MapWidgetLayer } from "../lib/mapWidgets";
 import type { NoteSource } from "../lib/widgets";
 import DashboardTextWidget from "./DashboardTextWidget";
 import DashboardWidgetBody from "./DashboardWidgetBody";
-import { WIDGET_TITLE_PROPS } from "./DashboardWidgetCard";
+import { WIDGET_TITLE_CLASS } from "./DashboardWidgetCard";
 import NoteCaption from "./NoteCaption";
 
 // A widget is never split across pages. A card taller than a page still is:
 // the browser treats this as a preference.
-const UNBROKEN = { breakInside: "avoid" };
+const UNBROKEN = { breakInside: "avoid" } as const;
 
 /**
  * An analysis chart or map widget as the export prints it — the read-only
@@ -49,15 +47,13 @@ export default function DashboardWidgetDocument({
   const chips = inputs?.recorded ? buildChips(inputs, Infinity) : [];
 
   return (
-    <Flex flexDir="column" css={UNBROKEN}>
-      <Text pb="8px" {...WIDGET_TITLE_PROPS}>
-        {title}
-      </Text>
+    <div className="flex flex-col" style={UNBROKEN}>
+      <p className={`pb-[8px] ${WIDGET_TITLE_CLASS}`}>{title}</p>
       {chips.length > 0 && (
-        <Box pb="8px">
+        <div className="pb-[8px]">
           {/* Full values: paper has no tooltip to reveal a truncated one. */}
           <AnalysisParamsChips chips={chips} maxValueWidth="none" />
-        </Box>
+        </div>
       )}
       {intro}
       <DashboardWidgetBody
@@ -69,7 +65,7 @@ export default function DashboardWidgetDocument({
         isDouble={isDouble}
         print
       />
-    </Flex>
+    </div>
   );
 }
 
@@ -90,23 +86,15 @@ export function DashboardNoteDocument({
   placeholder: string | null;
 }) {
   return (
-    <Box css={UNBROKEN}>
-      <Flex
-        align="center"
-        minH="36px"
-        py="8px"
-        borderBottomWidth="1px"
-        borderColor="#E0E2E5"
-      >
+    <div style={UNBROKEN}>
+      <div className="flex items-center min-h-[36px] py-[8px] border-b border-[#E0E2E5]">
         <NoteCaption source={source} />
-      </Flex>
+      </div>
       {text ? (
         <DashboardTextWidget text={text} print />
       ) : (
-        <Text py="12px" fontSize="sm" color="fg.muted">
-          {placeholder}
-        </Text>
+        <p className="py-[12px] text-sm text-muted-foreground">{placeholder}</p>
       )}
-    </Box>
+    </div>
   );
 }

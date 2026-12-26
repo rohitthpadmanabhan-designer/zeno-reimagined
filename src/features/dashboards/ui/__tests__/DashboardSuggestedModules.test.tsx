@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -151,9 +150,7 @@ const renderModules = ({
     queryClient,
     ...render(
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardSuggestedModules dashboard={seed} service={service} />
-        </ChakraProvider>
+        <DashboardSuggestedModules dashboard={seed} service={service} />
       </QueryClientProvider>
     ),
   };

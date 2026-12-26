@@ -1,5 +1,4 @@
 import { useMemo, type ReactNode } from "react";
-import { Flex, Text } from "@chakra-ui/react";
 import {
   CheckCircleIcon,
   RowsPlusBottomIcon,
@@ -47,10 +46,13 @@ const CARD_WIDTH_PX = 168;
 const CARD_HEIGHT_PX = 112;
 // Lime for the analyses, grey for the direct dashboard edits.
 const CARD_TONES = {
-  analysis: { bg: "#F7FBD9", border: "#C3D16F" },
-  neutral: { bg: "#F4F5F6", border: "#C2C7D0" },
+  analysis: {
+    className: "bg-[#F7FBD9] border-[#C3D16F]",
+  },
+  neutral: {
+    className: "bg-[#F4F5F6] border-[#C2C7D0]",
+  },
 } as const;
-const CARD_LABEL_COLOR = "#0049AA";
 /** Toast per run-then-add outcome; the tile itself has no room for state copy. */
 const OUTCOME_TOASTS: Partial<
   Record<
@@ -101,54 +103,35 @@ function ModuleCard({
   onClick: () => void;
 }) {
   return (
-    <Flex
-      as="button"
+    <button
+      type="button"
       // The label alone names the control; the caption (SOURCE DATA, a status) is
       // presentational and must not change the accessible name.
       aria-label={label}
       aria-disabled={disabled}
       title={title}
       onClick={disabled ? undefined : onClick}
-      direction="column"
-      align="center"
-      justify="center"
-      gap={2}
-      w={`${CARD_WIDTH_PX}px`}
-      flexShrink={0}
-      h={`${CARD_HEIGHT_PX}px`}
-      px={5}
-      bg={CARD_TONES[tone].bg}
-      borderWidth="1px"
-      borderStyle="dashed"
-      borderColor={CARD_TONES[tone].border}
-      borderRadius="sm"
-      color={CARD_LABEL_COLOR}
-      opacity={disabled ? 0.5 : 1}
-      cursor={disabled ? "not-allowed" : "pointer"}
-      transition="border-color 0.15s ease"
-      _hover={disabled ? undefined : { borderColor: CARD_LABEL_COLOR }}
+      className={`flex flex-col items-center justify-center gap-2 shrink-0 px-5 border border-dashed rounded-sm text-[#0049AA] transition-[border-color] duration-150 ease-in-out ${
+        CARD_TONES[tone].className
+      } ${
+        disabled
+          ? "opacity-50 cursor-not-allowed"
+          : "opacity-100 cursor-pointer hover:border-[#0049AA]"
+      }`}
+      style={{ width: `${CARD_WIDTH_PX}px`, height: `${CARD_HEIGHT_PX}px` }}
     >
       {iconNode ?? <IconComponent size={24} />}
-      <Text fontSize="sm" textAlign="center" lineHeight="1.2">
-        {label}
-      </Text>
+      <span className="text-sm text-center leading-[1.2]">{label}</span>
       {caption}
-    </Flex>
+    </button>
   );
 }
 
 function StatusCaption({ children }: { children: ReactNode }) {
   return (
-    <Text
-      fontSize="10px"
-      fontFamily="mono"
-      lineHeight="16px"
-      letterSpacing="0.03em"
-      color="#656E7B"
-      whiteSpace="nowrap"
-    >
+    <span className="text-[10px] font-mono leading-[16px] tracking-[0.03em] text-[#656E7B] whitespace-nowrap">
       {children}
-    </Text>
+    </span>
   );
 }
 
@@ -291,12 +274,12 @@ export default function DashboardSuggestedModules({
     // ChatPanel mount in DashboardDetailPage), so on mobile every card but
     // "Add a text block" and "Create new section" would post into a panel the
     // user cannot see. Drop the block until the mobile bottom sheet lands.
-    <Flex direction="column" gap="40px" display={{ base: "none", md: "flex" }}>
+    <div className="hidden md:flex flex-col gap-[40px]">
       <DashboardFooterHeading>
         {t("dashboards.modules.heading")}
       </DashboardFooterHeading>
-      <Flex direction="column" gap="20px">
-        <Flex wrap="wrap" gap="20px">
+      <div className="flex flex-col gap-[20px]">
+        <div className="flex flex-wrap gap-[20px]">
           {CURATED_SUGGESTED_MODULES.map((module) => {
             // No spec means the catalogue does not offer this analysis here (a
             // feature flag that is off, an area its dataset does not cover), so
@@ -333,8 +316,8 @@ export default function DashboardSuggestedModules({
               onClick={() => void sendMessage(t(card.promptKey))}
             />
           ))}
-        </Flex>
-        <Flex wrap="wrap" gap="20px">
+        </div>
+        <div className="flex flex-wrap gap-[20px]">
           <ModuleCard
             icon={SUMMARISE_DASHBOARD_MODULE.icon}
             label={t(SUMMARISE_DASHBOARD_MODULE.labelKey)}
@@ -375,8 +358,8 @@ export default function DashboardSuggestedModules({
               addSection.mutate(t("dashboards.modules.newSection.title"))
             }
           />
-        </Flex>
-      </Flex>
-    </Flex>
+        </div>
+      </div>
+    </div>
   );
 }

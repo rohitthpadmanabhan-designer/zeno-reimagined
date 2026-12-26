@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -116,9 +115,7 @@ const renderGrid = ({ print = false } = {}) =>
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetsGrid dashboard={dashboard} print={print} />
-      </ChakraProvider>
+      <DashboardWidgetsGrid dashboard={dashboard} print={print} />
     </QueryClientProvider>
   );
 
@@ -183,33 +180,31 @@ describe("DashboardWidgetsGrid grouping", () => {
     });
     render(
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetsGrid
-            dashboard={{
-              ...dashboard,
-              sections: [
-                {
-                  id: "s1",
-                  title: "Post-2020 forest loss in Rondônia",
-                  description: summary,
-                  position: 0,
-                  template: null,
-                  created_at: "2026-10-07T00:00:00Z",
+        <DashboardWidgetsGrid
+          dashboard={{
+            ...dashboard,
+            sections: [
+              {
+                id: "s1",
+                title: "Post-2020 forest loss in Rondônia",
+                description: summary,
+                position: 0,
+                template: null,
+                created_at: "2026-10-07T00:00:00Z",
+              },
+            ],
+            widgets: [
+              inSection(insightWidget, 0),
+              half("w-layer", mapWidget.config),
+              half("w-imagery", {
+                imagery: {
+                  tile_url: "https://example.test/s2/{z}/{x}/{y}.png",
+                  target_date: "2026-10-01",
                 },
-              ],
-              widgets: [
-                inSection(insightWidget, 0),
-                half("w-layer", mapWidget.config),
-                half("w-imagery", {
-                  imagery: {
-                    tile_url: "https://example.test/s2/{z}/{x}/{y}.png",
-                    target_date: "2026-10-01",
-                  },
-                }),
-              ],
-            }}
-          />
-        </ChakraProvider>
+              }),
+            ],
+          }}
+        />
       </QueryClientProvider>
     );
 
@@ -240,14 +235,12 @@ describe("DashboardWidgetsGrid grouping", () => {
     });
     render(
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetsGrid
-            dashboard={{
-              ...dashboard,
-              widgets: [...dashboard.widgets, alertsWidget],
-            }}
-          />
-        </ChakraProvider>
+        <DashboardWidgetsGrid
+          dashboard={{
+            ...dashboard,
+            widgets: [...dashboard.widgets, alertsWidget],
+          }}
+        />
       </QueryClientProvider>
     );
 
@@ -279,15 +272,13 @@ describe("DashboardWidgetsGrid grouping", () => {
       });
       render(
         <QueryClientProvider client={queryClient}>
-          <ChakraProvider value={defaultSystem}>
-            <DashboardWidgetsGrid
-              dashboard={{
-                ...dashboard,
-                widgets: [...dashboard.widgets, fireWidget],
-              }}
-              print={print}
-            />
-          </ChakraProvider>
+          <DashboardWidgetsGrid
+            dashboard={{
+              ...dashboard,
+              widgets: [...dashboard.widgets, fireWidget],
+            }}
+            print={print}
+          />
         </QueryClientProvider>
       );
 

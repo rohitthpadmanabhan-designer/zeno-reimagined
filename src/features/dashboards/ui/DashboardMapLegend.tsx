@@ -1,18 +1,11 @@
-import { useState, type ReactNode } from "react";
-import {
-  Box,
-  Button,
-  Flex,
-  IconButton,
-  Text,
-  type BoxProps,
-} from "@chakra-ui/react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   CaretDownIcon,
   CaretUpIcon,
   CircleHalfIcon,
 } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import { messageText, useTranslation } from "@/src/shared/lib/i18n";
 
 import { ColorBar } from "@/src/shared/ui/legend-primitives/ColorBar";
@@ -48,9 +41,9 @@ export interface MapWidgetOpacity {
 const COLLAPSED_CLASSES = 3;
 
 const ICON_BUTTON_PROPS = {
-  variant: "ghost",
-  size: "2xs",
-  color: "fg.muted",
+  variant: "ghost" as const,
+  size: "icon-xs" as const,
+  className: "size-[20px] text-muted-foreground",
 } as const;
 
 /**
@@ -119,18 +112,14 @@ function ImageryWidgetLegend({
   );
   if (!group) return null;
   return (
-    <Flex direction="column" gap="6px" pt="8px" fontSize="xs">
-      <Flex align="center" gap="12px" minH="24px">
-        <Text flex="1" minW={0} truncate>
-          <Text as="span" fontWeight="semibold">
-            {group.title}
-          </Text>{" "}
-          <Text as="span" color="fg.muted">
-            {group.subtitle}
-          </Text>
-        </Text>
+    <div className="flex flex-col gap-[6px] pt-[8px] text-xs">
+      <div className="flex items-center gap-[12px] min-h-[24px]">
+        <p className="flex-1 min-w-0 truncate">
+          <span className="font-semibold">{group.title}</span>{" "}
+          <span className="text-muted-foreground">{group.subtitle}</span>
+        </p>
         {!print && (
-          <Flex flexShrink={0}>
+          <div className="flex shrink-0">
             {group.info && (
               <LayerInfoButton
                 info={group.info}
@@ -143,15 +132,15 @@ function ImageryWidgetLegend({
               value={opacity}
               onChange={onOpacityChange}
             />
-          </Flex>
+          </div>
         )}
-      </Flex>
+      </div>
       {group.updating ? (
-        <Text color="fg.muted">
+        <p className="text-muted-foreground">
           {messageText(CAPTURE_STATUS_COPY.searching.card)}
-        </Text>
+        </p>
       ) : (
-        <Flex gap={1} flexWrap="wrap" align="center">
+        <div className="flex gap-1 flex-wrap items-center">
           {group.params.map((p) => (
             <ParamChip
               key={p.label}
@@ -162,10 +151,10 @@ function ImageryWidgetLegend({
               maxValueWidth={p.maxValueWidth}
             />
           ))}
-        </Flex>
+        </div>
       )}
-      {group.note && <Text color="fg.muted">{group.note}</Text>}
-    </Flex>
+      {group.note && <p className="text-muted-foreground">{group.note}</p>}
+    </div>
   );
 }
 
@@ -218,14 +207,14 @@ function DatasetWidgetLegend({
   const { context } = legend;
 
   const controls = print ? null : (
-    <Flex flexShrink={0}>
+    <div className="flex shrink-0">
       <LegendInfoButton entry={legend} {...ICON_BUTTON_PROPS} />
       <OpacityButton
         label={t("dashboards.map.opacity")}
         value={opacity.main}
         onChange={(value) => onOpacityChange("main", value)}
       />
-      <IconButton
+      <Button
         aria-label={t(
           open ? "dashboards.map.legend.less" : "dashboards.map.legend.more"
         )}
@@ -234,8 +223,8 @@ function DatasetWidgetLegend({
         onClick={() => setOpen(!open)}
       >
         {open ? <CaretUpIcon /> : <CaretDownIcon />}
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 
   const contextControls =
@@ -281,35 +270,24 @@ function CollapsedLegend({
       : 0;
 
   return (
-    <Flex align="center" gap="12px" pt="8px" minH="32px" fontSize="xs">
-      <Flex
-        flex="1"
-        minW={0}
-        align="center"
-        gap="12px"
-        overflow="hidden"
-        whiteSpace="nowrap"
-      >
+    <div className="flex items-center gap-[12px] pt-[8px] min-h-[32px] text-xs">
+      <div className="flex-1 min-w-0 flex items-center gap-[12px] overflow-hidden whitespace-nowrap">
         {symbology.kind === "classes" ? (
           <ClassList
             classes={symbology.classes.slice(0, COLLAPSED_CLASSES)}
             ring={context?.color}
-            display="flex"
-            gap="12px"
+            className="flex gap-[12px]"
           />
         ) : (
           <InlineScale scale={symbology} />
         )}
         {context && <Within context={context} />}
-      </Flex>
+      </div>
       {hidden > 0 && (
         <Button
-          variant="plain"
+          variant="ghost"
           size="xs"
-          h="auto"
-          p={0}
-          color="primary.solid"
-          flexShrink={0}
+          className="h-auto p-0 text-primary shrink-0 bg-transparent hover:bg-transparent shadow-none"
           onClick={onExpand}
         >
           +{hidden} more
@@ -317,7 +295,7 @@ function CollapsedLegend({
       )}
       {params && <Params text={params} hideBelow="md" />}
       {controls}
-    </Flex>
+    </div>
   );
 }
 
@@ -333,36 +311,34 @@ function OpenLegend({
   const { title, note, symbology, params, context } = legend;
 
   return (
-    <Flex direction="column" gap="8px" pt="8px" fontSize="xs">
-      <Flex align="center" gap="12px" minH="24px">
-        <Text flex="1" minW={0} fontWeight="semibold">
-          {title}
-        </Text>
+    <div className="flex flex-col gap-[8px] pt-[8px] text-xs">
+      <div className="flex items-center gap-[12px] min-h-[24px]">
+        <p className="flex-1 min-w-0 font-semibold">{title}</p>
         {params && <Params text={params} />}
         {controls}
-      </Flex>
+      </div>
       {symbology.kind === "classes" ? (
         <ClassList
           classes={symbology.classes}
           ring={context?.color}
-          display="grid"
-          gridTemplateColumns="repeat(auto-fill, minmax(150px, 1fr))"
-          columnGap="12px"
-          rowGap="4px"
+          className="grid gap-x-[12px] gap-y-[4px]"
+          style={{
+            gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+          }}
         />
       ) : (
-        <Box maxW="320px">
+        <div className="max-w-[320px]">
           <ScaleLegend scale={symbology} />
-        </Box>
+        </div>
       )}
       {context && (
-        <Flex align="center" gap="4px">
+        <div className="flex items-center gap-[4px]">
           <Within context={context} />
           {contextControls}
-        </Flex>
+        </div>
       )}
-      <Text color="fg.muted">{note}</Text>
-    </Flex>
+      <p className="text-muted-foreground">{note}</p>
+    </div>
   );
 }
 
@@ -374,18 +350,17 @@ function OpenLegend({
 function Swatch({ color, ring }: { color: string; ring?: string }) {
   const size = ring ? "14px" : "10px";
   return (
-    <Box
+    <div
       aria-hidden
-      w={size}
-      h={size}
-      flexShrink={0}
-      borderRadius={ring ? "4px" : "2px"}
-      bg={color}
-      boxShadow={
-        ring
+      className={`shrink-0 ${ring ? "rounded-[4px]" : "rounded-[2px]"}`}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: color,
+        boxShadow: ring
           ? `inset 0 0 0 2px ${ring}`
-          : "inset 0 0 0 1px rgba(19, 22, 25, 0.1)"
-      }
+          : "inset 0 0 0 1px rgba(19, 22, 25, 0.1)",
+      }}
     />
   );
 }
@@ -397,24 +372,18 @@ function Swatch({ color, ring }: { color: string; ring?: string }) {
  */
 function Label({ text }: { text: string }) {
   return (
-    <Text
-      as="span"
-      minW={0}
-      overflow="hidden"
-      textOverflow="ellipsis"
-      title={text}
-    >
+    <span className="min-w-0 overflow-hidden text-ellipsis" title={text}>
       {text}
-    </Text>
+    </span>
   );
 }
 
 function ClassItem({ item, ring }: { item: MapLegendClass; ring?: string }) {
   return (
-    <Flex as="li" align="center" gap="6px" minW={0}>
+    <li className="flex items-center gap-[6px] min-w-0">
       <Swatch color={item.color} ring={ring} />
       <Label text={item.label} />
-    </Flex>
+    </li>
   );
 }
 
@@ -422,32 +391,38 @@ function ClassItem({ item, ring }: { item: MapLegendClass; ring?: string }) {
 function ClassList({
   classes,
   ring,
-  ...layout
+  className,
+  style,
 }: {
   classes: MapLegendClass[];
   ring?: string;
-} & BoxProps) {
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
-    <Box as="ul" listStyleType="none" m={0} p={0} minW={0} {...layout}>
+    <ul
+      className={`list-none m-0 p-0 min-w-0 ${className ?? ""}`}
+      style={style}
+    >
       {classes.map((c, i) => (
         <ClassItem key={i} item={c} ring={ring} />
       ))}
-    </Box>
+    </ul>
   );
 }
 
 function InlineScale({ scale }: { scale: MapLegendScale }) {
   const ramp = makeColorRamp(scale.colors);
   return (
-    <Flex align="center" gap="6px" flexShrink={0}>
-      <Text as="span">{scale.minLabel}</Text>
+    <div className="flex items-center gap-[6px] shrink-0">
+      <span>{scale.minLabel}</span>
       {ramp && (
-        <Box w="96px">
+        <div className="w-[96px]">
           <ColorBar color={ramp} borderRadius="2px" />
-        </Box>
+        </div>
       )}
-      <Text as="span">{scale.maxLabel}</Text>
-    </Flex>
+      <span>{scale.maxLabel}</span>
+    </div>
   );
 }
 
@@ -466,30 +441,23 @@ function ScaleLegend({ scale }: { scale: MapLegendScale }) {
 function Within({ context }: { context: ContextLegend }) {
   const { t } = useTranslation();
   return (
-    <Flex align="center" gap="6px" minW={0} color="fg.muted">
-      <Text as="span" fontStyle="italic" flexShrink={0}>
-        {t("legend.layer.within")}
-      </Text>
+    <div className="flex items-center gap-[6px] min-w-0 text-muted-foreground">
+      <span className="italic shrink-0">{t("legend.layer.within")}</span>
       <Swatch color={context.color} />
       <Label text={context.title} />
-    </Flex>
+    </div>
   );
 }
 
 function Params({ text, hideBelow }: { text: string; hideBelow?: "md" }) {
   return (
-    <Text
-      flexShrink={0}
-      hideBelow={hideBelow}
-      fontFamily="mono"
-      fontSize="10px"
-      lineHeight="14px"
-      letterSpacing="0.04em"
-      textTransform="uppercase"
-      color="fg.muted"
+    <p
+      className={`shrink-0 font-mono text-[10px] leading-[14px] tracking-[0.04em] uppercase text-muted-foreground ${
+        hideBelow === "md" ? "hidden md:block" : ""
+      }`}
     >
       {text}
-    </Text>
+    </p>
   );
 }
 
@@ -504,9 +472,9 @@ function OpacityButton({
 }) {
   return (
     <OpacityControl value={value} onValueChange={onChange}>
-      <IconButton aria-label={label} {...ICON_BUTTON_PROPS}>
+      <Button aria-label={label} {...ICON_BUTTON_PROPS}>
         <CircleHalfIcon />
-      </IconButton>
+      </Button>
     </OpacityControl>
   );
 }

@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Button, Flex, Text } from "@chakra-ui/react";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -41,23 +41,10 @@ export default class DashboardWidgetBoundary extends Component<
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <Flex
-        direction="column"
-        align="center"
-        justify="center"
-        gap={2}
-        minH="120px"
-        px={6}
-        textAlign="center"
-        bg="#F7F9FF"
-        borderWidth="1px"
-        borderColor="#DDE2F5"
-        borderRadius="sm"
-        color="fg.muted"
-      >
+      <div className="flex flex-col items-center justify-center gap-2 min-h-[120px] px-6 text-center bg-[#F7F9FF] border border-[#DDE2F5] rounded-sm text-muted-foreground">
         <WarningCircleIcon size={24} />
         <FallbackText onRetry={() => this.setState({ failed: false })} />
-      </Flex>
+      </div>
     );
   }
 }
@@ -67,7 +54,7 @@ function FallbackText({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
   return (
     <>
-      <Text fontSize="sm">{t("dashboards.widget.failed")}</Text>
+      <p className="text-sm">{t("dashboards.widget.failed")}</p>
       <Button size="xs" variant="outline" onClick={onRetry}>
         {t("dashboards.widget.retry")}
       </Button>

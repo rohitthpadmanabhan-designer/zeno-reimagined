@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Box, Flex, Tag } from "@chakra-ui/react";
 import { PolygonIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import turfBbox from "@turf/bbox";
@@ -68,13 +67,8 @@ const loadAoiGeometry: AoiGeometryLoader = async ({ source, srcId }) =>
 export const PRINT_READY_ATTR = "data-print-ready";
 
 /** Where the map's imagery notices sit: top centre, inside the map's edges. */
-const MAP_NOTICE_POSITION = {
-  position: "absolute",
-  top: 2,
-  left: "50%",
-  transform: "translateX(-50%)",
-  maxW: "calc(100% - 16px)",
-} as const;
+const MAP_NOTICE_CLASS =
+  "absolute top-2 left-1/2 -translate-x-1/2 max-w-[calc(100%-16px)]";
 
 /**
  * Warns while the map is zoomed out past the imagery's min zoom: nothing draws
@@ -86,7 +80,7 @@ const MAP_NOTICE_POSITION = {
 function ImageryZoomWarning({ minZoom }: { minZoom: number }) {
   const zoom = useMapZoom(useMap().current);
   if (zoom === undefined || zoom >= minZoom) return null;
-  return <ImageryZoomPill {...MAP_NOTICE_POSITION} pointerEvents="none" />;
+  return <ImageryZoomPill className={MAP_NOTICE_CLASS} pointerEvents="none" />;
 }
 
 /**
@@ -261,17 +255,17 @@ export default function DashboardMapWidget({
   );
 
   const map = (
-    <Box
+    <div
       ref={containerRef}
       {...{ [PRINT_READY_ATTR]: print ? String(drawn) : undefined }}
       // A filling map takes the height its legend leaves free.
-      flex={fills ? "1" : undefined}
-      h={fills ? undefined : { base: "280px", md: tall ? "520px" : "360px" }}
-      minH={stretch ? "280px" : 0}
-      rounded="md"
-      overflow="hidden"
-      borderWidth="1px"
-      borderColor="#DDE2F5"
+      className={`rounded-md overflow-hidden border border-[#DDE2F5] ${
+        fills
+          ? "flex-1"
+          : tall
+            ? "h-[280px] md:h-[520px]"
+            : "h-[280px] md:h-[360px]"
+      } ${stretch ? "min-h-[280px]" : "min-h-0"}`}
     >
       <MapGl
         ref={mapRef}
@@ -298,7 +292,10 @@ export default function DashboardMapWidget({
       >
         {/* Also in the export: a reader of the PDF sees the empty map too. */}
         {imageryStatus && (
-          <ImageryStatusLabel status={imageryStatus} {...MAP_NOTICE_POSITION} />
+          <ImageryStatusLabel
+            status={imageryStatus}
+            className={MAP_NOTICE_CLASS}
+          />
         )}
         {!print && loaded && layer.minZoom !== undefined && (
           <ImageryZoomWarning minZoom={layer.minZoom} />
@@ -406,31 +403,22 @@ export default function DashboardMapWidget({
             latitude={aoiBbox[3]}
             anchor="bottom-left"
           >
-            <Tag.Root
-              colorPalette="primary"
-              px={2}
-              py={1}
-              size="md"
-              variant="solid"
-              roundedBottom="none"
-            >
-              <Tag.StartElement>
-                <PolygonIcon />
-              </Tag.StartElement>
-              <Tag.Label fontWeight="medium">{aoi.name}</Tag.Label>
-            </Tag.Root>
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium bg-primary text-primary-foreground rounded-t-md rounded-b-none shadow-sm">
+              <PolygonIcon size={14} />
+              <span>{aoi.name}</span>
+            </span>
           </Marker>
         )}
       </MapGl>
-    </Box>
+    </div>
   );
 
   // The legend goes under the map, on screen and on paper: a dashboard map
   // is small, and nothing should cover it.
   return (
-    <Flex direction="column" h={fills ? "100%" : undefined}>
+    <div className={`flex flex-col ${fills ? "h-full" : ""}`}>
       {map}
       {legend}
-    </Flex>
+    </div>
   );
 }

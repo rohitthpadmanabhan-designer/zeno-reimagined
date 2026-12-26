@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import {
   cleanup,
   fireEvent,
@@ -268,11 +267,7 @@ describe("DashboardAlertsList", () => {
     ["the tier", (props) => ({ ...props, confidence: "high" })],
   ])("goes back to page 1 when %s changes", (_choice, change) => {
     const props = propsFor("last-30-days");
-    const { rerender } = render(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardAlertsList {...props} />
-      </ChakraProvider>
-    );
+    const { rerender } = render(<DashboardAlertsList {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     expect(
       screen
@@ -280,11 +275,7 @@ describe("DashboardAlertsList", () => {
         .getAttribute("aria-current")
     ).toBe("page");
 
-    rerender(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardAlertsList {...change(props)} />
-      </ChakraProvider>
-    );
+    rerender(<DashboardAlertsList {...change(props)} />);
     expect(
       screen
         .getByRole("button", { name: "Page 1" })

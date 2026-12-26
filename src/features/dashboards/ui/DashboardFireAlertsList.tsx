@@ -1,4 +1,9 @@
-import { Box, Table, VisuallyHidden } from "@chakra-ui/react";
+import {
+  Table,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 
 import InsightCaption from "@/app/components/InsightCaption";
 import type { AnalyzedDataset } from "@/src/entities/insight";
@@ -173,7 +178,7 @@ export default function DashboardFireAlertsList({
             onChip={onChip}
             onCustomChange={onCustomChange}
           />
-          <Box w="1px" h="20px" bg="#DDE2F5" aria-hidden />
+          <div className="w-[1px] h-[20px] bg-[#DDE2F5]" aria-hidden />
           <Pill
             variant="text"
             label={t("dashboards.alertsList.confidence")}
@@ -192,14 +197,12 @@ export default function DashboardFireAlertsList({
       emptyText={t("dashboards.fireAlertsList.empty")}
       loadingLabel={t("dashboards.alertsList.loading")}
       table={
-        <Table.Root
-          size="sm"
-          variant="line"
-          bg="transparent"
+        <Table
+          className="bg-transparent"
           aria-label={t("dashboards.fireAlertsList.table")}
         >
-          <Table.Header>
-            <Table.Row>
+          <TableHeader>
+            <TableRow>
               <HeaderCell />
               <HeaderCell>
                 {t("dashboards.fireAlertsList.column.date")}
@@ -207,25 +210,27 @@ export default function DashboardFireAlertsList({
               {columns.map(({ field, labelKey }) => (
                 <HeaderCell key={field} numeric>
                   {t(labelKey)}
-                  <VisuallyHidden> {unit}</VisuallyHidden>
+                  <span className="sr-only"> {unit}</span>
                 </HeaderCell>
               ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {paged.items.map((row) => (
-              <Table.Row key={row.date} bg="transparent">
-                <BodyCell w="76px">{row.isNew && <NewBadge />}</BodyCell>
+              <TableRow key={row.date} className="bg-transparent">
+                <BodyCell className="w-[76px]">
+                  {row.isNew && <NewBadge />}
+                </BodyCell>
                 <BodyCell>{formatAlertDate(row.date, locale)}</BodyCell>
                 {columns.map(({ field }) => (
                   <BodyCell key={field} numeric>
                     {formatDetections(row[field], locale)}
                   </BodyCell>
                 ))}
-              </Table.Row>
+              </TableRow>
             ))}
-          </Table.Body>
-        </Table.Root>
+          </TableBody>
+        </Table>
       }
       footer={{
         summary:

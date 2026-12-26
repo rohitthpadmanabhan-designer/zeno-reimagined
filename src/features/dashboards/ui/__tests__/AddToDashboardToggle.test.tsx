@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,9 +58,7 @@ function renderToggle(seed: Dashboard) {
   queryClient.setQueryData(dashboardKeys.detail(seed.id), seed);
   function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>{children}</ChakraProvider>
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
   }
   render(<AddToDashboardToggle insightId="already-added" />, {

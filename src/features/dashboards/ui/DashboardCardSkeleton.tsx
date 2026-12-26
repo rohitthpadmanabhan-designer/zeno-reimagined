@@ -1,6 +1,10 @@
-import { Flex, Skeleton } from "@chakra-ui/react";
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
 
-import { CARD_BODY_PROPS, CARD_FRAME_PROPS } from "./cardFrame";
+import {
+  CARD_BODY_CLASS,
+  CARD_FRAME_CLASS,
+  CARD_FRAME_STYLE,
+} from "./cardFrame";
 
 /**
  * A `DashboardCard` while the list or its alerts load: the same frame, with
@@ -9,16 +13,16 @@ import { CARD_BODY_PROPS, CARD_FRAME_PROPS } from "./cardFrame";
  */
 export default function DashboardCardSkeleton() {
   return (
-    <Flex
+    <div
       data-testid="dashboard-card-skeleton"
-      {...CARD_FRAME_PROPS}
-      {...CARD_BODY_PROPS}
+      className={`${CARD_FRAME_CLASS} ${CARD_BODY_CLASS}`}
+      style={CARD_FRAME_STYLE}
     >
-      <Skeleton h="16px" w="50%" />
-      <Skeleton h="22px" w="85%" />
-      <Skeleton h="22px" w="60%" />
-      <Skeleton h="14px" w="40%" />
-      <Skeleton mt="auto" h="24px" w="76px" />
-    </Flex>
+      <Skeleton className="h-[16px] w-1/2" />
+      <Skeleton className="h-[22px] w-[85%]" />
+      <Skeleton className="h-[22px] w-[60%]" />
+      <Skeleton className="h-[14px] w-[40%]" />
+      <Skeleton className="mt-auto h-[24px] w-[76px]" />
+    </div>
   );
 }

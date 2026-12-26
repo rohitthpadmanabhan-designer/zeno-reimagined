@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  Link as ChakraLink,
-  Spinner,
-  Text,
-} from "@chakra-ui/react";
 import { ArrowLeftIcon, PrinterIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { useDocumentTitle } from "@/src/shared/lib/hooks/use-document-title";
 import {
   useLocale,
@@ -21,7 +14,7 @@ import { updatedOnLabel } from "../lib/dates";
 import { useDashboard } from "./dashboardQueries";
 import {
   DASHBOARD_ACTION_PROPS,
-  DASHBOARD_TITLE_PROPS,
+  DASHBOARD_TITLE_CLASS,
 } from "./DashboardHeader";
 import { PRINT_READY_ATTR } from "./DashboardMapWidget";
 import DashboardWidgetsGrid from "./DashboardWidgetsGrid";
@@ -157,13 +150,20 @@ function SaveAsPdfButton({ disabled }: { disabled: boolean }) {
   return (
     <Button
       {...DASHBOARD_ACTION_PROPS}
-      disabled={disabled}
-      loading={waitingForMaps}
-      loadingText={t("dashboards.report.loadingMaps")}
+      disabled={disabled || waitingForMaps}
       onClick={saveAsPdf}
     >
-      <PrinterIcon size={16} />
-      {t("dashboards.report.savePdf")}
+      {waitingForMaps ? (
+        <>
+          <Spinner className="size-3.5" />
+          {t("dashboards.report.loadingMaps")}
+        </>
+      ) : (
+        <>
+          <PrinterIcon size={16} />
+          {t("dashboards.report.savePdf")}
+        </>
+      )}
     </Button>
   );
 }
@@ -185,13 +185,11 @@ export default function DashboardReportPage() {
   useDocumentTitle(dashboard?.name);
 
   return (
-    <Box
-      bg="#F4F5F6"
-      minH="100vh"
-      _print={{ bg: "white", minH: 0 }}
+    <div
+      className="bg-[#F4F5F6] min-h-screen print:bg-white print:min-h-0"
       // Print the page as it looks on screen: the template banner's fill,
       // chips and pills are backgrounds, which browsers drop by default.
-      css={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
+      style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
     >
       <style>
         {pageCss(
@@ -203,90 +201,63 @@ export default function DashboardReportPage() {
         )}
       </style>
 
-      <Flex
-        justify="space-between"
-        align="center"
-        px={{ base: 4, md: 8 }}
-        py={3}
-        bg="white"
-        borderBottomWidth="1px"
-        borderColor="rgba(19,22,25,0.1)"
-        position="sticky"
-        top={0}
-        zIndex={10}
-        _print={{ display: "none" }}
-      >
-        <ChakraLink asChild color="#565E7B" fontSize="14px">
-          <Link href={`/dashboards/${dashboardId}`}>
-            <ArrowLeftIcon size={16} />
-            {t("dashboards.report.back")}
-          </Link>
-        </ChakraLink>
+      <div className="flex justify-between items-center px-4 md:px-8 py-3 bg-white border-b border-[rgba(19,22,25,0.1)] sticky top-0 z-10 print:hidden">
+        <Link
+          href={`/dashboards/${dashboardId}`}
+          className="inline-flex items-center gap-1.5 text-[#565E7B] text-[14px] hover:underline"
+        >
+          <ArrowLeftIcon size={16} />
+          {t("dashboards.report.back")}
+        </Link>
         <SaveAsPdfButton disabled={!dashboard} />
-      </Flex>
+      </div>
 
       {/* The sheet: paper-white with the page margin on screen; on paper the
           browser supplies both. */}
-      <Box
-        w="fit-content"
-        mx="auto"
-        my={{ base: 0, md: 8 }}
-        p={PAGE_MARGIN}
-        bg="white"
-        boxShadow="0 1px 3px rgba(19,22,25,0.12)"
-        // Still centred on the paper, which is wider than the column on A4.
-        _print={{ my: 0, p: 0, boxShadow: "none" }}
+      <div
+        className="w-fit mx-auto my-0 md:my-8 bg-white shadow-[0_1px_3px_rgba(19,22,25,0.12)] print:my-0 print:p-0 print:shadow-none"
+        style={{ padding: PAGE_MARGIN }}
       >
-        <Box w={PAPER_WIDTH}>
+        <div style={{ width: PAPER_WIDTH }}>
           {isLoading ? (
-            <Flex align="center" gap={2} color="fg.muted" py={12}>
-              <Spinner size="sm" /> {t("dashboards.detail.loading")}
-            </Flex>
+            <div className="flex items-center gap-2 text-muted-foreground py-12">
+              <Spinner className="size-4" /> {t("dashboards.detail.loading")}
+            </div>
           ) : isError || !dashboard ? (
-            <Text color="fg.error" py={12}>
+            <p className="text-destructive py-12">
               {t("dashboards.detail.error")}
-            </Text>
+            </p>
           ) : (
             <>
-              <Box mb="32px">
-                <Heading
-                  as="h1"
-                  {...DASHBOARD_TITLE_PROPS}
-                  wordBreak="break-word"
-                >
+              <div className="mb-[32px]">
+                <h1 className={`${DASHBOARD_TITLE_CLASS} break-words`}>
                   {dashboard.name}
-                </Heading>
-                <Text
-                  mt="8px"
-                  fontFamily="mono"
-                  fontSize="10px"
-                  lineHeight="16px"
-                  color="rgba(19,22,25,0.7)"
-                >
+                </h1>
+                <p className="mt-[8px] font-mono text-[10px] leading-[16px] text-[rgba(19,22,25,0.7)]">
                   {text(updatedOnLabel(dashboard.updated_at, locale))}
-                </Text>
+                </p>
                 {dashboard.aois[0]?.name && (
-                  <Text mt="4px" fontSize="12px" color="#565E7B">
+                  <p className="mt-[4px] text-[12px] text-[#565E7B]">
                     {t("dashboards.report.area", {
                       name: dashboard.aois[0].name,
                     })}
-                  </Text>
+                  </p>
                 )}
-              </Box>
+              </div>
 
               {/* Print shows a viewer's grouping with nothing pending (see
                   DashboardWidgetsGrid), so only a widget can fill the page. */}
               {dashboard.widgets.length > 0 ? (
                 <DashboardWidgetsGrid dashboard={dashboard} print />
               ) : (
-                <Text color="fg.muted" py={12}>
+                <p className="text-muted-foreground py-12">
                   {t("dashboards.report.empty")}
-                </Text>
+                </p>
               )}
             </>
           )}
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

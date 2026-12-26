@@ -1,4 +1,9 @@
-import { Box, Table } from "@chakra-ui/react";
+import {
+  Table,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { MapPinIcon } from "@phosphor-icons/react";
 
 import InsightCaption from "@/app/components/InsightCaption";
@@ -207,7 +212,7 @@ export default function DashboardAlertsList({
             onChip={onChip}
             onCustomChange={onCustomChange}
           />
-          <Box w="1px" h="20px" bg="#DDE2F5" aria-hidden />
+          <div className="w-[1px] h-[20px] bg-[#DDE2F5]" aria-hidden />
           <Pill
             variant="text"
             label={t("dashboards.alertsList.confidence")}
@@ -236,35 +241,35 @@ export default function DashboardAlertsList({
       emptyText={t("dashboards.alertsList.empty")}
       loadingLabel={t("dashboards.alertsList.loading")}
       table={
-        <Table.Root
-          size="sm"
-          variant="line"
-          bg="transparent"
+        <Table
+          className="bg-transparent"
           aria-label={t("dashboards.alertsList.table")}
         >
-          <Table.Header>
-            <Table.Row>
+          <TableHeader>
+            <TableRow>
               <HeaderCell />
               <HeaderCell>{t("dashboards.alertsList.column.date")}</HeaderCell>
               <HeaderCell>{t("dashboards.alertsList.confidence")}</HeaderCell>
               <HeaderCell numeric>
                 {t("dashboards.alertsList.column.area")}
               </HeaderCell>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {paged.items.map((row) => (
-              <Table.Row key={row.date} bg="transparent">
-                <BodyCell w="76px">{row.isNew && <NewBadge />}</BodyCell>
+              <TableRow key={row.date} className="bg-transparent">
+                <BodyCell className="w-[76px]">
+                  {row.isNew && <NewBadge />}
+                </BodyCell>
                 <BodyCell>{formatAlertDate(row.date, locale)}</BodyCell>
                 <BodyCell>{tierText(rowTierIds(row, confidence), t)}</BodyCell>
                 <BodyCell numeric>
                   {formatHa(rowArea(row, confidence), locale)}
                 </BodyCell>
-              </Table.Row>
+              </TableRow>
             ))}
-          </Table.Body>
-        </Table.Root>
+          </TableBody>
+        </Table>
       }
       footer={{
         summary: (

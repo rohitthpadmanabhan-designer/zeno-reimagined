@@ -1,12 +1,11 @@
+import { Button } from "@/src/shared/ui/coss/button";
 import {
-  Box,
-  Button,
-  Flex,
-  Link as ChakraLink,
   Popover,
-  Switch,
-  Text,
-} from "@chakra-ui/react";
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import { Switch } from "@/src/shared/ui/coss/switch";
 import {
   BellIcon,
   CaretDownIcon,
@@ -45,10 +44,6 @@ import {
   useAppliedAnalysisTemplates,
   useTemplateOffer,
 } from "./useApplyAnalysisTemplate";
-
-// The design's tint for the button when hovered, open or on. The theme has
-// no match: primary.25 is lighter and primary.50 darker.
-const ALERTS_TINT = "#F0F4FF";
 
 // Marks the template requests this menu sends, so it can tell its own add
 // apart from the banner's and the cards'.
@@ -105,10 +100,8 @@ export default function DashboardAlertsMenu({
   const emailOn = integratedOn || firesOn;
   const emailLocked = !dashboard.eligible_for_subscription;
   const firesLocked = !dashboard.eligible_for_viirs_subscription;
-  const emailSwitch = useRef<HTMLInputElement>(null);
-  const firesSwitch = useRef<HTMLInputElement>(null);
-  // One trigger for the popover and the tooltip.
-  const triggerId = useId();
+  const emailSwitch = useRef<HTMLSpanElement>(null);
+  const firesSwitch = useRef<HTMLSpanElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const setEmail = useSetEmailSubscription((error) =>
@@ -142,11 +135,9 @@ export default function DashboardAlertsMenu({
       type: "success",
       title: t(titleKey, { area: areaName }),
       description: (
-        <ChakraLink asChild color="primary.600" textDecoration="underline">
-          <Link href="/subscriptions">
-            {t("dashboards.alertsMenu.on.manage")}
-          </Link>
-        </ChakraLink>
+        <Link href="/subscriptions" className="text-primary-600 underline">
+          {t("dashboards.alertsMenu.on.manage")}
+        </Link>
       ),
       duration: 6000,
       action: {
@@ -157,14 +148,8 @@ export default function DashboardAlertsMenu({
   }
 
   return (
-    <Popover.Root
-      ids={{ trigger: triggerId }}
-      positioning={{ placement: "bottom-end" }}
-      lazyMount
-      onOpenChange={(e) => setMenuOpen(e.open)}
-    >
+    <Popover open={menuOpen} onOpenChange={setMenuOpen}>
       <Tooltip
-        ids={{ trigger: triggerId }}
         content={getAlertsLabel}
         variant="dark"
         contentProps={{
@@ -176,150 +161,129 @@ export default function DashboardAlertsMenu({
         open={tooltipOpen && !emailOn && !menuOpen}
         onOpenChange={(e) => setTooltipOpen(e.open && !emailOn && !menuOpen)}
       >
-        <Popover.Trigger asChild>
-          <Button
-            variant="outline"
-            h="24px"
-            px="8px"
-            gap="6px"
-            rounded="sm"
-            borderColor="primary.500"
-            bg={emailOn ? ALERTS_TINT : "white"}
-            fontSize="13px"
-            fontWeight="medium"
-            color="primary.500"
-            _hover={{ bg: ALERTS_TINT }}
-            _focusVisible={{ bg: ALERTS_TINT }}
-            _expanded={{ bg: ALERTS_TINT }}
-            aria-label={emailOn ? undefined : getAlertsLabel}
-          >
-            <BellIcon size={16} />
-            {emailOn
-              ? t("dashboards.alertsMenu.button")
-              : t("dashboards.alertsMenu.get")}
-            {emailOn && (
-              <Box as="span" bg="white" rounded="lg" px="6px">
-                <Text
-                  as="span"
-                  fontSize="11px"
-                  fontWeight="normal"
-                  color="neutral.600"
-                >
-                  {withFires
-                    ? t(
-                        integratedOn && firesOn
-                          ? "dashboards.alertsMenu.both"
-                          : integratedOn
-                            ? "dashboards.alertsMenu.integrated.short"
-                            : "dashboards.alertsMenu.fires"
-                      )
-                    : t("dashboards.alertsMenu.email")}
-                </Text>
-              </Box>
-            )}
-            <CaretDownIcon size={12} />
-          </Button>
-        </Popover.Trigger>
-      </Tooltip>
-      <Popover.Positioner>
-        <Popover.Content
-          width="360px"
-          rounded="lg"
-          borderWidth="1px"
-          borderColor="neutral.300"
-          boxShadow="0px 8px 24px 0px rgba(18,23,26,0.12)"
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              size="xs"
+              className={`h-[24px] px-[8px] gap-[6px] rounded-sm border-primary text-[13px] font-medium text-primary hover:bg-[#F0F4FF] focus-visible:bg-[#F0F4FF] data-[popup-open]:bg-[#F0F4FF] ${
+                emailOn ? "bg-[#F0F4FF]" : "bg-white"
+              }`}
+              aria-label={emailOn ? undefined : getAlertsLabel}
+            />
+          }
         >
-          <Popover.Body p="16px">
-            <Flex direction="column" gap="14px">
-              <Text fontSize="14px" fontWeight="semibold" color="neutral.900">
-                {t("dashboards.alertsMenu.title", { area: areaName })}
-              </Text>
-              <AlertRow
-                label={t(
-                  withFires
-                    ? "dashboards.alertsMenu.integrated"
-                    : "dashboards.alertsMenu.email"
-                )}
-                switchLabel={t(
-                  withFires
-                    ? "dashboards.alertsMenu.integrated"
-                    : "dashboards.alertsMenu.email.switch"
-                )}
-                beta
-                checked={integratedOn}
-                disabled={setEmail.isPending}
-                onChange={(enabled) => setEmailEnabled(enabled)}
-                frequency={
-                  withFires ? t("dashboards.alertsMenu.weekly") : undefined
-                }
-                lockedReason={
-                  emailLocked
-                    ? t("dashboards.alertsMenu.email.ineligible")
-                    : undefined
-                }
-                inputRef={emailSwitch}
-                action={
-                  <SectionUnlock
-                    dashboard={dashboard}
-                    dataset="integrated_alerts"
-                    locked={emailLocked}
-                    unlockedFocus={emailSwitch}
-                  />
-                }
-              >
-                {t("dashboards.alertsMenu.email.description")}
-              </AlertRow>
-              {withFires && (
-                <AlertRow
-                  label={t("dashboards.alertsMenu.fires")}
-                  switchLabel={t("dashboards.alertsMenu.fires")}
-                  beta
-                  checked={firesOn}
-                  disabled={setEmail.isPending}
-                  onChange={(enabled) => setEmailEnabled(enabled, "viirs")}
-                  frequency={t("dashboards.alertsMenu.daily")}
-                  lockedReason={
-                    firesLocked
-                      ? t("dashboards.alertsMenu.fires.ineligible")
-                      : undefined
-                  }
-                  inputRef={firesSwitch}
-                  action={
-                    <SectionUnlock
-                      dashboard={dashboard}
-                      dataset="viirs"
-                      locked={firesLocked}
-                      unlockedFocus={firesSwitch}
-                    />
-                  }
-                >
-                  {t("dashboards.alertsMenu.fires.description")}
-                </AlertRow>
-              )}
-              <Box h="1px" bg="neutral.300" />
-              <Flex gap="8px" align="flex-start" color="neutral.500">
-                <Box flexShrink={0}>
-                  <InfoIcon size={16} />
-                </Box>
-                <Text fontSize="12px" lineHeight="17px">
-                  {t("dashboards.alertsMenu.myGfw")}
-                </Text>
-              </Flex>
-              <ChakraLink
-                asChild
-                fontSize="12px"
-                textDecoration="underline"
-                color="primary.600"
-              >
-                <Link href="/subscriptions">
-                  {t("dashboards.alertsMenu.manage")}
-                </Link>
-              </ChakraLink>
-            </Flex>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+          <BellIcon size={16} />
+          {emailOn
+            ? t("dashboards.alertsMenu.button")
+            : t("dashboards.alertsMenu.get")}
+          {emailOn && (
+            <span className="bg-white rounded-lg px-[6px]">
+              <span className="text-[11px] font-normal text-neutral-600">
+                {withFires
+                  ? t(
+                      integratedOn && firesOn
+                        ? "dashboards.alertsMenu.both"
+                        : integratedOn
+                          ? "dashboards.alertsMenu.integrated.short"
+                          : "dashboards.alertsMenu.fires"
+                    )
+                  : t("dashboards.alertsMenu.email")}
+              </span>
+            </span>
+          )}
+          <CaretDownIcon size={12} />
+        </PopoverTrigger>
+      </Tooltip>
+      <PopoverPopup
+        side="bottom"
+        align="end"
+        className="w-[360px] rounded-lg border border-neutral-300 shadow-[0px_8px_24px_0px_rgba(18,23,26,0.12)] p-[16px]"
+      >
+        <div className="flex flex-col gap-[14px]">
+          <p className="text-[14px] font-semibold text-neutral-900">
+            {t("dashboards.alertsMenu.title", { area: areaName })}
+          </p>
+          <AlertRow
+            label={t(
+              withFires
+                ? "dashboards.alertsMenu.integrated"
+                : "dashboards.alertsMenu.email"
+            )}
+            switchLabel={t(
+              withFires
+                ? "dashboards.alertsMenu.integrated"
+                : "dashboards.alertsMenu.email.switch"
+            )}
+            beta
+            checked={integratedOn}
+            disabled={setEmail.isPending}
+            onChange={(enabled) => setEmailEnabled(enabled)}
+            frequency={
+              withFires ? t("dashboards.alertsMenu.weekly") : undefined
+            }
+            lockedReason={
+              emailLocked
+                ? t("dashboards.alertsMenu.email.ineligible")
+                : undefined
+            }
+            inputRef={emailSwitch}
+            action={
+              <SectionUnlock
+                dashboard={dashboard}
+                dataset="integrated_alerts"
+                locked={emailLocked}
+                unlockedFocus={emailSwitch}
+              />
+            }
+          >
+            {t("dashboards.alertsMenu.email.description")}
+          </AlertRow>
+          {withFires && (
+            <AlertRow
+              label={t("dashboards.alertsMenu.fires")}
+              switchLabel={t("dashboards.alertsMenu.fires")}
+              beta
+              checked={firesOn}
+              disabled={setEmail.isPending}
+              onChange={(enabled) => setEmailEnabled(enabled, "viirs")}
+              frequency={t("dashboards.alertsMenu.daily")}
+              lockedReason={
+                firesLocked
+                  ? t("dashboards.alertsMenu.fires.ineligible")
+                  : undefined
+              }
+              inputRef={firesSwitch}
+              action={
+                <SectionUnlock
+                  dashboard={dashboard}
+                  dataset="viirs"
+                  locked={firesLocked}
+                  unlockedFocus={firesSwitch}
+                />
+              }
+            >
+              {t("dashboards.alertsMenu.fires.description")}
+            </AlertRow>
+          )}
+          <div className="h-[1px] bg-neutral-300" />
+          <div className="flex gap-[8px] items-start text-neutral-500">
+            <div className="shrink-0">
+              <InfoIcon size={16} />
+            </div>
+            <p className="text-[12px] leading-[17px]">
+              {t("dashboards.alertsMenu.myGfw")}
+            </p>
+          </div>
+          <Link
+            href="/subscriptions"
+            className="text-[12px] underline text-primary-600"
+          >
+            {t("dashboards.alertsMenu.manage")}
+          </Link>
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }
 
@@ -345,7 +309,7 @@ function AlertRow({
   onChange: (checked: boolean) => void;
   /** Why the row is locked; shown under the description and describes the switch. A reason disables the switch. */
   lockedReason?: string;
-  inputRef?: RefObject<HTMLInputElement | null>;
+  inputRef?: RefObject<HTMLSpanElement | null>;
   /** Under the description: the row's way to unlock, or its outcome. */
   action?: ReactNode;
   /** How often the email comes, e.g. "Sent weekly". */
@@ -354,42 +318,29 @@ function AlertRow({
 }) {
   const reasonId = useId();
   return (
-    <Flex gap="12px" align="flex-start">
-      <Switch.Root
-        size="sm"
+    <div className="flex gap-[12px] items-start">
+      <Switch
+        ref={inputRef}
         checked={checked}
-        onCheckedChange={(e) => onChange(e.checked)}
+        onCheckedChange={onChange}
         disabled={disabled || lockedReason !== undefined}
-        colorPalette="primary"
         aria-label={switchLabel}
-      >
-        <Switch.HiddenInput
-          ref={inputRef}
-          aria-describedby={lockedReason ? reasonId : undefined}
-        />
-        <Switch.Control>
-          <Switch.Thumb bg="white" />
-        </Switch.Control>
-      </Switch.Root>
-      <Flex direction="column" gap="2px" flex="1" minW={0}>
-        <Flex align="center" gap="6px">
-          <Text fontSize="14px" fontWeight="medium" color="neutral.900">
+        aria-describedby={lockedReason ? reasonId : undefined}
+      />
+      <div className="flex flex-col gap-[2px] flex-1 min-w-0">
+        <div className="flex items-center gap-[6px]">
+          <span className="text-[14px] font-medium text-neutral-900">
             {label}
-          </Text>
+          </span>
           {beta && <BetaTag />}
-        </Flex>
-        <Text fontSize="12px" lineHeight="17px" color="neutral.500">
+        </div>
+        <p className="text-[12px] leading-[17px] text-neutral-500">
           {children}
-        </Text>
+        </p>
         {frequency && (
-          <Text
-            fontSize="13px"
-            fontWeight="medium"
-            color="neutral.600"
-            pt="4px"
-          >
+          <p className="text-[13px] font-medium text-neutral-600 pt-[4px]">
             {frequency}
-          </Text>
+          </p>
         )}
         {lockedReason && (
           <RowNote
@@ -401,41 +352,35 @@ function AlertRow({
           </RowNote>
         )}
         {action}
-      </Flex>
-    </Flex>
+      </div>
+    </div>
   );
 }
 
 /** A caption line under a row's description: an icon and a short text. */
 function RowNote({
   icon,
-  iconColor,
+  iconColorClass,
   id,
   fontWeight,
   children,
 }: {
   icon: ReactNode;
-  iconColor?: string;
+  iconColorClass?: string;
   id?: string;
   fontWeight?: "medium";
   children: ReactNode;
 }) {
   return (
-    <Flex
+    <div
       id={id}
-      mt="6px"
-      gap="6px"
-      align="center"
-      fontSize="12px"
-      lineHeight="17px"
-      fontWeight={fontWeight}
-      color="neutral.600"
+      className={`mt-[6px] flex gap-[6px] items-center text-[12px] leading-[17px] text-neutral-600 ${
+        fontWeight === "medium" ? "font-medium" : ""
+      }`}
     >
-      <Box flexShrink={0} color={iconColor}>
-        {icon}
-      </Box>
+      <div className={`shrink-0 ${iconColorClass ?? ""}`}>{icon}</div>
       {children}
-    </Flex>
+    </div>
   );
 }
 
@@ -458,7 +403,7 @@ function SectionUnlock({
   dataset: SubscriptionDataset;
   locked: boolean;
   /** Takes focus once this button's add unlocks the row, if focus has fallen to the page. */
-  unlockedFocus: RefObject<HTMLInputElement | null>;
+  unlockedFocus: RefObject<HTMLSpanElement | null>;
 }) {
   const { t } = useTranslation();
   const { template, addKey, addedKey } = ROW_COPY[dataset];
@@ -489,44 +434,39 @@ function SectionUnlock({
       {offer && (
         <Button
           variant="outline"
-          alignSelf="flex-start"
-          mt="8px"
-          h="24px"
-          px="8px"
-          gap="4px"
-          rounded="sm"
-          borderColor="primary.500"
-          bg="white"
-          fontSize="12px"
-          fontWeight="medium"
-          color="primary.500"
-          _hover={{ bg: ALERTS_TINT }}
-          _disabled={{
-            opacity: 1,
-            borderColor: "primary.200",
-            bg: "primary.25",
-            color: "primary.400",
-          }}
-          loading={offer === "building"}
-          loadingText={t("dashboards.alertsStrip.adding")}
+          size="xs"
+          className="self-start mt-[8px] h-[24px] px-[8px] gap-[4px] rounded-sm border-primary bg-white text-[12px] font-medium text-primary hover:bg-[#F0F4FF] disabled:opacity-100 disabled:border-primary/30 disabled:bg-primary/5 disabled:text-primary/60"
           disabled={offer !== "idle"}
           onClick={() => apply.mutate(template)}
         >
-          <PlusIcon size={14} />
-          {t(addKey)}
+          {offer === "building" ? (
+            <>
+              <Spinner
+                aria-hidden="true"
+                aria-label={undefined}
+                className="size-3"
+              />
+              {t("dashboards.alertsStrip.adding")}
+            </>
+          ) : (
+            <>
+              <PlusIcon size={14} />
+              {t(addKey)}
+            </>
+          )}
         </Button>
       )}
       {/* Present before its text arrives, so screen readers announce it. */}
-      <Box role="status">
+      <div role="status">
         {!locked && added && (
           <RowNote
-            iconColor="green.500"
+            iconColorClass="text-green-500"
             icon={<CheckIcon size={14} weight="bold" />}
           >
             {t(addedKey)}
           </RowNote>
         )}
-      </Box>
+      </div>
     </>
   );
 }

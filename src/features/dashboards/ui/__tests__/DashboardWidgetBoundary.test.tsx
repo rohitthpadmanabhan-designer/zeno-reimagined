@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,11 +22,9 @@ describe("DashboardWidgetBoundary", () => {
 
   const renderBoundary = (throws: boolean, resetKey?: string) =>
     render(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetBoundary resetKey={resetKey}>
-          <Boom throws={throws} />
-        </DashboardWidgetBoundary>
-      </ChakraProvider>
+      <DashboardWidgetBoundary resetKey={resetKey}>
+        <Boom throws={throws} />
+      </DashboardWidgetBoundary>
     );
 
   it("renders its widget when nothing throws", () => {
@@ -45,11 +42,9 @@ describe("DashboardWidgetBoundary", () => {
 
     // Retry re-renders the children — now with a body that works.
     rerender(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetBoundary>
-          <Boom throws={false} />
-        </DashboardWidgetBoundary>
-      </ChakraProvider>
+      <DashboardWidgetBoundary>
+        <Boom throws={false} />
+      </DashboardWidgetBoundary>
     );
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(screen.getByText("Widget body")).toBeTruthy();
@@ -64,11 +59,9 @@ describe("DashboardWidgetBoundary", () => {
     ).toBeTruthy();
 
     rerender(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetBoundary resetKey="config-b">
-          <Boom throws={false} />
-        </DashboardWidgetBoundary>
-      </ChakraProvider>
+      <DashboardWidgetBoundary resetKey="config-b">
+        <Boom throws={false} />
+      </DashboardWidgetBoundary>
     );
 
     expect(screen.getByText("Widget body")).toBeTruthy();

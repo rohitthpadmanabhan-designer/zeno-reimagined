@@ -1,6 +1,6 @@
-import { Box, Button, Flex, IconButton, Text } from "@chakra-ui/react";
 import { XIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import {
   useLocale,
   useMessageText,
@@ -27,13 +27,10 @@ import {
 } from "./useApplyAnalysisTemplate";
 
 const ACTION_BUTTON_PROPS = {
-  size: "xs",
-  variant: "outline",
-  bg: "white",
-  color: "#B91C1C",
-  borderColor: "#F8BABA",
-  flexShrink: 0,
-  _hover: { bg: "#FEE2E2" },
+  size: "xs" as const,
+  variant: "outline" as const,
+  className:
+    "bg-white text-[#B91C1C] border-[#F8BABA] shrink-0 hover:bg-[#FEE2E2]",
 } as const;
 
 /**
@@ -110,26 +107,16 @@ function AlertsNotice({
   const action = alertsStripAction({ alertsWidgetId, offer });
 
   return (
-    <Flex
+    <div
       role="status"
-      align="center"
-      gap="12px"
-      px="16px"
-      py="8px"
-      bg="#FEF2F2"
-      borderWidth="1px"
-      borderColor="#F8BABA"
-      rounded="8px"
+      className="flex items-center gap-[12px] px-[16px] py-[8px] bg-[#FEF2F2] border border-[#F8BABA] rounded-[8px]"
     >
-      <Box
+      <span
         aria-hidden
-        flexShrink={0}
-        boxSize="8px"
-        rounded="full"
-        bg="#EF4444"
+        className="shrink-0 size-[8px] rounded-full bg-[#EF4444]"
       />
-      <Flex flex="1" minW={0} align="center" gap="12px" wrap="wrap">
-        <Text fontSize="14px" fontWeight="medium" color="#B91C1C">
+      <div className="flex-1 min-w-0 flex items-center gap-[12px] flex-wrap">
+        <p className="text-[14px] font-medium text-[#B91C1C]">
           {t("dashboards.alertsStrip.headline", {
             area: formatAlertArea(areaHa, locale),
             period: formatPeriodRange(
@@ -138,11 +125,11 @@ function AlertsNotice({
               locale
             ),
           })}
-        </Text>
-        <Text fontSize="13px" color="#565E7B">
+        </p>
+        <p className="text-[13px] text-[#565E7B]">
           {`· ${t("dashboards.alertsStrip.confidence")}${freshness ? ` · ${text(formatDataUpdated(freshness.updatedOn, locale, summary.endDate))}` : ""}`}
-        </Text>
-      </Flex>
+        </p>
+      </div>
       {action.kind === "view" && (
         <Button
           {...ACTION_BUTTON_PROPS}
@@ -162,18 +149,15 @@ function AlertsNotice({
             : t("dashboards.alertsStrip.add")}
         </Button>
       )}
-      <IconButton
+      <Button
         aria-label={t("dashboards.alertsStrip.dismiss")}
-        size="xs"
+        size="icon-xs"
         variant="ghost"
-        color="#B91C1C"
-        minW="28px"
-        h="28px"
-        _hover={{ bg: "#FEE2E2" }}
+        className="text-[#B91C1C] min-w-[28px] h-[28px] hover:bg-[#FEE2E2]"
         onClick={onDismiss}
       >
         <XIcon size={16} />
-      </IconButton>
-    </Flex>
+      </Button>
+    </div>
   );
 }

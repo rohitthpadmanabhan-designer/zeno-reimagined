@@ -142,6 +142,8 @@
   - `pnpm test src/features/ai-accuracy-scorecards/`: PASS
   - `pnpm test src/features/evals/`: PASS (9/9 files, 69/69 tests)
   - `pnpm test src/features/trace-analytics/`: PASS (24/24 files, 148/148 tests)
+  - `pnpm test src/features/dashboards/`: PASS (70/70 files, 916/916 tests)
+  - `rg -l "@chakra-ui|@ark-ui" src/features/dashboards/`: 0 files
 
 ---
 
@@ -161,11 +163,12 @@
 - `d952640` — Checkpoint 5: WidgetMessage, TableWidget, ChartWidget (removed `@chakra-ui/charts` usage) & AnalysisParameters
 - `745274c` — Checkpoint 6: Feature slices (`analysis`, `locale-switcher`, `area-upload`, `imagery`, `insights-history`, `ghg-flux-tree`, `net-flux`, `onboarding`, `front-door`) & `app/components/`
 - `9e89804` — Checkpoint 7: `src/shared/ui/{carousel,DatePicker}.tsx`, `app/components/ContextMenu.tsx`, `app/(home)/sections/*`, `app/amazonia/sections/*`
-- Checkpoint 8 — `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics}/ui/*`
+- `3170321` — Checkpoint 8: `src/features/{alert-subscribers,manage-users,ai-accuracy-scorecards,evals,trace-analytics}/ui/*`
+- Checkpoint 9 — `src/features/dashboards/ui/*` & `src/features/dashboards/ui/__tests__/*`
 
 ---
 
 ## Next Actionable Task
 
-1. Migrate `src/features/dashboards/ui/*` and remaining `app/` routes.
+1. Migrate remaining Chakra/Ark consumers in `app/` and `src/` (excluding `app/components/providers/index.tsx` and `src/shared/ui/theme/`).
 2. Execute Step 14: remove `ChakraProvider`, `src/shared/ui/theme/*`, and `@chakra-ui/react`, `@chakra-ui/charts`, `@ark-ui/react` from `package.json`, then run full verification and push `coss-migration`.

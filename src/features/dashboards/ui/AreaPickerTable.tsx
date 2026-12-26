@@ -1,22 +1,28 @@
 import { useState } from "react";
 import {
-  Box,
-  Flex,
-  IconButton,
-  Input,
-  Menu,
-  Portal,
-  Skeleton,
-  Spinner,
-  Table,
-  Text,
-} from "@chakra-ui/react";
-import {
   CaretDownIcon,
   CaretRightIcon,
   DotsThreeVerticalIcon,
 } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/src/shared/ui/coss/table";
 import { AreaThumbnail } from "@/app/components/AreaThumbnail";
 import type { AOISelection } from "@/src/entities/aoi";
 
@@ -33,7 +39,6 @@ const ACTION_COLOR = "#0049AA";
 const MUTED_TEXT = "#656E7B";
 const FAINT_TEXT = "#9AA3B2";
 const LEAF_DOT = "#C2C7D0";
-const CARET_HOVER_BG = "#E7EEFF";
 
 const CARET_COL_PX = 24;
 const THUMBNAIL_PX = 64;
@@ -42,24 +47,11 @@ const CELL_GAP_PX = 12;
  * with the name text independently of the table-size default padding. */
 const NAME_CELL_PL_PX = 12;
 
-const columnHeaderStyle = {
-  fontFamily: "body",
-  fontSize: "12px",
-  fontWeight: "400",
-  lineHeight: "16px",
-  letterSpacing: "normal",
-  color: MUTED_TEXT,
-  whiteSpace: "nowrap",
-} as const;
+const columnHeaderClass =
+  "text-[12px] font-normal leading-[16px] tracking-normal text-[#656E7B] whitespace-nowrap";
 
-const cellTextStyle = {
-  fontFamily: "body",
-  fontSize: "14px",
-  fontWeight: "400",
-  lineHeight: "16px",
-  letterSpacing: "normal",
-  color: MUTED_TEXT,
-} as const;
+const cellTextClass =
+  "text-[14px] font-normal leading-[16px] tracking-normal text-[#656E7B]";
 
 /** Per-level indent of the name cell, mirroring the design's 0 / 24 / 56px
  * stepping (deeper levels keep adding 28px). */
@@ -100,9 +92,9 @@ function HighlightedName({ name, term }: { name: string; term: string }) {
   return (
     <>
       {name.slice(0, index)}
-      <Box as="mark" display="inline" bg="lime.400" px="2px" borderRadius="2px">
+      <mark className="inline bg-lime-400 px-[2px] rounded-[2px]">
         {name.slice(index, end)}
-      </Box>
+      </mark>
       {name.slice(end)}
     </>
   );
@@ -120,32 +112,38 @@ function ExpandToggle({
   const { t } = useTranslation();
   if (node.children.length === 0) {
     return (
-      <Flex w={`${CARET_COL_PX}px`} justify="center" flexShrink={0}>
-        <Box w="6px" h="6px" borderRadius="full" bg={LEAF_DOT} />
-      </Flex>
+      <div
+        className="flex justify-center shrink-0"
+        style={{ width: `${CARET_COL_PX}px` }}
+      >
+        <div
+          className="size-[6px] rounded-full"
+          style={{ backgroundColor: LEAF_DOT }}
+        />
+      </div>
     );
   }
   return (
-    <IconButton
+    <Button
       aria-label={t(collapsed ? "disclosure.expand" : "disclosure.collapse", {
         name: node.row.name,
       })}
       aria-expanded={!collapsed}
       variant="ghost"
-      size="xs"
-      minW={`${CARET_COL_PX}px`}
-      w={`${CARET_COL_PX}px`}
-      h={`${CARET_COL_PX}px`}
-      flexShrink={0}
-      color={MUTED_TEXT}
-      _hover={{ bg: CARET_HOVER_BG }}
+      size="icon-xs"
+      className="shrink-0 text-[#656E7B] hover:bg-[#E7EEFF]"
+      style={{
+        minWidth: `${CARET_COL_PX}px`,
+        width: `${CARET_COL_PX}px`,
+        height: `${CARET_COL_PX}px`,
+      }}
       onClick={(e) => {
         e.stopPropagation();
         onToggle(areaRowKey(node.row));
       }}
     >
       {collapsed ? <CaretRightIcon size={16} /> : <CaretDownIcon size={16} />}
-    </IconButton>
+    </Button>
   );
 }
 
@@ -155,32 +153,33 @@ const SKELETON_ROW_COUNT = 4;
  * so the table doesn't jump when real results land. */
 function SkeletonRow() {
   return (
-    <Table.Row data-testid="area-picker-skeleton-row">
-      <Table.Cell py="8px" pl={`${NAME_CELL_PL_PX}px`}>
-        <Flex align="center" gap={`${CELL_GAP_PX}px`}>
-          <Box w={`${CARET_COL_PX}px`} flexShrink={0} />
+    <TableRow data-testid="area-picker-skeleton-row">
+      <TableCell
+        className="py-[8px]"
+        style={{ paddingLeft: `${NAME_CELL_PL_PX}px` }}
+      >
+        <div className="flex items-center" style={{ gap: `${CELL_GAP_PX}px` }}>
+          <div className="shrink-0" style={{ width: `${CARET_COL_PX}px` }} />
           <Skeleton
-            w={`${THUMBNAIL_PX}px`}
-            h={`${THUMBNAIL_PX}px`}
-            borderRadius="4px"
-            flexShrink={0}
+            className="rounded-[4px] shrink-0"
+            style={{ width: `${THUMBNAIL_PX}px`, height: `${THUMBNAIL_PX}px` }}
           />
-          <Box flex="1" minW={0}>
-            <Skeleton h="14px" maxW="180px" mb="8px" />
-            <Skeleton h="10px" maxW="120px" />
-          </Box>
-        </Flex>
-      </Table.Cell>
-      <Table.Cell py="8px">
-        <Skeleton h="12px" maxW="120px" />
-      </Table.Cell>
-      <Table.Cell py="8px">
-        <Skeleton h="12px" maxW="40px" />
-      </Table.Cell>
-      <Table.Cell py="8px">
-        <Skeleton h="12px" maxW="100px" ml="auto" />
-      </Table.Cell>
-    </Table.Row>
+          <div className="flex-1 min-w-0">
+            <Skeleton className="h-[14px] max-w-[180px] mb-[8px]" />
+            <Skeleton className="h-[10px] max-w-[120px]" />
+          </div>
+        </div>
+      </TableCell>
+      <TableCell className="py-[8px]">
+        <Skeleton className="h-[12px] max-w-[120px]" />
+      </TableCell>
+      <TableCell className="py-[8px]">
+        <Skeleton className="h-[12px] max-w-[40px]" />
+      </TableCell>
+      <TableCell className="py-[8px]">
+        <Skeleton className="h-[12px] max-w-[100px] ml-auto" />
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -222,32 +221,32 @@ function AreaNameCell(props: RowProps) {
       : null;
 
   return (
-    <Table.Cell overflow="hidden" py="8px" pl={`${NAME_CELL_PL_PX}px`}>
-      <Flex
-        align="center"
-        gap={`${CELL_GAP_PX}px`}
-        pl={`${indentForDepth(node.depth)}px`}
+    <TableCell
+      className="overflow-hidden py-[8px]"
+      style={{ paddingLeft: `${NAME_CELL_PL_PX}px` }}
+    >
+      <div
+        className="flex items-center"
+        style={{
+          gap: `${CELL_GAP_PX}px`,
+          paddingLeft: `${indentForDepth(node.depth)}px`,
+        }}
       >
         <ExpandToggle
           node={node}
           collapsed={props.collapsed}
           onToggle={props.onToggle}
         />
-        <Box
-          w={`${THUMBNAIL_PX}px`}
-          h={`${THUMBNAIL_PX}px`}
-          borderRadius="4px"
-          overflow="hidden"
-          flexShrink={0}
-          borderWidth="1px"
-          borderColor="border"
+        <div
+          className="rounded-[4px] overflow-hidden shrink-0 border border-border"
+          style={{ width: `${THUMBNAIL_PX}px`, height: `${THUMBNAIL_PX}px` }}
         >
           <AreaThumbnail
             aoiSelection={toAoiSelection(row)}
             alt={t("dashboards.picker.thumbnail", { name: row.name })}
             size={THUMBNAIL_PX}
           />
-        </Box>
+        </div>
         {isRenamingThisRow ? (
           <Input
             size="sm"
@@ -261,48 +260,38 @@ function AreaNameCell(props: RowProps) {
             autoFocus
           />
         ) : (
-          <Box minW={0}>
-            <Text
-              fontWeight={node.depth === 0 ? "semibold" : "medium"}
-              fontSize={node.depth === 0 ? "15px" : "14px"}
-              whiteSpace="nowrap"
-              overflow="hidden"
-              textOverflow="ellipsis"
+          <div className="min-w-0">
+            <p
+              className={`whitespace-nowrap overflow-hidden text-ellipsis ${
+                node.depth === 0
+                  ? "font-semibold text-[15px]"
+                  : "font-medium text-[14px]"
+              }`}
             >
               <HighlightedName name={row.name} term={searchTerm} />
-            </Text>
+            </p>
             {crumb ? (
-              <Text
-                fontFamily="mono"
-                fontSize="12px"
-                color={FAINT_TEXT}
-                mt="2px"
-                whiteSpace="nowrap"
-                overflow="hidden"
-                textOverflow="ellipsis"
+              <p
+                className="font-mono text-[12px] mt-[2px] whitespace-nowrap overflow-hidden text-ellipsis"
+                style={{ color: FAINT_TEXT }}
               >
                 {crumb}
-              </Text>
+              </p>
             ) : (
               !isCustom &&
               row.subtype && (
-                <Text
-                  fontFamily="mono"
-                  fontSize="12px"
-                  color={MUTED_TEXT}
-                  mt="2px"
-                  whiteSpace="nowrap"
-                  overflow="hidden"
-                  textOverflow="ellipsis"
+                <p
+                  className="font-mono text-[12px] mt-[2px] whitespace-nowrap overflow-hidden text-ellipsis"
+                  style={{ color: MUTED_TEXT }}
                 >
                   {text(subtypeText(row.subtype))}
-                </Text>
+                </p>
               )
             )}
-          </Box>
+          </div>
         )}
-      </Flex>
-    </Table.Cell>
+      </div>
+    </TableCell>
   );
 }
 
@@ -313,72 +302,62 @@ function AreaActionsCell(props: RowProps) {
   const isCreatingThisRow = props.creatingRowKey === areaRowKey(row);
 
   return (
-    <Table.Cell py="8px">
-      <Flex align="center" gap={2} justify="flex-end">
+    <TableCell className="py-[8px]">
+      <div className="flex items-center gap-2 justify-end">
         {isCreatingThisRow ? (
-          <Spinner size="sm" />
+          <Spinner className="size-4" />
         ) : (
-          <Flex
+          <div
             data-row-action
-            align="center"
-            gap="4px"
-            opacity={{ base: 1, md: 0 }}
+            className="flex items-center gap-[4px] opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-opacity"
           >
-            <Text
-              fontFamily="body"
-              fontSize="14px"
-              fontWeight="500"
-              lineHeight="150%"
-              color={ACTION_COLOR}
-              whiteSpace="nowrap"
+            <span
+              className="text-[14px] font-medium leading-[150%] whitespace-nowrap"
+              style={{ color: ACTION_COLOR }}
             >
               {t("dashboards.picker.newDashboard")}
-            </Text>
+            </span>
             <CaretRightIcon size={14} color={ACTION_COLOR} />
-          </Flex>
+          </div>
         )}
         {isCustom && (
-          <Menu.Root>
-            <Menu.Trigger asChild>
-              <IconButton
-                aria-label={t("dashboards.picker.areaActions")}
-                variant="ghost"
-                size="xs"
-                disabled={props.isDeleting}
-                onClick={(e) => e.stopPropagation()}
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  aria-label={t("dashboards.picker.areaActions")}
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={props.isDeleting}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              }
+            >
+              <DotsThreeVerticalIcon />
+            </MenuTrigger>
+            <MenuPopup>
+              <MenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onRenameStart(row);
+                }}
               >
-                <DotsThreeVerticalIcon />
-              </IconButton>
-            </Menu.Trigger>
-            <Portal>
-              <Menu.Positioner>
-                <Menu.Content>
-                  <Menu.Item
-                    value="rename"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      props.onRenameStart(row);
-                    }}
-                  >
-                    {t("dashboards.action.rename")}
-                  </Menu.Item>
-                  <Menu.Item
-                    value="delete"
-                    color="fg.error"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      props.onDelete(row);
-                    }}
-                  >
-                    {t("dashboards.action.delete")}
-                  </Menu.Item>
-                </Menu.Content>
-              </Menu.Positioner>
-            </Portal>
-          </Menu.Root>
+                {t("dashboards.action.rename")}
+              </MenuItem>
+              <MenuItem
+                variant="destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onDelete(row);
+                }}
+              >
+                {t("dashboards.action.delete")}
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
         )}
-      </Flex>
-    </Table.Cell>
+      </div>
+    </TableCell>
   );
 }
 
@@ -393,26 +372,16 @@ function AreaPickerRowView(props: RowProps) {
   const isCreatingThisRow = creatingRowKey === key;
 
   return (
-    <Table.Row
+    <TableRow
       tabIndex={creatingRowKey || isRenamingThisRow ? -1 : 0}
       aria-label={
         isRenamingThisRow
           ? undefined
           : t("dashboards.picker.createFor", { name: row.name })
       }
-      cursor={creatingRowKey ? "default" : "pointer"}
-      opacity={creatingRowKey && !isCreatingThisRow ? 0.5 : 1}
-      _hover={{
-        bg: "primary.25",
-        "& [data-row-action]": { opacity: 1 },
-      }}
-      _focusVisible={{
-        bg: "primary.25",
-        "& [data-row-action]": { opacity: 1 },
-        outline: "2px solid",
-        outlineColor: "primary.500",
-        outlineOffset: "-2px",
-      }}
+      className={`group hover:bg-[#F7F9FF] focus-visible:bg-[#F7F9FF] focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 ${
+        creatingRowKey ? "cursor-default" : "cursor-pointer"
+      } ${creatingRowKey && !isCreatingThisRow ? "opacity-50" : "opacity-100"}`}
       onClick={() => {
         if (!isRenamingThisRow) props.onSelect(row);
       }}
@@ -428,14 +397,14 @@ function AreaPickerRowView(props: RowProps) {
       }}
     >
       <AreaNameCell {...props} />
-      <Table.Cell py="8px">
-        <Text {...cellTextStyle}>{text(areaTypeText(row))}</Text>
-      </Table.Cell>
-      <Table.Cell py="8px">
-        <Text {...cellTextStyle}>{row.previousAnalyses}</Text>
-      </Table.Cell>
+      <TableCell className="py-[8px]">
+        <p className={cellTextClass}>{text(areaTypeText(row))}</p>
+      </TableCell>
+      <TableCell className="py-[8px]">
+        <p className={cellTextClass}>{row.previousAnalyses}</p>
+      </TableCell>
       <AreaActionsCell {...props} />
-    </Table.Row>
+    </TableRow>
   );
 }
 
@@ -473,31 +442,27 @@ export function AreaPickerTable({
     NAME_CELL_PL_PX + CARET_COL_PX + THUMBNAIL_PX + 2 * CELL_GAP_PX;
 
   return (
-    <Table.Root size="md" css={{ tableLayout: "fixed" }}>
-      <Table.Header>
-        <Table.Row>
-          <Table.ColumnHeader
-            {...columnHeaderStyle}
-            pl={`${nameHeaderIndent}px`}
+    <Table className="table-fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead
+            className={columnHeaderClass}
+            style={{ paddingLeft: `${nameHeaderIndent}px` }}
           >
             {t("dashboards.picker.column.name")}
-          </Table.ColumnHeader>
-          <Table.ColumnHeader {...columnHeaderStyle} w="180px">
+          </TableHead>
+          <TableHead className={`${columnHeaderClass} w-[180px]`}>
             {t("dashboards.picker.column.type")}
-          </Table.ColumnHeader>
-          <Table.ColumnHeader {...columnHeaderStyle} w="140px">
+          </TableHead>
+          <TableHead className={`${columnHeaderClass} w-[140px]`}>
             {t("dashboards.picker.column.analyses")}
-          </Table.ColumnHeader>
-          <Table.ColumnHeader
-            {...columnHeaderStyle}
-            w="200px"
-            textAlign="right"
-          >
+          </TableHead>
+          <TableHead className={`${columnHeaderClass} w-[200px] text-right`}>
             {t("dashboards.picker.column.actions")}
-          </Table.ColumnHeader>
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {isLoading
           ? Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
               <SkeletonRow key={i} />
@@ -511,7 +476,7 @@ export function AreaPickerTable({
                 {...rowProps}
               />
             ))}
-      </Table.Body>
-    </Table.Root>
+      </TableBody>
+    </Table>
   );
 }

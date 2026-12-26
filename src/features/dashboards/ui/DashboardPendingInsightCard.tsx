@@ -1,10 +1,7 @@
-import { Box, Flex, Skeleton, Text } from "@chakra-ui/react";
 import { SpinnerGapIcon } from "@phosphor-icons/react";
 
-import {
-  ChartCardSkeleton,
-  skeletonToneCss,
-} from "@/src/shared/ui/ChartCardSkeleton";
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
+import { ChartCardSkeleton } from "@/src/shared/ui/ChartCardSkeleton";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import type { PendingInsightWidget } from "../model/pending-insight-widgets-store";
 
@@ -29,14 +26,8 @@ export default function DashboardPendingInsightCard({
 }) {
   const { t } = useTranslation();
   return (
-    <Flex
-      flexDir="column"
-      bg="#F7F9FF"
-      borderWidth="1px"
-      borderColor="#DDE2F5"
-      borderRadius="sm"
-      overflow="hidden"
-      css={skeletonToneCss}
+    <div
+      className="flex flex-col bg-[#F7F9FF] border border-[#DDE2F5] rounded-sm overflow-hidden"
       role="status"
       aria-busy="true"
       aria-label={t("dashboards.pendingInsight.label", {
@@ -45,91 +36,54 @@ export default function DashboardPendingInsightCard({
       data-testid="pending-insight-card"
     >
       {/* Header — mirrors DashboardWidgetCard: handle slot · title · actions */}
-      <Flex align="center" gap="4px" pl="4px" pr="12px" pt="12px" pb="8px">
-        {isOwner && <Box boxSize="16px" flexShrink={0} />}
-        <Text
-          flex="1"
-          minW={0}
-          fontSize="14px"
-          fontWeight="medium"
-          lineHeight="16px"
-          color="#172B7A"
-          wordBreak="break-word"
-          pl={isOwner ? 0 : "8px"}
+      <div className="flex items-center gap-[4px] pl-[4px] pr-[12px] pt-[12px] pb-[8px]">
+        {isOwner && <div className="size-[16px] shrink-0" />}
+        <p
+          className={`flex-1 min-w-0 text-[14px] font-medium leading-[16px] text-[#172B7A] break-words ${
+            isOwner ? "pl-0" : "pl-[8px]"
+          }`}
         >
           {pending.title}
-        </Text>
-        <Flex align="center" gap="4px" flexShrink={0} color="fg.muted">
-          <Box
-            display="flex"
-            alignItems="center"
-            animation="spin 1s infinite"
-            animationTimingFunction="steps(8, end)"
+        </p>
+        <div className="flex items-center gap-[4px] shrink-0 text-muted-foreground">
+          <span
+            className="flex items-center animate-[spin_1s_steps(8,end)_infinite]"
             aria-hidden
           >
             <SpinnerGapIcon size={14} />
-          </Box>
-          <Text
-            fontSize="10px"
-            fontFamily="mono"
-            lineHeight="16px"
-            letterSpacing="0.03em"
-            color="#656E7B"
-            whiteSpace="nowrap"
-          >
+          </span>
+          <span className="text-[10px] font-mono leading-[16px] tracking-[0.03em] text-[#656E7B] whitespace-nowrap">
             {t("dashboards.pendingInsight.running")}
-          </Text>
-        </Flex>
-      </Flex>
+          </span>
+        </div>
+      </div>
 
       {/* Params row placeholder — the "What was analyzed" toggle a curated card carries */}
-      <Box px="8px" pb="8px">
-        <Flex
-          borderTopWidth="1px"
-          borderColor="rgba(19,22,25,0.05)"
-          pt="4px"
-          align="center"
-        >
-          <Skeleton h="12px" w="72px" rounded="sm" />
-        </Flex>
-      </Box>
+      <div className="px-[8px] pb-[8px]">
+        <div className="border-t border-[rgba(19,22,25,0.05)] pt-[4px] flex items-center">
+          <Skeleton className="h-[12px] w-[72px] rounded-sm" />
+        </div>
+      </div>
 
       {/* The white chart card WidgetMessage renders inside the shell */}
-      <Box px="8px" pb="8px" flex="1" minW={0}>
-        <Box
-          bg="white"
-          borderWidth="1px"
-          borderColor="#DDE2F5"
-          borderRadius="sm"
-          pt={3}
-        >
+      <div className="px-[8px] pb-[8px] flex-1 min-w-0">
+        <div className="bg-white border border-[#DDE2F5] rounded-sm pt-3">
           <ChartCardSkeleton />
-        </Box>
-      </Box>
+        </div>
+      </div>
 
       {pending.chartCountHint > 1 && (
-        <Flex
-          align="center"
-          justify="space-between"
-          px="12px"
-          py="8px"
-          borderTopWidth="1px"
-          borderColor="rgba(19,22,25,0.05)"
-        >
-          <Skeleton boxSize="24px" rounded="md" />
-          <Text
-            fontSize="12px"
-            color="fg.muted"
-            css={{ fontVariantNumeric: "tabular-nums" }}
-          >
+        <div className="flex items-center justify-between px-[12px] py-[8px] border-t border-[rgba(19,22,25,0.05)]">
+          <Skeleton className="size-[24px] rounded-md" />
+          <span className="text-[12px] text-muted-foreground tabular-nums">
             {t("dashboards.module.chartCounter", {
               index: 1,
               total: pending.chartCountHint,
             })}
-          </Text>
-          <Skeleton boxSize="24px" rounded="md" />
-        </Flex>
+          </span>
+          <Skeleton className="size-[24px] rounded-md" />
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }

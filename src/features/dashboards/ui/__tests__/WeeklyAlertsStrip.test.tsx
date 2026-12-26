@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -165,10 +164,8 @@ const renderStrip = (
   vi.mocked(getDashboard).mockResolvedValue(target);
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <StripOnPage isOwner={isOwner} />
-        {beside}
-      </ChakraProvider>
+      <StripOnPage isOwner={isOwner} />
+      {beside}
     </QueryClientProvider>
   );
 };

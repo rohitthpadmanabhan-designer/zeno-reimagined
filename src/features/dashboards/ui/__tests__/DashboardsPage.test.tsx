@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,12 +63,7 @@ const alertsState = (summaryLoading: boolean, freshnessLoading = false) => {
   } as ReturnType<typeof useIntegratedAlertsFreshness>);
 };
 
-const renderPage = () =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardsPage />
-    </ChakraProvider>
-  );
+const renderPage = () => render(<DashboardsPage />);
 
 const skeletons = () => screen.queryAllByTestId("dashboard-card-skeleton");
 const cards = () => screen.queryAllByTestId("dashboard-card");

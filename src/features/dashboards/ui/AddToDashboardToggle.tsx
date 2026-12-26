@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Button } from "@chakra-ui/react";
 import { CheckIcon, SquaresFourIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import RemoveAnalysisDialog from "./RemoveAnalysisDialog";
@@ -32,13 +33,10 @@ export default function AddToDashboardToggle({
     <>
       <Button
         size="xs"
-        variant={added ? "solid" : "outline"}
-        colorPalette={added ? "primary" : undefined}
+        variant={added ? "default" : "outline"}
         onClick={() => (removeNeedsConfirm ? setConfirmOpen(true) : toggle())}
-        h={6}
-        rounded="sm"
-        color={added ? undefined : "neutral.500"}
-        loading={pending}
+        disabled={pending}
+        className={`h-6 rounded-sm ${added ? "" : "text-neutral-500"}`}
         aria-pressed={added}
         title={
           added
@@ -46,7 +44,13 @@ export default function AddToDashboardToggle({
             : t("dashboards.addAnalysis.add.tooltip")
         }
       >
-        {added ? <CheckIcon size={12} /> : <SquaresFourIcon size={12} />}
+        {pending ? (
+          <Spinner className="size-3" />
+        ) : added ? (
+          <CheckIcon size={12} />
+        ) : (
+          <SquaresFourIcon size={12} />
+        )}
         {added
           ? t("dashboards.modules.onDashboard")
           : t("dashboards.addAnalysis.add")}

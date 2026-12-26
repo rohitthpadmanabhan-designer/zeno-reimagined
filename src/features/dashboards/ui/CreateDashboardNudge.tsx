@@ -1,7 +1,7 @@
-import { Button } from "@chakra-ui/react";
 import { useRouter } from "@/src/shared/lib/router";
 import { SquaresFourIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import type { CreateDashboardSuggestion } from "@/src/entities/chat";
 import { trackEvent } from "@/src/shared/lib/analytics/track-event";
 
@@ -45,31 +45,15 @@ export default function CreateDashboardNudge({
 
   return (
     <Button
-      w="full"
       variant="outline"
-      justifyContent="flex-start"
-      gap={2}
-      px={3}
-      py={2}
-      h="auto"
-      minH={10}
-      fontSize="xs"
-      fontWeight="light"
-      textAlign="left"
-      whiteSpace="normal"
-      rounded="lg"
-      borderColor="border.emphasized"
-      _hover={{ bg: "primary.50", borderColor: "primary.emphasized" }}
+      className="w-full justify-start gap-2 px-3 py-2 h-auto min-h-10 text-xs font-light text-left whitespace-normal rounded-lg border-border hover:bg-primary/5 hover:border-primary/40"
       onClick={handleClick}
       // Disabled until the dashboards list resolves: until then we can't tell
       // "create" from "open", and a click would make a second dashboard for an
       // area that already has one.
       disabled={isResolving || isCreating}
     >
-      <SquaresFourIcon
-        weight="regular"
-        color="var(--chakra-colors-primary-solid)"
-      />
+      <SquaresFourIcon weight="regular" className="text-primary shrink-0" />
       {isCreating ? `Creating ${suggestion.areaName} Dashboard…` : label}
     </Button>
   );

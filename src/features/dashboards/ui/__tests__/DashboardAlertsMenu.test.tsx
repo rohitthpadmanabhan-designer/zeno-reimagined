@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -148,10 +147,8 @@ function renderHeader({
   );
   const view = (id: string) => (
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <Harness id={id} isOwner={isOwner} pinnedCopy={pinnedCopy} />
-        {beside}
-      </ChakraProvider>
+      <Harness id={id} isOwner={isOwner} pinnedCopy={pinnedCopy} />
+      {beside}
     </QueryClientProvider>
   );
   const { rerender } = render(view("d1"));
@@ -171,7 +168,7 @@ const alertsButton = () => screen.queryByRole("button", { name: /alerts/i });
 
 const openPopover = async () => {
   fireEvent.click(alertsButton()!);
-  return (await screen.findByRole("checkbox", {
+  return (await screen.findByRole("switch", {
     name: "Email alerts",
   })) as HTMLInputElement;
 };
@@ -215,7 +212,7 @@ const menuOf = async (trigger: HTMLElement) => {
   return within(
     await waitFor(() => {
       const open = document.querySelector<HTMLElement>(
-        '[role="dialog"][data-state="open"]'
+        '[role="dialog"][data-open]'
       );
       expect(open).toBeTruthy();
       return open!;
@@ -279,9 +276,7 @@ describe("DashboardAlertsMenu", () => {
     // the tooltip to open while email is on and it is held shut.
     fireEvent.keyDown(document.body, { key: "Escape" });
     await waitFor(() =>
-      expect(
-        screen.queryByRole("checkbox", { name: "Email alerts" })
-      ).toBeNull()
+      expect(screen.queryByRole("switch", { name: "Email alerts" })).toBeNull()
     );
     fireEvent.keyDown(document.body, { key: "Tab" });
     // The tooltip's focus handler opens on a microtask, so wait for it.
@@ -333,7 +328,7 @@ describe("DashboardAlertsMenu", () => {
     ).toHaveProperty("pathname", "/subscriptions");
 
     expect(isOn(email)).toBe(false);
-    expect(email.disabled).toBe(false);
+    expect(email.getAttribute("aria-disabled") === "true").toBe(false);
     expect(screen.getByText("Alerts for Paraná, Brazil")).toBeTruthy();
     expect(screen.getByText(/You may get two emails/)).toBeTruthy();
     expect(screen.queryByText(/In Horizon/)).toBeNull();
@@ -373,9 +368,7 @@ describe("DashboardAlertsMenu", () => {
       title: "Alerts on for Paraná, Brazil",
       action: { label: "Undo" },
     });
-    render(
-      <ChakraProvider value={defaultSystem}>{toast.description}</ChakraProvider>
-    );
+    render(<>{toast.description}</>);
     expect(
       screen.getByRole("link", { name: "Manage subscriptions" })
     ).toHaveProperty("pathname", "/subscriptions");
@@ -449,9 +442,13 @@ describe("DashboardAlertsMenu", () => {
 
     fireEvent.click(email);
 
-    await waitFor(() => expect(email.disabled).toBe(true));
+    await waitFor(() =>
+      expect(email.getAttribute("aria-disabled") === "true").toBe(true)
+    );
     finish(new Response("{}", { status: 200 }));
-    await waitFor(() => expect(email.disabled).toBe(false));
+    await waitFor(() =>
+      expect(email.getAttribute("aria-disabled") === "true").toBe(false)
+    );
   });
 });
 
@@ -465,7 +462,7 @@ describe("Email turned off by removing the last integrated alerts widget", () =>
     expect(alertsButton()?.textContent).toContain("Get alerts");
     const email = await openPopover();
     expect(isOn(email)).toBe(false);
-    expect(email.disabled).toBe(true);
+    expect(email.getAttribute("aria-disabled") === "true").toBe(true);
     expect(screen.getByText(REASON)).toBeTruthy();
   });
 
@@ -508,7 +505,9 @@ describe("Email turned off by removing the last integrated alerts widget", () =>
     switchTo("d2");
 
     // d2's own row: locked, since it can't have email.
-    expect((await openPopover()).disabled).toBe(true);
+    expect((await openPopover()).getAttribute("aria-disabled") === "true").toBe(
+      true
+    );
     expect(emailOffNotice()).toBe(false);
   });
 });
@@ -520,9 +519,9 @@ describe("A dashboard that can't have email alerts yet", () => {
     const email = await openPopover();
 
     expect(isOn(email)).toBe(false);
-    expect(email.disabled).toBe(true);
+    expect(email.getAttribute("aria-disabled") === "true").toBe(true);
     expect(
-      screen.getByRole("checkbox", {
+      screen.getByRole("switch", {
         name: "Email alerts",
         description: REASON,
       })
@@ -536,7 +535,7 @@ describe("A dashboard that can't have email alerts yet", () => {
     expect(alertsButton()?.textContent).not.toContain("Email");
     const email = await openPopover();
     expect(isOn(email)).toBe(false);
-    expect(email.disabled).toBe(true);
+    expect(email.getAttribute("aria-disabled") === "true").toBe(true);
   });
 
   it("adds the Near real-time monitoring section from the menu, without scrolling, and unlocks the switch still off", async () => {
@@ -558,7 +557,7 @@ describe("A dashboard that can't have email alerts yet", () => {
     // The menu stays open where it is: the new section is not scrolled to.
     expect(scrollToSectionWhenRendered).not.toHaveBeenCalled();
     expect(added.closest('[role="status"]')).toBeTruthy();
-    expect(email.disabled).toBe(false);
+    expect(email.getAttribute("aria-disabled") === "true").toBe(false);
     expect(isOn(email)).toBe(false);
     expect(screen.queryByText(REASON)).toBeNull();
     expect(addButton()).toBeNull();
@@ -613,6 +612,7 @@ describe("A dashboard that can't have email alerts yet", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Apply post-2020-forest-loss" })
     );
+    await openPopover();
 
     await waitFor(() =>
       expect((addButton() as HTMLButtonElement | null)?.disabled).toBe(true)
@@ -625,13 +625,16 @@ describe("A dashboard that can't have email alerts yet", () => {
       eligible: false,
       beside: <OtherSurface template={NRT_MONITORING} />,
     });
-    const email = await openPopover();
+    await openPopover();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Apply nrt-monitoring" })
     );
+    const email = await openPopover();
 
-    await waitFor(() => expect(email.disabled).toBe(false));
+    await waitFor(() =>
+      expect(email.getAttribute("aria-disabled") === "true").toBe(false)
+    );
     expect(screen.queryByText(ADDED)).toBeNull();
     expect(screen.queryByText(REASON)).toBeNull();
   });
@@ -675,9 +678,7 @@ describe("A dashboard that can't have email alerts yet", () => {
     );
     fireEvent.keyDown(document.body, { key: "Escape" });
     await waitFor(() =>
-      expect(
-        document.querySelector('[role="dialog"][data-state="open"]')
-      ).toBeNull()
+      expect(document.querySelector('[role="dialog"][data-open]')).toBeNull()
     );
 
     const pinnedMenu = await menuOf(pinned);
@@ -694,11 +695,9 @@ describe("A dashboard that can't have email alerts yet", () => {
     release();
     await pinnedMenu.findByText(ADDED);
     expect(
-      (
-        pinnedMenu.getByRole("checkbox", {
-          name: "Email alerts",
-        }) as HTMLInputElement
-      ).disabled
+      pinnedMenu
+        .getByRole("switch", { name: "Email alerts" })
+        .getAttribute("aria-disabled") === "true"
     ).toBe(false);
     expect(applyRequests()).toHaveLength(1);
   });

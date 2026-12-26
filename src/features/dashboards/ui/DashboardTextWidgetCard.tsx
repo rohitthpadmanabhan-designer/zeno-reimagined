@@ -1,16 +1,5 @@
 import { useRef, useState } from "react";
 import {
-  Box,
-  Button,
-  Dialog,
-  Flex,
-  Icon,
-  IconButton,
-  Portal,
-  Text,
-  Textarea,
-} from "@chakra-ui/react";
-import {
   ArrowsOutLineHorizontalIcon,
   ChatTeardropDotsIcon,
   CheckIcon,
@@ -27,6 +16,17 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Textarea } from "@/src/shared/ui/coss/textarea";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import { toaster } from "@/src/shared/ui/toaster";
@@ -217,69 +217,48 @@ export default function DashboardTextWidgetCard({
   ];
 
   return (
-    <Flex
-      flexDir="column"
-      // Content height on purpose: the packed grid stacks cards tightly, so
-      // a card must never stretch to a taller neighbour's height.
-      bg="white"
-      borderWidth="1px"
-      borderColor={editing ? "#0049AA" : "#DDE2F5"}
-      borderRadius="sm"
-      overflow="hidden"
+    <div
+      className={`flex flex-col bg-white border rounded-sm overflow-hidden ${
+        editing ? "border-[#0049AA]" : "border-[#DDE2F5]"
+      }`}
     >
       {/* Header — grey toolbar row while editing, else the AI caption + actions */}
-      <Flex
-        align="center"
-        justify="space-between"
-        gap="8px"
-        pl={editing || !isOwner ? "12px" : "4px"}
-        pr="12px"
-        py="8px"
-        minH="36px"
-        bg={editing ? "#F4F5F6" : "white"}
-        borderBottomWidth={editing ? "1px" : undefined}
-        borderColor="#E0E2E5"
+      <div
+        className={`flex items-center justify-between gap-[8px] pr-[12px] py-[8px] min-h-[36px] border-[#E0E2E5] ${
+          editing || !isOwner ? "pl-[12px]" : "pl-[4px]"
+        } ${editing ? "bg-[#F4F5F6] border-b" : "bg-white"}`}
       >
         {editing ? (
           <>
-            <Flex align="center" gap="8px" minW={0} flexWrap="wrap">
+            <div className="flex items-center gap-[8px] min-w-0 flex-wrap">
               {TOOLBAR_GROUPS.map((group, groupIndex) => (
-                <Flex align="center" gap="2px" key={group[0].key}>
+                <div className="flex items-center gap-[2px]" key={group[0].key}>
                   {groupIndex > 0 && (
-                    <Box
-                      w="1px"
-                      h="16px"
-                      bg="#D9D9D9"
-                      mr="6px"
-                      flexShrink={0}
-                    />
+                    <div className="w-[1px] h-[16px] bg-[#D9D9D9] mr-[6px] shrink-0" />
                   )}
                   {group.map(({ key, label, Glyph, run }) => (
-                    <IconButton
+                    <Button
                       key={key}
                       aria-label={label}
                       title={label}
-                      size="2xs"
+                      size="icon-xs"
                       variant="ghost"
-                      color="fg.muted"
+                      className="size-[20px] text-muted-foreground"
                       // Keep focus (and the selection) in the textarea so the
                       // transform reads the caret the user left there.
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={run}
                     >
                       <Glyph size={16} />
-                    </IconButton>
+                    </Button>
                   ))}
-                </Flex>
+                </div>
               ))}
-            </Flex>
+            </div>
             <Button
               size="xs"
               variant="outline"
-              borderColor="rgba(19,22,25,0.2)"
-              color="rgba(19,22,25,0.7)"
-              gap="4px"
-              flexShrink={0}
+              className="border-[rgba(19,22,25,0.2)] text-[rgba(19,22,25,0.7)] gap-[4px] shrink-0"
               onClick={commitEdit}
             >
               <CheckIcon size={16} />
@@ -288,43 +267,41 @@ export default function DashboardTextWidgetCard({
           </>
         ) : (
           <>
-            <Flex align="center" gap="4px" minW={0}>
+            <div className="flex items-center gap-[4px] min-w-0">
               {isOwner && (
-                <Icon
-                  as={DotsSixVerticalIcon}
-                  boxSize="16px"
-                  color="fg.muted"
-                  cursor="grab"
-                  flexShrink={0}
+                <span
+                  className="inline-flex items-center justify-center size-[16px] text-muted-foreground cursor-grab shrink-0"
                   aria-label={t("dashboards.widget.drag")}
                   onPointerDown={onArmDrag}
-                />
+                >
+                  <DotsSixVerticalIcon size={16} />
+                </span>
               )}
               <NoteCaption source={source} />
-            </Flex>
+            </div>
             {isOwner && (
-              <Flex align="center" gap="4px" flexShrink={0}>
-                <IconButton
+              <div className="flex items-center gap-[4px] shrink-0">
+                <Button
                   aria-label={t("dashboards.note.edit")}
                   title={t("dashboards.note.edit")}
-                  size="2xs"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
+                  className="size-[20px] text-muted-foreground"
                   onClick={startEditing}
                 >
                   <PencilSimpleIcon size={16} />
-                </IconButton>
-                <IconButton
+                </Button>
+                <Button
                   aria-label={t("dashboards.widget.addToChat")}
                   title={t("dashboards.widget.addToChat")}
-                  size="2xs"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
+                  className="size-[20px] text-muted-foreground"
                   onClick={addToConversation}
                 >
                   <ChatTeardropDotsIcon size={16} />
-                </IconButton>
-                <IconButton
+                </Button>
+                <Button
                   aria-label={t(
                     isDouble
                       ? "dashboards.widget.shrink"
@@ -335,47 +312,47 @@ export default function DashboardTextWidgetCard({
                       ? "dashboards.widget.shrink"
                       : "dashboards.widget.expand"
                   )}
-                  size="2xs"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
+                  className="size-[20px] text-muted-foreground"
                   onClick={onToggleSize}
                 >
                   <ArrowsOutLineHorizontalIcon size={16} />
-                </IconButton>
-                <IconButton
+                </Button>
+                <Button
                   aria-label={t("dashboards.widget.remove")}
                   title={t("dashboards.widget.remove")}
-                  size="2xs"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
+                  className="size-[20px] text-muted-foreground"
                   onClick={() => setConfirmOpen(true)}
                 >
                   <XIcon size={16} />
-                </IconButton>
-              </Flex>
+                </Button>
+              </div>
             )}
           </>
         )}
-      </Flex>
+      </div>
 
       {/* Divider inset from the card edges, matching the analysis card. In
           edit mode the filled grey header carries its own full-width border. */}
-      {!editing && (
-        <Box mx="8px" borderBottomWidth="1px" borderColor="#E0E2E5" />
-      )}
+      {!editing && <div className="mx-[8px] border-b border-[#E0E2E5]" />}
 
       {/* Body — the raw-markdown editor, the rendered note, or the empty state.
           Height is pinned to `lockedHeight` while editing so the card keeps its
           size (the textarea scrolls internally instead of growing the card). */}
-      <Box
+      <div
         ref={bodyRef}
-        minW={0}
-        bg="white"
-        flex={editing ? "0 0 auto" : "1"}
-        h={editing && lockedHeight !== null ? `${lockedHeight}px` : undefined}
-        minH={NOTE_BODY_MIN_H}
-        maxH={editing ? undefined : NOTE_BODY_MAX_H}
-        overflow={editing ? "hidden" : "auto"}
+        className={`min-w-0 bg-white ${
+          editing ? "flex-none overflow-hidden" : "flex-1 overflow-auto"
+        }`}
+        style={{
+          height:
+            editing && lockedHeight !== null ? `${lockedHeight}px` : undefined,
+          minHeight: NOTE_BODY_MIN_H,
+          maxHeight: editing ? undefined : NOTE_BODY_MAX_H,
+        }}
       >
         {editing ? (
           <Textarea
@@ -388,82 +365,51 @@ export default function DashboardTextWidgetCard({
             autoFocus
             placeholder={t("dashboards.note.placeholder")}
             aria-label={t("dashboards.note.editor")}
-            resize="none"
-            h="100%"
-            // No min-height while locked: the textarea fills the pinned body so
-            // the card can't grow. The fallback only applies if the pre-edit
-            // height couldn't be measured.
-            minH={lockedHeight !== null ? undefined : "160px"}
-            p="20px"
-            border="none"
-            borderRadius={0}
-            fontSize="14px"
-            lineHeight="1.5"
-            fontFamily="body"
-            color="#131619"
-            _focusVisible={{ outline: "none", boxShadow: "none" }}
+            className={`resize-none h-full w-full p-[20px] border-0 rounded-none text-[14px] leading-[1.5] text-[#131619] shadow-none focus-visible:ring-0 ${
+              lockedHeight !== null ? "" : "min-h-[160px]"
+            }`}
           />
         ) : text ? (
           <DashboardTextWidget text={text} />
         ) : (
-          <Flex
-            minH="160px"
-            h="100%"
-            align="center"
-            justify="center"
-            direction="column"
-            gap={1}
-            color="fg.muted"
-            px={6}
-            textAlign="center"
-          >
-            <Text fontSize="sm">
+          <div className="min-h-[160px] h-full flex items-center justify-center flex-col gap-1 text-muted-foreground px-6 text-center">
+            <p className="text-sm">
               {placeholder ?? t("dashboards.widget.placeholder.emptyNote")}
-            </Text>
+            </p>
             {isOwner && (
-              <Text fontSize="xs">{t("dashboards.note.emptyHint")}</Text>
+              <p className="text-xs">{t("dashboards.note.emptyHint")}</p>
             )}
-          </Flex>
+          </div>
         )}
-      </Box>
+      </div>
 
-      <Dialog.Root
-        open={confirmOpen}
-        onOpenChange={(e) => setConfirmOpen(e.open)}
-        size="sm"
-        role="alertdialog"
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              <Dialog.Header>
-                <Dialog.Title>{t("dashboards.note.remove.title")}</Dialog.Title>
-              </Dialog.Header>
-              <Dialog.Body>
-                <Text>{t("dashboards.note.remove.body")}</Text>
-              </Dialog.Body>
-              <Dialog.Footer>
-                <Dialog.ActionTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    {t("dashboards.action.cancel")}
-                  </Button>
-                </Dialog.ActionTrigger>
-                <Button
-                  colorPalette="red"
-                  size="sm"
-                  onClick={() => {
-                    setConfirmOpen(false);
-                    onRemove();
-                  }}
-                >
-                  {t("dashboards.action.remove")}
-                </Button>
-              </Dialog.Footer>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    </Flex>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogPopup className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("dashboards.note.remove.title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("dashboards.note.remove.body")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+              {t("dashboards.action.cancel")}
+            </AlertDialogClose>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                setConfirmOpen(false);
+                onRemove();
+              }}
+            >
+              {t("dashboards.action.remove")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
+    </div>
   );
 }

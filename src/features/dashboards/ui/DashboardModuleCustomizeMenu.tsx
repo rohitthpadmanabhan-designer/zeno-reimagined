@@ -1,6 +1,13 @@
-import { Button, Checkbox, Flex, Popover } from "@chakra-ui/react";
+import { useId } from "react";
 import { GearIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Checkbox } from "@/src/shared/ui/coss/checkbox";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -27,49 +34,49 @@ export default function DashboardModuleCustomizeMenu({
 }) {
   const { t } = useTranslation();
   return (
-    <Popover.Root positioning={{ placement: "bottom-end" }} lazyMount>
-      <Popover.Trigger asChild>
-        <Button
-          variant="outline"
-          size="2xs"
-          color="fg.muted"
-          fontWeight="normal"
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            size="xs"
+            className="text-muted-foreground font-normal"
+          />
+        }
+      >
+        <GearIcon size={16} />
+        {t("dashboards.module.customize")}
+      </PopoverTrigger>
+      <PopoverPopup
+        side="bottom"
+        align="end"
+        className="w-auto min-w-[220px] max-w-[320px] p-2"
+      >
+        <div
+          className="flex flex-col gap-1"
+          role="group"
+          aria-label={t("dashboards.module.customize.label")}
         >
-          <GearIcon size={16} />
-          {t("dashboards.module.customize")}
-        </Button>
-      </Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content width="auto" minW="220px" maxW="320px">
-          <Popover.Body p="2">
-            <Flex
-              direction="column"
-              gap="1"
-              role="group"
-              aria-label={t("dashboards.module.customize.label")}
-            >
-              {summaryAvailable && (
-                <CustomizeRow
-                  label={t("dashboards.module.customize.summary")}
-                  checked={summaryShown}
-                  onToggle={() => onToggleSummary(!summaryShown)}
-                />
-              )}
-              {charts.map((chart) => (
-                <CustomizeRow
-                  key={chart.id}
-                  label={t("dashboards.module.customize.chart", {
-                    title: chart.title,
-                  })}
-                  checked={chart.shown}
-                  onToggle={() => onToggleChart(chart.id, !chart.shown)}
-                />
-              ))}
-            </Flex>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+          {summaryAvailable && (
+            <CustomizeRow
+              label={t("dashboards.module.customize.summary")}
+              checked={summaryShown}
+              onToggle={() => onToggleSummary(!summaryShown)}
+            />
+          )}
+          {charts.map((chart) => (
+            <CustomizeRow
+              key={chart.id}
+              label={t("dashboards.module.customize.chart", {
+                title: chart.title,
+              })}
+              checked={chart.shown}
+              onToggle={() => onToggleChart(chart.id, !chart.shown)}
+            />
+          ))}
+        </div>
+      </PopoverPopup>
+    </Popover>
   );
 }
 
@@ -82,20 +89,16 @@ function CustomizeRow({
   checked: boolean;
   onToggle: () => void;
 }) {
+  const id = useId();
   return (
-    <Checkbox.Root
-      size="sm"
-      checked={checked}
-      onCheckedChange={onToggle}
-      px="2"
-      py="1"
-      borderRadius="sm"
-      cursor="pointer"
-      _hover={{ bg: "bg.muted" }}
-    >
-      <Checkbox.HiddenInput />
-      <Checkbox.Control />
-      <Checkbox.Label fontWeight="normal">{label}</Checkbox.Label>
-    </Checkbox.Root>
+    <div className="flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-muted">
+      <Checkbox id={id} checked={checked} onCheckedChange={onToggle} />
+      <label
+        htmlFor={id}
+        className="text-sm font-normal cursor-pointer flex-1 select-none"
+      >
+        {label}
+      </label>
+    </div>
   );
 }

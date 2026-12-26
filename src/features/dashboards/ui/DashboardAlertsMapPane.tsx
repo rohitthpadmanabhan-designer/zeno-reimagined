@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Box, IconButton } from "@chakra-ui/react";
 import { ArrowsOutIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import type { MapAreaAoi, MapWidgetLayer } from "../lib/mapWidgets";
@@ -28,24 +28,18 @@ export default function DashboardAlertsMapPane({
   const [fullscreen, setFullscreen] = useState(false);
 
   return (
-    <Box position="relative" h="100%" minW={0}>
+    <div className="relative h-full min-w-0">
       <DashboardMapWidget layer={layer} aoi={aoi} stretch />
-      <IconButton
+      <Button
         aria-label={t("dashboards.widget.fullscreen")}
         title={t("dashboards.widget.fullscreen")}
-        position="absolute"
-        top="8px"
-        right="8px"
-        zIndex={1}
-        size="xs"
+        size="icon-xs"
         variant="outline"
-        bg="white"
-        borderColor="#DDE2F5"
-        color="fg.muted"
+        className="absolute top-[8px] right-[8px] z-[1] bg-white border-[#DDE2F5] text-muted-foreground"
         onClick={() => setFullscreen(true)}
       >
         <ArrowsOutIcon size={16} />
-      </IconButton>
+      </Button>
       <DashboardMapFullscreenDialog
         open={fullscreen}
         onOpenChange={setFullscreen}
@@ -53,6 +47,6 @@ export default function DashboardAlertsMapPane({
         layer={layer}
         aoi={aoi}
       />
-    </Box>
+    </div>
   );
 }

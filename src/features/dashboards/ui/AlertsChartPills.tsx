@@ -1,5 +1,4 @@
-import { Button, Flex } from "@chakra-ui/react";
-
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import type { DateRange } from "@/src/shared/lib/iso-date";
@@ -33,10 +32,8 @@ export default function AlertsChartPills({
 }) {
   const { t } = useTranslation();
   return (
-    <Flex
-      gap="6px"
-      align="center"
-      wrap="wrap"
+    <div
+      className="flex gap-[6px] items-center flex-wrap"
       role="group"
       aria-label={t("dashboards.alertsChart.period")}
     >
@@ -60,6 +57,6 @@ export default function AlertsChartPills({
         onOpen={onCustomOpen}
         onChange={onCustomChange}
       />
-    </Flex>
+    </div>
   );
 }

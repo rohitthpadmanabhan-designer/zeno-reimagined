@@ -1,5 +1,9 @@
-import { CloseButton, Dialog, Portal } from "@chakra-ui/react";
-
+import {
+  Dialog,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
 import type { MapAreaAoi, MapWidgetLayer } from "../lib/mapWidgets";
 import DashboardMapWidget from "./DashboardMapWidget";
 
@@ -29,41 +33,20 @@ export default function DashboardMapFullscreenDialog({
   bboxOverride?: [number, number, number, number];
 }) {
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(e) => onOpenChange(e.open)}
-      size="cover"
-      lazyMount
-      unmountOnExit
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content p={4}>
-            <Dialog.Header px={0} pt={0} pb={3}>
-              <Dialog.Title fontSize="md" fontWeight="medium">
-                {title}
-              </Dialog.Title>
-              <Dialog.CloseTrigger
-                asChild
-                position="absolute"
-                top={3}
-                right={3}
-              >
-                <CloseButton size="sm" />
-              </Dialog.CloseTrigger>
-            </Dialog.Header>
-            <Dialog.Body p={0} flex="1" minH={0}>
-              <DashboardMapWidget
-                layer={layer}
-                aoi={aoi}
-                bboxOverride={bboxOverride}
-                fill
-              />
-            </Dialog.Body>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogPopup className="max-w-[calc(100vw-2rem)] w-full h-[calc(100vh-2rem)] p-4 flex flex-col">
+        <DialogHeader className="px-0 pt-0 pb-3">
+          <DialogTitle className="text-base font-medium">{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flex-1 min-h-0">
+          <DashboardMapWidget
+            layer={layer}
+            aoi={aoi}
+            bboxOverride={bboxOverride}
+            fill
+          />
+        </div>
+      </DialogPopup>
+    </Dialog>
   );
 }

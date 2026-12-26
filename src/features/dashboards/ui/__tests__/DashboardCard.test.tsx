@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -28,30 +27,26 @@ const dashboard: Dashboard = {
 };
 
 const renderCard = (alerts: CardAlerts) =>
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardCard dashboard={dashboard} alerts={alerts} />
-    </ChakraProvider>
-  );
+  render(<DashboardCard dashboard={dashboard} alerts={alerts} />);
 
 describe("DashboardCard alerts badge", () => {
   it("shimmers in the badge slot while the summary loads", () => {
     const { container } = renderCard("loading");
 
-    expect(container.querySelector(".chakra-skeleton")).not.toBeNull();
+    expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
   it("shows the badge once the summary has alerts for the area", () => {
     const { container } = renderCard("new");
 
     expect(screen.getByText("New alerts")).toBeTruthy();
-    expect(container.querySelector(".chakra-skeleton")).toBeNull();
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
   });
 
   it("leaves the slot empty once the summary has none", () => {
     const { container } = renderCard("none");
 
     expect(screen.queryByText("New alerts")).toBeNull();
-    expect(container.querySelector(".chakra-skeleton")).toBeNull();
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
   });
 });

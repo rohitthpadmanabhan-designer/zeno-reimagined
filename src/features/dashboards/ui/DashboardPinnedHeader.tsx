@@ -1,5 +1,3 @@
-import { Box, Container, Flex } from "@chakra-ui/react";
-
 import type { Dashboard } from "../api/schemas";
 import {
   PINNED_HEADER_ATTR,
@@ -7,7 +5,7 @@ import {
 } from "../hooks/usePinnedHeader";
 import DashboardBreadcrumb from "./DashboardBreadcrumb";
 import DashboardHeader from "./DashboardHeader";
-import { HERO_BAND_PROPS } from "./heroGrid";
+import { HERO_BAND_STYLE } from "./heroGrid";
 
 /**
  * Condensed header per the Figma "Dashboard default_Adaptative header banner"
@@ -33,49 +31,38 @@ export default function DashboardPinnedHeader({
   contentLeftPx: number;
 }) {
   return (
-    <Box
-      position="fixed"
-      top={`${PINNED_HEADER_TOP_OFFSET_PX}px`}
-      left={0}
-      right={0}
-      // Above the page content, below the chat overlay (1100) and nav (1300).
-      zIndex={1000}
-      bg="#F4F5F6"
-      pt={6}
-      pl={{ base: 0, md: `${contentLeftPx}px` }}
-      opacity={pinned ? 1 : 0}
-      transform={pinned ? "translateY(0)" : "translateY(-8px)"}
-      visibility={pinned ? "visible" : "hidden"}
-      pointerEvents={pinned ? "auto" : "none"}
-      transition="opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, padding-left 0.2s ease-in-out"
-      _motionReduce={{ transition: "none" }}
+    <div
+      className={`fixed left-0 right-0 z-[1000] bg-[#F4F5F6] pt-6 pl-0 md:pl-[var(--content-left)] transition-[opacity,transform,visibility,padding-left] duration-200 ease-in-out motion-reduce:transition-none ${
+        pinned
+          ? "opacity-100 translate-y-0 visible pointer-events-auto"
+          : "opacity-0 -translate-y-2 invisible pointer-events-none"
+      }`}
+      style={
+        {
+          top: `${PINNED_HEADER_TOP_OFFSET_PX}px`,
+          "--content-left": `${contentLeftPx}px`,
+        } as React.CSSProperties
+      }
       aria-hidden={!pinned}
       {...{ [PINNED_HEADER_ATTR]: "" }}
     >
-      <Container maxW="1232px">
-        <Flex direction="column" gap="12px">
+      <div className="mx-auto w-full max-w-[1232px] px-4 md:px-6">
+        <div className="flex flex-col gap-[12px]">
           <DashboardBreadcrumb name={dashboard.name} />
-          <Flex
-            h="104px"
-            align="center"
-            bgColor="white"
-            {...HERO_BAND_PROPS}
-            borderTopWidth="2px"
-            borderTopColor="#0049AA"
-            borderTopRadius="8px"
-            boxShadow="0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -4px rgba(0,0,0,0.1)"
-            px={{ base: 6, md: "46px" }}
+          <div
+            className="h-[104px] flex items-center bg-white border-t-2 border-t-[#0049AA] rounded-t-[8px] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] px-6 md:px-[46px]"
+            style={HERO_BAND_STYLE}
           >
-            <Box flex="1" minW={0}>
+            <div className="flex-1 min-w-0">
               <DashboardHeader
                 dashboard={dashboard}
                 isOwner={isOwner}
                 condensed
               />
-            </Box>
-          </Flex>
-        </Flex>
-      </Container>
-    </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

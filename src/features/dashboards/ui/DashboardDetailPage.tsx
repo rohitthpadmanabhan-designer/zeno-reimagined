@@ -1,8 +1,8 @@
 import { useParams } from "@/src/shared/lib/router";
 import { useTranslation } from "@/src/shared/lib/i18n";
-import { useEffect } from "react";
-import { Box, Container, Flex, Spinner, Text } from "@chakra-ui/react";
+import { useEffect, type CSSProperties } from "react";
 
+import { Spinner } from "@/src/shared/ui/coss/spinner";
 import ChatPanel from "@/app/ChatPanel";
 import { getDashboardContentLeftPx } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import useAgentProfileStore from "@/app/store/agentProfileStore";
@@ -19,7 +19,7 @@ import DashboardFooter from "./DashboardFooter";
 import DashboardHeader from "./DashboardHeader";
 import DashboardPinnedHeader from "./DashboardPinnedHeader";
 import DashboardWidgetsGrid from "./DashboardWidgetsGrid";
-import { HERO_BAND_PROPS } from "./heroGrid";
+import { HERO_BAND_STYLE } from "./heroGrid";
 import WeeklyAlertsStrip from "./WeeklyAlertsStrip";
 
 export default function DashboardDetailPage() {
@@ -34,10 +34,11 @@ export default function DashboardDetailPage() {
   // The chat is a fixed overlay on the left (compact or full-size), so the
   // page content pads past it and its centered container re-centers in the
   // remaining space. Duration matches the chat's own resize animation.
-  const contentInsetProps = {
-    pl: { base: 0, md: `${contentLeftPx}px` },
-    transition: "padding-left 0.2s ease-in-out",
-  };
+  const contentInsetClass =
+    "pl-0 md:pl-[var(--content-left)] transition-[padding-left] duration-200 ease-in-out";
+  const contentInsetStyle = {
+    "--content-left": `${contentLeftPx}px`,
+  } as CSSProperties;
   const { sentinelRef, pinned } = usePinnedHeader();
   // A curated analysis being added counts as content: the grid must take over
   // from the empty-state hero as soon as its loading module has something to
@@ -74,31 +75,14 @@ export default function DashboardDetailPage() {
   }, [dashboardId, dashboard?.name]);
 
   return (
-    <Box
-      bg="#F4F5F6"
-      minH="calc(100vh - 40px)"
-      // A column so the footer band can stretch to the bottom of the page.
-      display="flex"
-      flexDir="column"
-      // 24px nav-to-breadcrumb per the Figma page shell.
-      pt={6}
-    >
+    <div className="bg-[#F4F5F6] min-h-[calc(100vh-40px)] flex flex-col pt-6">
       {/* Chat overlay — the same conversation as the map app (chatStore is a
           singleton). Fixed below the 40px header so it stays put while the
           dashboard content scrolls. Desktop-only for now; the mobile bottom
           sheet is a later slice. */}
-      <Box
-        position="fixed"
-        top="40px"
-        bottom={0}
-        left={0}
-        zIndex={1100}
-        display={{ base: "none", md: "flex" }}
-        flexDir="column"
-        pointerEvents="none"
-      >
+      <div className="fixed top-[40px] bottom-0 left-0 z-[1100] hidden md:flex flex-col pointer-events-none">
         <ChatPanel />
-      </Box>
+      </div>
       {/* Adaptive header: a fixed condensed bar takes over once the in-page
           header (the sentinel below) scrolls behind the global nav. */}
       {dashboard && (
@@ -111,24 +95,24 @@ export default function DashboardDetailPage() {
       )}
       {/* The inset goes on a wrapper, not the Container: padding inside the
           Container's max width would narrow the report below the footer's. */}
-      <Box {...contentInsetProps}>
-        <Container maxW="1232px" pb={{ base: 8, md: 10 }}>
-          <Flex direction="column" gap="12px">
+      <div className={contentInsetClass} style={contentInsetStyle}>
+        <div className="mx-auto w-full max-w-[1232px] px-4 md:px-6 pb-8 md:pb-10">
+          <div className="flex flex-col gap-[12px]">
             {/* While the condensed header is pinned it carries live copies of
               these controls, so the scrolled-away originals leave the tab
               order and accessibility tree — one live copy at a time. */}
-            <Box aria-hidden={pinned} inert={pinned}>
+            <div aria-hidden={pinned} inert={pinned}>
               <DashboardBreadcrumb name={dashboard?.name} />
-            </Box>
+            </div>
 
             {isLoading ? (
-              <Flex align="center" gap={2} color="fg.muted" py={12}>
-                <Spinner size="sm" /> {t("dashboards.detail.loading")}
-              </Flex>
+              <div className="flex items-center gap-2 text-muted-foreground py-12">
+                <Spinner className="size-4" /> {t("dashboards.detail.loading")}
+              </div>
             ) : isError || !dashboard ? (
-              <Text color="fg.error" py={12}>
+              <p className="text-destructive py-12">
                 {t("dashboards.detail.error")}
-              </Text>
+              </p>
             ) : (
               <>
                 {/* The Figma page shell: a white header card with a 2px blue
@@ -138,28 +122,15 @@ export default function DashboardDetailPage() {
                   on the page's gray background
                   (per the grouped-insights design), so the shell wraps only
                   the header. */}
-                <Flex
-                  direction="column"
-                  // The Figma header card stacks the title row and the weekly
-                  // alerts strip 16px apart; a column gap costs nothing when
-                  // the strip renders null.
-                  gap="16px"
-                  bgColor="white"
-                  {...HERO_BAND_PROPS}
-                  borderWidth="1px"
-                  borderTopWidth="2px"
-                  borderTopColor="#0049AA"
-                  borderColor="rgba(19,22,25,0.1)"
-                  borderRadius="8px"
-                  px={{ base: 6, md: "46px" }}
-                  pt={{ base: 5, md: "24px" }}
-                  pb={{ base: 5, md: "24px" }}
+                <div
+                  className="flex flex-col gap-[16px] bg-white border border-t-2 border-[rgba(19,22,25,0.1)] border-t-[#0049AA] rounded-[8px] px-6 md:px-[46px] pt-5 md:pt-[24px] pb-5 md:pb-[24px]"
+                  style={HERO_BAND_STYLE}
                 >
-                  <Box ref={sentinelRef} aria-hidden={pinned} inert={pinned}>
+                  <div ref={sentinelRef} aria-hidden={pinned} inert={pinned}>
                     <DashboardHeader dashboard={dashboard} isOwner={isOwner} />
-                  </Box>
+                  </div>
                   <WeeklyAlertsStrip dashboard={dashboard} isOwner={isOwner} />
-                </Flex>
+                </div>
 
                 {hasContent ? (
                   <DashboardWidgetsGrid dashboard={dashboard} />
@@ -171,26 +142,22 @@ export default function DashboardDetailPage() {
                 )}
               </>
             )}
-          </Flex>
-        </Container>
-      </Box>
+          </div>
+        </div>
+      </div>
       {showFooterBand && dashboard && (
         // Full width, per the design: the footer reads as the page's own
         // ground, where the grey above is the gutter between panels. The band
         // runs behind the chat; its contents stay centered under the report.
-        <Box
-          flex="1"
-          bg="white"
-          mt={{ base: 0, md: "64px" }}
-          pt={{ base: 8, md: "72px" }}
-          pb={{ base: 8, md: "96px" }}
-          {...contentInsetProps}
+        <div
+          className={`flex-1 bg-white mt-0 md:mt-[64px] pt-8 md:pt-[72px] pb-8 md:pb-[96px] ${contentInsetClass}`}
+          style={contentInsetStyle}
         >
-          <Container maxW="1232px">
+          <div className="mx-auto w-full max-w-[1232px] px-4 md:px-6">
             <DashboardFooter dashboard={dashboard} />
-          </Container>
-        </Box>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

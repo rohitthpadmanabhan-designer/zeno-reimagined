@@ -1,5 +1,5 @@
-import { Box, Button, Flex, Table, Text } from "@chakra-ui/react";
-
+import { Button } from "@/src/shared/ui/coss/button";
+import { TableCell, TableHead } from "@/src/shared/ui/coss/table";
 import {
   useMessageText,
   useTranslation,
@@ -47,27 +47,24 @@ export function FailureNotice({
   const text = useMessageText();
   const message = failureMessage(failure);
   return (
-    <Flex
+    <div
       role="alert"
-      align="center"
-      gap="8px"
-      wrap="wrap"
-      px="8px"
-      py="6px"
-      bg="#FEF2F2"
-      borderWidth="1px"
-      borderColor="#F8BABA"
-      borderRadius="sm"
+      className="flex items-center gap-[8px] flex-wrap px-[8px] py-[6px] bg-[#FEF2F2] border border-[#F8BABA] rounded-sm"
     >
-      <Text flex="1" minW={0} fontSize="12px" color="fg">
+      <p className="flex-1 min-w-0 text-[12px] text-foreground">
         {typeof message === "string" ? message : text(message)}
-      </Text>
+      </p>
       {isRetryable(failure.kind) && (
-        <Button size="xs" variant="outline" bg="white" onClick={onRetry}>
+        <Button
+          size="xs"
+          variant="outline"
+          className="bg-white"
+          onClick={onRetry}
+        >
           {t("dashboards.alertsList.retry")}
         </Button>
       )}
-    </Flex>
+    </div>
   );
 }
 
@@ -111,11 +108,8 @@ export function PeriodChips<Preset extends string>({
             onClick={() => onChip(value)}
           >
             {index === 0 && selected && (
-              <Box
-                as="span"
-                boxSize="6px"
-                rounded="full"
-                bg="white"
+              <span
+                className="size-[6px] rounded-full bg-white shrink-0"
                 aria-hidden
               />
             )}
@@ -143,46 +137,35 @@ export function HeaderCell({
   numeric?: boolean;
 }) {
   return (
-    <Table.ColumnHeader
+    <TableHead
       scope="col"
-      px="8px"
-      py="6px"
-      fontFamily="mono"
-      fontSize="10px"
-      fontWeight="normal"
-      lineHeight="14px"
-      color="#565E7B"
-      textTransform="uppercase"
-      whiteSpace="nowrap"
-      borderColor="#EEF0F7"
-      textAlign={numeric ? "end" : undefined}
+      className={`h-auto px-[8px] py-[6px] font-mono text-[10px] font-normal leading-[14px] text-[#565E7B] uppercase whitespace-nowrap border-[#EEF0F7] ${
+        numeric ? "text-right" : ""
+      }`}
     >
       {children}
-    </Table.ColumnHeader>
+    </TableHead>
   );
 }
 
 export function BodyCell({
   children,
   numeric,
+  className,
   ...rest
 }: {
   children?: React.ReactNode;
   numeric?: boolean;
-} & React.ComponentProps<typeof Table.Cell>) {
+} & React.ComponentProps<typeof TableCell>) {
   return (
-    <Table.Cell
-      px="8px"
-      py="7px"
-      fontSize="12px"
-      borderColor="#EEF0F7"
-      whiteSpace={numeric ? undefined : "nowrap"}
-      textAlign={numeric ? "end" : undefined}
-      css={numeric ? { fontVariantNumeric: "tabular-nums" } : undefined}
+    <TableCell
+      className={`px-[8px] py-[7px] text-[12px] border-[#EEF0F7] ${
+        numeric ? "text-right tabular-nums" : "whitespace-nowrap"
+      } ${className ?? ""}`}
       {...rest}
     >
       {children}
-    </Table.Cell>
+    </TableCell>
   );
 }
 
@@ -190,26 +173,10 @@ export function BodyCell({
 export function NewBadge() {
   const { t } = useTranslation();
   return (
-    <Flex
-      as="span"
-      display="inline-flex"
-      align="center"
-      gap="4px"
-      px="6px"
-      py="2px"
-      rounded="full"
-      bg="#FEF2F2"
-      border="1px solid"
-      borderColor="#F8BABA"
-      color="#B91C1C"
-      fontFamily="mono"
-      fontSize="10px"
-      fontWeight="medium"
-      lineHeight="14px"
-    >
-      <Box as="span" boxSize="6px" rounded="full" bg="#B91C1C" aria-hidden />
+    <span className="inline-flex items-center gap-[4px] px-[6px] py-[2px] rounded-full bg-[#FEF2F2] border border-[#F8BABA] text-[#B91C1C] font-mono text-[10px] font-medium leading-[14px]">
+      <span className="size-[6px] rounded-full bg-[#B91C1C]" aria-hidden />
       {t("dashboards.alertsList.newBadge")}
-    </Flex>
+    </span>
   );
 }
 
@@ -235,52 +202,36 @@ function Kpi({
   label,
   period,
   tone,
-  ...rest
+  className,
 }: KpiFigure & {
   tone: "new" | "since";
-} & React.ComponentProps<typeof Flex>) {
+  className?: string;
+}) {
   return (
-    <Flex role="group" aria-label={name} direction="column" gap="2px" {...rest}>
-      <Flex align="center" gap="8px">
+    <div
+      role="group"
+      aria-label={name}
+      className={`flex flex-col gap-[2px] ${className ?? ""}`}
+    >
+      <div className="flex items-center gap-[8px]">
         {tone === "new" && (
-          <Box
-            as="span"
-            boxSize="8px"
-            rounded="full"
-            bg="#EF4444"
-            aria-hidden
-          />
+          <span className="size-[8px] rounded-full bg-[#EF4444]" aria-hidden />
         )}
-        <Text
-          as="span"
-          fontSize="28px"
-          lineHeight="34px"
-          fontWeight="normal"
-          color={tone === "new" ? "#B91C1C" : "#172B7A"}
-          css={{ fontVariantNumeric: "tabular-nums" }}
+        <span
+          className={`text-[28px] leading-[34px] font-normal tabular-nums ${
+            tone === "new" ? "text-[#B91C1C]" : "text-[#172B7A]"
+          }`}
         >
           {value}
-        </Text>
-        <Text
-          as="span"
-          fontSize="14px"
-          lineHeight="20px"
-          fontWeight="medium"
-          color="#131619"
-        >
+        </span>
+        <span className="text-[14px] leading-[20px] font-medium text-[#131619]">
           {label}
-        </Text>
-      </Flex>
-      <Text
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="14px"
-        color="#565E7B"
-        whiteSpace="nowrap"
-      >
+        </span>
+      </div>
+      <p className="font-mono text-[10px] leading-[14px] text-[#565E7B] whitespace-nowrap">
         {period}
-      </Text>
-    </Flex>
+      </p>
+    </div>
   );
 }
 
@@ -293,10 +244,10 @@ export function HeadlineFigures({
   since: KpiFigure;
 }) {
   return (
-    <Flex py="4px" align="stretch" wrap="wrap" rowGap="8px">
-      <Kpi {...latest} tone="new" pr="24px" />
-      <Box w="1px" bg="#DDE2F5" aria-hidden />
-      <Kpi {...since} tone="since" px="24px" />
-    </Flex>
+    <div className="py-[4px] flex items-stretch flex-wrap gap-y-[8px]">
+      <Kpi {...latest} tone="new" className="pr-[24px]" />
+      <div className="w-[1px] bg-[#DDE2F5]" aria-hidden />
+      <Kpi {...since} tone="since" className="px-[24px]" />
+    </div>
   );
 }

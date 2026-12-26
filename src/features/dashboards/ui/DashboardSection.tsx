@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Box, Flex, Heading, IconButton, Input, Text } from "@chakra-ui/react";
+import { useState, type CSSProperties } from "react";
 import {
   CaretDownIcon,
   DotsSixVerticalIcon,
@@ -8,6 +7,8 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
 import InsightCaption from "@/app/components/InsightCaption";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import type {
@@ -23,12 +24,11 @@ import { DROP_ZONE_ATTR } from "./useDrag";
 // The rule a printed section opens with, drawn on its first element (the
 // template banner, else the heading block) so it always travels with the
 // heading and can never be stranded at the foot of a page.
-const PRINT_RULE = {
-  borderTop: "1px solid",
-  borderTopColor: "#131619",
-} as const;
+const PRINT_RULE: CSSProperties = {
+  borderTop: "1px solid #131619",
+};
 // Never the last thing on a page, parted from its widgets.
-const PRINT_HEADING_CSS = { breakAfter: "avoid" } as const;
+const PRINT_HEADING_CSS: CSSProperties = { breakAfter: "avoid" };
 
 /**
  * The lime strip that names the template a section was built from. Its own
@@ -54,37 +54,23 @@ function TemplateBanner({
       template.name);
 
   return (
-    <Flex
-      align="center"
-      gap="1px"
-      px="24px"
-      py="4px"
-      bg={TEMPLATE_FILL}
-      borderBottom="1px solid"
-      borderColor={TEMPLATE_OUTLINE}
-      // 1px inside the panel's 8px corner, so the fill meets the outline.
-      borderTopRadius={print ? 0 : "7px"}
-      {...(print && PRINT_RULE)}
-      css={print ? PRINT_HEADING_CSS : undefined}
+    <div
+      className={`flex items-center gap-[1px] px-[24px] py-[4px] border-b ${
+        print ? "rounded-t-none" : "rounded-t-[7px]"
+      }`}
+      style={{
+        backgroundColor: TEMPLATE_FILL,
+        borderBottomColor: TEMPLATE_OUTLINE,
+        ...(print ? PRINT_RULE : undefined),
+        ...(print ? PRINT_HEADING_CSS : undefined),
+      }}
     >
       <ShapesIcon size={16} color="rgba(19, 22, 25, 0.8)" aria-hidden />
-      <Text
-        px="4px"
-        fontFamily="mono"
-        fontSize="10px"
-        lineHeight="16px"
-        color="rgba(19, 22, 25, 0.8)"
-        textTransform="uppercase"
-        whiteSpace="nowrap"
-        overflow="hidden"
-        textOverflow="ellipsis"
-      >
+      <span className="px-[4px] font-mono text-[10px] leading-[16px] text-[rgba(19,22,25,0.8)] uppercase whitespace-nowrap overflow-hidden text-ellipsis">
         {t("dashboards.section.templateBanner")}{" "}
-        <Text as="span" fontWeight="medium">
-          {label}
-        </Text>
-      </Text>
-    </Flex>
+        <span className="font-medium">{label}</span>
+      </span>
+    </div>
   );
 }
 
@@ -167,52 +153,42 @@ export default function DashboardSection({
   };
 
   return (
-    <Flex
-      flexDir="column"
-      bg={isDropTarget ? "#F0F4FF" : "white"}
-      borderRadius="8px"
-      border={outline && "1px solid"}
-      borderColor={outline}
-      transition="background 0.12s ease"
+    <div
+      className={`flex flex-col rounded-[8px] transition-[background] duration-150 ease-in-out ${
+        isDropTarget ? "bg-[#F0F4FF]" : "bg-white"
+      } ${outline ? "border" : ""}`}
+      style={outline ? { borderColor: outline } : undefined}
       {...{ [DROP_ZONE_ATTR]: dropZoneKey }}
     >
       {template && <TemplateBanner template={template} print={print} />}
-      <Flex
-        flexDir="column"
-        px={print ? 0 : "24px"}
-        pt={print ? 0 : section ? "16px" : "24px"}
-        pb={print ? 0 : "24px"}
-        gap="16px"
+      <div
+        className={`flex flex-col gap-[16px] ${
+          print
+            ? "px-0 pt-0 pb-0"
+            : `px-[24px] pb-[24px] ${section ? "pt-[16px]" : "pt-[24px]"}`
+        }`}
       >
         {section && (
-          <Flex
-            flexDir="column"
-            gap="12px"
-            // The rule closes the whole heading block — title and description
-            // together — so a collapsed section is just the title row.
-            borderBottom={collapsed ? "none" : "1px solid"}
-            borderColor="#E0E2E5"
-            pb={collapsed ? 0 : "12px"}
-            // A template section's banner carries the rule instead.
-            {...(print && !template && PRINT_RULE)}
-            pt={print ? (template ? "12px" : "16px") : undefined}
-            css={print ? PRINT_HEADING_CSS : undefined}
+          <div
+            className={`flex flex-col gap-[12px] border-[#E0E2E5] ${
+              collapsed ? "border-b-0 pb-0" : "border-b pb-[12px]"
+            } ${print ? (template ? "pt-[12px]" : "pt-[16px]") : ""}`}
+            style={{
+              ...(print && !template ? PRINT_RULE : undefined),
+              ...(print ? PRINT_HEADING_CSS : undefined),
+            }}
           >
-            <Flex align="center" gap="4px" minW={0}>
+            <div className="flex items-center gap-[4px] min-w-0">
               {isOwner && onArmDrag && (
-                <IconButton
+                <Button
                   // A button, not a bare icon: the drag needs a pointer, so the
                   // arrow keys on this control are the only way to reposition a
                   // section from the keyboard.
                   aria-label={t("dashboards.section.reposition.label")}
                   title={t("dashboards.section.reposition.title")}
-                  size="2xs"
-                  minW="20px"
-                  h="20px"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
-                  cursor="grab"
-                  flexShrink={0}
+                  className="min-w-[20px] size-[20px] text-muted-foreground cursor-grab shrink-0"
                   onPointerDown={onArmDrag}
                   onKeyDown={(event) => {
                     const delta =
@@ -229,10 +205,10 @@ export default function DashboardSection({
                   }}
                 >
                   <DotsSixVerticalIcon size={16} />
-                </IconButton>
+                </Button>
               )}
               {!print && (
-                <IconButton
+                <Button
                   aria-label={t(
                     collapsed
                       ? "dashboards.section.expand"
@@ -244,12 +220,9 @@ export default function DashboardSection({
                       : "dashboards.section.collapse"
                   )}
                   aria-expanded={!collapsed}
-                  size="2xs"
-                  minW="20px"
-                  h="20px"
+                  size="icon-xs"
                   variant="ghost"
-                  color="fg.muted"
-                  flexShrink={0}
+                  className="min-w-[20px] size-[20px] text-muted-foreground shrink-0"
                   onClick={() => setCollapsed((value) => !value)}
                 >
                   <CaretDownIcon
@@ -259,12 +232,10 @@ export default function DashboardSection({
                       transition: "transform 0.15s",
                     }}
                   />
-                </IconButton>
+                </Button>
               )}
               {draft !== null ? (
                 <Input
-                  flex="1"
-                  minW={0}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onBlur={commitRename}
@@ -276,86 +247,68 @@ export default function DashboardSection({
                   aria-label={t("dashboards.section.titleInput")}
                   // The backend caps a section title at 100 characters.
                   maxLength={100}
-                  variant="flushed"
-                  fontSize="20px"
-                  lineHeight="28px"
-                  h="28px"
+                  className="flex-1 min-w-0 text-[20px] leading-[28px] h-[28px] border-0 border-b border-input rounded-none px-0 shadow-none focus-visible:ring-0"
                 />
               ) : (
-                <Heading
-                  as="h2"
-                  flex="1"
-                  minW={0}
-                  fontSize="20px"
-                  lineHeight="28px"
-                  fontWeight="normal"
-                  color="fg"
-                  // The theme's globalCss gives every h2 a 16px margin-bottom,
-                  // which would double the gap this block already sets.
-                  mb="0"
-                  wordBreak="break-word"
-                >
+                <h2 className="flex-1 min-w-0 text-[20px] leading-[28px] font-normal text-foreground mb-0 break-words">
                   {section.title}
-                </Heading>
+                </h2>
               )}
               {/* The section is the agent's, so it carries the same provenance
                 caption an analysis does — parked at the end of the title row
                 so it labels the block without interrupting the reading order
                 from the title into the description. */}
               {!template && (
-                <Box flexShrink={0}>
+                <div className="shrink-0">
                   <InsightCaption />
-                </Box>
+                </div>
               )}
               {isOwner && (onRename || onDelete) && (
-                <Flex align="center" gap="4px" flexShrink={0} ml="8px">
+                <div className="flex items-center gap-[4px] shrink-0 ml-[8px]">
                   {onRename && draft === null && (
-                    <IconButton
+                    <Button
                       aria-label={t("dashboards.section.rename")}
                       title={t("dashboards.section.rename")}
-                      size="2xs"
+                      size="icon-xs"
                       variant="ghost"
-                      color="fg.muted"
+                      className="size-[20px] text-muted-foreground"
                       onClick={() => setDraft(section.title)}
                     >
                       <PencilSimpleIcon size={16} />
-                    </IconButton>
+                    </Button>
                   )}
                   {onDelete && (
-                    <IconButton
+                    <Button
                       aria-label={t("dashboards.section.delete")}
                       title={t("dashboards.section.delete")}
-                      size="2xs"
+                      size="icon-xs"
                       variant="ghost"
-                      color="fg.muted"
+                      className="size-[20px] text-muted-foreground"
                       onClick={() =>
                         moduleCount > 0 ? setConfirmOpen(true) : onDelete(false)
                       }
                     >
                       <XIcon size={16} />
-                    </IconButton>
+                    </Button>
                   )}
-                </Flex>
+                </div>
               )}
-            </Flex>
+            </div>
             {section.description?.trim() && (
               /* The description sits under the title as the section's subtitle. */
-              <Text
-                fontSize="16px"
-                lineHeight="24px"
-                color="fg"
-                wordBreak="break-word"
+              <p
+                className="text-[16px] leading-[24px] text-foreground break-words"
                 hidden={collapsed}
               >
                 {section.description}
-              </Text>
+              </p>
             )}
-          </Flex>
+          </div>
         )}
         {/* The whole panel is the drop zone, heading included: dropping on a
           section's title reads as "into this section". */}
-        <Box hidden={collapsed}>{children}</Box>
-      </Flex>
+        <div hidden={collapsed}>{children}</div>
+      </div>
       {section && onDelete && (
         <DeleteSectionDialog
           open={confirmOpen}
@@ -365,6 +318,6 @@ export default function DashboardSection({
           onConfirm={onDelete}
         />
       )}
-    </Flex>
+    </div>
   );
 }

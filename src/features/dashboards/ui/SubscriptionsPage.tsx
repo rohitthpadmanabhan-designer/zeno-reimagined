@@ -1,16 +1,8 @@
 import { useState } from "react";
-import {
-  Box,
-  Button,
-  Container,
-  Flex,
-  Heading,
-  Link as ChakraLink,
-  Switch,
-  Text,
-} from "@chakra-ui/react";
 import { ArrowLeftIcon, InfoIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Switch } from "@/src/shared/ui/coss/switch";
 import { toaster } from "@/src/shared/ui/toaster";
 import useAuthStore from "@/app/store/authStore";
 import { useFeatureFlag, useWithFlags } from "@/src/shared/lib/feature-flags";
@@ -85,18 +77,12 @@ export default function SubscriptionsPage() {
   const busy = setEmail.isPending || turnOffAll.isPending || restore.isPending;
 
   return (
-    <Box bg="#F4F5F6" minH="calc(100vh - 40px)" py="40px">
-      <Container maxW="1240px">
-        <Flex direction="column" gap="24px">
+    <div className="bg-[#F4F5F6] min-h-[calc(100vh-40px)] py-[40px]">
+      <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6">
+        <div className="flex flex-col gap-[24px]">
           <Button
-            variant="plain"
-            alignSelf="flex-start"
-            h="auto"
-            p={0}
-            gap="4px"
-            fontSize="13px"
-            fontWeight="normal"
-            color="neutral.700"
+            variant="ghost"
+            className="self-start h-auto p-0 gap-[4px] text-[13px] font-normal text-neutral-700 bg-transparent hover:bg-transparent shadow-none"
             onClick={() => router.back(withFlags("/dashboards"))}
           >
             <ArrowLeftIcon size={12} />
@@ -104,100 +90,76 @@ export default function SubscriptionsPage() {
           </Button>
 
           {undoIds && (
-            <Flex
+            <div
               role="status"
-              justify="space-between"
-              align="center"
-              gap="16px"
-              bg="bg.success"
-              borderWidth="1px"
-              borderColor="border.success"
-              rounded="md"
-              px="16px"
-              py="12px"
-              fontSize="14px"
-              color="fg.success"
+              className="flex justify-between items-center gap-[16px] bg-emerald-50 border border-emerald-200 rounded-md px-[16px] py-[12px] text-[14px] text-emerald-800"
             >
-              <Text>
+              <p>
                 All alert emails are off. You&apos;ll still see weekly alerts
                 inside Horizon.
-              </Text>
+              </p>
               <Button
-                variant="plain"
-                h="auto"
-                p={0}
-                fontSize="14px"
-                textDecoration="underline"
-                color="fg.success"
+                variant="ghost"
+                className="h-auto p-0 text-[14px] underline text-emerald-800 bg-transparent hover:bg-transparent shadow-none"
                 disabled={restore.isPending}
                 onClick={() => restore.mutate(undoIds)}
               >
                 Undo
               </Button>
-            </Flex>
+            </div>
           )}
 
-          <Box>
-            <Heading as="h1" size="2xl" fontWeight="normal">
-              Alert subscriptions
-            </Heading>
-            <Text color="neutral.600" fontSize="14px" mt="4px">
+          <div>
+            <h1 className="text-3xl font-normal">Alert subscriptions</h1>
+            <p className="text-neutral-600 text-[14px] mt-[4px]">
               {fires
                 ? "Choose which alert emails you get for each dashboard."
                 : "Choose which dashboards notify you about new integrated alerts. Counts update weekly, after each data update."}
-            </Text>
-          </Box>
+            </p>
+          </div>
 
-          <Flex
-            bg="white"
-            rounded="lg"
-            px="20px"
-            py="16px"
-            justify="space-between"
-            align="center"
-            gap="16px"
-          >
-            <Box>
-              <Flex align="center" gap="8px">
-                <Text fontWeight="medium" fontSize="14px">
+          <div className="bg-white rounded-lg px-[20px] py-[16px] flex justify-between items-center gap-[16px]">
+            <div>
+              <div className="flex items-center gap-[8px]">
+                <p className="font-medium text-[14px]">
                   {fires ? "Alert emails" : "Weekly alert email"}
-                </Text>
+                </p>
                 <BetaTag />
-              </Flex>
-              <Text color="neutral.600" fontSize="12px" mt="4px">
+              </div>
+              <p className="text-neutral-600 text-[12px] mt-[4px]">
                 {fires
                   ? `Two emails${email ? ` to ${email}` : ""}, each only when there's something new: Integrated alerts once a week (Mondays) and Fires once a day.`
                   : `One email a week${email ? ` to ${email}` : ""}, only when your email-on dashboards have new alerts.`}
-              </Text>
-            </Box>
+              </p>
+            </div>
             <Button
               variant="outline"
               size="sm"
-              flexShrink={0}
+              className="shrink-0"
               disabled={!hasEmailOn(rows) || busy}
               onClick={() => turnOffAll.mutate()}
             >
               Turn off all alert emails
             </Button>
-          </Flex>
+          </div>
 
           {isError ? (
-            <Text color="fg.error">Could not load your dashboards.</Text>
+            <p className="text-destructive">Could not load your dashboards.</p>
           ) : !isLoading && rows.length === 0 ? (
-            <Box bg="white" rounded="lg" p="24px">
-              <Text color="fg.muted">
+            <div className="bg-white rounded-lg p-[24px]">
+              <p className="text-muted-foreground">
                 You have no dashboards yet.{" "}
-                <ChakraLink asChild textDecoration="underline">
-                  <Link href={withFlags("/dashboards")}>Go to Dashboards</Link>
-                </ChakraLink>{" "}
+                <Link href={withFlags("/dashboards")} className="underline">
+                  Go to Dashboards
+                </Link>{" "}
                 to create one.
-              </Text>
-            </Box>
+              </p>
+            </div>
           ) : (
-            <Box bg="white" rounded="lg" overflow="hidden">
+            <div className="bg-white rounded-lg overflow-hidden">
               <Row header fires={fires}>
-                <Text>Dashboard</Text>
-                <Text>Area</Text>
+                <p>Dashboard</p>
+                <p>Area</p>
                 {fires ? (
                   <>
                     <ColumnHead title="Integrated alerts">
@@ -206,31 +168,27 @@ export default function SubscriptionsPage() {
                     <ColumnHead title="Fires">Daily email</ColumnHead>
                   </>
                 ) : (
-                  <Flex align="center" gap="8px">
+                  <div className="flex items-center gap-[8px]">
                     Email <BetaTag />
-                  </Flex>
+                  </div>
                 )}
               </Row>
               {rows.map((row) => (
                 <Row key={row.id} fires={fires}>
-                  <Box minW={0}>
-                    <ChakraLink
-                      asChild
-                      fontWeight="medium"
-                      textDecoration="underline"
-                      color="primary.600"
+                  <div className="min-w-0">
+                    <Link
+                      href={withFlags(`/dashboards/${row.id}`)}
+                      className="font-medium underline text-primary"
                     >
-                      <Link href={withFlags(`/dashboards/${row.id}`)}>
-                        {row.name}
-                      </Link>
-                    </ChakraLink>
+                      {row.name}
+                    </Link>
                     {!fires && !row.eligible && (
-                      <Text fontSize="12px" color="neutral.500">
+                      <p className="text-[12px] text-neutral-500">
                         {INELIGIBLE_REASON}
-                      </Text>
+                      </p>
                     )}
-                  </Box>
-                  <Text color="neutral.600">{row.area}</Text>
+                  </div>
+                  <p className="text-neutral-600">{row.area}</p>
                   {fires && !row.eligible ? (
                     <NotAvailable reason={INELIGIBLE_REASON} />
                   ) : (
@@ -266,22 +224,22 @@ export default function SubscriptionsPage() {
                     ))}
                 </Row>
               ))}
-            </Box>
+            </div>
           )}
 
-          <Flex gap="8px" align="flex-start" color="neutral.600">
-            <Box flexShrink={0} mt="1px">
+          <div className="flex gap-[8px] items-start text-neutral-600">
+            <div className="shrink-0 mt-[1px]">
               <InfoIcon size={16} />
-            </Box>
-            <Text fontSize="12px" lineHeight="17px">
+            </div>
+            <p className="text-[12px] leading-[17px]">
               {fires
                 ? "Integrated alerts emails are weekly and Fires emails are daily; you can't change these yet. Also following an area on myGFW? You may get two emails about the same alerts. Deleted dashboards stop sending emails."
                 : "Also following an area on myGFW? You may get two emails about the same alerts. Deleted dashboards are removed from this list and stop sending emails."}
-            </Text>
-          </Flex>
-        </Flex>
-      </Container>
-    </Box>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -296,24 +254,20 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <Box
-      display="grid"
-      gridTemplateColumns={
-        fires
+    <div
+      className={`grid items-center gap-[16px] px-[20px] ${
+        header
+          ? "py-[12px] text-[12px] text-neutral-600 border-t-0"
+          : "py-[10px] text-[14px] border-t border-neutral-200"
+      }`}
+      style={{
+        gridTemplateColumns: fires
           ? "minmax(0, 1fr) 190px 200px 200px"
-          : "minmax(0, 3fr) minmax(0, 1.4fr) 150px"
-      }
-      alignItems="center"
-      gap="16px"
-      px="20px"
-      py={header ? "12px" : "10px"}
-      fontSize={header ? "12px" : "14px"}
-      color={header ? "neutral.600" : undefined}
-      borderTopWidth={header ? 0 : "1px"}
-      borderColor="neutral.200"
+          : "minmax(0, 3fr) minmax(0, 1.4fr) 150px",
+      }}
     >
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -325,12 +279,10 @@ function ColumnHead({
   children: React.ReactNode;
 }) {
   return (
-    <Box>
-      <Text fontWeight="medium">{title}</Text>
-      <Text fontSize="11px" fontWeight="normal">
-        {children}
-      </Text>
-    </Box>
+    <div>
+      <p className="font-medium">{title}</p>
+      <p className="text-[11px] font-normal">{children}</p>
+    </div>
   );
 }
 
@@ -346,30 +298,20 @@ function EmailSwitch({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <Switch.Root
-      size="sm"
+    <Switch
       checked={checked}
-      onCheckedChange={(e) => onChange(e.checked)}
+      onCheckedChange={onChange}
       disabled={disabled}
-      colorPalette="primary"
-    >
-      <Switch.HiddenInput aria-label={label} />
-      <Switch.Control>
-        <Switch.Thumb bg="white" />
-      </Switch.Control>
-    </Switch.Root>
+      aria-label={label}
+    />
   );
 }
 
 function NotAvailable({ reason }: { reason: string }) {
   return (
-    <Box color="neutral.700">
-      <Text fontSize="12px" fontWeight="medium">
-        Not available
-      </Text>
-      <Text fontSize="10px" lineHeight="17px">
-        {reason}
-      </Text>
-    </Box>
+    <div className="text-neutral-700">
+      <p className="text-[12px] font-medium">Not available</p>
+      <p className="text-[10px] leading-[17px]">{reason}</p>
+    </div>
   );
 }

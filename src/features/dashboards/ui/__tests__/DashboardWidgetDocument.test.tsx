@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -23,13 +22,11 @@ const card = (analysisInputs: AnalysisInputs): InsightWidget => ({
 
 const renderDocument = (analysisInputs: AnalysisInputs) =>
   render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardWidgetDocument
-        title="Annual tree cover loss"
-        card={card(analysisInputs)}
-        isDouble={false}
-      />
-    </ChakraProvider>
+    <DashboardWidgetDocument
+      title="Annual tree cover loss"
+      card={card(analysisInputs)}
+      isDouble={false}
+    />
   );
 
 describe("DashboardWidgetDocument", () => {

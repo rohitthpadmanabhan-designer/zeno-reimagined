@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -125,9 +124,7 @@ const renderGrid = (d: Dashboard, { print = false } = {}) =>
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetsGrid dashboard={d} print={print} />
-      </ChakraProvider>
+      <DashboardWidgetsGrid dashboard={d} print={print} />
     </QueryClientProvider>
   );
 
@@ -344,9 +341,7 @@ describe("DashboardWidgetsGrid sections", () => {
     });
     const tree = (d: Dashboard) => (
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetsGrid dashboard={d} />
-        </ChakraProvider>
+        <DashboardWidgetsGrid dashboard={d} />
       </QueryClientProvider>
     );
     const { rerender } = render(tree(fourNotes()));

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -17,15 +16,13 @@ function renderMenu({
   onToggleChart = vi.fn(),
 } = {}) {
   render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardModuleCustomizeMenu
-        summaryAvailable={summaryAvailable}
-        summaryShown={summaryShown}
-        charts={charts}
-        onToggleSummary={onToggleSummary}
-        onToggleChart={onToggleChart}
-      />
-    </ChakraProvider>
+    <DashboardModuleCustomizeMenu
+      summaryAvailable={summaryAvailable}
+      summaryShown={summaryShown}
+      charts={charts}
+      onToggleSummary={onToggleSummary}
+      onToggleChart={onToggleChart}
+    />
   );
   return { onToggleSummary, onToggleChart };
 }
@@ -58,26 +55,26 @@ describe("DashboardModuleCustomizeMenu", () => {
     renderMenu({ summaryShown: false });
     await openMenu();
     expect(
-      (
-        screen.getByRole("checkbox", {
+      screen
+        .getByRole("checkbox", {
           name: "AI generated summary",
-        }) as HTMLInputElement
-      ).checked
-    ).toBe(false);
+        })
+        .getAttribute("aria-checked")
+    ).toBe("false");
     expect(
-      (
-        screen.getByRole("checkbox", {
+      screen
+        .getByRole("checkbox", {
           name: "Chart · Alerts trend",
-        }) as HTMLInputElement
-      ).checked
-    ).toBe(true);
+        })
+        .getAttribute("aria-checked")
+    ).toBe("true");
     expect(
-      (
-        screen.getByRole("checkbox", {
+      screen
+        .getByRole("checkbox", {
           name: "Chart · Alerts by driver",
-        }) as HTMLInputElement
-      ).checked
-    ).toBe(false);
+        })
+        .getAttribute("aria-checked")
+    ).toBe("false");
   });
 
   it("toggles a chart with its next visibility and keeps the panel open", async () => {

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Box } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -235,7 +234,7 @@ function AlertsCard({
       removeMode="widget"
       {...shell}
       body={
-        <Box px="8px" pb="8px">
+        <div className="px-[8px] pb-[8px]">
           <DashboardAlertsList
             view={view}
             isFetching={query.isFetching && !!list}
@@ -262,7 +261,7 @@ function AlertsCard({
             onDownloadLocations={saveLocations}
             onRetry={() => query.refetch()}
           />
-        </Box>
+        </div>
       }
     />
   );

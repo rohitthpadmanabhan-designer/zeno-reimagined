@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button, Flex, Text } from "@chakra-ui/react";
-
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { pageNumbers } from "../lib/pagination";
 
@@ -19,15 +18,8 @@ export function usePageFor(key: string): [number, (page: number) => void] {
 }
 
 /** The pager's ‹ › arrows: plain text buttons in the footer's grey. */
-const pagerArrowProps = {
-  size: "xs",
-  variant: "plain",
-  px: 0,
-  minW: "auto",
-  h: "18px",
-  fontSize: "13px",
-  color: "#565E7B",
-} as const;
+const pagerArrowClass =
+  "px-0 min-w-0 h-[18px] text-[13px] text-[#565E7B] hover:text-[#131619] bg-transparent hover:bg-transparent shadow-none border-0";
 
 /**
  * The numbered pager of the alert lists' footers: the arrows, the page
@@ -45,13 +37,14 @@ export function ListPager({
 }) {
   const { t } = useTranslation();
   return (
-    <Flex
-      align="center"
-      gap="10px"
+    <div
+      className="flex items-center gap-[10px]"
       aria-label={t("dashboards.alertsList.pages")}
     >
       <Button
-        {...pagerArrowProps}
+        size="xs"
+        variant="ghost"
+        className={pagerArrowClass}
         aria-label={t("dashboards.list.pagination.previous")}
         disabled={page === 1}
         onClick={() => onPage(page - 1)}
@@ -60,26 +53,23 @@ export function ListPager({
       </Button>
       {pageNumbers(page, totalPages).map((entry, index) =>
         entry === "…" ? (
-          <Text
+          <span
             key={`gap-${index}`}
-            as="span"
-            fontSize="12px"
-            color="#565E7B"
+            className="text-[12px] text-[#565E7B]"
             aria-hidden
           >
             …
-          </Text>
+          </span>
         ) : (
           <Button
             key={entry}
             size="xs"
-            variant="plain"
-            px={0}
-            minW="auto"
-            h="17px"
-            fontSize="12px"
-            fontWeight={entry === page ? "medium" : "normal"}
-            color={entry === page ? "#0049AA" : "#565E7B"}
+            variant="ghost"
+            className={`px-0 min-w-0 h-[17px] text-[12px] bg-transparent hover:bg-transparent shadow-none border-0 ${
+              entry === page
+                ? "font-medium text-[#0049AA]"
+                : "font-normal text-[#565E7B]"
+            }`}
             aria-label={t("dashboards.list.pagination.page", {
               page: entry,
             })}
@@ -91,13 +81,15 @@ export function ListPager({
         )
       )}
       <Button
-        {...pagerArrowProps}
+        size="xs"
+        variant="ghost"
+        className={pagerArrowClass}
         aria-label={t("dashboards.list.pagination.next")}
         disabled={page === totalPages}
         onClick={() => onPage(page + 1)}
       >
         ›
       </Button>
-    </Flex>
+    </div>
   );
 }

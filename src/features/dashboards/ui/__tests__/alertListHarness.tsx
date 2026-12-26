@@ -1,4 +1,3 @@
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentType } from "react";
@@ -37,19 +36,17 @@ export function renderCard(
 ) {
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <Card
-          widget={widget}
-          areaAoi={areaAoi}
-          isOwner
-          isDouble
-          onArmDrag={() => {}}
-          onToggleSize={() => {}}
-          onRename={() => {}}
-          onRemove={() => {}}
-          {...props}
-        />
-      </ChakraProvider>
+      <Card
+        widget={widget}
+        areaAoi={areaAoi}
+        isOwner
+        isDouble
+        onArmDrag={() => {}}
+        onToggleSize={() => {}}
+        onRename={() => {}}
+        onRemove={() => {}}
+        {...props}
+      />
     </QueryClientProvider>
   );
 }
@@ -94,10 +91,6 @@ export function renderPane<Props extends object>(
   Pane: ComponentType<Props>,
   props: Props
 ) {
-  render(
-    <ChakraProvider value={defaultSystem}>
-      <Pane {...props} />
-    </ChakraProvider>
-  );
+  render(<Pane {...props} />);
   return props;
 }

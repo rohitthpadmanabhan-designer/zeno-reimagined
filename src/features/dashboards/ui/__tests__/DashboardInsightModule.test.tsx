@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import {
   cleanup,
   fireEvent,
@@ -109,19 +108,17 @@ function renderModule({
   onToggleSize?: () => void;
 } = {}) {
   const view = render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardInsightModule
-        widget={w}
-        sectionTemplate={sectionTemplate}
-        isOwner={isOwner}
-        isDouble
-        print={print}
-        onArmDrag={() => {}}
-        onToggleSize={onToggleSize}
-        onUpdateConfig={onUpdateConfig}
-        onRemove={onRemove}
-      />
-    </ChakraProvider>
+    <DashboardInsightModule
+      widget={w}
+      sectionTemplate={sectionTemplate}
+      isOwner={isOwner}
+      isDouble
+      print={print}
+      onArmDrag={() => {}}
+      onToggleSize={onToggleSize}
+      onUpdateConfig={onUpdateConfig}
+      onRemove={onRemove}
+    />
   );
   return { ...view, onUpdateConfig, onRemove, onToggleSize };
 }
@@ -195,17 +192,15 @@ describe("DashboardInsightModule", () => {
     expect(shownChart()).toBe("Alerts by month");
 
     rerender(
-      <ChakraProvider value={defaultSystem}>
-        <DashboardInsightModule
-          widget={widget({ config: { chartIds: ["c-1"] } })}
-          isOwner
-          isDouble
-          onArmDrag={() => {}}
-          onToggleSize={() => {}}
-          onUpdateConfig={() => {}}
-          onRemove={() => {}}
-        />
-      </ChakraProvider>
+      <DashboardInsightModule
+        widget={widget({ config: { chartIds: ["c-1"] } })}
+        isOwner
+        isDouble
+        onArmDrag={() => {}}
+        onToggleSize={() => {}}
+        onUpdateConfig={() => {}}
+        onRemove={() => {}}
+      />
     );
     expect(shownChart()).toBe("Disturbance alerts trend");
   });

@@ -1,5 +1,13 @@
-import { Button, Dialog, Portal, Text } from "@chakra-ui/react";
-
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -28,53 +36,31 @@ export default function DeleteSectionDialog({
   };
 
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(e) => onOpenChange(e.open)}
-      size="md"
-      role="alertdialog"
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>
-                {t("dashboards.section.deleteDialog.title")}
-              </Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text>
-                {t("dashboards.section.deleteDialog.body", {
-                  title,
-                  count: moduleCount,
-                })}
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline" size="sm">
-                  {t("dashboards.action.cancel")}
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => confirm(false)}
-              >
-                {t("dashboards.section.deleteDialog.keep")}
-              </Button>
-              <Button
-                colorPalette="red"
-                size="sm"
-                onClick={() => confirm(true)}
-              >
-                {t("dashboards.section.deleteDialog.deleteAll")}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogPopup className="max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t("dashboards.section.deleteDialog.title")}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("dashboards.section.deleteDialog.body", {
+              title,
+              count: moduleCount,
+            })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+            {t("dashboards.action.cancel")}
+          </AlertDialogClose>
+          <Button variant="outline" size="sm" onClick={() => confirm(false)}>
+            {t("dashboards.section.deleteDialog.keep")}
+          </Button>
+          <Button variant="destructive" size="sm" onClick={() => confirm(true)}>
+            {t("dashboards.section.deleteDialog.deleteAll")}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }

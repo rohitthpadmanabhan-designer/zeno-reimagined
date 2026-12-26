@@ -1,18 +1,36 @@
-import { useRef, useState } from "react";
-import {
-  Button,
-  Dialog,
-  IconButton,
-  Input,
-  Menu,
-  Portal,
-} from "@chakra-ui/react";
+import { useState } from "react";
 import {
   DotsThreeVerticalIcon,
   PencilSimpleIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
 
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@/src/shared/ui/coss/dialog";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@/src/shared/ui/coss/menu";
 import { toaster } from "@/src/shared/ui/toaster";
 import { Trans, useTranslation } from "@/src/shared/lib/i18n";
 import type { Dashboard } from "../api/schemas";
@@ -56,42 +74,35 @@ export default function DashboardActionsMenu({
 
   return (
     <>
-      <Menu.Root positioning={{ strategy: "fixed", hideWhenDetached: true }}>
-        <Menu.Trigger asChild>
-          <IconButton
-            aria-label={t("dashboards.card.actions", { name: dashboard.name })}
-            variant="ghost"
-            size="xs"
-            rounded="sm"
-            color="fg.muted"
-            bg="whiteAlpha.500"
-            _hover={{ bg: "blackAlpha.50" }}
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              aria-label={t("dashboards.card.actions", {
+                name: dashboard.name,
+              })}
+              variant="ghost"
+              size="icon-xs"
+              className="rounded-sm text-muted-foreground bg-white/50 hover:bg-black/5"
+            />
+          }
+        >
+          <DotsThreeVerticalIcon size={16} weight="bold" />
+        </MenuTrigger>
+        <MenuPopup>
+          <MenuItem
+            className="text-muted-foreground"
+            onClick={() => setRenameOpen(true)}
           >
-            <DotsThreeVerticalIcon size={16} weight="bold" />
-          </IconButton>
-        </Menu.Trigger>
-        <Menu.Positioner>
-          <Menu.Content>
-            <Menu.Item
-              value="rename dashboard"
-              color="fg.muted"
-              onSelect={() => setRenameOpen(true)}
-            >
-              <PencilSimpleIcon />
-              {t("dashboards.action.rename")}
-            </Menu.Item>
-            <Menu.Item
-              value="delete dashboard"
-              color="fg.error"
-              _hover={{ bg: "bg.error", color: "fg.error" }}
-              onSelect={() => setDeleteOpen(true)}
-            >
-              <TrashIcon />
-              {t("dashboards.action.delete")}
-            </Menu.Item>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Menu.Root>
+            <PencilSimpleIcon />
+            {t("dashboards.action.rename")}
+          </MenuItem>
+          <MenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+            <TrashIcon />
+            {t("dashboards.action.delete")}
+          </MenuItem>
+        </MenuPopup>
+      </Menu>
       {renameOpen && (
         <DashboardRenameDialog
           name={dashboard.name}
@@ -124,7 +135,6 @@ function DashboardRenameDialog({
   onRename: (newName: string) => void;
 }) {
   const { t } = useTranslation();
-  const ref = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(name);
   // Re-seed the draft from the current name each time the dialog opens
   // (render-time derived state, not an effect, to avoid a cascading render).
@@ -135,52 +145,38 @@ function DashboardRenameDialog({
   }
 
   return (
-    <Dialog.Root
-      initialFocusEl={() => ref.current}
-      open={isOpen}
-      onOpenChange={({ open }) => onOpenChange(open)}
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content
-            as="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!draft.trim()) return;
-              onRename(draft.trim());
-              onOpenChange(false);
-            }}
-          >
-            <Dialog.Header>
-              <Dialog.Title>{t("dashboards.rename.title")}</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body pb="4">
-              <Input
-                ref={ref}
-                aria-label={t("dashboards.header.name")}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline">
-                  {t("dashboards.action.cancel")}
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button
-                colorPalette="blue"
-                disabled={!draft.trim()}
-                type="submit"
-              >
-                {t("dashboards.action.save")}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogPopup>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!draft.trim()) return;
+            onRename(draft.trim());
+            onOpenChange(false);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{t("dashboards.rename.title")}</DialogTitle>
+          </DialogHeader>
+          <DialogPanel className="pb-4">
+            <Input
+              autoFocus
+              aria-label={t("dashboards.header.name")}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+          </DialogPanel>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>
+              {t("dashboards.action.cancel")}
+            </DialogClose>
+            <Button disabled={!draft.trim()} type="submit">
+              {t("dashboards.action.save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogPopup>
+    </Dialog>
   );
 }
 
@@ -197,48 +193,33 @@ function DashboardDeleteDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <Dialog.Root
-      role="alertdialog"
-      open={isOpen}
-      onOpenChange={({ open }) => onOpenChange(open)}
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>{t("dashboards.delete.title")}</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <p>
-                <Trans
-                  i18nKey="dashboards.delete.body"
-                  values={{ name: dashboardName }}
-                  components={{ strong: <strong /> }}
-                />
-              </p>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline">
-                  {t("dashboards.action.cancel")}
-                </Button>
-              </Dialog.ActionTrigger>
-              <Dialog.ActionTrigger asChild>
-                <Button
-                  colorPalette="red"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onConfirm();
-                  }}
-                >
-                  {t("dashboards.action.delete")}
-                </Button>
-              </Dialog.ActionTrigger>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+      <AlertDialogPopup>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("dashboards.delete.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            <Trans
+              i18nKey="dashboards.delete.body"
+              values={{ name: dashboardName }}
+              components={{ strong: <strong /> }}
+            />
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="outline" />}>
+            {t("dashboards.action.cancel")}
+          </AlertDialogClose>
+          <Button
+            variant="destructive"
+            onClick={() => {
+              onOpenChange(false);
+              onConfirm();
+            }}
+          >
+            {t("dashboards.action.delete")}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }

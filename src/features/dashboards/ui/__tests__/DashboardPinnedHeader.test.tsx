@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
@@ -43,9 +42,7 @@ const renderPinned = (ui: ReactElement) => {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <ChakraProvider value={defaultSystem}>
-      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
-    </ChakraProvider>
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
   );
 };
 

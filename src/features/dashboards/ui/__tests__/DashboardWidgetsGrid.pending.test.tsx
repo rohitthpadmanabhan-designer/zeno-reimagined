@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -132,9 +131,7 @@ const renderGrid = (d: Dashboard) =>
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetsGrid dashboard={d} />
-      </ChakraProvider>
+      <DashboardWidgetsGrid dashboard={d} />
     </QueryClientProvider>
   );
 

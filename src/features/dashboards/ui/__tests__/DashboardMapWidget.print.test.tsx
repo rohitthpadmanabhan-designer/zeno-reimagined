@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect, useImperativeHandle } from "react";
@@ -111,13 +110,11 @@ const renderMap = (props: {
 }) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ChakraProvider value={defaultSystem}>
-        <DashboardMapWidget
-          layer={props.layer ?? layer}
-          aoi={props.aoi}
-          print={props.print}
-        />
-      </ChakraProvider>
+      <DashboardMapWidget
+        layer={props.layer ?? layer}
+        aoi={props.aoi}
+        print={props.print}
+      />
     </QueryClientProvider>
   );
 

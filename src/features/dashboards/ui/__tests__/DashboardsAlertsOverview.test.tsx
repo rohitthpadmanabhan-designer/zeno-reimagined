@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -22,15 +21,13 @@ const renderOverview = (
   props: Partial<Parameters<typeof DashboardsAlertsOverview>[0]> = {}
 ) =>
   render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardsAlertsOverview
-        summary={summary}
-        dashboardIds={["a", "b", "c", "d"]}
-        freshness={freshness}
-        loading={false}
-        {...props}
-      />
-    </ChakraProvider>
+    <DashboardsAlertsOverview
+      summary={summary}
+      dashboardIds={["a", "b", "c", "d"]}
+      freshness={freshness}
+      loading={false}
+      {...props}
+    />
   );
 
 describe("DashboardsAlertsOverview", () => {
@@ -83,7 +80,9 @@ describe("DashboardsAlertsOverview", () => {
     });
 
     expect(container.textContent).toBe("");
-    expect(container.querySelectorAll(".chakra-skeleton")).toHaveLength(2);
+    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
+      2
+    );
   });
 
   it("holds its height, silently, when the summary failed", () => {

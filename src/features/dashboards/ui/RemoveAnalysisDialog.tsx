@@ -1,5 +1,13 @@
-import { Button, Dialog, Portal, Text } from "@chakra-ui/react";
-
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 /**
@@ -29,50 +37,36 @@ export default function RemoveAnalysisDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(e) => onOpenChange(e.open)}
-      size="sm"
-      role="alertdialog"
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>
-                {t("dashboards.removeAnalysis.title")}
-              </Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text>
-                {t(
-                  customized
-                    ? "dashboards.removeAnalysis.body.customized"
-                    : "dashboards.removeAnalysis.body"
-                )}
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline" size="sm">
-                  {t("dashboards.action.cancel")}
-                </Button>
-              </Dialog.ActionTrigger>
-              <Button
-                colorPalette="red"
-                size="sm"
-                onClick={() => {
-                  onOpenChange(false);
-                  onConfirm();
-                }}
-              >
-                {t("dashboards.action.remove")}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogPopup className="max-w-sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t("dashboards.removeAnalysis.title")}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t(
+              customized
+                ? "dashboards.removeAnalysis.body.customized"
+                : "dashboards.removeAnalysis.body"
+            )}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+            {t("dashboards.action.cancel")}
+          </AlertDialogClose>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              onOpenChange(false);
+              onConfirm();
+            }}
+          >
+            {t("dashboards.action.remove")}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }

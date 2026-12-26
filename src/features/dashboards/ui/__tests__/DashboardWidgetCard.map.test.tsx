@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -44,23 +43,21 @@ import DashboardWidgetCard from "../DashboardWidgetCard";
 const renderMapCard = (isOwner: boolean) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetCard
-          title="Tree cover loss"
-          map={{
-            kind: "dataset",
-            title: "Tree cover loss",
-            tileUrl: "https://example.test/{z}/{x}/{y}.png",
-          }}
-          aoi={undefined}
-          removeMode="widget"
-          isOwner={isOwner}
-          isDouble={false}
-          onArmDrag={() => {}}
-          onToggleSize={() => {}}
-          onRemove={() => {}}
-        />
-      </ChakraProvider>
+      <DashboardWidgetCard
+        title="Tree cover loss"
+        map={{
+          kind: "dataset",
+          title: "Tree cover loss",
+          tileUrl: "https://example.test/{z}/{x}/{y}.png",
+        }}
+        aoi={undefined}
+        removeMode="widget"
+        isOwner={isOwner}
+        isDouble={false}
+        onArmDrag={() => {}}
+        onToggleSize={() => {}}
+        onRemove={() => {}}
+      />
     </QueryClientProvider>
   );
 
@@ -87,18 +84,16 @@ describe("DashboardWidgetCard body slot", () => {
   it("renders a caller's body where the chart or map would be, with no full screen", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetCard
-            title="Integrated alerts in Guarapuava"
-            body={<div data-testid="own-body">list and map</div>}
-            removeMode="widget"
-            isOwner
-            isDouble
-            onArmDrag={() => {}}
-            onToggleSize={() => {}}
-            onRemove={() => {}}
-          />
-        </ChakraProvider>
+        <DashboardWidgetCard
+          title="Integrated alerts in Guarapuava"
+          body={<div data-testid="own-body">list and map</div>}
+          removeMode="widget"
+          isOwner
+          isDouble
+          onArmDrag={() => {}}
+          onToggleSize={() => {}}
+          onRemove={() => {}}
+        />
       </QueryClientProvider>
     );
 
@@ -115,19 +110,17 @@ describe("DashboardWidgetCard body slot", () => {
   it("gives a placeholder precedence over a body", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetCard
-            title="Integrated alerts"
-            placeholder="This alerts widget can't be displayed."
-            body={<div data-testid="own-body" />}
-            removeMode="widget"
-            isOwner={false}
-            isDouble
-            onArmDrag={() => {}}
-            onToggleSize={() => {}}
-            onRemove={() => {}}
-          />
-        </ChakraProvider>
+        <DashboardWidgetCard
+          title="Integrated alerts"
+          placeholder="This alerts widget can't be displayed."
+          body={<div data-testid="own-body" />}
+          removeMode="widget"
+          isOwner={false}
+          isDouble
+          onArmDrag={() => {}}
+          onToggleSize={() => {}}
+          onRemove={() => {}}
+        />
       </QueryClientProvider>
     );
 

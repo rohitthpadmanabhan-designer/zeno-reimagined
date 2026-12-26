@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -64,15 +63,13 @@ function renderLegend(
   print = false
 ) {
   return render(
-    <ChakraProvider value={defaultSystem}>
-      <DashboardMapLegend
-        layer={layer}
-        opacity={{ main: 100, context: 100 }}
-        onOpacityChange={() => {}}
-        imageryScenes={imageryScenes}
-        print={print}
-      />
-    </ChakraProvider>
+    <DashboardMapLegend
+      layer={layer}
+      opacity={{ main: 100, context: 100 }}
+      onOpacityChange={() => {}}
+      imageryScenes={imageryScenes}
+      print={print}
+    />
   );
 }
 

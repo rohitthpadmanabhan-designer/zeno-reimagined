@@ -1,16 +1,5 @@
 import { useState } from "react";
 import {
-  Box,
-  Button,
-  Dialog,
-  Flex,
-  Icon,
-  IconButton,
-  Input,
-  Portal,
-  Text,
-} from "@chakra-ui/react";
-import {
   ArrowsOutIcon,
   ArrowsOutLineHorizontalIcon,
   ChatTeardropDotsIcon,
@@ -19,6 +8,17 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "@/src/shared/ui/coss/alert-dialog";
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import AnalysisParametersToggle, {
@@ -33,13 +33,8 @@ import DashboardMapFullscreenDialog from "./DashboardMapFullscreenDialog";
 import DashboardWidgetBody from "./DashboardWidgetBody";
 
 /** The 14px widget title, shared with the export's document. */
-export const WIDGET_TITLE_PROPS = {
-  fontSize: "14px",
-  fontWeight: "medium",
-  lineHeight: "16px",
-  color: "#172B7A",
-  wordBreak: "break-word",
-} as const;
+export const WIDGET_TITLE_CLASS =
+  "text-[14px] font-medium leading-[16px] text-[#172B7A] break-words";
 
 /**
  * One dashboard card — the Figma "Analysis" container: a light-blue shell
@@ -190,33 +185,20 @@ export default function DashboardWidgetCard({
   };
 
   return (
-    <Flex
-      flexDir="column"
-      // Content height on purpose: the packed grid stacks cards tightly, so
-      // a card must never stretch to a taller neighbour's height.
-      bg="#F7F9FF"
-      borderWidth="1px"
-      borderColor="#DDE2F5"
-      borderRadius="sm"
-      overflow="hidden"
-    >
+    <div className="flex flex-col bg-[#F7F9FF] border border-[#DDE2F5] rounded-sm overflow-hidden">
       {/* Header — drag handle · title · actions (per the Figma LegendItemHeader) */}
-      <Flex align="center" gap="4px" pl="4px" pr="12px" pt="12px" pb="8px">
+      <div className="flex items-center gap-[4px] pl-[4px] pr-[12px] pt-[12px] pb-[8px]">
         {isOwner && (
-          <Icon
-            as={DotsSixVerticalIcon}
-            boxSize="16px"
-            color="fg.muted"
-            cursor="grab"
-            flexShrink={0}
+          <span
+            className="inline-flex items-center justify-center size-[16px] text-muted-foreground cursor-grab shrink-0"
             aria-label={t("dashboards.widget.drag")}
             onPointerDown={onArmDrag}
-          />
+          >
+            <DotsSixVerticalIcon size={16} />
+          </span>
         )}
         {editing ? (
           <Input
-            flex="1"
-            minW={0}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commitRename}
@@ -226,63 +208,58 @@ export default function DashboardWidgetCard({
             }}
             autoFocus
             aria-label={t("dashboards.widget.titleInput")}
-            variant="flushed"
-            size="sm"
-            fontSize="14px"
-            fontWeight="medium"
-            color="#172B7A"
-            pl={isOwner ? 0 : "8px"}
+            className={`flex-1 min-w-0 h-7 text-[14px] font-medium text-[#172B7A] border-0 border-b border-input rounded-none shadow-none focus-visible:ring-0 pr-0 ${
+              isOwner ? "pl-0" : "pl-[8px]"
+            }`}
           />
         ) : (
-          <Text
-            flex="1"
-            minW={0}
-            {...WIDGET_TITLE_PROPS}
-            pl={isOwner ? 0 : "8px"}
+          <p
+            className={`flex-1 min-w-0 ${WIDGET_TITLE_CLASS} ${
+              isOwner ? "pl-0" : "pl-[8px]"
+            }`}
           >
             {displayTitle}
-          </Text>
+          </p>
         )}
         {/* Viewers get full screen too, so it sits outside the owner cluster. */}
         {map && (
-          <IconButton
+          <Button
             aria-label={t("dashboards.widget.fullscreen")}
             title={t("dashboards.widget.fullscreen")}
-            size="2xs"
+            size="icon-xs"
             variant="ghost"
-            color="fg.muted"
-            flexShrink={0}
+            className="size-[20px] text-muted-foreground shrink-0"
             onClick={() => setFullscreen(true)}
           >
             <ArrowsOutIcon size={16} />
-          </IconButton>
+          </Button>
         )}
         {isOwner && (
-          <Flex align="center" gap="4px" flexShrink={0}>
+          <div className="flex items-center gap-[4px] shrink-0">
             {headerActions}
             {onRename && !editing && (
-              <IconButton
+              <Button
                 aria-label={t("dashboards.widget.rename")}
                 title={t("dashboards.widget.rename")}
-                size="2xs"
+                size="icon-xs"
                 variant="ghost"
-                color="fg.muted"
+                className="size-[20px] text-muted-foreground"
                 onClick={() => setDraft(displayTitle)}
               >
                 <PencilSimpleIcon size={16} />
-              </IconButton>
+              </Button>
             )}
-            <IconButton
+            <Button
               aria-label={t("dashboards.widget.addToChat")}
               title={t("dashboards.widget.addToChat")}
-              size="2xs"
+              size="icon-xs"
               variant="ghost"
-              color="fg.muted"
+              className="size-[20px] text-muted-foreground"
               onClick={addToConversation}
             >
               <ChatTeardropDotsIcon size={16} />
-            </IconButton>
-            <IconButton
+            </Button>
+            <Button
               aria-label={t(
                 isDouble
                   ? "dashboards.widget.shrink"
@@ -293,48 +270,41 @@ export default function DashboardWidgetCard({
                   ? "dashboards.widget.shrink"
                   : "dashboards.widget.expand"
               )}
-              size="2xs"
+              size="icon-xs"
               variant="ghost"
-              color="fg.muted"
+              className="size-[20px] text-muted-foreground"
               onClick={onToggleSize}
             >
               <ArrowsOutLineHorizontalIcon size={16} />
-            </IconButton>
-            <IconButton
+            </Button>
+            <Button
               aria-label={t("dashboards.widget.remove")}
               title={t("dashboards.widget.remove")}
-              size="2xs"
+              size="icon-xs"
               variant="ghost"
-              color="fg.muted"
+              className="size-[20px] text-muted-foreground"
               onClick={() =>
                 onRequestRemove ? onRequestRemove() : setConfirmOpen(true)
               }
             >
               <XIcon size={16} />
-            </IconButton>
-          </Flex>
+            </Button>
+          </div>
         )}
-      </Flex>
+      </div>
 
       {/* Params row — the "What was analyzed" toggle over the input chips */}
       {inputsBody && (
-        <Box px="8px" pb="8px">
-          <Flex
-            borderTopWidth="1px"
-            borderColor="rgba(19,22,25,0.05)"
-            pt="4px"
-            align="center"
-            gap="8px"
-            wrap="wrap"
-          >
+        <div className="px-[8px] pb-[8px]">
+          <div className="border-t border-[rgba(19,22,25,0.05)] pt-[4px] flex items-center gap-[8px] flex-wrap">
             <AnalysisParametersToggle
               expanded={paramsExpanded}
               onToggle={() => setParamsExpanded((v) => !v)}
             />
-            {paramsAside && <Box ml="auto">{paramsAside}</Box>}
-          </Flex>
-          {paramsExpanded && <Box pt="8px">{inputsBody}</Box>}
-        </Box>
+            {paramsAside && <div className="ml-auto">{paramsAside}</div>}
+          </div>
+          {paramsExpanded && <div className="pt-[8px]">{inputsBody}</div>}
+        </div>
       )}
 
       {intro}
@@ -367,55 +337,41 @@ export default function DashboardWidgetCard({
         />
       )}
 
-      <Dialog.Root
-        open={confirmOpen}
-        onOpenChange={(e) => setConfirmOpen(e.open)}
-        size="sm"
-        role="alertdialog"
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              <Dialog.Header>
-                <Dialog.Title>
-                  {t(
-                    removeMode === "chart"
-                      ? "dashboards.widget.removeChart.title"
-                      : "dashboards.widget.removeWidget.title"
-                  )}
-                </Dialog.Title>
-              </Dialog.Header>
-              <Dialog.Body>
-                <Text>
-                  {t(
-                    removeMode === "chart"
-                      ? "dashboards.widget.removeChart.body"
-                      : "dashboards.widget.removeWidget.body"
-                  )}
-                </Text>
-              </Dialog.Body>
-              <Dialog.Footer>
-                <Dialog.ActionTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    {t("dashboards.action.cancel")}
-                  </Button>
-                </Dialog.ActionTrigger>
-                <Button
-                  colorPalette="red"
-                  size="sm"
-                  onClick={() => {
-                    setConfirmOpen(false);
-                    onRemove();
-                  }}
-                >
-                  {t("dashboards.action.remove")}
-                </Button>
-              </Dialog.Footer>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    </Flex>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogPopup className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t(
+                removeMode === "chart"
+                  ? "dashboards.widget.removeChart.title"
+                  : "dashboards.widget.removeWidget.title"
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                removeMode === "chart"
+                  ? "dashboards.widget.removeChart.body"
+                  : "dashboards.widget.removeWidget.body"
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+              {t("dashboards.action.cancel")}
+            </AlertDialogClose>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                setConfirmOpen(false);
+                onRemove();
+              }}
+            >
+              {t("dashboards.action.remove")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, within } from "@testing-library/react";
 import { useEffect } from "react";
@@ -91,9 +90,7 @@ const dashboard: Dashboard = {
 const renderGrid = (d: Dashboard, queryClient: QueryClient) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <DashboardWidgetsGrid dashboard={d} />
-      </ChakraProvider>
+      <DashboardWidgetsGrid dashboard={d} />
     </QueryClientProvider>
   );
 
@@ -136,9 +133,7 @@ describe("DashboardWidgetsGrid reorder", () => {
     };
     rerender(
       <QueryClientProvider client={queryClient}>
-        <ChakraProvider value={defaultSystem}>
-          <DashboardWidgetsGrid dashboard={reordered} />
-        </ChakraProvider>
+        <DashboardWidgetsGrid dashboard={reordered} />
       </QueryClientProvider>
     );
 

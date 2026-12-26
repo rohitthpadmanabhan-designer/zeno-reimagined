@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -89,9 +88,7 @@ import { NewDashboardScreen } from "../NewDashboardScreen";
 function renderScreen(): RenderResult {
   return render(
     <QueryClientProvider client={queryClientWithRequirements()}>
-      <ChakraProvider value={defaultSystem}>
-        <NewDashboardScreen />
-      </ChakraProvider>
+      <NewDashboardScreen />
     </QueryClientProvider>
   );
 }

@@ -1,8 +1,6 @@
-import { Box, Flex, Skeleton, Text } from "@chakra-ui/react";
-
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
 import type { DateRange } from "@/src/shared/lib/iso-date";
 
-import { TWO_COLUMN_QUERY } from "./gridLayout";
 import { FailureNotice, type AlertsFailure } from "./alertsListParts";
 import { ListPager } from "./ListPager";
 
@@ -84,34 +82,21 @@ export default function AlertsListFrame({
 }) {
   const ready = state.kind === "ready";
   return (
-    <Flex
-      direction="column"
-      gap="12px"
-      p="12px"
-      bg="white"
-      borderWidth="1px"
-      borderColor="#DDE2F5"
-      borderRadius="sm"
-      minW={0}
-    >
+    <div className="flex flex-col gap-[12px] p-[12px] bg-white border border-[#DDE2F5] rounded-sm min-w-0">
       {caption}
 
       {headline ??
         (state.kind === "loading" && (
-          <Flex py="4px" gap="24px" aria-hidden>
-            <Skeleton h="50px" w="180px" />
-            <Skeleton h="50px" w="260px" />
-          </Flex>
+          <div className="py-[4px] flex gap-[24px]" aria-hidden>
+            <Skeleton className="h-[50px] w-[180px]" />
+            <Skeleton className="h-[50px] w-[260px]" />
+          </div>
         ))}
 
-      <Flex gap="6px" align="center" wrap="wrap">
-        {toolbar}
-      </Flex>
+      <div className="flex gap-[6px] items-center flex-wrap">{toolbar}</div>
 
       {explainer && (
-        <Text fontSize="12px" lineHeight="16px" color="#565E7B">
-          {explainer}
-        </Text>
+        <p className="text-[12px] leading-[16px] text-[#565E7B]">{explainer}</p>
       )}
 
       {state.kind === "ready" && state.failure && (
@@ -121,69 +106,59 @@ export default function AlertsListFrame({
       {/* The table and the map: side by side across a full-width card in a
           two-column grid, stacked otherwise. The map column takes the
           table's height beside it and a height of its own beneath it. */}
-      <Flex
-        direction="column"
-        gap="16px"
-        align="stretch"
-        css={
-          sideBySide
-            ? { [TWO_COLUMN_QUERY]: { flexDirection: "row" } }
-            : undefined
-        }
+      <div
+        className={`flex flex-col gap-[16px] items-stretch ${
+          sideBySide ? "@min-[700px]/widgets-grid:flex-row" : ""
+        }`}
       >
-        <Flex direction="column" gap="12px" flex="1 1 0" minW={0}>
+        <div className="flex flex-col gap-[12px] flex-1 basis-0 min-w-0">
           {state.kind === "loading" ? (
-            <Flex direction="column" gap="8px" aria-label={loadingLabel}>
-              <Skeleton h="14px" w="60%" />
-              <Skeleton h="14px" w="90%" />
-              <Skeleton h="14px" w="80%" />
-            </Flex>
+            <div className="flex flex-col gap-[8px]" aria-label={loadingLabel}>
+              <Skeleton className="h-[14px] w-[60%]" />
+              <Skeleton className="h-[14px] w-[90%]" />
+              <Skeleton className="h-[14px] w-[80%]" />
+            </div>
           ) : state.kind === "error" ? (
             <FailureNotice failure={state.failure} onRetry={onRetry} />
           ) : isEmpty ? (
-            <Text fontSize="14px" color="fg.muted" py="8px">
+            <p className="text-[14px] text-muted-foreground py-[8px]">
               {emptyText}
-            </Text>
+            </p>
           ) : (
-            <Box
-              overflowX="auto"
-              opacity={isFetching ? 0.6 : 1}
+            <div
+              className={`overflow-x-auto transition-opacity duration-150 ease-in-out ${
+                isFetching ? "opacity-60" : "opacity-100"
+              }`}
               aria-busy={isFetching}
-              transition="opacity 0.15s ease"
             >
               {table}
-            </Box>
+            </div>
           )}
 
           {ready && footer && (
-            <Flex align="center" justify="space-between" gap="8px" wrap="wrap">
-              <Text fontSize="12px" lineHeight="16px" color="#565E7B">
+            <div className="flex items-center justify-between gap-[8px] flex-wrap">
+              <p className="text-[12px] leading-[16px] text-[#565E7B]">
                 {footer.summary}
-              </Text>
+              </p>
               {footer.paging && footer.paging.totalPages > 1 && (
                 <ListPager {...footer.paging} />
               )}
-            </Flex>
+            </div>
           )}
-        </Flex>
+        </div>
 
-        <Box
-          flex="1 1 0"
-          minW={0}
-          h={{ base: "280px", md: "360px" }}
-          css={
-            sideBySide ? { [TWO_COLUMN_QUERY]: { height: "auto" } } : undefined
-          }
+        <div
+          className={`flex-1 basis-0 min-w-0 h-[280px] md:h-[360px] ${
+            sideBySide ? "@min-[700px]/widgets-grid:h-auto" : ""
+          }`}
         >
           {mapPane}
-        </Box>
-      </Flex>
+        </div>
+      </div>
 
       {ready && actions && (
-        <Flex gap="8px" align="center">
-          {actions}
-        </Flex>
+        <div className="flex gap-[8px] items-center">{actions}</div>
       )}
-    </Flex>
+    </div>
   );
 }

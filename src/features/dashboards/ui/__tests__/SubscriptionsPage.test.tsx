@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -142,9 +141,7 @@ function renderPage() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <SubscriptionsPage />
-      </ChakraProvider>
+      <SubscriptionsPage />
     </QueryClientProvider>
   );
 }
@@ -152,11 +149,11 @@ function renderPage() {
 // The rendered state: happy-dom leaves a hidden input's native `checked`
 // flipped by a click even after a rollback.
 const isOn = (input: HTMLElement) =>
-  input.closest("label")?.getAttribute("data-state") === "checked";
+  input.getAttribute("aria-checked") === "true";
 const emailSwitch = (name: string) =>
-  screen.getByRole("checkbox", { name: `Email alerts for ${name}` });
+  screen.getByRole("switch", { name: `Email alerts for ${name}` });
 const firesSwitch = (name: string) =>
-  screen.getByRole("checkbox", { name: `Fires email alerts for ${name}` });
+  screen.getByRole("switch", { name: `Fires email alerts for ${name}` });
 const turnOffAll = () =>
   screen.getByRole("button", { name: "Turn off all alert emails" });
 
@@ -192,9 +189,9 @@ describe("SubscriptionsPage", () => {
 
     await screen.findByRole("link", { name: "Coffee farm" });
 
-    expect((emailSwitch("Coffee farm") as HTMLInputElement).disabled).toBe(
-      true
-    );
+    expect(
+      emailSwitch("Coffee farm").getAttribute("aria-disabled") === "true"
+    ).toBe(true);
     expect(
       screen.getByText("Needs an integrated alerts chart or map")
     ).toBeTruthy();
@@ -306,7 +303,9 @@ describe("SubscriptionsPage", () => {
     fireEvent.click(turnOffAll());
     await screen.findByRole("button", { name: "Undo" });
     await waitFor(() =>
-      expect(emailSwitch("Paraná")).toHaveProperty("disabled", false)
+      expect(emailSwitch("Paraná").getAttribute("aria-disabled")).not.toBe(
+        "true"
+      )
     );
 
     fireEvent.click(emailSwitch("Paraná"));
@@ -391,7 +390,7 @@ describe("SubscriptionsPage with Fires alerts", () => {
     await screen.findByRole("link", { name: "Paraná" });
 
     expect(screen.queryByText("Fires")).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: /Fires/ })).toBeNull();
+    expect(screen.queryByRole("switch", { name: /Fires/ })).toBeNull();
     expect(screen.getByText(/Weekly alert email/)).toBeTruthy();
   });
 
@@ -418,7 +417,7 @@ describe("SubscriptionsPage with Fires alerts", () => {
 
     expect(screen.getByText("Needs a fires chart or map")).toBeTruthy();
     expect(
-      screen.queryByRole("checkbox", { name: "Fires email alerts for Riau" })
+      screen.queryByRole("switch", { name: "Fires email alerts for Riau" })
     ).toBeNull();
     // Integrated alerts is unaffected, and Chaco's own reason shows.
     expect(isOn(emailSwitch("Riau"))).toBe(true);

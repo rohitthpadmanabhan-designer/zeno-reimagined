@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Flex, IconButton, Text } from "@chakra-ui/react";
 import { ArrowArcLeftIcon, ArrowArcRightIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import InsightCaption from "@/app/components/InsightCaption";
@@ -183,15 +183,19 @@ export default function DashboardInsightModule({
   ) => {
     const summary = withSummary && showSummary;
     return summary || pills || (chart && hasChartPills(chart)) ? (
-      <Flex direction="column" gap="8px" px={print ? 0 : "12px"} pb="12px">
+      <div
+        className={`flex flex-col gap-[8px] pb-[12px] ${
+          print ? "px-0" : "px-[12px]"
+        }`}
+      >
         {summary && (
           <>
             {/* Same provenance rule as the chart card below, so the
                 narrative never contradicts it. */}
             <InsightCaption curated={vm.curated} dataset={vm.dataset} />
-            <Text fontSize="14px" lineHeight="20px" color="fg">
+            <p className="text-[14px] leading-[20px] text-foreground">
               {vm.summaryText}
-            </Text>
+            </p>
           </>
         )}
         {/* The design puts these above the card, and the shell that
@@ -206,13 +210,13 @@ export default function DashboardInsightModule({
           />
         )}
         {pills}
-      </Flex>
+      </div>
     ) : null;
   };
 
   if (print) {
     return (
-      <Flex direction="column" gap="24px">
+      <div className="flex flex-col gap-[24px]">
         {/* Every shown chart, the net-flux roll-ups unfolded: paper has no
             DETAIL menu to reach the others. */}
         {(vm.cards.length > 0 ? vm.cards : [undefined]).map((chart, i) => (
@@ -225,7 +229,7 @@ export default function DashboardInsightModule({
             intro={introFor(chart, i === 0)}
           />
         ))}
-      </Flex>
+      </div>
     );
   }
 
@@ -279,50 +283,37 @@ export default function DashboardInsightModule({
         intro={introFor(card, true, periodPills)}
         footer={
           total > 1 ? (
-            <Flex
-              align="center"
-              justify="space-between"
-              px="12px"
-              py="8px"
-              borderTopWidth="1px"
-              borderColor="rgba(19,22,25,0.05)"
-            >
-              <IconButton
+            <div className="flex items-center justify-between px-[12px] py-[8px] border-t border-[rgba(19,22,25,0.05)]">
+              <Button
                 aria-label={t("dashboards.module.previousChart")}
                 title={t("dashboards.module.previousChart")}
-                size="xs"
-                variant="ghost"
-                border="1px solid"
-                borderColor="border.emphasized"
+                size="icon-xs"
+                variant="outline"
                 disabled={index === 0}
                 onClick={() => setPage(index - 1)}
               >
                 <ArrowArcLeftIcon size={14} />
-              </IconButton>
-              <Text
-                fontSize="12px"
-                color="fg.muted"
+              </Button>
+              <span
+                className="text-[12px] text-muted-foreground tabular-nums"
                 aria-live="polite"
-                css={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {t("dashboards.module.chartCounter", {
                   index: index + 1,
                   total,
                 })}
-              </Text>
-              <IconButton
+              </span>
+              <Button
                 aria-label={t("dashboards.module.nextChart")}
                 title={t("dashboards.module.nextChart")}
-                size="xs"
-                variant="ghost"
-                border="1px solid"
-                borderColor="border.emphasized"
+                size="icon-xs"
+                variant="outline"
                 disabled={index === total - 1}
                 onClick={() => setPage(index + 1)}
               >
                 <ArrowArcRightIcon size={14} />
-              </IconButton>
-            </Flex>
+              </Button>
+            </div>
           ) : null
         }
       />

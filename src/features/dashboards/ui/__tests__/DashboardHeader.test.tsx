@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -32,9 +31,7 @@ const renderHeader = (dashboard: Dashboard) => {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <DashboardHeader dashboard={dashboard} isOwner />
-      </ChakraProvider>
+      <DashboardHeader dashboard={dashboard} isOwner />
     </QueryClientProvider>
   );
 };

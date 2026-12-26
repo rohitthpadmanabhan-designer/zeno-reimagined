@@ -1,5 +1,4 @@
 import { Link } from "@/src/shared/lib/router";
-import { Flex, Link as ChakraLink, Text } from "@chakra-ui/react";
 
 import { useTranslation } from "@/src/shared/lib/i18n";
 
@@ -10,14 +9,14 @@ import { useTranslation } from "@/src/shared/lib/i18n";
 export default function DashboardBreadcrumb({ name }: { name?: string }) {
   const { t } = useTranslation();
   return (
-    <Flex align="center" gap="8px" fontSize="14px" lineHeight="16px">
-      <ChakraLink asChild color="#565E7B">
-        <Link href="/dashboards">{t("nav.dashboards")}</Link>
-      </ChakraLink>
-      <Text color="#C2C7D0">/</Text>
-      <Text color="#565E7B" truncate>
+    <div className="flex items-center gap-[8px] text-[14px] leading-[16px]">
+      <Link href="/dashboards" className="text-[#565E7B] hover:underline">
+        {t("nav.dashboards")}
+      </Link>
+      <span className="text-[#C2C7D0]">/</span>
+      <span className="text-[#565E7B] truncate">
         {name ?? t("dashboards.breadcrumb.fallback")}
-      </Text>
-    </Flex>
+      </span>
+    </div>
   );
 }

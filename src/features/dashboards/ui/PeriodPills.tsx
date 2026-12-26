@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { Button, Flex, Input, Popover, Portal, Text } from "@chakra-ui/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
+import { Input } from "@/src/shared/ui/coss/input";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+} from "@/src/shared/ui/coss/popover";
 import { useTranslation, type MessageKey } from "@/src/shared/lib/i18n";
 import type { DateRange } from "@/src/shared/lib/iso-date";
 import { periodRangeProblem } from "../lib/alertsChart";
@@ -27,21 +33,11 @@ const CUSTOM_BOUNDS: {
 /** The design's filter pill: a rounded 24px chip, solid primary when on. */
 export const pillProps = (selected: boolean) =>
   ({
-    size: "xs",
-    h: "24px",
-    px: "10px",
-    gap: "6px",
-    rounded: "full",
-    fontSize: "12px",
-    fontWeight: "medium",
-    colorPalette: selected ? "primary" : undefined,
-    variant: selected ? "solid" : "outline",
-    bg: selected ? undefined : "white",
-    borderColor: selected ? undefined : "#E0E2E5",
-    color: selected ? undefined : "#131619",
-    // The button recipe sizes every descendant svg to 20px; the design's
-    // chevron is 10px.
-    _icon: { width: "auto", height: "auto" },
+    size: "xs" as const,
+    variant: selected ? ("default" as const) : ("outline" as const),
+    className: selected
+      ? "h-[24px] px-[10px] gap-[6px] rounded-full text-[12px] font-medium [&_svg]:w-auto [&_svg]:h-auto"
+      : "h-[24px] px-[10px] gap-[6px] rounded-full text-[12px] font-medium bg-white border-[#E0E2E5] text-[#131619] hover:bg-neutral-50 [&_svg]:w-auto [&_svg]:h-auto",
   }) as const;
 
 /**
@@ -90,77 +86,64 @@ export function CustomPeriodPill({
     // Mounted on open, so the inputs start from the committed range each
     // time (they are uncontrolled: a controlled date input snaps a
     // half-typed year back on every keystroke the handler ignores).
-    <Popover.Root
+    <Popover
       open={open}
-      onOpenChange={(e) => {
-        setOpen(e.open);
-        if (!e.open) setInverted(false);
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setInverted(false);
       }}
-      // Fixed, as the basemap selector's: the dashboard scrolls inside a
-      // container, and an absolute positioner lands off the page.
-      positioning={{ placement: "bottom-start", strategy: "fixed" }}
-      lazyMount
-      unmountOnExit
     >
-      <Popover.Anchor asChild>
-        <Button
-          {...pillProps(selected)}
-          aria-pressed={selected}
-          disabled={disabled}
-          onClick={() => {
-            onOpen();
-            setInverted(false);
-            setOpen(true);
-          }}
-        >
-          {t("dashboards.period.custom")}
-          <CaretDownIcon size={10} />
-        </Button>
-      </Popover.Anchor>
-      <Portal>
-        <Popover.Positioner>
-          <Popover.Content w="auto" zIndex={1400}>
-            <Popover.Body p={3}>
-              {custom && bounds && (
-                <Flex direction="column" gap="8px">
-                  <Flex gap="8px" align="center" wrap="wrap">
-                    {CUSTOM_BOUNDS.map(({ bound, labelKey, ariaKey }) => (
-                      <Text
-                        key={bound}
-                        as="label"
-                        fontSize="12px"
-                        color="#565E7B"
-                      >
-                        {t(labelKey)}{" "}
-                        <Input
-                          type="date"
-                          size="xs"
-                          w="auto"
-                          display="inline-block"
-                          bg="white"
-                          defaultValue={custom[bound]}
-                          // Each input stops at the other's day: the picker
-                          // greys the rest, and a typed date past it is
-                          // refused above.
-                          min={bound === "start" ? bounds.start : custom.start}
-                          max={bound === "start" ? custom.end : bounds.end}
-                          aria-label={t(ariaKey)}
-                          onChange={(e) => changeBound(bound, e.target.value)}
-                        />
-                      </Text>
-                    ))}
-                  </Flex>
-                  {inverted && (
-                    <Text fontSize="12px" color="#B91C1C" aria-live="polite">
-                      {t("dashboards.period.inverted")}
-                    </Text>
-                  )}
-                </Flex>
-              )}
-            </Popover.Body>
-          </Popover.Content>
-        </Popover.Positioner>
-      </Portal>
-    </Popover.Root>
+      <PopoverTrigger
+        render={
+          <Button
+            {...pillProps(selected)}
+            aria-pressed={selected}
+            disabled={disabled}
+            onClick={() => {
+              onOpen();
+              setInverted(false);
+              setOpen(true);
+            }}
+          />
+        }
+      >
+        {t("dashboards.period.custom")}
+        <CaretDownIcon size={10} />
+      </PopoverTrigger>
+      <PopoverPopup side="bottom" align="start" className="w-auto p-3 z-[1400]">
+        {custom && bounds && (
+          <div className="flex flex-col gap-[8px]">
+            <div className="flex gap-[8px] items-center flex-wrap">
+              {CUSTOM_BOUNDS.map(({ bound, labelKey, ariaKey }) => (
+                <label
+                  key={bound}
+                  className="text-[12px] text-[#565E7B] flex items-center gap-1"
+                >
+                  {t(labelKey)}{" "}
+                  <Input
+                    type="date"
+                    size="sm"
+                    className="w-auto inline-block bg-white h-6 text-xs"
+                    defaultValue={custom[bound]}
+                    // Each input stops at the other's day: the picker
+                    // greys the rest, and a typed date past it is
+                    // refused above.
+                    min={bound === "start" ? bounds.start : custom.start}
+                    max={bound === "start" ? custom.end : bounds.end}
+                    aria-label={t(ariaKey)}
+                    onChange={(e) => changeBound(bound, e.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+            {inverted && (
+              <p className="text-[12px] text-[#B91C1C]" aria-live="polite">
+                {t("dashboards.period.inverted")}
+              </p>
+            )}
+          </div>
+        )}
+      </PopoverPopup>
+    </Popover>
   );
 }

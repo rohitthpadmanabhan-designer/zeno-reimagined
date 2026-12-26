@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Box,
-  ButtonGroup,
-  Container,
-  Flex,
-  Grid,
-  Heading,
-  IconButton,
-  Pagination,
-  Text,
-  VisuallyHidden,
-} from "@chakra-ui/react";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
+import { Button } from "@/src/shared/ui/coss/button";
 import { useTranslation } from "@/src/shared/lib/i18n";
 
 import { useDashboardAlertsSummary } from "../hooks/useDashboardAlertsSummary";
@@ -97,14 +86,17 @@ export default function DashboardsPage() {
   );
 
   return (
-    <Box bg="#F4F5F6" minH="calc(100vh - 40px)" py={{ base: 8, md: 14 }}>
-      <Container maxW={CONTAINER_MAX_WIDTH}>
-        <Flex direction="column" gap={12}>
-          <Box>
-            <Box mb={6}>
-              <Heading as="h1" size="lg" fontWeight="normal" mb={0}>
+    <div className="bg-[#F4F5F6] min-h-[calc(100vh-40px)] py-8 md:py-14">
+      <div
+        className="mx-auto w-full px-4 md:px-8"
+        style={{ maxWidth: CONTAINER_MAX_WIDTH }}
+      >
+        <div className="flex flex-col gap-12">
+          <div>
+            <div className="mb-6">
+              <h1 className="text-2xl font-normal mb-0">
                 {t("dashboards.list.title")}
-              </Heading>
+              </h1>
               {(isLoading || ordered.length > 0) && (
                 <DashboardsAlertsOverview
                   summary={alertsSummary}
@@ -113,34 +105,27 @@ export default function DashboardsPage() {
                   loading={isLoading || alertsPending}
                 />
               )}
-            </Box>
+            </div>
             {isError ? (
-              <Text color="fg.error">{t("dashboards.list.error")}</Text>
+              <p className="text-destructive">{t("dashboards.list.error")}</p>
             ) : !isLoading && ordered.length === 0 ? (
-              <Box
-                bg="white"
-                borderWidth="1px"
-                borderColor="border"
-                borderRadius="sm"
-                p={6}
-              >
-                <Text color="fg.muted">{t("dashboards.list.empty")}</Text>
-              </Box>
+              <div className="bg-white border border-border rounded-sm p-6">
+                <p className="text-muted-foreground">
+                  {t("dashboards.list.empty")}
+                </p>
+              </div>
             ) : (
               <>
                 {showCardSkeletons && (
-                  <VisuallyHidden>
+                  <span className="sr-only">
                     {t("dashboards.list.loading")}
-                  </VisuallyHidden>
+                  </span>
                 )}
                 {/* Fixed-width cards per the Figma; as many as fit per row. */}
-                <Grid
+                <div
                   aria-busy={showCardSkeletons}
-                  templateColumns={{
-                    base: "1fr",
-                    sm: `repeat(auto-fill, ${CARD_WIDTH}px)`,
-                  }}
-                  gap={`${GRID_GAP}px`}
+                  className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,261px)]"
+                  style={{ gap: `${GRID_GAP}px` }}
                 >
                   {showCardSkeletons
                     ? // One row until the list arrives, then one per card on
@@ -156,71 +141,72 @@ export default function DashboardsPage() {
                           alerts={cardAlerts(dashboard.id)}
                         />
                       ))}
-                </Grid>
+                </div>
 
                 {!showCardSkeletons && totalPages > 1 && (
-                  <Pagination.Root
-                    count={ordered.length}
-                    pageSize={PAGE_SIZE}
-                    page={page}
-                    onPageChange={(e) => setRequestedPage(e.page)}
-                    mt={6}
+                  <nav
+                    aria-label="pagination"
+                    className="mt-6 flex items-center justify-between gap-4"
                   >
-                    <Flex align="center" justify="space-between" gap={4}>
-                      <Text fontSize="xs" color="fg.muted">
-                        {t("dashboards.list.pagination.range", {
-                          start: (page - 1) * PAGE_SIZE + 1,
-                          end: Math.min(page * PAGE_SIZE, ordered.length),
-                          total: ordered.length,
-                        })}
-                      </Text>
-                      <ButtonGroup variant="ghost" size="sm">
-                        <Pagination.PrevTrigger asChild>
-                          <IconButton
-                            aria-label={t(
-                              "dashboards.list.pagination.previous"
-                            )}
+                    <p className="text-xs text-muted-foreground">
+                      {t("dashboards.list.pagination.range", {
+                        start: (page - 1) * PAGE_SIZE + 1,
+                        end: Math.min(page * PAGE_SIZE, ordered.length),
+                        total: ordered.length,
+                      })}
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={page <= 1}
+                        onClick={() => setRequestedPage(page - 1)}
+                        aria-label={t("dashboards.list.pagination.previous")}
+                      >
+                        <CaretLeftIcon />
+                      </Button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (pageItem) => (
+                          <Button
+                            key={pageItem}
+                            size="icon-sm"
+                            variant={pageItem === page ? "outline" : "ghost"}
+                            aria-label={t("dashboards.list.pagination.page", {
+                              page: pageItem,
+                            })}
+                            aria-current={
+                              pageItem === page ? "page" : undefined
+                            }
+                            onClick={() => setRequestedPage(pageItem)}
                           >
-                            <CaretLeftIcon />
-                          </IconButton>
-                        </Pagination.PrevTrigger>
-                        <Pagination.Items
-                          render={(pageItem) => (
-                            <IconButton
-                              variant={
-                                pageItem.value === page ? "outline" : "ghost"
-                              }
-                              aria-label={t("dashboards.list.pagination.page", {
-                                page: pageItem.value,
-                              })}
-                            >
-                              {pageItem.value}
-                            </IconButton>
-                          )}
-                        />
-                        <Pagination.NextTrigger asChild>
-                          <IconButton
-                            aria-label={t("dashboards.list.pagination.next")}
-                          >
-                            <CaretRightIcon />
-                          </IconButton>
-                        </Pagination.NextTrigger>
-                      </ButtonGroup>
-                    </Flex>
-                  </Pagination.Root>
+                            {pageItem}
+                          </Button>
+                        )
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={page >= totalPages}
+                        onClick={() => setRequestedPage(page + 1)}
+                        aria-label={t("dashboards.list.pagination.next")}
+                      >
+                        <CaretRightIcon />
+                      </Button>
+                    </div>
+                  </nav>
                 )}
               </>
             )}
-          </Box>
+          </div>
 
-          <Box>
-            <Heading as="h2" size="md" fontWeight="normal" mb={5}>
+          <div>
+            <h2 className="text-xl font-normal mb-5">
               {t("dashboards.list.create")}
-            </Heading>
+            </h2>
             <NewDashboardScreen />
-          </Box>
-        </Flex>
-      </Container>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

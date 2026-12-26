@@ -1,5 +1,3 @@
-import { Text } from "@chakra-ui/react";
-
 import { CATALOG_CARD_WIDTH_PX } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { useTranslation } from "@/src/shared/lib/i18n";
 import { ANALYSIS_TEMPLATES_BLURB } from "../lib/analysis-templates";
@@ -10,11 +8,7 @@ import {
 import { useCurrentDashboard } from "./useCurrentDashboardArea";
 
 function PaneMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <Text fontSize="sm" color="fg.muted" mt={4}>
-      {children}
-    </Text>
-  );
+  return <p className="text-sm text-muted-foreground mt-4">{children}</p>;
 }
 
 /**
@@ -41,20 +35,20 @@ export default function CurrentDashboardAnalysisTemplates() {
 
   return (
     <>
-      <Text
-        maxW={`${CATALOG_CARD_WIDTH_PX}px`}
-        fontSize="14px"
-        lineHeight="1.5"
-        color="#565E7B"
+      <p
+        className="text-[14px] leading-[1.5] text-[#565E7B]"
+        style={{ maxWidth: `${CATALOG_CARD_WIDTH_PX}px` }}
       >
         {t(ANALYSIS_TEMPLATES_BLURB)}
-      </Text>
+      </p>
       <AnalysisTemplateCards
         dashboard={dashboard}
         cards={cards}
         compact
-        templateColumns={`minmax(0, ${CATALOG_CARD_WIDTH_PX}px)`}
-        rowGap="20px"
+        style={{
+          gridTemplateColumns: `minmax(0, ${CATALOG_CARD_WIDTH_PX}px)`,
+          rowGap: "20px",
+        }}
       />
     </>
   );

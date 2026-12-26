@@ -1,5 +1,10 @@
-import { Fragment, useEffect, useMemo, useRef } from "react";
-import { Box, type BoxProps, Flex, Text } from "@chakra-ui/react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+} from "react";
 
 import useAuthStore from "@/app/store/authStore";
 import {
@@ -35,7 +40,7 @@ import {
   useMoveWidgets,
   useUpdateWidget,
 } from "./dashboardQueries";
-import { GRID_GAP_PX, TWO_COLUMN_QUERY } from "./gridLayout";
+import { GRID_GAP_PX } from "./gridLayout";
 import type { AlertListWidgetProps } from "./alertListWidgetProps";
 import DashboardAlertsWidget from "./DashboardAlertsWidget";
 import DashboardFireAlertsWidget from "./DashboardFireAlertsWidget";
@@ -134,59 +139,59 @@ function liftFrom(
  * shrinks it with a `transform`, around the grab point; the pick-up eases
  * into that from flat.
  */
-function liftedProps({ rect, grab, dropped }: DragState): BoxProps {
+function liftedProps({ rect, grab, dropped }: DragState): {
+  className: string;
+  style: CSSProperties;
+} {
   return {
-    position: "absolute",
-    _motionSafe: { animation: "dragLift 120ms ease" },
-    // Dropped: the slot marks the landing spot until the data catches up.
-    visibility: dropped ? "hidden" : undefined,
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
-    w: `${rect.width}px`,
-    transformOrigin: `${grab.x}px ${grab.y}px`,
-    opacity: 0.98,
-    zIndex: 2000,
-    pointerEvents: "none",
-    boxShadow: "0 16px 32px rgba(19,22,25,0.22), 0 3px 8px rgba(19,22,25,0.14)",
+    className:
+      "absolute motion-safe:animate-[dragLift_120ms_ease] opacity-[0.98] z-[2000] pointer-events-none shadow-[0_16px_32px_rgba(19,22,25,0.22),0_3px_8px_rgba(19,22,25,0.14)]",
+    style: {
+      // Dropped: the slot marks the landing spot until the data catches up.
+      visibility: dropped ? "hidden" : undefined,
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      transformOrigin: `${grab.x}px ${grab.y}px`,
+    },
   };
 }
 
 /** The item that just landed settles into its slot. */
-function landedProps(onSettle: () => void): BoxProps {
+function landedProps(onSettle: () => void) {
   return {
-    _motionSafe: { animation: "scale-in 150ms ease-out" },
+    className: "motion-safe:animate-[scale-in_150ms_ease-out]",
     onAnimationEnd: onSettle,
   };
 }
 
 /** The dashed slot a lifted item would drop into. */
-function DropSlot({ height, ...props }: { height: number } & BoxProps) {
+function DropSlot({
+  height,
+  className,
+  style,
+  ...props
+}: {
+  height: number;
+} & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <Box
-      minW={0}
-      h={`${Math.max(height, 80)}px`}
-      bg="#F0F4FF"
-      border="2px dashed"
-      borderColor="primary.solid"
-      borderRadius="sm"
+    <div
+      className={`min-w-0 bg-[#F0F4FF] border-2 border-dashed border-primary rounded-sm ${className ?? ""}`}
+      style={{ height: `${Math.max(height, 80)}px`, ...style }}
       aria-hidden
       {...props}
     />
   );
 }
 
-/** A single card's cell: half the row minus its share of the gap. */
-const HALF_ROW = `calc(50% - ${GRID_GAP_PX / 2}px)`;
-
 /** A grid item's flex basis: half a row for a single card, the whole row
     for a double one; one column below `TWO_COLUMN_QUERY`. Cells never grow,
     so a single card alone in a row keeps its half-row cell and the size
     toggle always has a visible effect. */
-function cellCss(double: boolean) {
-  return {
-    flex: "1 1 100%",
-    [TWO_COLUMN_QUERY]: { flex: `0 1 ${double ? "100%" : HALF_ROW}` },
-  };
+function cellClass(double: boolean) {
+  return double
+    ? "flex-[1_1_100%] @min-[700px]/widgets-grid:flex-[0_1_100%]"
+    : "flex-[1_1_100%] @min-[700px]/widgets-grid:flex-[0_1_calc(50%-8px)]";
 }
 
 /**
@@ -261,7 +266,9 @@ function ContainerGrid({
     <DropSlot
       data-testid="widget-drop-slot"
       height={drag?.rect.height ?? 0}
-      css={cellCss(!!dragged && topLevelWidgetSize(dragged) === "double")}
+      className={cellClass(
+        !!dragged && topLevelWidgetSize(dragged) === "double"
+      )}
     />
   );
 
@@ -290,8 +297,11 @@ function ContainerGrid({
       isDouble: size === "double",
     };
 
+    const liftedInfo = lifted ? liftedProps(lifted) : null;
+    const landedInfo = landed === widget.id ? landedProps(onSettle) : null;
+
     return (
-      <Box
+      <div
         key={widget.id}
         ref={lifted ? liftedRef : undefined}
         // The drop hit-test resolves its target from the DOM, so each item
@@ -299,11 +309,11 @@ function ContainerGrid({
         // be a slot for itself.
         data-widget-id={widget.id}
         {...(lifted ? {} : { [DRAG_ITEM_ATTR]: widget.id })}
-        minW={0}
-        css={cellCss(size === "double")}
-        borderRadius="sm"
-        {...(lifted && liftedProps(lifted))}
-        {...(landed === widget.id && landedProps(onSettle))}
+        className={`min-w-0 rounded-sm ${cellClass(size === "double")} ${
+          liftedInfo?.className ?? ""
+        } ${landedInfo?.className ?? ""}`}
+        style={liftedInfo?.style}
+        onAnimationEnd={landedInfo?.onAnimationEnd}
       >
         <DashboardWidgetBoundary resetKey={JSON.stringify(widget.config)}>
           {widget.widget_type === "insight" ? (
@@ -384,7 +394,7 @@ function ContainerGrid({
             />
           )}
         </DashboardWidgetBoundary>
-      </Box>
+      </div>
     );
   };
 
@@ -392,9 +402,12 @@ function ContainerGrid({
   // Full width, like a fresh insight widget, so each is its own row.
   const renderPending = () =>
     pending.map((entry) => (
-      <Box key={`pending:${entry.key}`} minW={0} css={cellCss(true)}>
+      <div
+        key={`pending:${entry.key}`}
+        className={`min-w-0 ${cellClass(true)}`}
+      >
         <DashboardPendingInsightCard pending={entry} isOwner={isOwner} />
-      </Box>
+      </div>
     ));
 
   if (container.widgets.length === 0) {
@@ -403,24 +416,27 @@ function ContainerGrid({
     // on its way in; that is the only content it has.
     if (pending.length > 0) {
       return (
-        <Flex wrap="wrap" gap={4} align="flex-start">
+        <div className="flex flex-wrap gap-4 items-start">
           {renderPending()}
-        </Flex>
+        </div>
       );
     }
     // An empty top level is only on screen mid-drag, as the panel the dragged
     // widget can be put back into — it just holds the space.
     return container.section ? (
-      <Text fontSize="14px" color="fg.muted">
+      <p className="text-[14px] text-muted-foreground">
         {t("dashboards.section.empty")}
-      </Text>
+      </p>
     ) : (
-      <Box minH="48px" />
+      <div className="min-h-[48px]" />
     );
   }
 
   return (
-    <Flex wrap="wrap" gap={`${GRID_GAP_PX}px`} align="flex-start">
+    <div
+      className="flex flex-wrap items-start"
+      style={{ gap: `${GRID_GAP_PX}px` }}
+    >
       {container.widgets.map((widget) => (
         <Fragment key={widget.id}>
           {slotBeforeId === widget.id && placeholder}
@@ -430,7 +446,7 @@ function ContainerGrid({
       {/* "After everything" — the one slot that follows no card. */}
       {isDropTarget && slotBeforeId === null && placeholder}
       {renderPending()}
-    </Flex>
+    </div>
   );
 }
 
@@ -567,42 +583,44 @@ export default function DashboardWidgetsGrid({
   };
 
   return (
-    <Box
-      ref={gridRef}
-      css={{ containerType: "inline-size", containerName: "widgets-grid" }}
-    >
+    <div ref={gridRef} className="@container/widgets-grid">
       {/* Panels read as bands of the page: the grey gutter between them is the
           only grey a widget ever sits next to. */}
-      <Flex
-        direction="column"
-        // On paper the sections' rules part them, so they need air instead.
-        gap={print ? "40px" : "12px"}
-        align="stretch"
+      <div
+        className={`flex flex-col items-stretch ${
+          print ? "gap-[40px]" : "gap-[12px]"
+        }`}
         {...{ [SECTION_ZONE_ATTR]: "sections" }}
       >
         {containers.map((container) => {
           const section = container.section;
           const lifted =
             section && sectionState?.id === section.id ? sectionState : null;
+          const liftedInfo = lifted ? liftedProps(lifted) : null;
+          const landedInfo =
+            section && sectionDrag.landed === section.id
+              ? landedProps(sectionDrag.settle)
+              : null;
           return (
             <Fragment key={container.key}>
               {section && sectionState?.beforeId === section.id && (
                 <DropSlot
                   data-testid="section-drop-slot"
                   height={sectionState.rect.height}
-                  borderRadius="8px"
+                  className="rounded-[8px]"
                 />
               )}
-              <Box
+              <div
                 ref={lifted ? sectionDrag.liftedRef : undefined}
                 data-section-id={section?.id}
                 {...(section && !lifted
                   ? { [SECTION_ITEM_ATTR]: section.id }
                   : {})}
-                {...(lifted && liftedProps(lifted))}
-                {...(section &&
-                  sectionDrag.landed === section.id &&
-                  landedProps(sectionDrag.settle))}
+                className={`${liftedInfo?.className ?? ""} ${
+                  landedInfo?.className ?? ""
+                }`}
+                style={liftedInfo?.style}
+                onAnimationEnd={landedInfo?.onAnimationEnd}
               >
                 <DashboardSection
                   section={section}
@@ -683,7 +701,7 @@ export default function DashboardWidgetsGrid({
                     }}
                   />
                 </DashboardSection>
-              </Box>
+              </div>
             </Fragment>
           );
         })}
@@ -692,10 +710,10 @@ export default function DashboardWidgetsGrid({
           <DropSlot
             data-testid="section-drop-slot"
             height={sectionState.rect.height}
-            borderRadius="8px"
+            className="rounded-[8px]"
           />
         )}
-      </Flex>
-    </Box>
+      </div>
+    </div>
   );
 }

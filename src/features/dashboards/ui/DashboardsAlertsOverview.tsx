@@ -1,5 +1,4 @@
-import { Box, Flex, Skeleton, Text } from "@chakra-ui/react";
-
+import { Skeleton } from "@/src/shared/ui/coss/skeleton";
 import {
   useLocale,
   useMessageText,
@@ -53,22 +52,18 @@ export default function DashboardsAlertsOverview({
   if (loading) {
     // Widths roughly those of the text each bar stands in for.
     return (
-      <Flex
-        mt="8px"
-        minH={LINE_HEIGHT}
-        justify="space-between"
-        align="center"
-        gap={4}
-        wrap="wrap"
+      <div
+        className="mt-[8px] flex justify-between items-center gap-4 flex-wrap"
+        style={{ minHeight: LINE_HEIGHT }}
       >
-        <Skeleton h="14px" w="380px" maxW="100%" />
-        <Skeleton h="12px" w="320px" maxW="100%" />
-      </Flex>
+        <Skeleton className="h-[14px] w-[380px] max-w-full" />
+        <Skeleton className="h-[12px] w-[320px] max-w-full" />
+      </div>
     );
   }
 
   if (!summary || summary.assessedCount === 0) {
-    return <Box mt="8px" minH={LINE_HEIGHT} />;
+    return <div className="mt-[8px]" style={{ minHeight: LINE_HEIGHT }} />;
   }
 
   const total = dashboardIds.length;
@@ -77,15 +72,14 @@ export default function DashboardsAlertsOverview({
   const freshnessLabel = freshnessMessage && text(freshnessMessage);
 
   return (
-    <Flex
-      mt="8px"
-      minH={LINE_HEIGHT}
-      justify="space-between"
-      align="flex-end"
-      gap={4}
-      wrap="wrap"
+    <div
+      className="mt-[8px] flex justify-between items-end gap-4 flex-wrap"
+      style={{ minHeight: LINE_HEIGHT }}
     >
-      <Text fontSize="14px" lineHeight={LINE_HEIGHT} color="#656E7B">
+      <p
+        className="text-[14px] text-[#656E7B]"
+        style={{ lineHeight: LINE_HEIGHT }}
+      >
         {freshness &&
         countWithNewAlerts(summary, dashboardIds) === 0 &&
         awaitingPeriodData(summary.startDate, freshness)
@@ -95,8 +89,8 @@ export default function DashboardsAlertsOverview({
               total,
               period,
             })}
-      </Text>
+      </p>
       {freshnessLabel && <AlertsDataDates size="md" label={freshnessLabel} />}
-    </Flex>
+    </div>
   );
 }

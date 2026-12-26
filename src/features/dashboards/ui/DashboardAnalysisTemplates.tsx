@@ -1,5 +1,4 @@
-import { Fragment } from "react";
-import { Box, Flex, Grid, Image, Text, type GridProps } from "@chakra-ui/react";
+import { Fragment, type CSSProperties } from "react";
 import { ShapesIcon } from "@phosphor-icons/react";
 
 import { useTranslation } from "@/src/shared/lib/i18n";
@@ -13,18 +12,11 @@ import {
 import DashboardFooterHeading from "./DashboardFooterHeading";
 import { useAnalysisTemplates } from "./dashboardQueries";
 import RunningIcon from "./RunningIcon";
-import { TEMPLATE_FILL, TEMPLATE_OUTLINE } from "./templateColors";
 import {
   useApplyAnalysisTemplate,
   useOfferedTemplateCards,
   usePendingAnalysisTemplates,
 } from "./useApplyAnalysisTemplate";
-
-// The card's resting outline and its hover fill are one step darker than the
-// section banner's lime.
-const CARD_OUTLINE = "#D0E35B";
-const CARD_HOVER_FILL = "#D0E35B";
-const CAPTION_COLOR = "rgba(19, 22, 25, 0.7)";
 
 // The footer grid's narrowest card: the thumbnail and gutters take 132px, and
 // the rest has to hold a label's first words ("Near real-time") on one line.
@@ -39,9 +31,7 @@ function WordWrapped({ text }: { text: string }) {
   return text.split(" ").map((word, i) => (
     <Fragment key={i}>
       {i > 0 && " "}
-      <Box as="span" whiteSpace="nowrap">
-        {word}
-      </Box>
+      <span className="whitespace-nowrap">{word}</span>
     </Fragment>
   ));
 }
@@ -62,78 +52,57 @@ function TemplateCard({
   const building = status === "building";
   const idle = status === "idle";
   return (
-    <Flex
-      as="button"
+    <button
+      type="button"
       // The label alone names the control; the caption changes with the state.
       aria-label={t(card.labelKey)}
       aria-disabled={!idle}
       aria-busy={building}
       title={building ? t("dashboards.templates.building.title") : undefined}
       onClick={idle ? onClick : undefined}
-      align="center"
-      gap="20px"
-      h={compact ? "80px" : "120px"}
-      px={compact ? "12px" : "16px"}
-      py={compact ? "8px" : "20px"}
-      bg={TEMPLATE_FILL}
-      borderWidth="1px"
-      borderColor={CARD_OUTLINE}
-      borderRadius={compact ? "8px" : "12px"}
-      textAlign="left"
-      opacity={status === "disabled" ? 0.5 : 1}
-      cursor={idle ? "pointer" : building ? "progress" : "not-allowed"}
-      transition="background 0.15s ease, box-shadow 0.15s ease"
-      _hover={
+      className={`flex items-center gap-[20px] bg-[#E8F49C] border border-[#D0E35B] text-left transition-[background,box-shadow] duration-150 ease-in-out ${
+        compact
+          ? "h-[80px] px-[12px] py-[8px] rounded-[8px]"
+          : "h-[120px] px-[16px] py-[20px] rounded-[12px]"
+      } ${status === "disabled" ? "opacity-50" : "opacity-100"} ${
         idle
-          ? {
-              bg: CARD_HOVER_FILL,
-              borderColor: TEMPLATE_OUTLINE,
-              // The design's Shadows/400.
-              boxShadow:
-                "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
-            }
-          : undefined
-      }
+          ? "cursor-pointer hover:bg-[#D0E35B] hover:border-[#C3D16F] hover:shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]"
+          : building
+            ? "cursor-progress"
+            : "cursor-not-allowed"
+      }`}
     >
-      <Image
+      <img
         src={card.image}
         alt=""
-        w="80px"
-        h={compact ? "full" : "80px"}
-        flexShrink={0}
-        objectFit="cover"
-        borderRadius="8px"
+        className={`w-[80px] shrink-0 object-cover rounded-[8px] ${
+          compact ? "h-full" : "h-[80px]"
+        }`}
         // The footer sits below every section, so the thumbnail can wait.
         loading="lazy"
       />
-      <Flex direction="column" gap="4px" flex={1} minW={0} align="flex-start">
-        <Flex align="center" gap="4px" color={CAPTION_COLOR} maxW="full">
+      <div className="flex flex-col gap-[4px] flex-1 min-w-0 items-start">
+        <div className="flex items-center gap-[4px] text-[rgba(19,22,25,0.7)] max-w-full">
           {building ? (
             <RunningIcon size={16} />
           ) : (
             <ShapesIcon size={16} aria-hidden />
           )}
-          <Text
-            fontFamily="mono"
-            fontSize="10px"
-            lineHeight="16px"
-            textTransform="uppercase"
-            truncate
-          >
+          <span className="font-mono text-[10px] leading-[16px] uppercase truncate">
             {building
               ? t("dashboards.templates.building")
               : t("dashboards.templates.caption")}
-          </Text>
-        </Flex>
-        <Text
-          fontSize={compact ? "16px" : "18px"}
-          lineHeight="1.25"
-          color="#393E29"
+          </span>
+        </div>
+        <span
+          className={`leading-[1.25] text-[#393E29] ${
+            compact ? "text-[16px]" : "text-[18px]"
+          }`}
         >
           <WordWrapped text={t(card.labelKey)} />
-        </Text>
-      </Flex>
-    </Flex>
+        </span>
+      </div>
+    </button>
   );
 }
 
@@ -170,12 +139,15 @@ export function AnalysisTemplateCards({
   dashboard,
   cards,
   compact = false,
-  ...gridProps
+  className,
+  style,
 }: {
   dashboard: Dashboard;
   cards: readonly AnalysisTemplateCard[];
   compact?: boolean;
-} & GridProps) {
+  className?: string;
+  style?: CSSProperties;
+}) {
   const apply = useApplyAnalysisTemplate(dashboard.id);
   const pending = usePendingAnalysisTemplates(dashboard.id);
   // The template uses the dashboard's first area; without one the backend
@@ -187,7 +159,7 @@ export function AnalysisTemplateCards({
   };
 
   return (
-    <Grid {...gridProps}>
+    <div className={`grid ${className ?? ""}`} style={style}>
       {cards.map((card) => (
         <TemplateCard
           key={card.name}
@@ -197,7 +169,7 @@ export function AnalysisTemplateCards({
           onClick={() => apply.mutate(card.name)}
         />
       ))}
-    </Grid>
+    </div>
   );
 }
 
@@ -217,21 +189,21 @@ export default function DashboardAnalysisTemplates({
   if (cards.length === 0) return null;
 
   return (
-    <Flex direction="column" gap="16px">
+    <div className="flex flex-col gap-[16px]">
       <DashboardFooterHeading>
         {t("dashboards.templates.heading")}
       </DashboardFooterHeading>
-      <Text fontSize="14px" lineHeight="1.5" color="#565E7B">
+      <p className="text-[14px] leading-[1.5] text-[#565E7B]">
         {t(ANALYSIS_TEMPLATES_BLURB)}
-      </Text>
+      </p>
       <AnalysisTemplateCards
         dashboard={dashboard}
         cards={cards}
-        mt="28px"
-        templateColumns={`repeat(auto-fill, minmax(min(100%, ${MIN_CARD_WIDTH_PX}px), 1fr))`}
-        columnGap="22px"
-        rowGap="30px"
+        className="mt-[28px] gap-x-[22px] gap-y-[30px]"
+        style={{
+          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${MIN_CARD_WIDTH_PX}px), 1fr))`,
+        }}
       />
-    </Flex>
+    </div>
   );
 }

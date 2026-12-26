@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,9 +99,7 @@ function renderMenu(state: Partial<State> = {}, flags = "viirs") {
   );
   render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <Menu />
-      </ChakraProvider>
+      <Menu />
     </QueryClientProvider>
   );
 }
@@ -110,11 +107,10 @@ function renderMenu(state: Partial<State> = {}, flags = "viirs") {
 const trigger = () => screen.getByRole("button", { name: /alerts/i });
 const open = () => fireEvent.click(trigger());
 const integrated = () =>
-  screen.findByRole<HTMLInputElement>("checkbox", {
+  screen.findByRole<HTMLElement>("switch", {
     name: "Integrated alerts",
   });
-const fires = () =>
-  screen.findByRole<HTMLInputElement>("checkbox", { name: "Fires" });
+const fires = () => screen.findByRole<HTMLElement>("switch", { name: "Fires" });
 let api: FakeApi;
 
 beforeEach(() => {
@@ -166,9 +162,9 @@ describe("DashboardAlertsMenu with Fires alerts", () => {
     open();
 
     expect(
-      await screen.findByRole("checkbox", { name: "Email alerts" })
+      await screen.findByRole("switch", { name: "Email alerts" })
     ).toBeTruthy();
-    expect(screen.queryByRole("checkbox", { name: "Fires" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Fires" })).toBeNull();
   });
 
   it("shows Integrated alerts and Fires as separate switches, each with how often it is sent", async () => {
@@ -233,7 +229,7 @@ describe("DashboardAlertsMenu with Fires alerts", () => {
       renderMenu({}, flags);
       open();
 
-      fireEvent.click(await screen.findByRole("checkbox", { name }));
+      fireEvent.click(await screen.findByRole("switch", { name }));
 
       await waitFor(() =>
         expect(toaster.create).toHaveBeenCalledWith(
@@ -249,17 +245,23 @@ describe("DashboardAlertsMenu with Fires alerts", () => {
 
     const switchFires = await fires();
 
-    expect(switchFires.disabled).toBe(true);
+    expect(switchFires.getAttribute("aria-disabled") === "true").toBe(true);
     expect(screen.getByText("Needs a fires chart or map")).toBeTruthy();
-    expect((await integrated()).disabled).toBe(false);
+    expect((await integrated()).getAttribute("aria-disabled") === "true").toBe(
+      false
+    );
   });
 
   it("locks Integrated alerts alone on a dashboard with only a fires chart", async () => {
     renderMenu({ eligible: false });
     open();
 
-    expect((await integrated()).disabled).toBe(true);
-    expect((await fires()).disabled).toBe(false);
+    expect((await integrated()).getAttribute("aria-disabled") === "true").toBe(
+      true
+    );
+    expect((await fires()).getAttribute("aria-disabled") === "true").toBe(
+      false
+    );
   });
 
   it.each([
@@ -306,7 +308,7 @@ describe("A dashboard that can't have Fires email yet", () => {
     expect(scrollToSectionWhenRendered).not.toHaveBeenCalled();
     expect(added.closest('[role="status"]')).toBeTruthy();
     const switchFires = await fires();
-    expect(switchFires.disabled).toBe(false);
+    expect(switchFires.getAttribute("aria-disabled") === "true").toBe(false);
     expect(isOn(switchFires)).toBe(false);
     expect(screen.queryByText(FIRES_REASON)).toBeNull();
     expect(addFires()).toBeNull();
@@ -340,14 +342,18 @@ describe("A dashboard that can't have Fires email yet", () => {
 
     await screen.findByText(FIRES_ADDED);
     expect(screen.queryByText(ADDED)).toBeNull();
-    expect((await integrated()).disabled).toBe(true);
+    expect((await integrated()).getAttribute("aria-disabled") === "true").toBe(
+      true
+    );
     await waitFor(() => expect(addMonitoring()?.disabled).toBe(false));
 
     fireEvent.click(addMonitoring()!);
 
     await screen.findByText(ADDED);
     expect(screen.getByText(FIRES_ADDED)).toBeTruthy();
-    expect((await integrated()).disabled).toBe(false);
+    expect((await integrated()).getAttribute("aria-disabled") === "true").toBe(
+      false
+    );
   });
 
   // In these two, Integrated alerts' button shows the registry has loaded, so

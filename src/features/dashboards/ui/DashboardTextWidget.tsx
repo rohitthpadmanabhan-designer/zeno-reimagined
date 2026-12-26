@@ -1,4 +1,3 @@
-import { Box } from "@chakra-ui/react";
 import Markdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 
@@ -19,25 +18,12 @@ export default function DashboardTextWidget({
   print?: boolean;
 }) {
   return (
-    <Box
-      px={print ? 0 : "20px"}
-      py={print ? "12px" : "20px"}
-      fontSize="14px"
-      lineHeight="1.5"
-      color="#131619"
-      css={{
-        "& h1, & h2, & h3, & h4, & strong": {
-          fontSize: "16px",
-          fontWeight: "500",
-        },
-        "& li strong": { fontSize: "14px" },
-        "& > *:not(:last-child)": { marginBottom: "12px" },
-        "& ul, & ol": { paddingLeft: "20px" },
-        "& li:not(:last-child)": { marginBottom: "12px" },
-        "& a": { textDecoration: "underline", color: "fg.link" },
-      }}
+    <div
+      className={`text-[14px] leading-[1.5] text-[#131619] [&_h1]:text-[16px] [&_h1]:font-medium [&_h2]:text-[16px] [&_h2]:font-medium [&_h3]:text-[16px] [&_h3]:font-medium [&_h4]:text-[16px] [&_h4]:font-medium [&_strong]:text-[16px] [&_strong]:font-medium [&_li_strong]:text-[14px] [&>*:not(:last-child)]:mb-[12px] [&_ul]:pl-[20px] [&_ol]:pl-[20px] [&_li:not(:last-child)]:mb-[12px] [&_a]:underline [&_a]:text-primary ${
+        print ? "px-0 py-[12px]" : "px-[20px] py-[20px]"
+      }`}
     >
       <Markdown remarkPlugins={[remarkBreaks]}>{text}</Markdown>
-    </Box>
+    </div>
   );
 }

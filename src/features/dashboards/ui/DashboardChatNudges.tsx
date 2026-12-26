@@ -1,5 +1,3 @@
-import { Box, Flex, Heading, Text } from "@chakra-ui/react";
-
 import useChatStore from "@/app/store/chatStore";
 import { trackEvent } from "@/src/shared/lib/analytics/track-event";
 import useViewContextStore from "@/app/store/viewContextStore";
@@ -71,44 +69,25 @@ export default function DashboardChatNudges({
       : NUDGE_VARIANTS.refine;
 
   return (
-    <Flex direction="column" gap={4} mt={2} mb={2}>
-      <Box>
+    <div className="flex flex-col gap-4 mt-2 mb-2">
+      <div>
         {/* blue/blue-70 per the Figma page shell, as elsewhere in the feature */}
-        <Heading
-          as="h2"
-          fontSize="md"
-          fontWeight="medium"
-          color="#0049AA"
-          mb={2}
-        >
+        <h2 className="text-base font-medium text-[#0049AA] mb-2">
           {t(variant.headingKey)}
-        </Heading>
-        <Text fontSize="xs">{t(variant.bodyKey)}</Text>
-      </Box>
+        </h2>
+        <p className="text-xs">{t(variant.bodyKey)}</p>
+      </div>
       {showChips && (
-        <Flex direction="column" gap={3}>
-          <Text fontSize="xs" color="fg.muted">
+        <div className="flex flex-col gap-3">
+          <p className="text-xs text-muted-foreground">
             {t("dashboards.nudges.suggestions")}
-          </Text>
-          <Flex direction="column" gap={2}>
+          </p>
+          <div className="flex flex-col gap-2">
             {variant.chipKeys.map((chip) => (
-              <Box
-                as="button"
+              <button
+                type="button"
                 key={chip}
-                px={3}
-                py={2}
-                rounded="lg"
-                border="1px solid"
-                borderColor="border.emphasized"
-                fontSize="xs"
-                textAlign="left"
-                bg="bg"
-                transition="all 0.24s ease"
-                _hover={{
-                  cursor: "pointer",
-                  bg: "bg.subtle",
-                  borderColor: "primary.solid",
-                }}
+                className="px-3 py-2 rounded-lg border border-border text-xs text-left bg-background transition-all duration-200 hover:cursor-pointer hover:bg-muted hover:border-primary"
                 onClick={() => {
                   // English in analytics, whatever the UI language.
                   trackEvent({
@@ -120,11 +99,11 @@ export default function DashboardChatNudges({
                 }}
               >
                 {t(chip)}
-              </Box>
+              </button>
             ))}
-          </Flex>
-        </Flex>
+          </div>
+        </div>
       )}
-    </Flex>
+    </div>
   );
 }

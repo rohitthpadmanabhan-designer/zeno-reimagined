@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -47,9 +46,7 @@ const renderHero = (isOwner: boolean) => {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChakraProvider value={defaultSystem}>
-        <DashboardEmptyStateHero dashboard={dashboard} isOwner={isOwner} />
-      </ChakraProvider>
+      <DashboardEmptyStateHero dashboard={dashboard} isOwner={isOwner} />
     </QueryClientProvider>
   );
 };

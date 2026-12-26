@@ -1,5 +1,3 @@
-import { Flex } from "@chakra-ui/react";
-
 import type { Dashboard } from "../api/schemas";
 import DashboardAnalysisTemplates from "./DashboardAnalysisTemplates";
 import DashboardSuggestedModules from "./DashboardSuggestedModules";
@@ -19,9 +17,9 @@ export default function DashboardFooter({
   gap?: string;
 }) {
   return (
-    <Flex direction="column" gap={gap}>
+    <div className="flex flex-col" style={{ gap }}>
       <DashboardAnalysisTemplates dashboard={dashboard} />
       <DashboardSuggestedModules dashboard={dashboard} />
-    </Flex>
+    </div>
   );
 }
