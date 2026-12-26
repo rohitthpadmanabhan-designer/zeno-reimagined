@@ -15,6 +15,7 @@ import {
   LockSimpleIcon,
   MapPinIcon,
   PlusIcon,
+  PolygonIcon,
   SidebarSimpleIcon,
   StackSimpleIcon,
   XIcon,
@@ -158,7 +159,7 @@ export function FeltLayersPanel() {
               <TreeItem
                 depth={0}
                 expanded={areasOpen}
-                icon={<FolderSimpleIcon size={14} />}
+                icon={<PolygonIcon size={14} />}
                 label="Areas"
                 visible
                 onSelect={() => setAreasOpen((v) => !v)}
@@ -181,7 +182,7 @@ export function FeltLayersPanel() {
               <TreeItem
                 depth={0}
                 expanded={layersOpen}
-                icon={<FolderSimpleIcon size={14} />}
+                icon={<StackSimpleIcon size={14} />}
                 label="Layer"
                 visible
                 onSelect={() => setLayersOpen((v) => !v)}
