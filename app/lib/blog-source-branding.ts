@@ -21,6 +21,9 @@ export function blogSourceBranding(source: BlogSource) {
       pillBg: "#D7DFF2",
       pillBorder: "#7898D7",
       pillText: "#0E1E3C",
+      pillBgDark: "color-mix(in srgb, #7898D7 18%, var(--gui-fill))",
+      pillBorderDark: "color-mix(in srgb, #7898D7 38%, transparent)",
+      pillTextDark: "#C5D4F5",
     };
   }
   if (source === "other") {
@@ -35,6 +38,9 @@ export function blogSourceBranding(source: BlogSource) {
       pillBg: "#F4F5F7",
       pillBorder: "#E1E2E6",
       pillText: "#394048",
+      pillBgDark: "var(--gui-fill)",
+      pillBorderDark: "var(--gui-line)",
+      pillTextDark: "var(--gui-fg)",
     };
   }
   return {
@@ -47,5 +53,8 @@ export function blogSourceBranding(source: BlogSource) {
     pillBg: "#FFFBF2",
     pillBorder: "#FADFA7",
     pillText: "#855B00",
+    pillBgDark: "color-mix(in srgb, #FADFA7 14%, var(--gui-fill))",
+    pillBorderDark: "color-mix(in srgb, #FADFA7 34%, transparent)",
+    pillTextDark: "#F5D78A",
   };
 }

@@ -42,6 +42,10 @@ function NumberBadge({ number }: { number: string }) {
       borderColor="border"
       bg="bg.panel"
       flexShrink={0}
+      _dark={{
+        bg: "var(--gui-fill)",
+        borderColor: "var(--gui-line)",
+      }}
     >
       <Text
         fontFamily="mono"
@@ -70,6 +74,10 @@ function SourceIconBadge({ source }: { source: BlogSource }) {
       bg={branding.pillBg}
       borderColor={branding.pillBorder}
       flexShrink={0}
+      _dark={{
+        bg: branding.pillBgDark,
+        borderColor: branding.pillBorderDark,
+      }}
     >
       <BlogSourceIcon source={source} size={12} />
     </Flex>
@@ -91,8 +99,8 @@ function SourceRow({ item }: { item: CitedArticleRef }) {
       gap="8px"
       w="100%"
       py="2px"
-      color="fg.link"
-      _hover={{ textDecoration: "underline" }}
+      color="var(--gui-fg)"
+      _hover={{ textDecoration: "underline", color: "var(--gui-primary)" }}
     >
       <Flex flex="1" minW={0} gap="4px" align="flex-start">
         <NumberBadge number={number} />
@@ -100,14 +108,19 @@ function SourceRow({ item }: { item: CitedArticleRef }) {
         <Text
           fontSize="12px"
           lineHeight="16px"
-          color="fg.link"
+          color="var(--gui-fg)"
           flex="1"
           minW={0}
         >
           {article.title}
         </Text>
       </Flex>
-      <Box as="span" display="inline-flex" flexShrink={0} color="fg.link">
+      <Box
+        as="span"
+        display="inline-flex"
+        flexShrink={0}
+        color="var(--gui-muted)"
+      >
         <ArrowSquareOutIcon size={16} />
       </Box>
     </chakra.a>

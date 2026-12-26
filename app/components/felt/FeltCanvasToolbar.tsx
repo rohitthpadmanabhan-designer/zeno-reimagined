@@ -3,10 +3,10 @@ import {
   CursorIcon,
   GearSixIcon,
   PolygonIcon,
-  SparkleIcon,
   StackSimpleIcon,
   type Icon,
 } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
 import useMapStore from "@/app/store/mapStore";
 import useSidebarStore from "@/app/store/sidebarStore";
@@ -16,6 +16,7 @@ import useFeltStore, {
   feltRightPanelWidth,
 } from "./feltStore";
 import { FeltUploadCombo } from "./FeltUploadCombo";
+import { HorizonMark } from "./HorizonMark";
 import "./felt-canvas-toolbar.css";
 
 type CanvasToolId =
@@ -32,12 +33,14 @@ function CanvasToolButton({
   label,
   active,
   icon: ToolIcon,
+  mark,
   onClick,
 }: {
   toolId: CanvasToolId;
   label: string;
   active: boolean;
-  icon: Icon;
+  icon?: Icon;
+  mark?: ReactNode;
   onClick: () => void;
 }) {
   return (
@@ -49,7 +52,14 @@ function CanvasToolButton({
       data-canvas-tool={toolId}
       onClick={onClick}
     >
-      <ToolIcon size={18} weight={active ? "fill" : "regular"} aria-hidden />
+      {mark ??
+        (ToolIcon ? (
+          <ToolIcon
+            size={18}
+            weight={active ? "fill" : "regular"}
+            aria-hidden
+          />
+        ) : null)}
     </button>
   );
 }
@@ -196,7 +206,7 @@ export function FeltCanvasToolbar() {
           toolId="ai"
           label="AI assistant"
           active={aiActive}
-          icon={SparkleIcon}
+          mark={<HorizonMark className="ax-canvas-tool-mark" />}
           onClick={activateAi}
         />
       </div>

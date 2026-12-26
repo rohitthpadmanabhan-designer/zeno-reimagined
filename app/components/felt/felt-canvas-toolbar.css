@@ -46,6 +46,12 @@
   flex-shrink: 0;
 }
 
+.ax-canvas-tool-mark {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+
 .ax-canvas-tool:focus-visible {
   outline: 2px solid var(--gui-primary);
   outline-offset: 1px;

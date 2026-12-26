@@ -12,7 +12,6 @@ import {
   SquaresFourIcon,
   SunIcon,
   UserIcon,
-  XIcon,
 } from "@phosphor-icons/react";
 import { Link, usePathname } from "@/src/shared/lib/router";
 import { PREVIEW_HELP_CENTER_URL } from "@/src/shared/config/preview-content";
@@ -21,6 +20,7 @@ import useAuthStore from "@/app/store/authStore";
 import useChatStore from "@/app/store/chatStore";
 import useSidebarStore from "@/app/store/sidebarStore";
 import { useLogout } from "@/app/hooks/useLogout";
+import { useStartNewConversation } from "@/app/hooks/useStartNewConversation";
 import { toaster } from "@/src/shared/ui/toaster";
 import MenuSideBar from "@/app/components/MenuSideBar";
 import WhatsNewModal from "@/app/components/WhatsNewModal";
@@ -37,22 +37,67 @@ interface FeltTopBarProps {
   holdWhatsNew?: () => boolean;
 }
 
+function portraitUrl(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  const n = (hash % 70) + 1;
+  const gender = hash % 2 === 0 ? "women" : "men";
+  return `https://randomuser.me/api/portraits/${gender}/${n}.jpg`;
+}
+
+function initialsFrom(name: string | null, email: string | null): string {
+  const source = (name || email || "H").trim();
+  const parts = source.split(/[\s@._-]+/).filter(Boolean);
+  const letters = parts
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return letters || "H";
+}
+
+function AccountAvatar({
+  email,
+  name,
+}: {
+  email: string | null;
+  name: string | null;
+}) {
+  const [failed, setFailed] = useState(false);
+  const seed = (email || name || "horizon").trim();
+  if (failed) {
+    return (
+      <span className="ax-topbar-avatar-initials" aria-hidden>
+        {initialsFrom(name, email)}
+      </span>
+    );
+  }
+  return (
+    <img
+      className="ax-topbar-avatar-img"
+      src={portraitUrl(seed)}
+      alt=""
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
   const pathname = usePathname() ?? "";
   const onMap = isAppRoute(pathname);
   const onDashboards = pathname.startsWith("/dashboards");
   const currentThreadId = useChatStore((s) => s.currentThreadId);
 
-  const { userEmail, isAuthenticated } = useAuthStore();
+  const { userEmail, userName, isAuthenticated } = useAuthStore();
   const { logout } = useLogout();
+  const startNewConversation = useStartNewConversation();
   const setMenuOpen = useSidebarStore((s) => s.setMenuOpen);
-  const toggleDataCatalog = useSidebarStore((s) => s.toggleDataCatalog);
   const toggleAreasPanel = useSidebarStore((s) => s.toggleAreasPanel);
   const toggleInsightsPanel = useSidebarStore((s) => s.toggleInsightsPanel);
 
   const rightPanel = useFeltStore((s) => s.rightPanel);
   const toggleComments = useFeltStore((s) => s.toggleComments);
-  const closeRightPanel = useFeltStore((s) => s.closeRightPanel);
 
   const [colorScheme, setColorScheme] =
     useState<ColorScheme>(getStoredColorScheme);
@@ -139,11 +184,12 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
 
         <button
           type="button"
-          className="ax-topbar-icon-btn"
-          aria-label="Add dataset"
-          onClick={toggleDataCatalog}
+          className="ax-topbar-secondary-btn"
+          aria-label="New Project"
+          onClick={startNewConversation}
         >
-          <PlusIcon size={16} />
+          <PlusIcon size={14} weight="bold" />
+          New Project
         </button>
         <button
           type="button"
@@ -170,7 +216,7 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
                 className="ax-topbar-avatar"
                 aria-label="Account menu"
               >
-                <UserIcon size={16} />
+                <AccountAvatar email={userEmail} name={userName} />
               </button>
             </Menu.Trigger>
             <Portal>
@@ -261,17 +307,6 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
             weight={rightPanel === "comments" ? "fill" : "regular"}
           />
         </button>
-
-        {rightPanel && (
-          <button
-            type="button"
-            className="ax-topbar-icon-btn"
-            aria-label="Close panel"
-            onClick={closeRightPanel}
-          >
-            <XIcon size={16} />
-          </button>
-        )}
       </div>
     </header>
   );

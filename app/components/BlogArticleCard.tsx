@@ -94,6 +94,10 @@ export function SourcePill({
       bg={branding.pillBg}
       borderColor={branding.pillBorder}
       flexShrink={0}
+      _dark={{
+        bg: branding.pillBgDark,
+        borderColor: branding.pillBorderDark,
+      }}
     >
       <BlogSourceIcon source={source} size={iconSize} />
       <Text
@@ -104,6 +108,7 @@ export function SourcePill({
         textTransform="uppercase"
         whiteSpace="nowrap"
         color={branding.pillText}
+        _dark={{ color: branding.pillTextDark }}
       >
         {branding.label}
       </Text>

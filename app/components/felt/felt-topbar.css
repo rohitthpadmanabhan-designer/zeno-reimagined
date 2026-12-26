@@ -221,6 +221,7 @@ html.dark .ax-topbar-wordmark,
   height: 32px;
   min-width: 32px;
   padding: 0;
+  overflow: hidden;
   border: 1px solid var(--gui-line);
   border-radius: 999px;
   background-color: var(--gui-surface);
@@ -234,6 +235,20 @@ html.dark .ax-topbar-wordmark,
   text-decoration: none;
 }
 
+.ax-topbar-avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ax-topbar-avatar-initials {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--gui-fg);
+}
+
 @media (hover: hover) {
   .ax-topbar-avatar:hover {
     background-color: var(--gui-fill);
@@ -245,6 +260,42 @@ html.dark .ax-topbar-wordmark,
 .ax-topbar-avatar:focus-visible {
   outline: 2px solid var(--gui-primary);
   outline-offset: 1px;
+}
+
+.ax-topbar-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  margin: 0 4px 0 2px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 8px;
+  background-color: var(--gui-fill);
+  color: var(--gui-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .ax-topbar-secondary-btn:hover {
+    background-color: var(--gui-hover);
+    border-color: var(--gui-line-strong);
+  }
+}
+
+.ax-topbar-secondary-btn:focus-visible {
+  outline: 2px solid var(--gui-primary);
+  outline-offset: 2px;
 }
 
 /* Share — Oats primary pill (Horizon chrome, not outline utility) */

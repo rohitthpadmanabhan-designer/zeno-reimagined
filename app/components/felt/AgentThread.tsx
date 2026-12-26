@@ -1,4 +1,10 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { useClipboard } from "@chakra-ui/react";
 import {
   MessagePrimitive,
@@ -8,9 +14,11 @@ import {
   type ToolCallMessagePartProps,
 } from "@assistant-ui/react";
 import {
+  CaretDownIcon,
   CheckIcon,
   CopyIcon,
   MagnifyingGlassIcon,
+  MapPinIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
 } from "@phosphor-icons/react";
@@ -27,6 +35,7 @@ import {
   resolveCitedArticle,
 } from "@/app/lib/blog-citations";
 import { formatToolName } from "@/app/lib/tool-display";
+import { splitAreaAskTag } from "@/app/components/felt/point-ask";
 import useChatStore from "@/app/store/chatStore";
 import { apiFetch } from "@/src/shared/api/api-client";
 import { toaster } from "@/src/shared/ui/toaster";
@@ -90,6 +99,31 @@ function AgentMarkdown({ text, status }: TextMessagePartProps) {
   );
 }
 
+function ToolChip({
+  name,
+  isError,
+  running,
+}: {
+  name: string;
+  isError?: boolean;
+  running?: boolean;
+}) {
+  return (
+    <span
+      className={
+        isError
+          ? "ax-tool-chip is-error"
+          : running
+            ? "ax-tool-chip is-running"
+            : "ax-tool-chip"
+      }
+    >
+      <MagnifyingGlassIcon size={12} aria-hidden />
+      {formatToolName(name)}
+    </span>
+  );
+}
+
 function AgentToolCall({
   toolName,
   isError,
@@ -101,17 +135,60 @@ function AgentToolCall({
     status?.type === "running" ||
     status?.type === "requires-action";
   return (
-    <div
-      className={
-        isError
-          ? "ax-chat-tool is-error"
-          : running
-            ? "ax-chat-tool is-running"
-            : "ax-chat-tool"
-      }
-    >
-      <MagnifyingGlassIcon size={14} aria-hidden />
-      {formatToolName(toolName)}
+    <div className="ax-tool-chip-row">
+      <ToolChip name={toolName} isError={isError} running={running} />
+    </div>
+  );
+}
+
+function ThoughtTrace({
+  running,
+  duration,
+  steps,
+}: {
+  running: boolean;
+  duration?: number;
+  steps: { name: string; status?: string }[];
+}) {
+  const [open, setOpen] = useState(running);
+
+  useEffect(() => {
+    if (running) setOpen(true);
+  }, [running]);
+
+  const label = running
+    ? "Thinking"
+    : typeof duration === "number"
+      ? `Thought for ${duration.toFixed(1)}s`
+      : "Thought";
+
+  return (
+    <div className={running ? "ax-thought is-running" : "ax-thought"}>
+      <button
+        type="button"
+        className="ax-thought-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <CaretDownIcon
+          size={12}
+          className={open ? "ax-thought-caret is-open" : "ax-thought-caret"}
+          aria-hidden
+        />
+        {label}
+      </button>
+      {open && steps.length > 0 ? (
+        <div className="ax-tool-chip-row">
+          {steps.map((step, index) => (
+            <ToolChip
+              key={`${step.name}-${index}`}
+              name={step.name}
+              isError={step.status === "error"}
+              running={running && index === steps.length - 1}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -142,6 +219,7 @@ function UserContextChips({ message }: { message: ChatMessage }) {
       ))}
       {context.areas?.map((name) => (
         <span key={`area-${name}`} className="ax-msg-chip">
+          <MapPinIcon size={11} weight="fill" aria-hidden />
           {name}
         </span>
       ))}
@@ -173,38 +251,36 @@ function AgentUserMessage({
     message.toolSteps.length > 0 &&
     !(isLastUser && isLoading);
   const waitingForTools = isLastUser && isLoading && liveToolSteps.length === 0;
+  const liveTools = isLastUser && isLoading && liveToolSteps.length > 0;
   const duration = message.reasoningDuration;
+  const { body, areaName } = splitAreaAskTag(message.message);
 
   return (
     <>
       <div className="ax-msg ax-msg-user">
         <UserContextChips message={message} />
-        <div className="ax-msg-bubble">{message.message}</div>
+        {areaName ? (
+          <div className="ax-msg-context">
+            <span className="ax-msg-chip">
+              <MapPinIcon size={11} weight="fill" aria-hidden />
+              Area: {areaName}
+            </span>
+          </div>
+        ) : null}
+        {body ? <div className="ax-msg-bubble">{body}</div> : null}
       </div>
       {waitingForTools ? (
-        <div className="ax-thought is-running">Thinking</div>
+        <ThoughtTrace running duration={undefined} steps={[]} />
+      ) : null}
+      {liveTools ? (
+        <ThoughtTrace running duration={undefined} steps={liveToolSteps} />
       ) : null}
       {historicalTools ? (
-        <div className="ax-thought">
-          <div>
-            {typeof duration === "number"
-              ? `Thought for ${duration.toFixed(1)}s`
-              : "Thought"}
-          </div>
-          {message.toolSteps!.map((step, index) => (
-            <div
-              key={`${step.name}-${index}`}
-              className={
-                step.status === "error"
-                  ? "ax-chat-tool is-error"
-                  : "ax-chat-tool"
-              }
-            >
-              <MagnifyingGlassIcon size={14} aria-hidden />
-              {formatToolName(step.name)}
-            </div>
-          ))}
-        </div>
+        <ThoughtTrace
+          running={false}
+          duration={duration}
+          steps={message.toolSteps!}
+        />
       ) : null}
     </>
   );

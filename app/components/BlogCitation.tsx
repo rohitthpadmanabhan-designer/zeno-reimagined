@@ -81,6 +81,11 @@ export function BlogCitation({ number, url, article }: BlogCitationProps) {
           cursor="pointer"
           transition="filter 0.16s ease"
           _hover={{ filter: "brightness(0.96)" }}
+          _dark={{
+            bg: branding.pillBgDark,
+            color: branding.pillTextDark,
+            borderColor: branding.pillBorderDark,
+          }}
         >
           <BlogSourceIcon source={source} size={10} />
           {number}

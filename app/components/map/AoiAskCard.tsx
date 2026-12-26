@@ -5,11 +5,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import {
-  ArrowUpIcon,
-  ChatTeardropDotsIcon,
-  StopIcon,
-} from "@phosphor-icons/react";
+import { ArrowUpIcon, MapPinIcon, StopIcon } from "@phosphor-icons/react";
 
 import useChatStore from "@/app/store/chatStore";
 import { usePromptQuota } from "@/app/hooks/usePromptQuota";
@@ -17,6 +13,7 @@ import { usePathname, useRouter } from "@/src/shared/lib/router";
 import { firstMessageRedirectPath } from "@/app/utils/threadNavigation";
 import useFeltStore from "@/app/components/felt/feltStore";
 import { withAreaAskName } from "@/app/components/felt/point-ask";
+import { HorizonMark } from "@/app/components/felt/HorizonMark";
 import { Button } from "@/src/shared/ui/astryx/Button";
 import "@/app/components/felt/astryx-chat.css";
 import "@/app/components/felt/point-ask.css";
@@ -56,7 +53,7 @@ export function AoiAskChip({
         else openAreaAsk(layerId);
       }}
     >
-      <ChatTeardropDotsIcon size={16} weight={active ? "fill" : "bold"} />
+      <HorizonMark className="ax-aoi-ask-mark" />
     </Button>
   );
 }
@@ -141,11 +138,17 @@ export function AoiAskCard({ areaName }: { areaName: string }) {
       onMouseDown={stopMap}
       onClick={stopMap}
     >
+      <div className="ax-composer-chips">
+        <span className="ax-composer-chip">
+          <MapPinIcon size={12} weight="fill" aria-hidden />
+          <span className="ax-composer-chip-label">{areaName}</span>
+        </span>
+      </div>
       <textarea
         ref={inputRef}
         className="ax-composer-input"
         aria-label={`Ask about ${areaName}`}
-        placeholder="Ask anything about this area…"
+        placeholder={`Ask about ${areaName}…`}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
         onKeyDown={handleKeyDown}
@@ -153,7 +156,7 @@ export function AoiAskCard({ areaName }: { areaName: string }) {
         rows={1}
       />
       <div className="ax-composer-bar">
-        <span className="ax-aoi-ask-hint">Opens a new conversation</span>
+        <span className="ax-aoi-ask-hint">Starts a new conversation</span>
         <div className="ax-composer-actions">
           {canCancel ? (
             <button

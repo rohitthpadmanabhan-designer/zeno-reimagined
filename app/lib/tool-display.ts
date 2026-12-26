@@ -27,6 +27,10 @@ const TOOL_DISPLAY: Record<string, { active: string; error: string }> = {
     active: "Searching WRI Insights",
     error: "Unable to search WRI Insights articles. Please try again.",
   },
+  read_skill: {
+    active: "Reading tools",
+    error: "Unable to load analysis tools. Please try again.",
+  },
   show_imagery: {
     active: "Loading satellite imagery",
     error: "Unable to load satellite imagery. Please try again.",
@@ -43,8 +47,14 @@ const TOOL_DISPLAY: Record<string, { active: string; error: string }> = {
 
 const DEFAULT_TOOL_ERROR = "Unable to process this step. Please try again.";
 
+function humanizeToolName(toolName: string): string {
+  const trimmed = toolName.replace(/[_-]+/g, " ").trim();
+  if (!trimmed) return "Working";
+  return trimmed.replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export function formatToolName(toolName: string): string {
-  return TOOL_DISPLAY[toolName]?.active ?? `Processing ${toolName}`;
+  return TOOL_DISPLAY[toolName]?.active ?? humanizeToolName(toolName);
 }
 
 /**

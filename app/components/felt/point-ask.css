@@ -5,13 +5,34 @@
   align-items: center;
   gap: 2px;
   height: 36px;
-  padding: 2px;
-  border: 1px solid var(--gui-line);
-  border-radius: 10px;
+  padding: 2px 2px 2px 2px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 12px;
   background: var(--gui-raised);
   box-shadow: var(--gui-elevation-panel);
   color: var(--gui-fg);
   pointer-events: auto;
+}
+
+.ax-aoi-place-thumb {
+  display: block;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      18px 14px at 30% 36%,
+      color-mix(in srgb, var(--gui-primary) 55%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--gui-primary) 42%, #1a1c16) 0%,
+      #1a1c16 100%
+    );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 .ax-aoi-place-name {
@@ -20,7 +41,7 @@
   gap: 6px;
   min-width: 0;
   height: 32px;
-  padding: 0 2px 0 10px;
+  padding: 0 4px 0 8px;
   color: var(--gui-fg);
   font-size: 13px;
   font-weight: 600;
@@ -48,13 +69,19 @@
   flex-shrink: 0;
 }
 
+.ax-aoi-ask-mark {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+
 .ax-composer.ax-composer--map {
-  width: 320px;
-  max-width: min(320px, 72vw);
-  gap: 8px;
-  padding: 12px 12px 10px;
-  border: 1px solid var(--gui-line);
-  border-radius: 18px;
+  width: 328px;
+  max-width: min(328px, 72vw);
+  gap: 10px;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 16px;
   background: var(--gui-raised);
   box-shadow: var(--gui-elevation-popover);
   pointer-events: auto;
@@ -74,10 +101,25 @@ html.dark .ax-composer.ax-composer--map,
     var(--gui-elevation-popover);
 }
 
+.ax-composer.ax-composer--map .ax-composer-chips {
+  padding: 0 2px;
+}
+
+.ax-composer.ax-composer--map .ax-composer-chip {
+  height: 26px;
+  padding: 0 8px 0 6px;
+  background: var(--gui-fill);
+}
+
+.ax-composer.ax-composer--map .ax-composer-chip svg {
+  color: var(--gui-primary);
+}
+
 .ax-composer.ax-composer--map .ax-composer-input {
   font-size: 14px;
   min-height: 24px;
   max-height: 96px;
+  padding: 2px 6px;
 }
 
 .ax-composer.ax-composer--map .ax-composer-send {
