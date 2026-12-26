@@ -45,9 +45,8 @@ function portraitUrl(seed: string): string {
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
-  const n = (hash % 70) + 1;
-  const gender = hash % 2 === 0 ? "women" : "men";
-  return `https://randomuser.me/api/portraits/${gender}/${n}.jpg`;
+  const n = (hash % 99) + 1;
+  return `https://randomuser.me/api/portraits/men/${n}.jpg`;
 }
 
 function initialsFrom(name: string | null, email: string | null): string {

@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Box,
-  chakra,
   Flex,
   IconButton,
   Input,
@@ -28,6 +27,7 @@ import useFeltStore, {
   feltSurface,
 } from "./feltStore";
 import { useFeltLayers } from "./useFeltLayers";
+import "./felt-inspector.css";
 
 type InspectorTab = "style" | "filter" | "components" | "data";
 
@@ -61,6 +61,7 @@ export function FeltInspectorPanel() {
 
   return (
     <Flex
+      className="ax-inspector"
       direction="column"
       position="absolute"
       top={`${FELT_TOPBAR_HEIGHT_PX + FELT_INSET_PX}px`}
@@ -69,27 +70,10 @@ export function FeltInspectorPanel() {
       w={`${FELT_INSPECTOR_WIDTH_PX}px`}
       zIndex={1090}
       pointerEvents="auto"
-      overflow="hidden"
       {...feltSurface}
     >
-      {/* Header */}
-      <Flex
-        px="4"
-        pt="3.5"
-        pb="2"
-        alignItems="center"
-        justifyContent="space-between"
-        gap="2"
-      >
-        <Text
-          fontSize="15px"
-          fontWeight="semibold"
-          letterSpacing="-0.015em"
-          color="var(--gui-fg)"
-          truncate
-        >
-          {layer.title}
-        </Text>
+      <div className="ax-inspector-head">
+        <span className="ax-inspector-title">{layer.title}</span>
         <IconButton
           size="xs"
           variant="ghost"
@@ -101,16 +85,10 @@ export function FeltInspectorPanel() {
         >
           <XIcon size={15} />
         </IconButton>
-      </Flex>
+      </div>
 
-      {/* Tool action row */}
-      <Flex
-        px="3.5"
-        pb="2.5"
-        alignItems="center"
-        justifyContent="space-between"
-      >
-        <Flex alignItems="center" gap="1">
+      <div className="ax-inspector-tools">
+        <div className="ax-inspector-tools-left">
           <IconButton
             size="xs"
             variant="ghost"
@@ -156,7 +134,7 @@ export function FeltInspectorPanel() {
           >
             <CrosshairIcon size={16} />
           </IconButton>
-        </Flex>
+        </div>
         <IconButton
           size="xs"
           variant="ghost"
@@ -175,224 +153,135 @@ export function FeltInspectorPanel() {
             <DotsThreeIcon size={17} />
           )}
         </IconButton>
-      </Flex>
+      </div>
 
-      {/* Tabs */}
-      <Flex
-        px="4"
-        gap="4"
-        borderBottom="1px solid var(--gui-line)"
-        flexShrink={0}
-      >
-        {(["style", "filter", "components", "data"] as const).map((tab) => {
-          const active = activeTab === tab;
-          return (
-            <chakra.button
-              key={tab}
-              type="button"
-              pb="2.5"
-              fontSize="12.5px"
-              fontWeight={active ? "semibold" : "medium"}
-              color={active ? "var(--gui-fg)" : "var(--gui-subtle)"}
-              borderBottom="2px solid"
-              borderColor={active ? "var(--gui-primary)" : "transparent"}
-              textTransform="capitalize"
-              cursor="pointer"
-              WebkitTapHighlightColor="transparent"
-              transition="color 140ms var(--gui-ease-out)"
-              _hover={{ color: "var(--gui-fg)" }}
-              onClick={() => setActiveTab(tab)}
-            >
-              {tab}
-            </chakra.button>
-          );
-        })}
-      </Flex>
+      <div className="ax-inspector-tabs">
+        {(["style", "filter", "components", "data"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={
+              activeTab === tab
+                ? "ax-inspector-tab is-active"
+                : "ax-inspector-tab"
+            }
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
 
-      {/* Body */}
-      <Box
-        flex="1"
-        minH={0}
-        overflowY="auto"
-        overscrollBehavior="contain"
-        p="4"
-      >
+      <div className="ax-inspector-body">
         {activeTab === "style" && (
-          <Flex direction="column" gap="5">
-            {/* General */}
-            <Box>
-              <Text
-                fontSize="12px"
-                fontWeight="semibold"
-                color="var(--gui-fg)"
-                mb="3"
-              >
-                General
-              </Text>
-              <Flex direction="column" gap="3">
-                <InspectorRow label="Type">
-                  <SelectPill label="Simple" dot />
-                </InspectorRow>
-                <InspectorRow label="Colour">
-                  <SelectPill label="Simple" swatch={layer.color} />
-                </InspectorRow>
-                <Flex
-                  alignItems="center"
-                  justifyContent="space-between"
-                  gap="3"
+          <div className="ax-inspector-stack">
+            <section className="ax-inspector-section">
+              <h3 className="ax-inspector-section-title">General</h3>
+              <InspectorRow label="Type">
+                <SelectPill label="Simple" dot />
+              </InspectorRow>
+              <InspectorRow label="Colour">
+                <SelectPill label="Simple" swatch={layer.color} />
+              </InspectorRow>
+              <InspectorRow label="Opacity">
+                <div className="ax-inspector-opacity">
+                  <Slider.Root
+                    flex="1"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={[opacityPct]}
+                    onValueChange={(details) =>
+                      onLayerAction({
+                        action: "opacity",
+                        payload: { id: layer.id, opacity: details.value[0] },
+                      })
+                    }
+                  >
+                    <Slider.Control>
+                      <Slider.Track h="3px" bg="var(--gui-line-strong)">
+                        <Slider.Range bg="var(--gui-primary)" />
+                      </Slider.Track>
+                      <Slider.Thumb
+                        index={0}
+                        boxSize="12px"
+                        bg="var(--gui-raised)"
+                        borderWidth="1.5px"
+                        borderColor="var(--gui-primary)"
+                      />
+                    </Slider.Control>
+                  </Slider.Root>
+                  <span className="ax-inspector-pct">{opacityPct}%</span>
+                </div>
+              </InspectorRow>
+            </section>
+
+            <section className="ax-inspector-section">
+              <h3 className="ax-inspector-section-title">Legend</h3>
+              <InspectorRow label="Show">
+                <Switch.Root
+                  size="sm"
+                  checked={layer.visible}
+                  disabled={!layer.canToggle}
+                  onCheckedChange={(e) => setVisible(layer.id, e.checked)}
                 >
-                  <Text
-                    fontSize="12px"
-                    color="var(--gui-muted)"
-                    w="72px"
-                    flexShrink={0}
+                  <Switch.HiddenInput />
+                  <Switch.Control
+                    bg={
+                      layer.visible
+                        ? "var(--gui-primary)"
+                        : "var(--gui-line-strong)"
+                    }
                   >
-                    Opacity
-                  </Text>
-                  <Flex alignItems="center" gap="2.5" flex="1" minW={0}>
-                    <Slider.Root
-                      flex="1"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={[opacityPct]}
-                      onValueChange={(details) =>
-                        onLayerAction({
-                          action: "opacity",
-                          payload: { id: layer.id, opacity: details.value[0] },
-                        })
-                      }
-                    >
-                      <Slider.Control>
-                        <Slider.Track h="3px" bg="var(--gui-line-strong)">
-                          <Slider.Range bg="var(--gui-primary)" />
-                        </Slider.Track>
-                        <Slider.Thumb
-                          index={0}
-                          boxSize="14px"
-                          bg="var(--gui-raised)"
-                          borderWidth="1.5px"
-                          borderColor="var(--gui-primary)"
-                          boxShadow="0 1px 2px rgb(0 0 0 / 0.14)"
-                        />
-                      </Slider.Control>
-                    </Slider.Root>
-                    <Text
-                      fontSize="11.5px"
-                      fontFamily="mono"
-                      color="var(--gui-fg)"
-                      w="34px"
-                      textAlign="right"
-                      fontVariantNumeric="tabular-nums"
-                    >
-                      {opacityPct}%
-                    </Text>
-                  </Flex>
-                </Flex>
-              </Flex>
-            </Box>
-
-            {/* Legend */}
-            <Box>
-              <Text
-                fontSize="12px"
-                fontWeight="semibold"
-                color="var(--gui-fg)"
-                mb="3"
-              >
-                Legend
-              </Text>
-              <Flex direction="column" gap="3">
-                <InspectorRow label="Show">
-                  <Switch.Root
-                    size="sm"
-                    checked={layer.visible}
-                    disabled={!layer.canToggle}
-                    onCheckedChange={(e) => setVisible(layer.id, e.checked)}
-                  >
-                    <Switch.HiddenInput />
-                    <Switch.Control
-                      bg={
-                        layer.visible
-                          ? "var(--gui-primary)"
-                          : "var(--gui-line-strong)"
-                      }
-                    >
-                      <Switch.Thumb />
-                    </Switch.Control>
-                  </Switch.Root>
-                </InspectorRow>
-                <InspectorRow label="Display">
-                  <Text
-                    fontSize="12.5px"
-                    color="var(--gui-fg)"
-                    display="inline-flex"
-                    alignItems="center"
-                    gap="1"
-                  >
-                    Standard
-                    <CaretDownIcon size={11} color="var(--gui-subtle)" />
-                  </Text>
-                </InspectorRow>
-                <InspectorRow label="Caption">
-                  <Input
-                    size="xs"
-                    h="30px"
-                    borderRadius="7px"
-                    borderColor="var(--gui-line-strong)"
-                    fontSize="12px"
-                    placeholder="Add a caption..."
-                    value={caption}
-                    onChange={(e) => setCaption(e.target.value)}
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch.Root>
+              </InspectorRow>
+              <InspectorRow label="Display">
+                <span className="ax-inspector-value">
+                  Standard
+                  <CaretDownIcon
+                    size={11}
+                    color="var(--gui-subtle)"
+                    style={{ marginLeft: 4, verticalAlign: "-1px" }}
                   />
-                </InspectorRow>
-              </Flex>
-            </Box>
+                </span>
+              </InspectorRow>
+              <InspectorRow label="Caption">
+                <Input
+                  size="xs"
+                  h="28px"
+                  w="full"
+                  borderRadius="7px"
+                  borderColor="var(--gui-line-strong)"
+                  fontSize="12px"
+                  placeholder="Add a caption…"
+                  value={caption}
+                  onChange={(e) => setCaption(e.target.value)}
+                />
+              </InspectorRow>
+            </section>
 
-            {/* Interaction */}
-            <Box>
-              <Text
-                fontSize="12px"
-                fontWeight="semibold"
-                color="var(--gui-fg)"
-                mb="3"
-              >
-                Interaction
-              </Text>
-              <Flex direction="column" gap="2.5">
-                <InspectorRow label="Show">
-                  <Text fontSize="12.5px" color="var(--gui-fg)">
-                    On click
-                  </Text>
-                </InspectorRow>
-                <InspectorRow label="Type">
-                  <Text fontSize="12.5px" color="var(--gui-fg)">
-                    Popup
-                  </Text>
-                </InspectorRow>
-                <InspectorRow label="Contents">
-                  <Text fontSize="12.5px" color="var(--gui-fg)">
-                    Table
-                  </Text>
-                </InspectorRow>
-              </Flex>
-            </Box>
+            <section className="ax-inspector-section">
+              <h3 className="ax-inspector-section-title">Interaction</h3>
+              <InspectorRow label="Show">
+                <span className="ax-inspector-value">On click</span>
+              </InspectorRow>
+              <InspectorRow label="Type">
+                <span className="ax-inspector-value">Popup</span>
+              </InspectorRow>
+              <InspectorRow label="Contents">
+                <span className="ax-inspector-value">Table</span>
+              </InspectorRow>
+            </section>
 
-            {/* Years */}
-            <Box>
-              <Text
-                fontSize="12px"
-                fontWeight="semibold"
-                color="var(--gui-fg)"
-                mb="3"
-              >
-                Years
-              </Text>
+            <section className="ax-inspector-section">
+              <h3 className="ax-inspector-section-title">Years</h3>
               <InspectorRow label="From – to">
-                <Flex alignItems="center" gap="2" w="full">
+                <div className="ax-inspector-years">
                   <Input
                     size="xs"
-                    h="30px"
+                    h="28px"
                     borderRadius="7px"
                     borderColor="var(--gui-line-strong)"
                     fontSize="12px"
@@ -400,12 +289,10 @@ export function FeltInspectorPanel() {
                     defaultValue={startYear}
                     readOnly
                   />
-                  <Text fontSize="12px" color="var(--gui-subtle)">
-                    –
-                  </Text>
+                  <span className="ax-inspector-years-sep">–</span>
                   <Input
                     size="xs"
-                    h="30px"
+                    h="28px"
                     borderRadius="7px"
                     borderColor="var(--gui-line-strong)"
                     fontSize="12px"
@@ -413,14 +300,14 @@ export function FeltInspectorPanel() {
                     defaultValue={endYear}
                     readOnly
                   />
-                </Flex>
+                </div>
               </InspectorRow>
-            </Box>
-          </Flex>
+            </section>
+          </div>
         )}
 
         {activeTab === "data" && (
-          <Flex direction="column" gap="3">
+          <div className="ax-inspector-stack">
             {layer.symbology && <Box>{layer.symbology}</Box>}
             {layer.card?.description && (
               <Text fontSize="12px" lineHeight="1.5" color="var(--gui-muted)">
@@ -429,29 +316,27 @@ export function FeltInspectorPanel() {
             )}
             {layer.card?.provider && (
               <InspectorRow label="Provider">
-                <Text fontSize="12px" color="var(--gui-fg)">
+                <span className="ax-inspector-value">
                   {layer.card.provider}
-                </Text>
+                </span>
               </InspectorRow>
             )}
             {layer.card?.resolution && (
               <InspectorRow label="Resolution">
-                <Text fontSize="12px" fontFamily="mono" color="var(--gui-fg)">
+                <span className="ax-inspector-value">
                   {layer.card.resolution}
-                </Text>
+                </span>
               </InspectorRow>
             )}
-          </Flex>
+          </div>
         )}
 
         {(activeTab === "filter" || activeTab === "components") && (
-          <Flex direction="column" gap="2.5">
+          <div className="ax-inspector-stack">
             {layer.params.length > 0 ? (
               layer.params.map((p) => (
                 <InspectorRow key={`${p.label}-${p.value}`} label={p.label}>
-                  <Text fontSize="12px" fontFamily="mono" color="var(--gui-fg)">
-                    {p.value}
-                  </Text>
+                  <span className="ax-inspector-value">{p.value}</span>
                 </InspectorRow>
               ))
             ) : (
@@ -459,9 +344,9 @@ export function FeltInspectorPanel() {
                 No {activeTab} configured for this layer.
               </Text>
             )}
-          </Flex>
+          </div>
         )}
-      </Box>
+      </div>
     </Flex>
   );
 }
@@ -471,17 +356,13 @@ function InspectorRow({
   children,
 }: {
   label: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <Flex alignItems="center" justifyContent="space-between" gap="3">
-      <Text fontSize="12px" color="var(--gui-muted)" w="72px" flexShrink={0}>
-        {label}
-      </Text>
-      <Flex flex="1" minW={0} alignItems="center">
-        {children}
-      </Flex>
-    </Flex>
+    <div className="ax-inspector-row">
+      <span className="ax-inspector-label">{label}</span>
+      <div className="ax-inspector-control">{children}</div>
+    </div>
   );
 }
 
@@ -495,35 +376,19 @@ function SelectPill({
   dot?: boolean;
 }) {
   return (
-    <Flex
-      w="full"
-      h="32px"
-      px="2.5"
-      borderRadius="7px"
-      border="1px solid var(--gui-line-strong)"
-      bg="var(--gui-raised)"
-      alignItems="center"
-      justifyContent="space-between"
-      gap="2"
-    >
-      <Flex alignItems="center" gap="2" minW={0}>
-        {swatch && (
-          <Box boxSize="14px" borderRadius="4px" bg={swatch} flexShrink={0} />
-        )}
-        {dot && (
-          <Box
-            boxSize="12px"
-            borderRadius="full"
-            border="1.5px dashed var(--gui-accent-text)"
-            flexShrink={0}
+    <div className="ax-inspector-pill">
+      <span className="ax-inspector-pill-lead">
+        {swatch ? (
+          <span
+            className="ax-inspector-swatch"
+            style={{ background: swatch }}
           />
-        )}
-        <Text fontSize="12.5px" color="var(--gui-fg)" truncate>
-          {label}
-        </Text>
-      </Flex>
+        ) : null}
+        {dot ? <span className="ax-inspector-dot" /> : null}
+        <span className="ax-inspector-pill-label">{label}</span>
+      </span>
       <CaretDownIcon size={12} color="var(--gui-subtle)" />
-    </Flex>
+    </div>
   );
 }
 
