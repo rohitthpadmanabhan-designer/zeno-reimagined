@@ -51,6 +51,9 @@ export const basemapOptions: BasemapOption[] = [
   },
 ];
 
+/** Default raster style id for MapLibre (Light). */
+export const DEFAULT_BASEMAP_TILE_URL = basemapOptions[0].tileUrl;
+
 interface BasemapSelectorProps {
   display?: Record<string, string> | string;
   currentBasemap: string;

@@ -33,6 +33,9 @@ function Root() {
 function RouteError() {
   const error = useRouteError();
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />;
+  if (import.meta.env.DEV) {
+    console.error("[RouteError]", error);
+  }
   return (
     <NotFound
       title="Something went wrong"
