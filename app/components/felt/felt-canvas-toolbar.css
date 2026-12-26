@@ -123,7 +123,8 @@
   color: var(--gui-subtle) !important;
 }
 
-.ax-upload-combo-item {
+.ax-upload-combo-item,
+.ax-upload-combo [data-part="item"] {
   display: flex !important;
   align-items: center;
   gap: 0.5rem;
@@ -131,6 +132,7 @@
   padding-block: 0 !important;
   padding-inline: 0.5rem !important;
   border-radius: 6px !important;
+  background: transparent !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   color: var(--gui-fg) !important;
@@ -166,11 +168,27 @@
   color: var(--gui-subtle);
 }
 
+.ax-upload-combo-item[data-disabled],
+.ax-upload-combo [data-part="item"][data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
 @media (hover: hover) {
-  .ax-upload-combo-item:hover,
-  .ax-upload-combo-item[data-highlighted] {
-    background: var(--gui-hover) !important;
+  .ax-upload-combo-item:hover:not([data-disabled]),
+  .ax-upload-combo-item[data-highlighted]:not([data-disabled]),
+  .ax-upload-combo [data-part="item"][data-highlighted]:not([data-disabled]) {
+    background: color-mix(in srgb, var(--gui-fg) 6%, transparent) !important;
   }
+}
+
+html.dark .ax-upload-combo-item:hover:not([data-disabled]),
+html.dark .ax-upload-combo-item[data-highlighted]:not([data-disabled]),
+html.dark .ax-upload-combo [data-part="item"][data-highlighted]:not([data-disabled]),
+.dark .ax-upload-combo-item:hover:not([data-disabled]),
+.dark .ax-upload-combo-item[data-highlighted]:not([data-disabled]),
+.dark .ax-upload-combo [data-part="item"][data-highlighted]:not([data-disabled]) {
+  background: #ffffff14 !important;
 }
 
 .ax-upload-combo-url {
@@ -227,8 +245,13 @@
 
 .ax-upload-combo-card:hover,
 .ax-upload-combo-card.is-drop {
-  background: color-mix(in srgb, var(--gui-primary) 12%, var(--gui-fill));
-  border-color: var(--gui-primary);
+  background: #ffffff14;
+  border-color: var(--gui-line-strong);
+}
+
+html:not(.dark) .ax-upload-combo-card:hover,
+html:not(.dark) .ax-upload-combo-card.is-drop {
+  background: color-mix(in srgb, var(--gui-fg) 6%, var(--gui-fill));
 }
 
 .ax-upload-combo-thumbs {
