@@ -175,7 +175,17 @@ html.dark .ax-topbar-wordmark,
   max-width: 100%;
 }
 
-/* Compact icon buttons */
+/* Phosphor icons inside Pb8 HxIconButton */
+.ax-topbar-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ax-topbar-icon-wrap .hx-icon-btn svg {
+  display: block;
+}
+
+/* Legacy compact icon buttons (unused on wired top bar; kept for reference) */
 .ax-topbar-icon-btn {
   position: relative;
   display: inline-flex;

@@ -157,6 +157,14 @@
   color: var(--foreground);
 }
 
+/* Pb8 pressed / top-nav active (Paper HxIconButton + HxTopNav) */
+.hx-icon-btn--ghost.is-pressed,
+.hx-icon-btn--ghost[aria-pressed="true"] {
+  background-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent-foreground) 28%, transparent);
+  color: var(--accent-foreground);
+}
+
 .hx-field {
   display: flex;
   flex-direction: column;

@@ -62,9 +62,12 @@ export function Pb8LabPanel() {
           Pb8 component lab
         </Heading>
         <Text mt={2} fontSize="sm" color="var(--gui-muted)" maxW="48rem">
-          Isolated preview of the Paper library wired to your existing{" "}
-          <code>--gui-*</code> tokens. Your map workspace on another port is
-          unchanged.
+          This route shows <strong>Pb8 primitives only</strong>.{" "}
+          <code>/app</code> on your usual port still uses felt layout CSS except
+          where we deliberately wire a shell control (e.g. top-bar icon
+          buttons on this branch). Paper Pb8 artboards also use Oats surfaces
+          and 34px controls; GNW keeps <code>#788C15</code> as{" "}
+          <code>--gui-primary</code> by design.
         </Text>
       </Box>
 

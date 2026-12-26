@@ -32,6 +32,7 @@ import {
 import useFeltStore from "./feltStore";
 import useCommentStore from "./commentStore";
 import { commentsShareHref } from "./comments-share";
+import { HxIconButton } from "@/src/shared/ui/hx/HxIconButton";
 import { HorizonMark } from "./HorizonMark";
 import "./felt-topbar.css";
 
@@ -202,14 +203,14 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           <PlusIcon size={14} weight="bold" />
           New Project
         </button>
-        <button
-          type="button"
-          className="ax-topbar-icon-btn"
+        <HxIconButton
+          variant="ghost"
+          size="md"
           aria-label="Search areas"
           onClick={toggleAreasPanel}
         >
           <MagnifyingGlassIcon size={16} />
-        </button>
+        </HxIconButton>
       </div>
 
       {/* Center: static project name */}
@@ -276,9 +277,9 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           Share
         </button>
 
-        <button
-          type="button"
-          className="ax-topbar-icon-btn"
+        <HxIconButton
+          variant="ghost"
+          size="md"
           aria-label={
             colorScheme === "dark"
               ? "Switch to light mode"
@@ -291,36 +292,34 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           ) : (
             <MoonIcon size={16} />
           )}
-        </button>
+        </HxIconButton>
 
-        <button
-          type="button"
-          className="ax-topbar-icon-btn"
+        <HxIconButton
+          variant="ghost"
+          size="md"
           aria-label="Analyses"
           onClick={toggleInsightsPanel}
         >
           <SquaresFourIcon size={16} />
-        </button>
+        </HxIconButton>
 
-        <button
-          type="button"
-          className={
-            rightPanel === "comments"
-              ? "ax-topbar-icon-btn is-active"
-              : "ax-topbar-icon-btn"
-          }
-          aria-label="Comments"
-          aria-pressed={rightPanel === "comments"}
-          onClick={toggleComments}
-        >
-          <ChatCircleIcon
-            size={16}
-            weight={rightPanel === "comments" ? "fill" : "regular"}
-          />
+        <span className="ax-topbar-icon-wrap">
+          <HxIconButton
+            variant="ghost"
+            size="md"
+            aria-label="Comments"
+            aria-pressed={rightPanel === "comments"}
+            onClick={toggleComments}
+          >
+            <ChatCircleIcon
+              size={16}
+              weight={rightPanel === "comments" ? "fill" : "regular"}
+            />
+          </HxIconButton>
           {openCommentCount > 0 ? (
             <span className="ax-topbar-badge">{openCommentCount}</span>
           ) : null}
-        </button>
+        </span>
       </div>
     </header>
   );
