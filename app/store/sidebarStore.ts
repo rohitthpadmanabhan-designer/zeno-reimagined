@@ -68,6 +68,13 @@ interface SidebarState {
   insightsPanelOpen: boolean;
   setInsightsPanelOpen: (open: boolean) => void;
   toggleInsightsPanel: () => void;
+  /** Paper Felt shell: right-docked agent chat (separate from layer inspector). */
+  horizonAssistantOpen: boolean;
+  setHorizonAssistantOpen: (open: boolean) => void;
+  openHorizonAssistant: () => void;
+  /** Paper Felt shell: layer style inspector on the right. */
+  horizonInspectorOpen: boolean;
+  setHorizonInspectorOpen: (open: boolean) => void;
 }
 
 function updateThreadInCache(
@@ -191,6 +198,28 @@ const useSidebarStore = create<SidebarState>(() => ({
           }
         : { insightsPanelOpen: false };
     }),
+
+  horizonAssistantOpen: false,
+  setHorizonAssistantOpen: (open) =>
+    useSidebarStore.setState(
+      open
+        ? { horizonAssistantOpen: true, horizonInspectorOpen: false }
+        : { horizonAssistantOpen: false }
+    ),
+  openHorizonAssistant: () =>
+    useSidebarStore.setState({
+      horizonAssistantOpen: true,
+      horizonInspectorOpen: false,
+      isChatFullSize: true,
+      isChatCollapsed: false,
+    }),
+  horizonInspectorOpen: true,
+  setHorizonInspectorOpen: (open) =>
+    useSidebarStore.setState(
+      open
+        ? { horizonInspectorOpen: true, horizonAssistantOpen: false }
+        : { horizonInspectorOpen: false }
+    ),
 
   toggleSidebar: () =>
     useSidebarStore.setState((state) => ({

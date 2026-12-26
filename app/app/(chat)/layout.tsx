@@ -25,7 +25,10 @@ import { OnboardingTour } from "@/src/features/onboarding";
 import { Button } from "@/src/shared/ui/coss/button";
 import { Sheet, SheetPopup, SheetTrigger } from "@/src/shared/ui/coss/sheet";
 import { useMediaQuery } from "@/src/shared/lib/hooks/use-media-query";
+import { cn } from "@/src/shared/lib/cn";
 import { useFirstVisitOrder } from "./useFirstVisitOrder";
+import { HorizonFeltDesktopLayout } from "@/app/components/horizon/HorizonFeltDesktopLayout";
+import { isHorizonFeltLayout } from "@/src/shared/lib/exploration-layout/is-horizon-felt-layout";
 
 export default function DashboardLayout({
   children,
@@ -54,7 +57,7 @@ export default function DashboardLayout({
     useViewContextStore.getState().setViewContext({ page: "map" });
   }, []);
 
-  const DesktopLayout = (
+  const classicDesktopLayout = (
     <div className="relative hidden h-full w-screen overflow-hidden md:block">
       {/* Desktop only: classic has no catalogue, and on mobile the composer
           opens the dataset picker dialog instead. */}
@@ -112,17 +115,24 @@ export default function DashboardLayout({
     </div>
   );
 
+  const feltDesktop = isHorizonFeltLayout();
+
   if (!isReady) return null;
 
   return (
-    <div className="grid h-[min(100dvh,100vh)] max-h-[min(100dvh,100vh)] grid-rows-[1fr] bg-background md:grid-rows-[min-content_minmax(0px,1fr)]">
+    <div
+      className={cn(
+        "grid h-[min(100dvh,100vh)] max-h-[min(100dvh,100vh)] grid-rows-[1fr] bg-background",
+        !isMobile && !feltDesktop && "md:grid-rows-[min-content_minmax(0px,1fr)]"
+      )}
+    >
       <UploadAreaDialog />
       <AnalysisCtaTrigger />
       <ViewAnalysisTrigger />
       <CreateDashboardTrigger />
       {!profileAskWaits && <ProfileAskTrigger />}
 
-      {!isMobile && (
+      {!isMobile && !feltDesktop && (
         <div>
           <PageHeader holdWhatsNew={holdWhatsNew} />
           {/* Rebrand announcement sits full-width directly below the header and
@@ -130,7 +140,15 @@ export default function DashboardLayout({
           <SystemBanner dismissible />
         </div>
       )}
-      {isMobile ? MobileLayout : DesktopLayout}
+      {isMobile
+        ? MobileLayout
+        : feltDesktop
+          ? (
+              <div className="relative hidden h-full w-screen overflow-hidden md:block">
+                <HorizonFeltDesktopLayout holdWhatsNew={holdWhatsNew} />
+              </div>
+            )
+          : classicDesktopLayout}
       {/* The guided tour is desktop-only: its steps target the side-by-side
           chat, catalog and map layout. */}
       {!isMobile && <OnboardingTour />}
