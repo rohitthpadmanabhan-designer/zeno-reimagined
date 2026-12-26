@@ -25,7 +25,9 @@ import {
   aoiLinePaint,
 } from "./aoiStyle";
 import AoiActionsMenu from "../AoiActionsMenu";
+import { AoiAskCard, AoiAskChip } from "../AoiAskCard";
 import type { AoiActionsTarget } from "../useAoiActions";
+import useFeltStore from "@/app/components/felt/feltStore";
 import {
   AOI_CHIP_GAP,
   AOI_LABEL_BG,
@@ -111,6 +113,7 @@ function GeoJsonLayerGroup({
   basemapTheme,
 }: GeoJsonLayerGroupProps) {
   const removeLayer = useMapStore((s) => s.removeLayer);
+  const askOpen = useFeltStore((s) => s.askAreaLayerId) === layer.id;
   // The visible layer IS the scope — every rendered area layer is in-scope, so
   // it always uses the highlighted (in-context) styling. Removing the layer is
   // the only mutation; there is no select/deselect.
@@ -124,7 +127,12 @@ function GeoJsonLayerGroup({
     isMultiArea
   );
 
-  const handleRemove = () => removeLayer(layer.id);
+  const handleRemove = () => {
+    if (useFeltStore.getState().askAreaLayerId === layer.id) {
+      useFeltStore.getState().closeAreaAsk();
+    }
+    removeLayer(layer.id);
+  };
   // Prefer backend-provided bbox (handles antimeridian); fall back to turf.
   const bboxCoords: [number, number, number, number] | null = (() => {
     const aois = layer.aoiSelection?.aois;
@@ -251,38 +259,42 @@ function GeoJsonLayerGroup({
               The menu is attached to single-AOI labels only, since a dashboard
               is scoped to one AOI (POST /api/dashboards takes min 1, max 1)
               and the analysis actions take one area. */}
-          <Flex align="center" gap={AOI_CHIP_GAP}>
-            <Tag.Root
-              colorPalette="primary"
-              bg={AOI_LABEL_BG}
-              color="white"
-              h={AOI_LABEL_HEIGHT}
-              px={AOI_LABEL_PADDING}
-              gap={AOI_LABEL_GAP}
-              rounded={AOI_LABEL_RADIUS}
-              size="md"
-              variant="solid"
-            >
-              <Tag.StartElement>
-                {ChatContextOptions.area.icon}
-              </Tag.StartElement>
-              <Tag.Label fontWeight="medium">{displayName}</Tag.Label>
-              <Tag.EndElement>
-                {/* Full-strength white at rest: the close is a primary action
+          <Flex direction="column" align="flex-start" gap="6px">
+            <Flex align="center" gap={AOI_CHIP_GAP}>
+              <Tag.Root
+                colorPalette="primary"
+                bg={AOI_LABEL_BG}
+                color="white"
+                h={AOI_LABEL_HEIGHT}
+                px={AOI_LABEL_PADDING}
+                gap={AOI_LABEL_GAP}
+                rounded={AOI_LABEL_RADIUS}
+                size="md"
+                variant="solid"
+              >
+                <Tag.StartElement>
+                  {ChatContextOptions.area.icon}
+                </Tag.StartElement>
+                <Tag.Label fontWeight="medium">{displayName}</Tag.Label>
+                <Tag.EndElement>
+                  {/* Full-strength white at rest: the close is a primary action
                     on the label, not a hover-revealed one. */}
-                <Tag.CloseTrigger
-                  color="white"
-                  opacity={1}
-                  cursor="pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemove();
-                  }}
-                  aria-label="Remove area"
-                />
-              </Tag.EndElement>
-            </Tag.Root>
-            {actionsTarget && <AoiActionsMenu target={actionsTarget} />}
+                  <Tag.CloseTrigger
+                    color="white"
+                    opacity={1}
+                    cursor="pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemove();
+                    }}
+                    aria-label="Remove area"
+                  />
+                </Tag.EndElement>
+              </Tag.Root>
+              <AoiAskChip layerId={layer.id} areaName={displayName} />
+              {actionsTarget && <AoiActionsMenu target={actionsTarget} />}
+            </Flex>
+            {askOpen ? <AoiAskCard areaName={displayName} /> : null}
           </Flex>
         </Marker>
       )}

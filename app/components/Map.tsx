@@ -5,7 +5,6 @@ import MapGl, {
   Layer,
   Source,
   MapRef,
-  type MapLayerMouseEvent,
 } from "react-map-gl/maplibre";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { registerPrimaryForestProtocol } from "@/src/shared/lib/maplibre/primary-forest-tile-protocol";
@@ -51,8 +50,6 @@ import { buildBasemapTileUrl } from "@/src/shared/lib/maplibre/basemap-tile-url"
 import DebugToastsPanel from "@/app/components/DebugToastsPanel";
 import { MAP_LEGEND_ATTR } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { ImageryZoomHint } from "./map/ImageryZoomHint";
-import useFeltStore from "@/app/components/felt/feltStore";
-
 const MAPBOX_ACCESS_TOKEN = import.meta.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
 function Map({
@@ -94,8 +91,6 @@ function Map({
   const isGeneratingInsight = useChatStore((s) => s.isGeneratingInsight);
   const consentStatus = useCookieStore((s) => s.consentStatus);
   const openPreferences = useCookieStore((s) => s.openPreferences);
-  const pointAskActive = useFeltStore((s) => s.pointAskActive);
-  const isDrawingMode = useMapStore((s) => s.isDrawingMode);
   // Desktop shows attribution in the custom footer row (hideBelow="md").
   // Mobile has no footer, so mount MapLibre's compact control there instead.
   const isMobile = useBreakpointValue({ base: true, md: false });
@@ -119,21 +114,12 @@ function Map({
     }
   };
 
-  const onMapClick = (event: MapLayerMouseEvent) => {
-    if (!pointAskActive || isDrawingMode) return;
-    const target = event.originalEvent.target;
-    if (!(target instanceof Element)) return;
-    if (target.closest(".ax-point-ask-panel, .ax-canvas-toolbar-host")) return;
-    useFeltStore.getState().setPointAskPin(event.lngLat.lng, event.lngLat.lat);
-  };
-
   return (
     <Box
       position="relative"
       overflow="hidden"
       gridArea="map"
       height="100%"
-      className={pointAskActive ? "is-point-ask" : undefined}
       bg={mapReady ? "transparent" : "neutral.200"}
       css={{
         _dark: {
@@ -187,7 +173,6 @@ function Map({
         }}
         onLoad={onMapLoad}
         onMove={onMapMove}
-        onClick={onMapClick}
         attributionControl={false}
       >
         {isMobile && (

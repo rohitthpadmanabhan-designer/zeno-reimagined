@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@/src/shared/lib/router";
+import useFeltStore from "@/app/components/felt/feltStore";
 
 import { toaster } from "@/src/shared/ui/toaster";
 import { DATASET_BY_ID, isViewOnlyDataset } from "@/app/constants/datasets";
@@ -50,6 +51,7 @@ export interface AoiActions {
   dashboardLabel: "Open Dashboard" | "Create Dashboard";
   isCreatingDashboard: boolean;
   isSavingArea: boolean;
+  askAboutArea: () => void;
   generateInsights: () => void;
   viewAnalysis: () => void;
   openOrCreateDashboard: () => void;
@@ -197,6 +199,9 @@ export function useAoiActions(
     dashboardLabel: existingDashboard ? "Open Dashboard" : "Create Dashboard",
     isCreatingDashboard,
     isSavingArea: isSaving,
+    askAboutArea: () => {
+      useFeltStore.getState().openAreaAsk(layerId);
+    },
     generateInsights: () => {
       if (!activeDataset) return;
       runAnalysis({

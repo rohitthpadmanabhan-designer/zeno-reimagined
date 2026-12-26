@@ -1,6 +1,5 @@
 import {
   ChartBarIcon,
-  ChatTeardropDotsIcon,
   CursorIcon,
   GearSixIcon,
   PolygonIcon,
@@ -21,7 +20,6 @@ import "./felt-canvas-toolbar.css";
 
 type CanvasToolId =
   | "select"
-  | "point-ask"
   | "catalog"
   | "upload"
   | "compare"
@@ -81,15 +79,11 @@ export function FeltCanvasToolbar() {
   const rightPanel = useFeltStore((s) => s.rightPanel);
   const openAssistant = useFeltStore((s) => s.openAssistant);
   const closeRightPanel = useFeltStore((s) => s.closeRightPanel);
-  const pointAskActive = useFeltStore((s) => s.pointAskActive);
-  const activatePointAsk = useFeltStore((s) => s.activatePointAsk);
-  const deactivatePointAsk = useFeltStore((s) => s.deactivatePointAsk);
   const panelWidth = feltRightPanelWidth(rightPanel);
   const hostRight = FELT_INSET_PX + panelWidth + (panelWidth > 0 ? 8 : 0);
 
   const selectActive =
     !isDrawingMode &&
-    !pointAskActive &&
     !dataCatalogOpen &&
     !areasPanelOpen &&
     !insightsPanelOpen &&
@@ -107,36 +101,21 @@ export function FeltCanvasToolbar() {
   function activateSelect() {
     if (isDrawingMode) cancelDrawing();
     clearSelectionMode();
-    deactivatePointAsk();
     if (dialogVisible) toggleUploadAreaDialog();
     if (dataCatalogOpen) toggleDataCatalog();
     if (areasPanelOpen) toggleAreasPanel();
     if (insightsPanelOpen) toggleInsightsPanel();
     if (rightPanel === "assistant") closeRightPanel();
-  }
-
-  function activatePointAskTool() {
-    if (isDrawingMode) cancelDrawing();
-    clearSelectionMode();
-    if (dialogVisible) toggleUploadAreaDialog();
-    if (dataCatalogOpen) toggleDataCatalog();
-    if (areasPanelOpen) toggleAreasPanel();
-    if (insightsPanelOpen) toggleInsightsPanel();
-    if (rightPanel === "assistant") closeRightPanel();
-    if (pointAskActive) deactivatePointAsk();
-    else activatePointAsk();
   }
 
   function activateCatalog() {
     if (isDrawingMode) cancelDrawing();
     clearSelectionMode();
-    deactivatePointAsk();
     toggleDataCatalog();
   }
 
   function activateUpload() {
     if (isDrawingMode) cancelDrawing();
-    deactivatePointAsk();
     toggleUploadAreaDialog();
     setSelectionMode({ type: "Uploading", name: undefined });
   }
@@ -144,21 +123,18 @@ export function FeltCanvasToolbar() {
   function activateCompare() {
     if (isDrawingMode) cancelDrawing();
     clearSelectionMode();
-    deactivatePointAsk();
     toggleAreasPanel();
   }
 
   function activateChart() {
     if (isDrawingMode) cancelDrawing();
     clearSelectionMode();
-    deactivatePointAsk();
     toggleInsightsPanel();
   }
 
   function activateAi() {
     if (isDrawingMode) cancelDrawing();
     clearSelectionMode();
-    deactivatePointAsk();
     openAssistant();
   }
 
@@ -178,13 +154,6 @@ export function FeltCanvasToolbar() {
           active={selectActive}
           icon={CursorIcon}
           onClick={activateSelect}
-        />
-        <CanvasToolButton
-          toolId="point-ask"
-          label="Point & Ask"
-          active={pointAskActive}
-          icon={ChatTeardropDotsIcon}
-          onClick={activatePointAskTool}
         />
         <CanvasToolButton
           toolId="catalog"

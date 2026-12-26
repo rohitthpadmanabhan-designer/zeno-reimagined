@@ -3,30 +3,21 @@ import { create } from "zustand";
 /** Which surface fills the right-hand panel of the map workspace. */
 export type FeltRightPanel = "inspector" | "assistant" | null;
 
-export type PointAskPin = {
-  lng: number;
-  lat: number;
-  openedAt: number;
-};
-
 interface FeltWorkspaceState {
   /** Map-layer id open in the inspector. */
   selectedLayerId: string | null;
   rightPanel: FeltRightPanel;
   /** Left panel tab. */
   layersView: "legend" | "insights";
-  /** Crosshair mode: click the map to open a cursor-anchored composer. */
-  pointAskActive: boolean;
-  pointAskPin: PointAskPin | null;
+  /** AOI layer currently showing the on-map Ask composer. */
+  askAreaLayerId: string | null;
   selectLayer: (id: string | null) => void;
   openAssistant: () => void;
   toggleAssistant: () => void;
   closeRightPanel: () => void;
   setLayersView: (view: "legend" | "insights") => void;
-  activatePointAsk: () => void;
-  deactivatePointAsk: () => void;
-  setPointAskPin: (lng: number, lat: number) => void;
-  clearPointAskPin: () => void;
+  openAreaAsk: (layerId: string) => void;
+  closeAreaAsk: () => void;
 }
 
 /**
@@ -38,8 +29,7 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
   selectedLayerId: null,
   rightPanel: null,
   layersView: "legend",
-  pointAskActive: false,
-  pointAskPin: null,
+  askAreaLayerId: null,
   selectLayer: (id) => {
     if (!id) {
       set({
@@ -57,28 +47,8 @@ const useFeltStore = create<FeltWorkspaceState>((set, get) => ({
     }),
   closeRightPanel: () => set({ rightPanel: null }),
   setLayersView: (layersView) => set({ layersView }),
-  activatePointAsk: () =>
-    set({
-      pointAskActive: true,
-      rightPanel: get().rightPanel === "assistant" ? null : get().rightPanel,
-    }),
-  deactivatePointAsk: () => set({ pointAskActive: false, pointAskPin: null }),
-  setPointAskPin: (lng, lat) => {
-    const prev = get().pointAskPin;
-    const same =
-      !!prev &&
-      Math.abs(prev.lng - lng) < 1e-7 &&
-      Math.abs(prev.lat - lat) < 1e-7;
-    set({
-      pointAskActive: true,
-      pointAskPin: {
-        lng,
-        lat,
-        openedAt: same ? prev.openedAt : Date.now(),
-      },
-    });
-  },
-  clearPointAskPin: () => set({ pointAskPin: null }),
+  openAreaAsk: (layerId) => set({ askAreaLayerId: layerId }),
+  closeAreaAsk: () => set({ askAreaLayerId: null }),
 }));
 
 /** Geometry shared by the floating panels and the map chrome beside them. */

@@ -52,6 +52,7 @@ import { DATASET_CARDS } from "@/app/constants/datasets";
 import { runAnalysis } from "@/app/lib/analysis/runAnalysis";
 import useChatStore from "@/app/store/chatStore";
 import useMapStore from "@/app/store/mapStore";
+import useFeltStore from "@/app/components/felt/feltStore";
 import type { Layer } from "@/app/store/layerManagerSlice";
 import { useAoiActions } from "../useAoiActions";
 
@@ -112,6 +113,13 @@ describe("useAoiActions", () => {
       geoJsonRegistry: [],
     });
     useChatStore.getState().clearDateRange();
+    useFeltStore.getState().closeAreaAsk();
+  });
+
+  it("opens the on-map ask composer for this area", () => {
+    const { result } = render();
+    act(() => result.current!.askAboutArea());
+    expect(useFeltStore.getState().askAreaLayerId).toBe(target.layerId);
   });
 
   it("returns null without a target", () => {

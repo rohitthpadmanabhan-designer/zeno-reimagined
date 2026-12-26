@@ -57,7 +57,6 @@ import { isFeatureEnabled } from "@/src/shared/lib/feature-flags";
 import { NET_FLUX_FEATURE_FLAG } from "@/app/constants/datasets";
 import useAgentProfileStore from "./agentProfileStore";
 import useViewContextStore from "./viewContextStore";
-import useFeltStore from "@/app/components/felt/feltStore";
 
 interface ChatState {
   messages: ChatMessage[];
@@ -873,15 +872,11 @@ const useChatStore = create<ChatState & ChatActions>((set, get) => ({
     // `?ff=` carries over to the thread URL (`threadHref`), so reading it now
     // matches what the catalog and map show.
     const userType = useAuthStore.getState().userType;
-    const pointAskPin = useFeltStore.getState().pointAskPin;
     const viewContext = enrichMapViewContext(
       useViewContextStore.getState().viewContext,
       useMapStore.getState().mapRef,
       useInsightStore.getState(),
-      useMapStore.getState().layers,
-      pointAskPin
-        ? { longitude: pointAskPin.lng, latitude: pointAskPin.lat }
-        : null
+      useMapStore.getState().layers
     );
     const ff = chatFeatureFlag(
       useAgentProfileStore.getState().agentProfile,

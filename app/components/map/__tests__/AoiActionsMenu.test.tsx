@@ -29,6 +29,7 @@ const baseActions = (): AoiActions => ({
   dashboardLabel: "Create Dashboard",
   isCreatingDashboard: false,
   isSavingArea: false,
+  askAboutArea: vi.fn(),
   generateInsights: vi.fn(),
   viewAnalysis: vi.fn(),
   openOrCreateDashboard: vi.fn(),
@@ -74,11 +75,12 @@ describe("AoiActionsMenu", () => {
     ).toBeTruthy();
   });
 
-  it("offers all five actions when everything is available", async () => {
+  it("offers ask plus the analysis and manage actions when everything is available", async () => {
     renderMenu();
     await openMenu();
 
     for (const label of [
+      "Ask about this area",
       "Generate Insights",
       "View Analysis",
       "Create Dashboard",

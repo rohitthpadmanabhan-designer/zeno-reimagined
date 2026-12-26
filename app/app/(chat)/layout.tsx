@@ -21,7 +21,6 @@ import { FeltLayersPanel } from "@/app/components/felt/FeltLayersPanel";
 import { FeltBottomToolbar } from "@/app/components/felt/FeltBottomToolbar";
 import { AstryxFloatingChat } from "@/app/components/felt/AstryxFloatingChat";
 import { FeltCanvasToolbar } from "@/app/components/felt/FeltCanvasToolbar";
-import { PointAskOverlay } from "@/app/components/felt/PointAskOverlay";
 import { FeltInspectorPanel } from "@/app/components/felt/FeltInspectorPanel";
 import {
   FELT_INSET_PX,
@@ -72,7 +71,6 @@ export default function DashboardLayout({
       display={{ base: "none", md: "block" }}
     >
       <Map disableMapAreaControls hideDesktopLegend />
-      <PointAskOverlay />
       <FeltLayersPanel />
       <FeltCanvasToolbar />
       <FeltInspectorPanel />

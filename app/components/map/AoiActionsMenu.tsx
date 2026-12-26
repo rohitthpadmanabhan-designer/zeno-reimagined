@@ -1,6 +1,7 @@
 import { IconButton, Menu, Portal } from "@chakra-ui/react";
 import {
   ChartLineIcon,
+  ChatTeardropDotsIcon,
   DotsThreeVerticalIcon,
   FloppyDiskIcon,
   SparkleIcon,
@@ -64,6 +65,15 @@ export default function AoiActionsMenu({
       <Portal>
         <Menu.Positioner>
           <Menu.Content minW="14rem">
+            <Menu.ItemGroup>
+              <Menu.ItemGroupLabel fontSize="2xs" color="fg.muted">
+                ASK
+              </Menu.ItemGroupLabel>
+              <Menu.Item value="ask about area" onSelect={actions.askAboutArea}>
+                <ChatTeardropDotsIcon size={16} color={ITEM_ICON_COLOR} />
+                Ask about this area
+              </Menu.Item>
+            </Menu.ItemGroup>
             {actions.hasDataset && (
               <Menu.ItemGroup>
                 <Menu.ItemGroupLabel fontSize="2xs" color="fg.muted">
