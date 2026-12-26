@@ -79,6 +79,18 @@ describe("enrichMapViewContext", () => {
     });
   });
 
+  it("includes a rounded clicked_point from Point & Ask", () => {
+    expect(
+      enrichMapViewContext({ page: "map" }, null, workspace([]), [], {
+        longitude: 15.15432,
+        latitude: -17.06521,
+      })
+    ).toEqual({
+      page: "map",
+      clicked_point: { longitude: 15.1543, latitude: -17.0652 },
+    });
+  });
+
   it.each([
     [
       "adds a rounded viewport bbox + zoom from the live map",

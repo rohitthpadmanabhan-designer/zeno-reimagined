@@ -21,6 +21,8 @@ const wrapLng = (lng: number): number =>
 
 type Viewport = { bbox: [number, number, number, number]; zoom: number };
 
+export type ClickedPoint = { longitude: number; latitude: number };
+
 /** The chart on screen: its insight, and its position among that insight's charts. */
 type FocusedInsight = { id: string; chart_position?: number };
 
@@ -66,6 +68,7 @@ export type ViewContextPayload =
       visible_insights?: string[];
       focused_insight?: FocusedInsight;
       visible_imagery?: VisibleImagery[];
+      clicked_point?: ClickedPoint;
     };
 
 function buildViewport(mapRef: MapRef | null): Viewport | undefined {
@@ -147,7 +150,8 @@ export function enrichMapViewContext(
   base: ViewContext | null,
   mapRef: MapRef | null,
   workspace: InsightWorkspaceState,
-  layers: Layer[] = []
+  layers: Layer[] = [],
+  clickedPoint?: ClickedPoint | null
 ): ViewContextPayload | null {
   if (!base || base.page !== "map") return base;
 
@@ -155,6 +159,12 @@ export function enrichMapViewContext(
   const visible_insights = buildVisibleInsights(workspace.insights);
   const focused_insight = buildFocusedInsight(workspace);
   const visible_imagery = buildVisibleImagery(layers);
+  const clicked_point = clickedPoint
+    ? {
+        longitude: round(clickedPoint.longitude, 4),
+        latitude: round(clickedPoint.latitude, 4),
+      }
+    : undefined;
 
   // Built from `page` alone so only the live values (or their absence) are sent.
   return {
@@ -163,5 +173,6 @@ export function enrichMapViewContext(
     ...(visible_insights && { visible_insights }),
     ...(focused_insight && { focused_insight }),
     ...(visible_imagery && { visible_imagery }),
+    ...(clicked_point && { clicked_point }),
   };
 }

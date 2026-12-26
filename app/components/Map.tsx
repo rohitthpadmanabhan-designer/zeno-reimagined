@@ -5,6 +5,7 @@ import MapGl, {
   Layer,
   Source,
   MapRef,
+  type MapLayerMouseEvent,
 } from "react-map-gl/maplibre";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { registerPrimaryForestProtocol } from "@/src/shared/lib/maplibre/primary-forest-tile-protocol";
@@ -24,7 +25,10 @@ import useMapStore from "@/app/store/mapStore";
 import useCookieStore from "@/app/store/cookieStore";
 import { URLS } from "@/src/shared/config/urls";
 import MapAreaControls from "./MapAreaControls";
-import { basemapOptions } from "./map/BasemapSelector";
+import {
+  basemapOptions,
+  DEFAULT_BASEMAP_TILE_URL,
+} from "./map/BasemapSelector";
 import DynamicTileLayers, {
   RASTER_TOP_SENTINEL_ID,
 } from "./map/layers/DynamicTileLayers";
@@ -47,23 +51,26 @@ import { buildBasemapTileUrl } from "@/src/shared/lib/maplibre/basemap-tile-url"
 import DebugToastsPanel from "@/app/components/DebugToastsPanel";
 import { MAP_LEGEND_ATTR } from "@/src/shared/lib/exploration-layout/exploration-layout";
 import { ImageryZoomHint } from "./map/ImageryZoomHint";
+import useFeltStore from "@/app/components/felt/feltStore";
 
 const MAPBOX_ACCESS_TOKEN = import.meta.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
 function Map({
   disableMapAreaControls,
   legendHeaderAction,
+  hideDesktopLegend,
 }: {
   disableMapAreaControls?: boolean;
   /** Rendered in the legend header beside the collapse caret. */
   legendHeaderAction?: ReactNode;
+  /** Hide the bottom-right legend card on desktop when the Felt shell owns layers. */
+  hideDesktopLegend?: boolean;
 }) {
   const mapRef = useRef<MapRef>(null);
+  const [mapReady, setMapReady] = useState(false);
   const [mapCenter, setMapCenter] = useState([0, 0]);
   const [showLegend, setShowLegend] = useState(false);
-  const [basemapTiles, setBasemapTiles] = useState(
-    "devseed/cmazl5ws500bz01scaa27dqi4"
-  );
+  const [basemapTiles, setBasemapTiles] = useState(DEFAULT_BASEMAP_TILE_URL);
   const { setMapRef, initializeTerraDraw } = useMapStore();
   useEffect(() => {
     registerPrimaryForestProtocol();
@@ -77,7 +84,7 @@ function Map({
     handleRemoveBoundary,
   } = useLegendHook();
   const basemapTheme =
-    basemapOptions.find((o) => o.tileUrl === basemapTiles)?.theme ?? "light";
+    basemapOptions.find((o) => o.tileUrl === basemapTiles)?.theme ?? "dark";
   const hasInsights = useInsightStore((s) => s.insights.length > 0);
   // Also mount while an insight is being generated so the workspace can show
   // its skeleton on a first analysis (before any insight exists). isLoading
@@ -87,6 +94,8 @@ function Map({
   const isGeneratingInsight = useChatStore((s) => s.isGeneratingInsight);
   const consentStatus = useCookieStore((s) => s.consentStatus);
   const openPreferences = useCookieStore((s) => s.openPreferences);
+  const pointAskActive = useFeltStore((s) => s.pointAskActive);
+  const isDrawingMode = useMapStore((s) => s.isDrawingMode);
   // Desktop shows attribution in the custom footer row (hideBelow="md").
   // Mobile has no footer, so mount MapLibre's compact control there instead.
   const isMobile = useBreakpointValue({ base: true, md: false });
@@ -96,6 +105,7 @@ function Map({
       setMapCenter([map.getCenter().lng, map.getCenter().lat]);
       // Set the map ref in the store for other components to use
       setMapRef(mapRef.current);
+      setMapReady(true);
 
       initializeTerraDraw(map);
     }
@@ -109,13 +119,22 @@ function Map({
     }
   };
 
+  const onMapClick = (event: MapLayerMouseEvent) => {
+    if (!pointAskActive || isDrawingMode) return;
+    const target = event.originalEvent.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest(".ax-point-ask-panel, .ax-canvas-toolbar-host")) return;
+    useFeltStore.getState().setPointAskPin(event.lngLat.lng, event.lngLat.lat);
+  };
+
   return (
     <Box
       position="relative"
       overflow="hidden"
       gridArea="map"
       height="100%"
-      bg={mapRef.current ? "transparent" : "neutral.200"}
+      className={pointAskActive ? "is-point-ask" : undefined}
+      bg={mapReady ? "transparent" : "neutral.200"}
       css={{
         _dark: {
           "& .maplibregl-ctrl.maplibregl-ctrl-attrib": {
@@ -130,7 +149,7 @@ function Map({
             "& button": {
               "&+button": { borderColor: "border.muted" },
               "&:not(:disabled):hover": {
-                bgColor: "bg.muted",
+                bgColor: "var(--gui-surface)",
                 color: "fg",
               },
               "& .maplibregl-ctrl-icon": {
@@ -152,7 +171,7 @@ function Map({
         },
       }}
     >
-      {!mapRef.current && (
+      {!mapReady && (
         <AbsoluteCenter>
           <Spinner size="xl" borderWidth="4px" color="primary.solid" />
         </AbsoluteCenter>
@@ -168,6 +187,7 @@ function Map({
         }}
         onLoad={onMapLoad}
         onMove={onMapMove}
+        onClick={onMapClick}
         attributionControl={false}
       >
         {isMobile && (
@@ -198,8 +218,8 @@ function Map({
             right={3}
             key="legendButton"
             size="xs"
-            bg={showLegend ? "bg.muted" : "bg"}
-            _active={{ bg: "bg.muted" }}
+            bg={showLegend ? "var(--gui-surface)" : "bg"}
+            _active={{ bg: "var(--gui-surface)" }}
             flexDirection="column"
             h="auto"
             px={3}
@@ -248,14 +268,24 @@ function Map({
           pointerEvents="none"
         >
           {(hasInsights || isLoading || isGeneratingInsight) && (
-            <InsightWorkspace />
+            <Box
+              display={{
+                base: "block",
+                md: hideDesktopLegend ? "none" : "block",
+              }}
+            >
+              <InsightWorkspace />
+            </Box>
           )}
           {/* Spacer: pushes legend to the bottom */}
           <Box flex="1 1 0" minH="0" />
           <ImageryZoomHint />
           <Box
             flexShrink={0}
-            display={{ base: showLegend ? "block" : "none", md: "block" }}
+            display={{
+              base: showLegend ? "block" : "none",
+              md: hideDesktopLegend ? "none" : "block",
+            }}
             {...{ [MAP_LEGEND_ATTR]: "" }}
           >
             {/* Debug panel floats just left of this column, bottom-aligned.

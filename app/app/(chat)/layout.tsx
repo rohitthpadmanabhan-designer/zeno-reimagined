@@ -11,13 +11,23 @@ import { useEffect, useState } from "react";
 import ChatPanel from "@/app/ChatPanel";
 import UploadAreaDialog from "@/app/components/UploadAreaDialog";
 import Map from "@/app/components/Map";
-import { LegendDatasetsButton } from "@/app/components/legend/LegendDatasetsButton";
 import CatalogPanel from "@/app/components/CatalogPanel";
 import AreasPanel from "@/app/components/AreasPanel";
 import { InsightsPanel } from "@/src/features/insights-history";
 import { Sidebar } from "@/app/sidebar";
 import PageHeader from "@/app/components/PageHeader";
-import SystemBanner from "@/app/components/SystemBanner";
+import { FeltTopBar } from "@/app/components/felt/FeltTopBar";
+import { FeltLayersPanel } from "@/app/components/felt/FeltLayersPanel";
+import { FeltBottomToolbar } from "@/app/components/felt/FeltBottomToolbar";
+import { AstryxFloatingChat } from "@/app/components/felt/AstryxFloatingChat";
+import { FeltCanvasToolbar } from "@/app/components/felt/FeltCanvasToolbar";
+import { PointAskOverlay } from "@/app/components/felt/PointAskOverlay";
+import { FeltInspectorPanel } from "@/app/components/felt/FeltInspectorPanel";
+import {
+  FELT_INSET_PX,
+  FELT_LEFT_PANEL_WIDTH_PX,
+  FELT_TOPBAR_HEIGHT_PX,
+} from "@/app/components/felt/feltStore";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
 import DraggableBottomSheet from "@/src/shared/ui/BottomSheet";
 import { ListIcon } from "@phosphor-icons/react";
@@ -41,13 +51,8 @@ export default function DashboardLayout({
   const [sheetHeight, setSheetHeight] = useState(400);
   const { toggleSidebar } = useSidebarStore();
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const [mobileHeight, setMobileHeight] = useState("0");
+  const mobileHeight = "min(100dvh, 100vh)";
   const { holdWhatsNew, profileAskWaits } = useFirstVisitOrder();
-
-  useEffect(() => {
-    // Set layout heights after mount to avoid flash of both layouts at once
-    setMobileHeight("min(100dvh, 100vh)");
-  }, []);
 
   useEffect(() => {
     // Capture ?agent_profile once on mount. The chat replaces the URL with
@@ -66,14 +71,19 @@ export default function DashboardLayout({
       overflow="hidden"
       display={{ base: "none", md: "block" }}
     >
-      {/* Desktop only: classic has no catalogue, and on mobile the composer
-          opens the dataset picker dialog instead. */}
-      <Map legendHeaderAction={<LegendDatasetsButton />} />
+      <Map disableMapAreaControls hideDesktopLegend />
+      <PointAskOverlay />
+      <FeltLayersPanel />
+      <FeltCanvasToolbar />
+      <FeltInspectorPanel />
+      <AstryxFloatingChat />
+      <FeltBottomToolbar />
       <Box
         position="absolute"
-        top={0}
-        bottom={0}
-        left={0}
+        top={`${FELT_TOPBAR_HEIGHT_PX + FELT_INSET_PX}px`}
+        bottom={`${FELT_INSET_PX}px`}
+        left={`${FELT_LEFT_PANEL_WIDTH_PX + FELT_INSET_PX * 2}px`}
+        w="400px"
         zIndex={CATALOG_COLUMN_Z_INDEX}
         pointerEvents="none"
         display={{ base: "none", md: "block" }}
@@ -81,26 +91,6 @@ export default function DashboardLayout({
         <CatalogPanel />
         <AreasPanel />
         <InsightsPanel />
-      </Box>
-      <Box
-        position="absolute"
-        top={0}
-        bottom={0}
-        left={0}
-        zIndex={1100}
-        display="flex"
-        flexDir="column"
-        pointerEvents="none"
-      >
-        <Box
-          pointerEvents="none"
-          minH={0}
-          display="flex"
-          flexDir="column"
-          h="100%"
-        >
-          <ChatPanel />
-        </Box>
       </Box>
     </Box>
   );
@@ -169,8 +159,10 @@ export default function DashboardLayout({
     <Grid
       maxH="min(100dvh, 100vh)"
       h="min(100dvh, 100vh)"
-      templateRows={{ base: "1fr", md: "min-content minmax(0px, 1fr)" }}
-      bg="bg"
+      templateRows="1fr"
+      position="relative"
+      overflow="hidden"
+      bg="var(--gui-canvas)"
     >
       <UploadAreaDialog />
       <AnalysisCtaTrigger />
@@ -179,14 +171,8 @@ export default function DashboardLayout({
       {!profileAskWaits && <ProfileAskTrigger />}
 
       {!isMobile && (
-        <Box>
-          <PageHeader holdWhatsNew={holdWhatsNew} />
-          {/* Rebrand announcement sits full-width directly below the header and
-              supersedes the preview DisclaimerPanel while it is showing.
-              Desktop-only by design: it lives in the desktop header cell and
-              replaces the desktop-only DisclaimerPanel, leaving the mobile
-              bottom-sheet layout untouched. */}
-          <SystemBanner dismissible />
+        <Box position="absolute" top={0} left={0} right={0} zIndex={1300}>
+          <FeltTopBar holdWhatsNew={holdWhatsNew} />
         </Box>
       )}
       {isMobile ? MobileLayout : DesktopLayout}

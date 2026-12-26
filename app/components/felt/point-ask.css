@@ -1,0 +1,182 @@
+.ax-point-ask-host {
+  position: absolute;
+  inset: 0;
+  z-index: 1180;
+  pointer-events: none;
+}
+
+.ax-point-ask-pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 999px;
+  border: 2px solid var(--gui-primary-fg, #fff);
+  background: var(--gui-primary);
+  box-shadow:
+    0 0 0 1px rgb(0 102 255 / 0.35),
+    0 4px 12px rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+
+.ax-point-ask-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-height: min(420px, calc(100% - 24px));
+  overflow: hidden;
+  pointer-events: auto;
+  border: 1px solid var(--gui-line);
+  border-radius: 16px;
+  background: var(--gui-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 28px rgb(0 0 0 / 0.14);
+  color: var(--gui-fg);
+  font-family: var(
+    --font-sans,
+    "Geist Variable",
+    Geist,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif
+  );
+}
+
+html.dark .ax-point-ask-panel,
+.dark .ax-point-ask-panel {
+  box-shadow: var(--gui-elevation-panel);
+}
+
+.ax-point-ask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 8px 0 14px;
+}
+
+.ax-point-ask-label {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--gui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ax-point-ask-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gui-muted);
+  cursor: pointer;
+}
+
+.ax-point-ask-close:hover {
+  background: var(--gui-hover);
+  color: var(--gui-fg);
+}
+
+.ax-point-ask-close:focus-visible {
+  outline: 2px solid var(--gui-primary);
+  outline-offset: 1px;
+}
+
+.ax-point-ask-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 14px 4px;
+  scrollbar-width: thin;
+}
+
+.ax-point-ask-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ax-point-ask-user {
+  align-self: flex-end;
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--gui-fill);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  white-space: pre-wrap;
+}
+
+.ax-point-ask-assistant {
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+}
+
+.ax-point-ask-status,
+.ax-point-ask-error {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gui-muted);
+}
+
+.ax-point-ask-error {
+  color: var(--gui-danger, #b91c1c);
+}
+
+.ax-point-ask-retry {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gui-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ax-point-ask-retry:hover {
+  text-decoration: underline;
+}
+
+.ax-point-ask-dock {
+  flex-shrink: 0;
+  padding: 6px 8px 8px;
+}
+
+.ax-point-ask-composer.ax-composer {
+  gap: 8px;
+  padding: 10px 10px 8px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.ax-point-ask-composer .ax-composer-input {
+  font-size: 13px;
+  min-height: 22px;
+  max-height: 88px;
+}
+
+.ax-point-ask-composer .ax-composer-send {
+  width: 32px;
+  height: 32px;
+}
+
+.is-point-ask .maplibregl-canvas-container {
+  cursor: crosshair;
+}

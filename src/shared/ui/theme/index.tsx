@@ -8,7 +8,7 @@ import globalCss from "@/src/shared/ui/theme/globalCss";
 
 export const headingRecipe = defineRecipe({
   base: {
-    color: "neutral.900",
+    color: "fg",
   },
 });
 
@@ -58,37 +58,45 @@ export const config = defineConfig({
     },
     tokens: {
       fonts: {
-        body: { value: "'IBM Plex Sans', sans-serif" },
-        mono: { value: "'IBM Plex Mono', monospace" },
-        heading: { value: "'IBM Plex Sans', sans-serif" },
+        body: {
+          value:
+            "'Geist Variable', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif",
+        },
+        mono: {
+          value: "'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace",
+        },
+        heading: {
+          value:
+            "'Geist Variable', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif",
+        },
       },
       colors: {
         primary: {
-          25: { value: "#F7F9FF" },
-          50: { value: "#E0E8FF" },
-          100: { value: "#D7DFF2" },
-          200: { value: "#AFBFE6" },
-          300: { value: "#7898D7" },
-          400: { value: "#3361C0" },
-          500: { value: "#0041B1" },
-          600: { value: "#0A3785" },
-          700: { value: "#002C6C" },
-          800: { value: "#022456" },
-          900: { value: "#0E1E3C" },
-          950: { value: "#000828" },
+          25: { value: "#F5F9FF" },
+          50: { value: "#EBF3FF" },
+          100: { value: "#D6E7FF" },
+          200: { value: "#ADCEFF" },
+          300: { value: "#78AEFF" },
+          400: { value: "#3B8BFF" },
+          500: { value: "#0066FF" },
+          600: { value: "#005BE5" },
+          700: { value: "#0054D6" },
+          800: { value: "#0042AB" },
+          900: { value: "#003080" },
+          950: { value: "#001C4D" },
         },
         neutral: {
           50: { value: "#FFFFFF" },
-          100: { value: "#FFFFFF" },
-          200: { value: "#F4F5F7" },
-          300: { value: "#E1E2E6" },
-          400: { value: "#B2B7BD" },
-          500: { value: "#656E7B" },
-          600: { value: "#394048" },
-          700: { value: "#282D33" },
-          800: { value: "#212629" },
-          900: { value: "#13171A" },
-          950: { value: "#02070B" },
+          100: { value: "#F8F8FA" },
+          200: { value: "#F0F0F2" },
+          300: { value: "#E3E3E7" },
+          400: { value: "#B8B8BF" },
+          500: { value: "#626267" },
+          600: { value: "#4D4D52" },
+          700: { value: "#2F2F34" },
+          800: { value: "#26262A" },
+          900: { value: "#18181A" },
+          950: { value: "#161618" },
         },
         secondary: {
           50: { value: "#fcfee7" },
@@ -226,28 +234,28 @@ export const config = defineConfig({
             },
           },
           error: {
-            value: { _light: "{colors.red.500}", _dark: "{colors.red.400}" },
+            value: { _light: "#B91C1C", _dark: "#FB9894" },
           },
           warning: {
             value: {
-              _light: "{colors.orange.600}",
-              _dark: "{colors.orange.300}",
+              _light: "#8A5300",
+              _dark: "#FCAA2B",
             },
           },
           success: {
             value: {
-              _light: "{colors.green.600}",
-              _dark: "{colors.green.300}",
+              _light: "#0F6E35",
+              _dark: "#4ADE80",
             },
           },
           info: {
             value: {
-              _light: "{colors.primary.600}",
-              _dark: "{colors.primary.300}",
+              _light: "#0054D6",
+              _dark: "#9EC3FF",
             },
           },
           link: {
-            value: { _light: "#0049aa", _dark: "#0049aa" },
+            value: { _light: "#0054D6", _dark: "#9EC3FF" },
           },
         },
         // The colour of the unread / needs-attention dots (What's new, an
@@ -308,20 +316,20 @@ export const config = defineConfig({
         primary: {
           contrast: {
             value: {
-              _light: "{colors.primary.50}",
-              _dark: "{colors.primary.50}",
+              _light: "#FFFFFF",
+              _dark: "#FFFFFF",
             },
           },
           fg: {
             value: {
-              _light: "{colors.primary.700}",
-              _dark: "{colors.primary.300}",
+              _light: "#0054D6",
+              _dark: "#9EC3FF",
             },
           },
           subtle: {
             value: {
-              _light: "{colors.primary.100}",
-              _dark: "{colors.primary.900}",
+              _light: "rgb(0 102 255 / 0.1)",
+              _dark: "rgb(92 157 255 / 0.16)",
             },
           },
           muted: {
@@ -338,14 +346,14 @@ export const config = defineConfig({
           },
           solid: {
             value: {
-              _light: "{colors.primary.500}",
-              _dark: "{colors.primary.600}",
+              _light: "#0066FF",
+              _dark: "#0066FF",
             },
           },
           focusRing: {
             value: {
-              _light: "{colors.primary.500}",
-              _dark: "{colors.primary.500}",
+              _light: "#4D4D52",
+              _dark: "#B8B8BF",
             },
           },
         },

@@ -1,20 +1,14 @@
 import { useState } from "react";
-import { Button } from "@astryxdesign/core/Button";
-import { Heading } from "@astryxdesign/core/Heading";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Text } from "@astryxdesign/core/Text";
-import { Theme } from "@astryxdesign/core/theme";
-import { Toolbar } from "@astryxdesign/core/Toolbar";
-import { DownloadSimpleIcon, SidebarSimpleIcon } from "@phosphor-icons/react";
-import { horizonTheme } from "@/src/shared/ui/horizon-astryx-theme";
+import { DownloadIcon, PanelLeftIcon } from "lucide-react";
+import { Button } from "@/src/shared/coss/ui/button";
+import { Toolbar, ToolbarGroup } from "@/src/shared/coss/ui/toolbar";
 import { WORKSPACE_TITLE } from "../model/workspace-data";
 import { AttributeTable } from "./AttributeTable";
 import { ExportDialog } from "./ExportDialog";
 import { InsightChat } from "./InsightChat";
 import { LegendPanel } from "./LegendPanel";
 import { WorkspaceMap } from "./WorkspaceMap";
-import "@astryxdesign/core/reset.css";
-import "@astryxdesign/core/astryx.css";
+import "@/src/shared/coss/coss.css";
 import "./astryx-workspace.css";
 
 export default function AstryxWorkspacePage() {
@@ -22,52 +16,50 @@ export default function AstryxWorkspacePage() {
   const [exportOpen, setExportOpen] = useState(false);
 
   return (
-    <Theme theme={horizonTheme} mode="light">
-      <div className="astryx-workspace">
-        <Toolbar
-          label="Map workspace"
-          startContent={
-            <div className="astryx-workspace-brand">
-              <Heading level={1}>Horizon</Heading>
-              <Text color="secondary">{WORKSPACE_TITLE}</Text>
-            </div>
-          }
-          endContent={
-            <div className="astryx-workspace-actions">
-              <IconButton
-                label={legendOpen ? "Hide legend" : "Show legend"}
-                variant="ghost"
-                icon={<SidebarSimpleIcon />}
-                onClick={() => setLegendOpen((open) => !open)}
-              />
-              <Button
-                label="Export"
-                variant="secondary"
-                icon={<DownloadSimpleIcon />}
-                onClick={() => setExportOpen(true)}
-              />
-            </div>
-          }
-        />
-        <div
-          className={
-            legendOpen
-              ? "astryx-workspace-body"
-              : "astryx-workspace-body is-legend-hidden"
-          }
-        >
-          {legendOpen ? <LegendPanel /> : null}
-          <WorkspaceMap />
-          <InsightChat />
+    <div className="dark coss-root astryx-workspace">
+      <header className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h1 className="font-heading font-semibold">Horizon</h1>
+          <p className="truncate text-muted-foreground text-sm">
+            {WORKSPACE_TITLE}
+          </p>
         </div>
-        <section
-          className="astryx-workspace-table"
-          aria-label="Attribute table"
-        >
-          <AttributeTable />
-        </section>
-        <ExportDialog isOpen={exportOpen} onOpenChange={setExportOpen} />
+        <Toolbar aria-label="Workspace actions">
+          <ToolbarGroup>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={legendOpen ? "Hide legend" : "Show legend"}
+              onClick={() => setLegendOpen((open) => !open)}
+            >
+              <PanelLeftIcon />
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setExportOpen(true)}
+            >
+              <DownloadIcon data-icon="inline-start" />
+              Export
+            </Button>
+          </ToolbarGroup>
+        </Toolbar>
+      </header>
+      <div
+        className={
+          legendOpen
+            ? "astryx-workspace-body"
+            : "astryx-workspace-body is-legend-hidden"
+        }
+      >
+        {legendOpen ? <LegendPanel /> : null}
+        <WorkspaceMap />
+        <InsightChat />
       </div>
-    </Theme>
+      <section className="astryx-workspace-table" aria-label="Attribute table">
+        <AttributeTable />
+      </section>
+      <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
+    </div>
   );
 }

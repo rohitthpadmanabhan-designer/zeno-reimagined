@@ -100,11 +100,23 @@ function LocaleSync() {
   return null;
 }
 
+/** Product default is dark; keeps Chakra `_dark` / `--gui-*` and Coss `.dark` in sync. */
+function ThemeBootstrap() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("dark");
+    root.style.colorScheme = "dark";
+  }, []);
+
+  return null;
+}
+
 function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <ChakraProvider value={theme}>
+          <ThemeBootstrap />
           {children}
           <Toaster />
           <AuthBootstrapper />
