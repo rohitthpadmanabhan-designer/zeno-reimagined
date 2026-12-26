@@ -32,6 +32,7 @@ export type HxIconName =
   | "globe"
   | "calendar"
   | "file-text"
+  | "chart"
   | "link"
   | "error"
   | "warning"
@@ -117,6 +118,7 @@ const ICON_PATHS: Record<HxIconName, string[]> = {
     "M9 13h6",
     "M9 17h4",
   ],
+  chart: ["M4 19h16", "M7 15v-4", "M12 15V7", "M17 15v-6"],
   link: [
     "M10 13a4.5 4.5 0 0 0 6.4.4l2.5-2.5a4.5 4.5 0 0 0-6.4-6.4L11 6",
     "M14 11a4.5 4.5 0 0 0-6.4-.4L5.1 13a4.5 4.5 0 0 0 6.4 6.4L13 18",
@@ -138,7 +140,7 @@ export type HxIconProps = {
 export function HxIcon({
   name,
   size = 16,
-  color = "var(--foreground)",
+  color = "currentColor",
   strokeWidth = 1.5,
   className,
   style,

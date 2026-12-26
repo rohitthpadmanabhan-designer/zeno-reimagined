@@ -1,47 +1,42 @@
 /**
- * Paper Pb8 (HorizonX 01MAKPTZN3Z2WESZ168XWJF21J) semantic tokens as aliases.
- * Maps onto existing `--gui-*` craft tokens — does not redefine or override them.
- * Import once on the GNW `/app` shell (see `pb8-app.css`).
+ * Paper Pb8 (HorizonX 01MAKPTZN3Z2WESZ168XWJF21J) semantic tokens.
+ * Literal Oats values from the file — used by `hx-*` only.
+ * Does not redefine `--gui-*`; felt `ax-*` chrome stays on `--gui-*`.
  */
 
-:root,
-html.dark,
-.dark {
-  /* Surfaces & ink */
-  --background: var(--gui-canvas);
-  --foreground: var(--gui-fg);
-  --card: var(--gui-raised);
-  --card-foreground: var(--gui-fg);
-  --popover: var(--gui-overlay);
-  --popover-foreground: var(--gui-fg);
-  --muted: var(--gui-fill);
-  --muted-foreground: var(--gui-muted);
-  --border: var(--gui-line);
-  --input: var(--gui-line-strong);
-  --secondary: var(--gui-fill);
-  --secondary-foreground: var(--gui-fg);
+:root {
+  --background: #f7f7f2;
+  --foreground: #292929;
+  --card: #ffffff;
+  --card-foreground: #292929;
+  --popover: #ffffff;
+  --popover-foreground: #292929;
+  --muted: #f2f2ec;
+  --muted-foreground: #72726e;
+  --border: #47432a24;
+  --input: #47432a59;
+  --secondary: #625a220f;
+  --secondary-foreground: #292929;
 
-  /* Brand / actions — GNW primary line stays `--gui-primary` (#788C15 on chat-polish) */
-  --primary: var(--gui-primary);
-  --primary-foreground: var(--gui-on-primary);
-  --primary-hover: var(--gui-primary-hover);
-  --primary-pressed: var(--gui-primary-pressed);
-  --ring: var(--gui-ring, #b2c248);
-  --accent: var(--gui-primary-soft);
-  --accent-foreground: var(--gui-accent-text, var(--gui-primary));
+  /* Oats Green 500 — Paper primary (not GNW `--gui-primary` #788C15) */
+  --primary: #5b6f00;
+  --primary-foreground: #fcfcf8;
+  --primary-hover: #4c5616;
+  --primary-pressed: #434625;
+  --ring: #b2c248;
+  --accent: #f2f6e1;
+  --accent-foreground: #5b6f00;
 
-  /* Status (Pb8 palette; only used by hx-* components) */
   --destructive: #bd4a30;
   --destructive-foreground: #fcfcf8;
   --destructive-surface: #fde9e4;
   --warning: #8b4e23;
   --warning-surface: #fff4cc;
-  --success: var(--gui-primary);
+  --success: #5b6f00;
   --success-surface: #f2f6e1;
   --info: #3e49b8;
   --info-surface: #eaf4fe;
 
-  /* Type scale (Pb8) — optional; existing UI keeps Chakra / local sizes */
   --font-sans:
     "Geist Variable", Geist, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: var(--font-sans);
@@ -56,10 +51,32 @@ html.dark,
   --leading-label: 16px;
   --leading-body: 22px;
 
-  /* Radius (Pb8 Gui) */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-full: 999px;
+}
+
+html.dark,
+.dark {
+  --background: #292929;
+  --foreground: #fcfcf8;
+  --card: #313130;
+  --card-foreground: #fcfcf8;
+  --popover: #313130;
+  --popover-foreground: #fcfcf8;
+  --muted: rgba(255, 255, 255, 0.08);
+  --muted-foreground: #9e9e99;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.2);
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #fcfcf8;
+  --primary: #5b6f00;
+  --primary-foreground: #fcfcf8;
+  --primary-hover: #4c5616;
+  --primary-pressed: #434625;
+  --ring: #b2c248;
+  --accent: rgba(178, 194, 72, 0.16);
+  --accent-foreground: #b2c248;
 }

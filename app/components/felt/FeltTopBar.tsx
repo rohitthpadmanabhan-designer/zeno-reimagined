@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Box, Menu, Portal, Text, useClipboard } from "@chakra-ui/react";
 import {
-  ArrowUpRightIcon,
   CaretDownIcon,
   ChatCircleIcon,
   GearSixIcon,
   MagnifyingGlassIcon,
   MoonIcon,
-  PlusIcon,
   SignOutIcon,
   SquaresFourIcon,
   SunIcon,
@@ -32,6 +30,9 @@ import {
 import useFeltStore from "./feltStore";
 import useCommentStore from "./commentStore";
 import { commentsShareHref } from "./comments-share";
+import { HxButton } from "@/src/shared/ui/hx/HxButton";
+import { HxDivider } from "@/src/shared/ui/hx/HxDivider";
+import { HxIcon } from "@/src/shared/ui/hx/HxIcon";
 import { HxIconButton } from "@/src/shared/ui/hx/HxIconButton";
 import { HorizonMark } from "./HorizonMark";
 import "./felt-topbar.css";
@@ -158,58 +159,54 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           <CaretDownIcon size={11} color="var(--gui-muted)" />
         </button>
 
-        <span className="ax-topbar-divider" aria-hidden="true" />
+        <HxDivider orientation="vertical" />
 
-        <nav className="ax-topbar-nav" aria-label="Primary">
+        <nav className="hx-nav" aria-label="Primary">
           <Link
             href={mapTabHref(currentThreadId)}
             aria-current={onMap ? "page" : undefined}
-            className={
-              onMap ? "ax-topbar-nav-link is-active" : "ax-topbar-nav-link"
-            }
+            className={onMap ? "hx-nav-item is-active" : "hx-nav-item"}
           >
+            <HxIcon name="map" size={14} />
             Map
           </Link>
           <Link
             href="/dashboards"
             aria-current={onDashboards ? "page" : undefined}
-            className={
-              onDashboards
-                ? "ax-topbar-nav-link is-active"
-                : "ax-topbar-nav-link"
-            }
+            className={onDashboards ? "hx-nav-item is-active" : "hx-nav-item"}
           >
+            <HxIcon name="chart" size={14} />
             Dashboards
           </Link>
           <a
             href={PREVIEW_HELP_CENTER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ax-topbar-nav-link"
+            className="hx-nav-item"
           >
+            <HxIcon name="file-text" size={14} />
             Docs
-            <ArrowUpRightIcon size={11} style={{ opacity: 0.6 }} />
           </a>
         </nav>
 
-        <span className="ax-topbar-divider" aria-hidden="true" />
+        <HxDivider orientation="vertical" />
 
-        <button
-          type="button"
-          className="ax-topbar-secondary-btn"
+        <HxButton
+          variant="secondary"
+          size="sm"
+          startIcon="plus"
           aria-label="New Project"
           onClick={startNewConversation}
         >
-          <PlusIcon size={14} weight="bold" />
           New Project
-        </button>
+        </HxButton>
         <HxIconButton
           variant="ghost"
-          size="md"
+          size="sm"
           aria-label="Search areas"
           onClick={toggleAreasPanel}
         >
-          <MagnifyingGlassIcon size={16} />
+          <MagnifyingGlassIcon size={14} />
         </HxIconButton>
       </div>
 
@@ -269,17 +266,13 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           </Link>
         )}
 
-        <button
-          type="button"
-          className="ax-topbar-primary-btn"
-          onClick={handleShare}
-        >
+        <HxButton variant="primary" size="sm" onClick={handleShare}>
           Share
-        </button>
+        </HxButton>
 
         <HxIconButton
           variant="ghost"
-          size="md"
+          size="sm"
           aria-label={
             colorScheme === "dark"
               ? "Switch to light mode"
@@ -288,31 +281,31 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
           onClick={toggleColorScheme}
         >
           {colorScheme === "dark" ? (
-            <SunIcon size={16} />
+            <SunIcon size={14} />
           ) : (
-            <MoonIcon size={16} />
+            <MoonIcon size={14} />
           )}
         </HxIconButton>
 
         <HxIconButton
           variant="ghost"
-          size="md"
+          size="sm"
           aria-label="Analyses"
           onClick={toggleInsightsPanel}
         >
-          <SquaresFourIcon size={16} />
+          <SquaresFourIcon size={14} />
         </HxIconButton>
 
         <span className="ax-topbar-icon-wrap">
           <HxIconButton
             variant="ghost"
-            size="md"
+            size="sm"
             aria-label="Comments"
             aria-pressed={rightPanel === "comments"}
             onClick={toggleComments}
           >
             <ChatCircleIcon
-              size={16}
+              size={14}
               weight={rightPanel === "comments" ? "fill" : "regular"}
             />
           </HxIconButton>

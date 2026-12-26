@@ -4,8 +4,8 @@ Source of truth: [HorizonX · Horizon / Components (Pb8)](https://app.paper.desi
 
 ## Non-destructive adoption
 
-- **`pb8-tokens.css`** aliases Paper semantic tokens onto existing `--gui-*` values. It does not override `--gui-*` or Chakra theme tokens.
-- **`hx-*` classes** are separate from **`ax-*`** (Astryx/felt craft). New code can import `HxButton`, `HxIconButton`, `HxTextInput`; existing top bar, toolbars, panels, and chat stay on their current CSS until explicitly migrated.
+- **`pb8-tokens.css`** sets Paper Oats values (`--primary: #5B6F00`, `--radius-md: 6px`, …). It does not override `--gui-*` or Chakra theme tokens.
+- **`hx-*` classes** are separate from **`ax-*`** (Astryx/felt craft). Chat (`section.ax-chat`, `.ax-thread*`, `.ax-composer`) stays frozen. The `/app` top bar uses Pb8 `HxButton`, `HxIconButton`, `HxIcon`, and `hx-nav-item` for Share, New Project, tabs, and icon actions.
 - Load **`pb8-app.css`** on the GNW `/app` shell only (`app/app/(chat)/layout.tsx`).
 
 ## Visual preview (separate port)
@@ -28,23 +28,24 @@ import { HxIcon } from "@/src/shared/ui/hx/HxIcon";
 
 ## Pb8 in Paper vs repo
 
-| Pb8 component                               | In repo             | Notes                                              |
-| ------------------------------------------- | ------------------- | -------------------------------------------------- |
-| HxButton, HxIconButton, HxTextInput, HxIcon, HxBadge, HxToken | `src/shared/ui/hx/` | React + `hx-controls.css`                          |
-| HxTopNav, HxToolbar, HxSideNav              | —                   | Still `felt-topbar.css`, `felt-canvas-toolbar.css` |
-| HxCard, HxListItem, HxTreeList              | —                   | `EntityCard`, `PanelList`, Chakra                  |
-| HxChatComposer, HxChatMessage               | —                   | Frozen `ax-composer` / Agent thread                |
-| HxTooltip, HxPopover, HxDialog              | —                   | Chakra + `tooltip.tsx`                             |
-| HxSegmentedControl                          | —                   | Chakra / custom pills                              |
+| Pb8 component                                                 | In repo             | Notes                                         |
+| ------------------------------------------------------------- | ------------------- | --------------------------------------------- |
+| HxButton, HxIconButton, HxTextInput, HxIcon, HxBadge, HxToken | `src/shared/ui/hx/` | React + `hx-controls.css`                     |
+| HxTopNav tabs                                                 | `.hx-nav-item`      | Map / Dashboards / Docs on `FeltTopBar`       |
+| HxToolbar, HxSideNav                                          | —                   | Still `felt-canvas-toolbar.css` / side panels |
+| HxCard, HxListItem, HxTreeList                                | —                   | `EntityCard`, `PanelList`, Chakra             |
+| HxChatComposer, HxChatMessage                                 | —                   | Frozen `ax-composer` / Agent thread           |
+| HxTooltip, HxPopover, HxDialog                                | —                   | Chakra + `tooltip.tsx`                        |
+| HxSegmentedControl                                            | —                   | Chakra / custom pills                         |
 
 ## Token mapping
 
-| Paper (Pb8)    | GNW runtime                                          |
-| -------------- | ---------------------------------------------------- |
-| `--primary`    | `var(--gui-primary)` (#788C15 on chat-polish)        |
-| `--background` | `var(--gui-canvas)`                                  |
-| `--card`       | `var(--gui-raised)`                                  |
-| `--foreground` | `var(--gui-fg)`                                      |
-| `--radius-md`  | 6px (Pb8 Gui; felt chrome may still use 8px locally) |
+| Paper (Pb8)    | `hx-*` runtime             | Felt `ax-*` / `--gui-*`       |
+| -------------- | -------------------------- | ----------------------------- |
+| `--primary`    | `#5B6F00` (Oats Green 500) | `#788C15` (`--gui-primary`)   |
+| `--background` | `#F7F7F2`                  | `--gui-canvas`                |
+| `--card`       | `#FFFFFF`                  | `--gui-raised`                |
+| `--foreground` | `#292929`                  | `--gui-fg`                    |
+| `--radius-md`  | 6px                        | 8px on leftover felt controls |
 
-Oats light surfaces in `app/components/felt/globalCss.tsx` are reference-only until a coordinated theme pass — not wired globally, to avoid shifting non-map routes.
+Chat, composer, and leftover `ax-*` surfaces keep `--gui-*`. Hx controls on the top bar read Paper tokens.

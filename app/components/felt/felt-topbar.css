@@ -54,6 +54,15 @@
   justify-self: end;
 }
 
+.ax-topbar .hx-btn {
+  margin-inline: 4px;
+}
+
+.ax-topbar .hx-divider--vertical {
+  margin-inline: 6px;
+  height: 16px;
+}
+
 .ax-topbar-divider {
   width: 1px;
   height: 16px;

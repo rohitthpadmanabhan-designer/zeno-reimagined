@@ -4,20 +4,16 @@ import { Box, Flex, Grid, Heading, Text } from "@chakra-ui/react";
 import { HxBadge } from "@/src/shared/ui/hx/HxBadge";
 import { HxButton } from "@/src/shared/ui/hx/HxButton";
 import { HxDivider } from "@/src/shared/ui/hx/HxDivider";
+import { HxIcon } from "@/src/shared/ui/hx/HxIcon";
 import { HxIconButton } from "@/src/shared/ui/hx/HxIconButton";
 import { HxTextInput } from "@/src/shared/ui/hx/HxTextInput";
 import { HxToken } from "@/src/shared/ui/hx/HxToken";
 import { HxToggleButton } from "@/src/shared/ui/hx/HxToggleButton";
 
 import "@/src/shared/ui/hx/pb8-app.css";
+import "@/app/components/felt/felt-topbar.css";
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Box as="section" mb={10}>
       <Heading size="sm" mb={1} fontFamily="body" fontWeight="600">
@@ -62,14 +58,60 @@ export function Pb8LabPanel() {
           Pb8 component lab
         </Heading>
         <Text mt={2} fontSize="sm" color="var(--gui-muted)" maxW="48rem">
-          This route shows <strong>Pb8 primitives only</strong>.{" "}
-          <code>/app</code> on your usual port still uses felt layout CSS except
-          where we deliberately wire a shell control (e.g. top-bar icon
-          buttons on this branch). Paper Pb8 artboards also use Oats surfaces
-          and 34px controls; GNW keeps <code>#788C15</code> as{" "}
-          <code>--gui-primary</code> by design.
+          This route shows <strong>Pb8 primitives</strong> on Paper Oats tokens
+          (<code>--primary: #5B6F00</code>, 6px radius, 28/34/40px sizes). The
+          GNW <code>/app</code> top bar now uses the same buttons, tabs, and
+          tokens. Chat and composer stay on felt <code>ax-*</code> craft.
         </Text>
       </Box>
+
+      <Flex
+        as="header"
+        mb={10}
+        align="center"
+        justify="space-between"
+        gap={3}
+        h="48px"
+        px={3}
+        bg="var(--card)"
+        border="1px solid var(--border)"
+        borderRadius="8px"
+        overflow="hidden"
+      >
+        <Flex align="center" gap="4px" minW={0}>
+          <span className="ax-topbar-wordmark">Horizon</span>
+          <HxDivider orientation="vertical" />
+          <nav className="hx-nav" aria-label="Primary preview">
+            <span className="hx-nav-item is-active">
+              <HxIcon name="map" size={14} />
+              Map
+            </span>
+            <span className="hx-nav-item">
+              <HxIcon name="chart" size={14} />
+              Dashboards
+            </span>
+            <span className="hx-nav-item">
+              <HxIcon name="file-text" size={14} />
+              Docs
+            </span>
+          </nav>
+          <HxDivider orientation="vertical" />
+          <HxButton variant="secondary" size="sm" startIcon="plus">
+            New Project
+          </HxButton>
+        </Flex>
+        <Flex align="center" gap="4px" flexShrink={0}>
+          <HxButton variant="primary" size="sm">
+            Share
+          </HxButton>
+          <HxIconButton
+            variant="ghost"
+            size="sm"
+            icon="sun"
+            aria-label="Theme"
+          />
+        </Flex>
+      </Flex>
 
       <Section title="Buttons">
         <HxButton variant="primary" startIcon="plus">
@@ -143,8 +185,8 @@ export function Pb8LabPanel() {
       <HxDivider orientation="vertical" />
 
       <Text mt={8} fontSize="xs" color="var(--gui-subtle)">
-        Tokens: --primary → {`var(--gui-primary)`} · Open{" "}
-        <strong>/app</strong> on your usual port to confirm craft is unchanged.
+        Tokens: --primary → #5B6F00 (Paper Oats). Chat/composer still use{" "}
+        <code>--gui-primary</code>.
       </Text>
     </Box>
   );
