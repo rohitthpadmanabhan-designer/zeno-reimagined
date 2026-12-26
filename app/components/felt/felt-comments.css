@@ -1,19 +1,22 @@
 /* Felt-style map comments — local threads, --gui-* oats. */
 
+/* HxCommentPin — Paper Ca21 */
 .ax-comment-pin {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 999px;
-  background: var(--gui-primary);
-  color: var(--gui-on-primary, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1.5px solid rgb(0 0 0 / 0.14);
+  border-radius: 999px 999px 999px 4px;
+  background: var(--gui-raised);
+  color: var(--gui-fg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.16);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -21,13 +24,23 @@
   transform: none;
 }
 
+html.dark .ax-comment-pin,
+.dark .ax-comment-pin {
+  background: #26262a;
+  border-color: rgb(255 255 255 / 0.2);
+  color: #f0f0f2;
+}
+
 .ax-comment-pin.is-open {
-  outline: 2px solid var(--gui-fg);
-  outline-offset: 2px;
+  background: var(--gui-primary);
+  border-color: var(--gui-primary);
+  color: var(--gui-on-primary, #fcfcf8);
+  outline: none;
 }
 
 .ax-comment-pin.is-resolved {
-  background: var(--gui-muted);
+  background: var(--gui-fill);
+  border-color: var(--gui-line);
   color: var(--gui-subtle);
 }
 
@@ -50,19 +63,30 @@
   pointer-events: auto;
 }
 
+/* HxPopover — Paper Ca1A */
 .ax-comment-popover,
 .ax-comment-composer {
   box-sizing: border-box;
-  width: 300px;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 280px;
+  padding: 14px;
   border: 1px solid var(--gui-line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--gui-raised);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 12px 28px rgb(0 0 0 / 0.14);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
   color: var(--gui-fg);
   pointer-events: auto;
+}
+
+html.dark .ax-comment-popover,
+html.dark .ax-comment-composer,
+.dark .ax-comment-popover,
+.dark .ax-comment-composer {
+  background: #212121;
+  border-color: #ffffff1f;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
 }
 
 .ax-comment-composer-head {
@@ -113,13 +137,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--gui-primary);
-  color: var(--gui-on-primary, #fff);
+  color: var(--gui-on-primary, #fcfcf8);
   cursor: pointer;
 }
 
@@ -137,6 +161,7 @@
   gap: 8px;
 }
 
+/* HxAvatar brand — Paper Ca1I */
 .ax-comment-avatar {
   flex-shrink: 0;
   display: grid;
@@ -144,10 +169,17 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: var(--gui-fill);
-  color: var(--gui-fg);
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--gui-accent, #f2f6e1);
+  color: var(--gui-primary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+html.dark .ax-comment-avatar,
+.dark .ax-comment-avatar {
+  background: rgb(178 194 72 / 0.2);
+  color: #b2c248;
 }
 
 .ax-comment-meta {
@@ -192,7 +224,7 @@
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--gui-muted);
   cursor: pointer;
@@ -204,7 +236,7 @@
 }
 
 .ax-comment-body {
-  margin: 8px 0 0 40px;
+  margin: 0 0 0 40px;
   font-size: 13px;
   line-height: 18px;
   white-space: pre-wrap;
@@ -232,7 +264,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 0;
 }
 
 .ax-comment-reply-row input,
@@ -250,8 +282,9 @@
 }
 
 .ax-comment-reply-row input {
-  height: 36px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
 }
 
 .ax-comment-composer textarea,

@@ -23,8 +23,11 @@ function commentAuthor(name: string | null, email: string | null): string {
 }
 
 function initials(name: string): string {
-  const part = name.split("@")[0] ?? name;
-  return part.slice(0, 1).toUpperCase() || "Y";
+  const parts = name.trim().split(/[\s@._-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+  }
+  return (parts[0] ?? "Y").slice(0, 2).toUpperCase() || "Y";
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -443,7 +446,7 @@ export function FeltCommentsLayer() {
                 openThread(openThreadId === thread.id ? null : thread.id)
               }
             >
-              <span>{thread.number}</span>
+              <span>{initials(thread.author)}</span>
             </button>
             {openThreadId === thread.id ? (
               <div className="ax-comment-anchor">
