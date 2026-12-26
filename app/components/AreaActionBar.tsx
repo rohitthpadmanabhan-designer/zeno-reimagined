@@ -76,8 +76,10 @@ const actionButtonProps = {
   fontSize: "12px",
   fontWeight: "semibold",
   color: "fg",
-  borderColor: "border.emphasized",
-  borderRadius: "4px",
+  bg: "var(--gui-fill)",
+  borderColor: "var(--gui-line-strong)",
+  borderRadius: "8px",
+  _hover: { bg: "var(--gui-hover)", borderColor: "var(--gui-primary)" },
 } as const;
 
 const stripButtonProps = {
@@ -87,8 +89,16 @@ const stripButtonProps = {
 } as const;
 
 const STRIP_TONES = {
-  info: { role: "status", bg: "#F2F6FF", borderColor: "#B7C9F0" },
-  error: { role: "alert", bg: "#FFF5F5", borderColor: "#F2B8B5" },
+  info: {
+    role: "status",
+    bg: "color-mix(in srgb, var(--gui-primary) 14%, var(--gui-fill))",
+    borderColor: "var(--gui-line-strong)",
+  },
+  error: {
+    role: "alert",
+    bg: "color-mix(in srgb, #e24 12%, var(--gui-fill))",
+    borderColor: "color-mix(in srgb, #e24 40%, var(--gui-line))",
+  },
 } as const;
 
 /** The one-line bar under the actions: drawing progress or a draw error. */

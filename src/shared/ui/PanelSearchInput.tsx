@@ -49,7 +49,7 @@ export function PanelSearchInput({
           else onEscapeEmpty();
         }}
         fontSize="12px"
-        bg="var(--gui-raised)"
+        bg="var(--gui-fill)"
         color="fg"
         borderColor="border.emphasized"
         borderRadius="4px"

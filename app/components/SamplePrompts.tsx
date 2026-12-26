@@ -51,7 +51,10 @@ export default function SamplePrompts({
   const prompts = picks.map((i) => t(SAMPLE_PROMPT_KEYS[i]));
 
   useEffect(() => {
-    if (variant !== "agent" || paused || reduceMotion) return;
+    // Agent empty state keeps a stable trio — cycling the cards made the
+    // panel jump and overlap while the thread was still empty.
+    if (variant === "agent") return;
+    if (paused || reduceMotion) return;
     if (SAMPLE_PROMPT_KEYS.length <= SAMPLE_COUNT) return;
 
     const id = window.setInterval(() => {

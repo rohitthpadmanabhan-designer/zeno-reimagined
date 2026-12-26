@@ -335,27 +335,27 @@ html.dark .ax-chat,
 .ax-chat-empty {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 20px;
+  justify-content: center;
+  gap: 16px;
   min-height: 100%;
-  padding: 24px 4px 8px;
+  padding: 40px 8px 32px;
 }
 
 .ax-chat-empty-copy {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 22em;
+  gap: 6px;
+  max-width: 20em;
   margin: 0 auto;
   text-align: center;
 }
 
 .ax-chat-empty-lead {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.038em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
   color: var(--gui-fg);
   text-wrap: balance;
 }
@@ -374,6 +374,7 @@ html.dark .ax-chat,
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
 }
 
 .ax-chat-prompt {

@@ -14,7 +14,6 @@ import useSidebarStore, {
   type AreasPanelFilter,
 } from "@/app/store/sidebarStore";
 import { TOUR_ANCHORS, tourAnchor } from "@/src/shared/lib/tour-anchors";
-import { ENTITY_KINDS } from "@/src/shared/ui/entity-card";
 
 import { AreaActionBar } from "./AreaActionBar";
 import { ConversationAreasList, MonitoredAreasList } from "./AreaLists";
@@ -211,7 +210,7 @@ function AreasPanelHeader({ onClose }: { onClose: () => void }) {
       minW={0}
     >
       <Flex alignItems="center" gap="8px" minW={0} flex="1" overflow="hidden">
-        <PolygonIcon size={16} color={ENTITY_KINDS.area.color} />
+        <PolygonIcon size={16} color="var(--gui-primary)" />
         <Text
           fontSize="10px"
           fontWeight="400"

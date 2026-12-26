@@ -2,18 +2,25 @@ import { useState } from "react";
 import { Box, Menu, Portal, Text, useClipboard } from "@chakra-ui/react";
 import {
   ArrowUpRightIcon,
+  BellIcon,
   CaretDownIcon,
+  ChartLineIcon,
   ChatCircleIcon,
+  CompassIcon,
   GearSixIcon,
+  HouseIcon,
+  LifebuoyIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   PlusIcon,
+  PolygonIcon,
+  ShootingStarIcon,
   SignOutIcon,
   SquaresFourIcon,
   SunIcon,
   UserIcon,
 } from "@phosphor-icons/react";
-import { Link, usePathname } from "@/src/shared/lib/router";
+import { Link, usePathname, useRouter } from "@/src/shared/lib/router";
 import { PREVIEW_HELP_CENTER_URL } from "@/src/shared/config/preview-content";
 import { isAppRoute, mapTabHref } from "@/app/utils/threadNavigation";
 import useAuthStore from "@/app/store/authStore";
@@ -22,8 +29,14 @@ import useSidebarStore from "@/app/store/sidebarStore";
 import { useLogout } from "@/app/hooks/useLogout";
 import { useStartNewConversation } from "@/app/hooks/useStartNewConversation";
 import { toaster } from "@/src/shared/ui/toaster";
-import MenuSideBar from "@/app/components/MenuSideBar";
 import WhatsNewModal from "@/app/components/WhatsNewModal";
+import { openWhatsNew, useWhatsNewUnread } from "@/app/hooks/useWhatsNew";
+import {
+  TAKE_THE_TOUR_LABEL,
+  isTourLocale,
+  startTourHref,
+} from "@/src/features/onboarding";
+import { useLocale } from "@/src/shared/lib/i18n";
 import {
   getStoredColorScheme,
   persistColorScheme,
@@ -94,9 +107,12 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
   const { userEmail, userName, isAuthenticated } = useAuthStore();
   const { logout } = useLogout();
   const startNewConversation = useStartNewConversation();
-  const setMenuOpen = useSidebarStore((s) => s.setMenuOpen);
   const toggleAreasPanel = useSidebarStore((s) => s.toggleAreasPanel);
   const toggleInsightsPanel = useSidebarStore((s) => s.toggleInsightsPanel);
+  const openAreasPanel = useSidebarStore((s) => s.openAreasPanel);
+  const router = useRouter();
+  const tourAvailable = isTourLocale(useLocale());
+  const whatsNewUnread = useWhatsNewUnread();
 
   const rightPanel = useFeltStore((s) => s.rightPanel);
   const toggleComments = useFeltStore((s) => s.toggleComments);
@@ -142,20 +158,91 @@ export function FeltTopBar({ holdWhatsNew }: FeltTopBarProps) {
   return (
     <header className="ax-topbar">
       <WhatsNewModal holdAutoOpen={holdWhatsNew} />
-      <MenuSideBar />
 
       {/* Left: Brand switcher + Primary nav (Map / Dashboards / Docs) + quick add */}
       <div className="ax-topbar-left">
-        <button
-          type="button"
-          className="ax-topbar-brand-btn"
-          aria-label="Open menu"
-          onClick={() => setMenuOpen(true)}
-        >
-          <HorizonMark className="ax-topbar-logo" />
-          <span className="ax-topbar-wordmark">Horizon</span>
-          <CaretDownIcon size={11} color="var(--gui-muted)" />
-        </button>
+        <Menu.Root positioning={{ placement: "bottom-start", gutter: 6 }}>
+          <Menu.Trigger asChild>
+            <button
+              type="button"
+              className="ax-topbar-brand-btn"
+              aria-label="Horizon menu"
+              aria-haspopup="menu"
+            >
+              <HorizonMark className="ax-topbar-logo" />
+              <span className="ax-topbar-wordmark">Horizon</span>
+              <CaretDownIcon size={11} color="var(--gui-muted)" />
+            </button>
+          </Menu.Trigger>
+          <Portal>
+            <Menu.Positioner className="ax-brand-menu-positioner">
+              <Menu.Content className="ax-brand-menu">
+                <Menu.Item value="home" asChild>
+                  <Link href={mapTabHref(currentThreadId)}>
+                    <HouseIcon size={15} />
+                    Home
+                  </Link>
+                </Menu.Item>
+                <Menu.Item value="new" onClick={startNewConversation}>
+                  <PlusIcon size={15} />
+                  New project
+                </Menu.Item>
+                <Menu.Item value="areas" onClick={() => openAreasPanel("mine")}>
+                  <PolygonIcon size={15} />
+                  My areas
+                </Menu.Item>
+                <Menu.Item value="dashboards" asChild>
+                  <Link href="/dashboards">
+                    <ChartLineIcon size={15} />
+                    Dashboards
+                  </Link>
+                </Menu.Item>
+                <Menu.Separator />
+                <Menu.Item value="settings" asChild>
+                  <Link href="/dashboard">
+                    <GearSixIcon size={15} />
+                    Settings
+                  </Link>
+                </Menu.Item>
+                <Menu.Item value="subscriptions" asChild>
+                  <Link href="/subscriptions">
+                    <BellIcon size={15} />
+                    Subscriptions
+                  </Link>
+                </Menu.Item>
+                <Menu.Item value="help" asChild>
+                  <a
+                    href={PREVIEW_HELP_CENTER_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <LifebuoyIcon size={15} />
+                    Help
+                    <ArrowUpRightIcon size={12} className="ax-brand-menu-ext" />
+                  </a>
+                </Menu.Item>
+                <Menu.Item value="whats-new" onClick={openWhatsNew}>
+                  <ShootingStarIcon size={15} />
+                  What’s new
+                  {whatsNewUnread ? (
+                    <span className="ax-brand-menu-badge">New</span>
+                  ) : null}
+                </Menu.Item>
+                {tourAvailable ? (
+                  <Menu.Item
+                    value="tour"
+                    onClick={() =>
+                      router.push(startTourHref(window.location.search))
+                    }
+                  >
+                    <CompassIcon size={15} />
+                    {TAKE_THE_TOUR_LABEL}
+                  </Menu.Item>
+                ) : null}
+              </Menu.Content>
+            </Menu.Positioner>
+          </Portal>
+        </Menu.Root>
 
         <span className="ax-topbar-divider" aria-hidden="true" />
 

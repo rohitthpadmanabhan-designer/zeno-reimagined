@@ -19,11 +19,7 @@ import {
   type LayerId,
   selectLayerOptions,
 } from "@/src/entities/map";
-import {
-  ENTITY_KINDS,
-  EntityCard,
-  KIND_INFO_LABEL,
-} from "@/src/shared/ui/entity-card";
+import { EntityCard, KIND_INFO_LABEL } from "@/src/shared/ui/entity-card";
 
 import { DatasetInfoModal } from "./DatasetInfoModal";
 import { PanelList } from "@/src/shared/ui/panel-list/PanelList";
@@ -135,14 +131,14 @@ function BoundaryThumbnail({ id }: { id: LayerId }) {
   const IconComponent = BOUNDARY_ICONS[id];
   // A concession's icon takes its layer's accent, so the card matches the
   // colour of the layer on the map.
-  const color = CONCESSION_STYLES[id]?.accent ?? ENTITY_KINDS.area.color;
+  const color = CONCESSION_STYLES[id]?.accent ?? "var(--gui-primary)";
   return (
     <Flex
       w="100%"
       h="100%"
       align="center"
       justify="center"
-      bg={ENTITY_KINDS.area.tint}
+      bg="var(--gui-fill)"
       aria-hidden
     >
       <IconComponent size={28} color={color} weight="light" />
